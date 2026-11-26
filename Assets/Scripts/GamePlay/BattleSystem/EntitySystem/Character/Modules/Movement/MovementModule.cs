@@ -89,23 +89,48 @@ namespace GamePlay.BattleSystem
 
             // 按输入幅度计算沿模型朝向的移动向量
             UpdateMoveDirVector(inputDir);
-
             ApplyGravity(dt);
-            ApplyMovement(speed, dt);
+            
+            // 计算位移
+            Vector3 velocity = new Vector3(_lastMoveDir.x, 0f, _lastMoveDir.z) * speed;
+            velocity.y = _verticalVelocity;
+            // LinearVelocity = velocity;
+            _controller.Move(velocity * dt);
             _isGrounded = _controller.isGrounded;
         }
 
         /// <summary>
-        /// 根运动位移入口
+        /// 水平根运动位移入口
         /// </summary>
         public void Move(Vector2 inputDir, Vector2 deltaPos, float dt)
         {
             if (!_controller) return;
             
             UpdateMoveDirVector(inputDir);
-            
             ApplyGravity(dt);
-            ApplyMovement(deltaPos);
+            
+            // 计算位移
+            Vector3 forward = _lastMoveDir;
+            Vector3 right = Vector3.Cross(Vector3.up, forward);
+            Vector3 movement = right * deltaPos.x + forward * deltaPos.y;
+            movement.y = _verticalVelocity;
+            _controller.Move(movement);
+            _isGrounded = _controller.isGrounded;
+        }
+
+        /// <summary>
+        /// 纯动画驱动位移，忽视重力
+        /// </summary>
+        public void Move(Vector2 inputDir, Vector3 deltaPos)
+        {
+            if(!_controller) return;
+            
+            UpdateMoveDirVector(inputDir);
+            
+            Vector3 forward = _lastMoveDir;
+            Vector3 right = Vector3.Cross(Vector3.up, forward);
+            Vector3 movement = right * deltaPos.x + forward * deltaPos.z + Vector3.up * deltaPos.y; 
+            _controller.Move(movement);
             _isGrounded = _controller.isGrounded;
         }
 
@@ -163,23 +188,6 @@ namespace GamePlay.BattleSystem
             {
                 _verticalVelocity = -_config.maxFallSpeed;
             }
-        }
-
-        private void ApplyMovement(float speed, float dt)
-        {
-            Vector3 velocity = new Vector3(_lastMoveDir.x, 0f, _lastMoveDir.z) * speed;
-            velocity.y = _verticalVelocity;
-            // LinearVelocity = velocity;
-            _controller.Move(velocity * dt);
-        }
-
-        private void ApplyMovement(Vector2 deltaPos)
-        {
-            Vector3 forward = _lastMoveDir;
-            Vector3 right = Vector3.Cross(Vector3.up, forward);
-            Vector3 movement = right * deltaPos.x + forward * deltaPos.y;
-            movement.y = _verticalVelocity;
-            _controller.Move(movement);
         }
 
         #region 快照逻辑

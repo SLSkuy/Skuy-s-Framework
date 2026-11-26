@@ -400,7 +400,7 @@ namespace Editor
                             else if (effectValue is WeaponCapsuleSkillEffect) DrawWeaponCapsuleField(child);
                             else if (effectValue is RootMotionSkillEffect && child.name == nameof(RootMotionSkillEffect.motionData))
                                 SkillAssetUtils.DrawLocalAsset(child, new GUIContent("根运动数据",
-                                    "根运动烘焙窗口生成的位移数据。技能预览应用 XZ 位移。"), typeof(BakedAnimMotionData));
+                                    "根运动烘焙窗口生成的位移数据。"), typeof(BakedAnimMotionData));
                             else if (effectValue is RootMotionSkillEffect) DrawRootMotionField(child);
                             else if (effectValue is AnimationSkillEffect && child.name == nameof(AnimationSkillEffect.clip))
                             {
@@ -479,6 +479,8 @@ namespace Editor
             {
                 nameof(SkillEffect.startTick) => new GUIContent("起始 Tick"),
                 nameof(SkillEffect.durationTicks) => new GUIContent("持续 Tick"),
+                nameof(RootMotionSkillEffect.ignoreY) =>
+                    new GUIContent("忽略 Y 轴根运动", "勾选后只应用动画的 XZ 位移，运行时由重力驱动 Y 轴。取消勾选后使用动画的 XYZ 位移。"),
                 nameof(RootMotionSkillEffect.sampleOffset) =>
                     new GUIContent("采样偏移（Tick）", "根运动从烘焙数据的这个采样 Tick 开始。"),
                 nameof(RootMotionSkillEffect.collisionPolicy) => new GUIContent("碰撞策略"),
@@ -1023,9 +1025,9 @@ namespace Editor
                 {
                     BakedAnimMotionData data = rootMotion.motionData;
                     float sampleTime = (rootMotion.sampleOffset + elapsedTicks) / data.sampleRate;
-                    Vector2 startPosition = data.EvaluatePositionXZ(rootMotion.sampleOffset);
-                    Vector2 displacement = data.EvaluatePositionXZ(sampleTime) - startPosition;
-                    position += new Vector3(displacement.x, 0f, displacement.y);
+                    Vector3 displacement = data.EvaluatePosition(sampleTime) - data.EvaluatePosition(rootMotion.sampleOffset);
+                    if (rootMotion.ignoreY) displacement.y = 0f;
+                    position += displacement;
                 }
                 else if (_model && effect is AnimationSkillEffect animation && animation.clip)
                     SamplePose(animation.clip, AbilityUtils.TicksToSeconds(animation.sampleOffset, tickRate) + elapsed);

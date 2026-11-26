@@ -55,5 +55,6 @@ MonoBehaviour:
         durationTicks: 70
         endPolicy: 0
         motionData: {fileID: 11400000, guid: fe10329704c6198438d34805567473e2, type: 2}
+        ignoreY: 1
         sampleOffset: 10
         collisionPolicy: 0

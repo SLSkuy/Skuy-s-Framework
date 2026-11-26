@@ -12,6 +12,7 @@ namespace GamePlay.BattleSystem
 
         private uint _elapsedTick;
         private bool _isMoving;
+        private bool _ignoreY;
         
         public RootMotionEffectExecutor(EntityContext context) : base(context)
         {
@@ -23,6 +24,7 @@ namespace GamePlay.BattleSystem
             if (effect is RootMotionSkillEffect motionEffect)
             {
                 _motionData = motionEffect.motionData;
+                _ignoreY = motionEffect.ignoreY;
                 _elapsedTick = motionEffect.sampleOffset;
                 _isMoving = true;
             }
@@ -32,8 +34,16 @@ namespace GamePlay.BattleSystem
         {
             if (_isMoving)
             {
-                Vector2 deltaPosXZ = _motionData.EvaluateTickDeltaPosXZ(_elapsedTick++);
-                _movement.Move(Vector2.up, deltaPosXZ, deltaTime);
+                if (_ignoreY)
+                {
+                    Vector2 deltaPosXZ = _motionData.EvaluateTickDeltaPosXZ(_elapsedTick++);
+                    _movement.Move(Vector2.up, deltaPosXZ, deltaTime);
+                }
+                else
+                {
+                    Vector3 deltaPos = _motionData.EvaluateTickDeltaPos(_elapsedTick++);
+                    _movement.Move(Vector2.up, deltaPos);
+                }
             }
         }
 

@@ -84,6 +84,7 @@ MonoBehaviour:
         durationTicks: 240
         endPolicy: 0
         motionData: {fileID: 11400000, guid: 46a26ccb437f5e447ae5e1d458bc43d7, type: 2}
+        ignoreY: 1
         collisionPolicy: 0
     - rid: 4293589056357400759
       type: {class: EntityStateCastCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}

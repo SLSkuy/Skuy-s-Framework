@@ -27,7 +27,13 @@ MonoBehaviour:
     stateConditions: []
     sourceView: 0
     targetView: 0
-  anyPosition: {x: 119, y: 665}
+  - command: 1024
+    targetNodeId: 7
+    commandState: 1
+    stateConditions: []
+    sourceView: 0
+    targetView: 0
+  anyPosition: {x: 121, y: 786}
   anyTransitions:
   - command: 128
     targetNodeId: 5
@@ -83,11 +89,16 @@ MonoBehaviour:
     transitions: []
   - nodeId: 5
     skillId: 1
-    position: {x: 386, y: 732}
+    position: {x: 388, y: 853}
     copies: []
     transitions: []
   - nodeId: 6
     skillId: 6
-    position: {x: 386, y: 606}
+    position: {x: 388, y: 727}
+    copies: []
+    transitions: []
+  - nodeId: 7
+    skillId: 7
+    position: {x: 386, y: 595}
     copies: []
     transitions: []
