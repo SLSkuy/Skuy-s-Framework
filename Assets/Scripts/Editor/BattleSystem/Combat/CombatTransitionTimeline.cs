@@ -214,9 +214,10 @@ namespace Editor
         private void DrawClip(int row, AnimationSkillEffect effect, float start, float end, Color color, float scale)
         {
             DrawSpan(RowY(row) + 3f, ROW_HEIGHT - 5f, start, end, scale, color, effect.clip.name, effect.clip.name);
+            float sampleOffset = AbilityUtils.TicksToSeconds(effect.sampleOffset, _tickRate);
             foreach (var animationEvent in effect.clip.events)
             {
-                float marker = start + animationEvent.time - effect.sampleOffset;
+                float marker = start + animationEvent.time - sampleOffset;
                 if (effect.clip.isLooping && effect.clip.length > 0f)
                 {
                     float firstVisible = Mathf.Max(start, _start - 5f / scale);

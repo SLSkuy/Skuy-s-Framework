@@ -479,6 +479,8 @@ namespace Editor
             {
                 nameof(SkillEffect.startTick) => new GUIContent("起始 Tick"),
                 nameof(SkillEffect.durationTicks) => new GUIContent("持续 Tick"),
+                nameof(RootMotionSkillEffect.sampleOffset) =>
+                    new GUIContent("采样偏移（Tick）", "根运动从烘焙数据的这个采样 Tick 开始。"),
                 nameof(RootMotionSkillEffect.collisionPolicy) => new GUIContent("碰撞策略"),
                 _ => null
             };
@@ -490,6 +492,8 @@ namespace Editor
         {
             GUIContent label = field.name switch
             {
+                nameof(AnimationSkillEffect.sampleOffset) =>
+                    new GUIContent("采样偏移（Tick）", "动画片段的起播位置，按技能 Tick 频率换算为秒。"),
                 nameof(AnimationSkillEffect.blendIn) =>
                     new GUIContent("淡入（秒）", "从移动动画或上一动作切入此动作。设为 0 时立即切换。"),
                 nameof(AnimationSkillEffect.blendOut) =>
@@ -1011,17 +1015,20 @@ namespace Editor
                 if (effect == null) continue;
                 float elapsedTicks = _tick - effect.startTick;
                 if (elapsedTicks < 0f) continue;
-                float elapsed = Mathf.Min(elapsedTicks, effect.durationTicks) / tickRate;
+                elapsedTicks = Mathf.Min(elapsedTicks, effect.durationTicks);
+                float elapsed = elapsedTicks / tickRate;
                 if (effect is MoveSkillEffect move)
                     position += Vector3.forward * (elapsed * move.speed);
                 else if (effect is RootMotionSkillEffect rootMotion && rootMotion.motionData)
                 {
                     BakedAnimMotionData data = rootMotion.motionData;
-                    Vector2 displacement = data.EvaluatePositionXZ(elapsed) - data.EvaluatePositionXZ(0f);
+                    float sampleTime = (rootMotion.sampleOffset + elapsedTicks) / data.sampleRate;
+                    Vector2 startPosition = data.EvaluatePositionXZ(rootMotion.sampleOffset);
+                    Vector2 displacement = data.EvaluatePositionXZ(sampleTime) - startPosition;
                     position += new Vector3(displacement.x, 0f, displacement.y);
                 }
                 else if (_model && effect is AnimationSkillEffect animation && animation.clip)
-                    SamplePose(animation.clip, animation.sampleOffset + elapsed);
+                    SamplePose(animation.clip, AbilityUtils.TicksToSeconds(animation.sampleOffset, tickRate) + elapsed);
             }
             // Playables 经 Animator 提取根运动；根节点保持初始变换，只有移动效果驱动容器。
             Quaternion facing = Quaternion.identity;

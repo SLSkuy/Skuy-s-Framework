@@ -21,7 +21,6 @@ namespace Utils
                 // StateSnapshot
                 EntityState = (uint)state.entityState,
                 LocomotionSpeed = state.locomotionSpeed,
-                IsRunning = state.isRunning,
                 LastMoveInput = state.lastMoveInput.ToProto(),
                 LastAimInput = state.lastAimInput.ToProto(),
                 
@@ -55,7 +54,6 @@ namespace Utils
                 {
                     entityState = (EntityState)snapshot.EntityState,
                     locomotionSpeed = snapshot.LocomotionSpeed,
-                    isRunning = snapshot.IsRunning,
                     lastMoveInput = snapshot.LastMoveInput.ToUnity(),
                     lastAimInput = snapshot.LastAimInput.ToUnity(),
                 },

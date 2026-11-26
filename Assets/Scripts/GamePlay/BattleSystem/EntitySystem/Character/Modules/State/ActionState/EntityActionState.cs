@@ -25,14 +25,18 @@ namespace GamePlay.BattleSystem
                 _stateMachine.ChangeState(EntityState.AIRBORNE);
                 return;
             }
+
+            CheckJumpRequest();
             
-            if (JumpRequest)
+            if (LastMoveInput == Vector2.zero)
             {
-                Movement.Jump(Config.jumpSpeed, Config.jumpCount);
+                _stateMachine.ChangeState(EntityState.IDLE);
+                return;
             }
+
+            if (CheckRunRequest()) return;
             
-            if (LastMoveInput == Vector2.zero) _stateMachine.ChangeState(EntityState.IDLE);
-            else _stateMachine.ChangeState(IsRunning ? EntityState.RUN : EntityState.WALK);
+            _stateMachine.ChangeState(EntityState.WALK);
         }
     }
 }

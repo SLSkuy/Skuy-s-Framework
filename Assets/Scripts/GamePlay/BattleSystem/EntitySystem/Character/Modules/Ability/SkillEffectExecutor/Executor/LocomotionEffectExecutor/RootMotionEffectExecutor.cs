@@ -23,6 +23,7 @@ namespace GamePlay.BattleSystem
             if (effect is RootMotionSkillEffect motionEffect)
             {
                 _motionData = motionEffect.motionData;
+                _elapsedTick = motionEffect.sampleOffset;
                 _isMoving = true;
             }
         }

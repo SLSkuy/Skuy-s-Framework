@@ -11,6 +11,9 @@ namespace GamePlay.BattleSystem
         /// <summary>根运动烘焙数据</summary>
         public BakedAnimMotionData motionData;
         
+        /// <summary>根运动起始采样位置（烘焙 Tick）</summary>
+        public uint sampleOffset;
+
         /// <summary>技能碰撞策略</summary>
         public SkillLocomotionCollisionPolicy collisionPolicy;
     }

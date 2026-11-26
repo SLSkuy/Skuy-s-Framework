@@ -44,25 +44,25 @@ namespace NetSync {
             "bmMuSW5wdXRfQ29tbWFuZCJ2Cg1JbnB1dF9Db21tYW5kEhEKCWlucHV0VGlj",
             "axgBIAEoDRIhCgptb3ZlX2lucHV0GAIgASgLMg0uTmV0U3luYy5WZWMyEiAK",
             "CWFpbV9pbnB1dBgDIAEoCzINLk5ldFN5bmMuVmVjMhINCgVmbGFncxgEIAEo",
-            "DSLTAwoPUGxheWVyX1NuYXBzaG90EhAKCGVudGl0eUlkGAEgASgNEh4KFmxh",
+            "DSK/AwoPUGxheWVyX1NuYXBzaG90EhAKCGVudGl0eUlkGAEgASgNEh4KFmxh",
             "c3RQcm9jZXNzZWRJbnB1dFRpY2sYAiABKA0SFAoMZW50aXR5X3N0YXRlGAMg",
-            "ASgNEhgKEGxvY29tb3Rpb25fc3BlZWQYBCABKAISEgoKaXNfcnVubmluZxgF",
-            "IAEoCBImCg9sYXN0X21vdmVfaW5wdXQYDyABKAsyDS5OZXRTeW5jLlZlYzIS",
-            "JQoObGFzdF9haW1faW5wdXQYECABKAsyDS5OZXRTeW5jLlZlYzISHwoIcG9z",
-            "aXRpb24YBiABKAsyDS5OZXRTeW5jLlZlYzMSHwoIcm90YXRpb24YByABKAsy",
-            "DS5OZXRTeW5jLlF1YXQSKgoTbGFzdF9tb3ZlX2RpcmVjdGlvbhgIIAEoCzIN",
-            "Lk5ldFN5bmMuVmVjMxIZChF2ZXJ0aWNhbF92ZWxvY2l0eRgJIAEoAhISCgpq",
-            "dW1wX2NvdW50GAogASgFEhMKC2lzX2dyb3VuZGVkGAsgASgIEiQKDXZpZXdf",
-            "cm90YXRpb24YDCABKAsyDS5OZXRTeW5jLlF1YXQSDwoHc2tpbGxJZBgNIAEo",
-            "DRISCgpyZW1haW5UaW1lGA4gASgCIloKDldvcmxkX1NuYXBzaG90EhQKDHNu",
-            "YXBzaG90VGljaxgBIAEoDRIyChBQbGF5ZXJfc25hcHNob3RzGAIgAygLMhgu",
-            "TmV0U3luYy5QbGF5ZXJfU25hcHNob3QivQEKE1BsYXllcl9TcGF3bl9Ob3Rp",
-            "ZnkSEAoIZW50aXR5SWQYASABKA0SFAoMZW50aXR5VHlwZUlkGAIgASgNEhAK",
-            "CHBsYXllcklkGAMgASgJEh8KCHBvc2l0aW9uGAQgASgLMg0uTmV0U3luYy5W",
-            "ZWMzEh8KCHJvdGF0aW9uGAUgASgLMg0uTmV0U3luYy5RdWF0EioKCHNuYXBz",
-            "aG90GAYgASgLMhguTmV0U3luYy5QbGF5ZXJfU25hcHNob3QiKQoVRW50aXR5",
-            "X0Rlc3Ryb3lfTm90aWZ5EhAKCGVudGl0eUlkGAEgASgNIhsKGUVudGl0eV9T",
-            "cGF3bl9TeW5jX1JlcXVlc3RiBnByb3RvMw=="));
+            "ASgNEhgKEGxvY29tb3Rpb25fc3BlZWQYBCABKAISJgoPbGFzdF9tb3ZlX2lu",
+            "cHV0GAUgASgLMg0uTmV0U3luYy5WZWMyEiUKDmxhc3RfYWltX2lucHV0GAYg",
+            "ASgLMg0uTmV0U3luYy5WZWMyEh8KCHBvc2l0aW9uGAcgASgLMg0uTmV0U3lu",
+            "Yy5WZWMzEh8KCHJvdGF0aW9uGAggASgLMg0uTmV0U3luYy5RdWF0EioKE2xh",
+            "c3RfbW92ZV9kaXJlY3Rpb24YCSABKAsyDS5OZXRTeW5jLlZlYzMSGQoRdmVy",
+            "dGljYWxfdmVsb2NpdHkYCiABKAISEgoKanVtcF9jb3VudBgLIAEoBRITCgtp",
+            "c19ncm91bmRlZBgMIAEoCBIkCg12aWV3X3JvdGF0aW9uGA0gASgLMg0uTmV0",
+            "U3luYy5RdWF0Eg8KB3NraWxsSWQYDiABKA0SEgoKcmVtYWluVGltZRgPIAEo",
+            "AiJaCg5Xb3JsZF9TbmFwc2hvdBIUCgxzbmFwc2hvdFRpY2sYASABKA0SMgoQ",
+            "UGxheWVyX3NuYXBzaG90cxgCIAMoCzIYLk5ldFN5bmMuUGxheWVyX1NuYXBz",
+            "aG90Ir0BChNQbGF5ZXJfU3Bhd25fTm90aWZ5EhAKCGVudGl0eUlkGAEgASgN",
+            "EhQKDGVudGl0eVR5cGVJZBgCIAEoDRIQCghwbGF5ZXJJZBgDIAEoCRIfCghw",
+            "b3NpdGlvbhgEIAEoCzINLk5ldFN5bmMuVmVjMxIfCghyb3RhdGlvbhgFIAEo",
+            "CzINLk5ldFN5bmMuUXVhdBIqCghzbmFwc2hvdBgGIAEoCzIYLk5ldFN5bmMu",
+            "UGxheWVyX1NuYXBzaG90IikKFUVudGl0eV9EZXN0cm95X05vdGlmeRIQCghl",
+            "bnRpdHlJZBgBIAEoDSIbChlFbnRpdHlfU3Bhd25fU3luY19SZXF1ZXN0YgZw",
+            "cm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -79,7 +79,7 @@ namespace NetSync {
             new pbr::GeneratedClrTypeInfo(typeof(global::NetSync.Room_Server_Dissolved_Notify), global::NetSync.Room_Server_Dissolved_Notify.Parser, null, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::NetSync.Player_Inputs), global::NetSync.Player_Inputs.Parser, new[]{ "CurrentInputs", "RecentInputs" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::NetSync.Input_Command), global::NetSync.Input_Command.Parser, new[]{ "InputTick", "MoveInput", "AimInput", "Flags" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::NetSync.Player_Snapshot), global::NetSync.Player_Snapshot.Parser, new[]{ "EntityId", "LastProcessedInputTick", "EntityState", "LocomotionSpeed", "IsRunning", "LastMoveInput", "LastAimInput", "Position", "Rotation", "LastMoveDirection", "VerticalVelocity", "JumpCount", "IsGrounded", "ViewRotation", "SkillId", "RemainTime" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::NetSync.Player_Snapshot), global::NetSync.Player_Snapshot.Parser, new[]{ "EntityId", "LastProcessedInputTick", "EntityState", "LocomotionSpeed", "LastMoveInput", "LastAimInput", "Position", "Rotation", "LastMoveDirection", "VerticalVelocity", "JumpCount", "IsGrounded", "ViewRotation", "SkillId", "RemainTime" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::NetSync.World_Snapshot), global::NetSync.World_Snapshot.Parser, new[]{ "SnapshotTick", "PlayerSnapshots" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::NetSync.Player_Spawn_Notify), global::NetSync.Player_Spawn_Notify.Parser, new[]{ "EntityId", "EntityTypeId", "PlayerId", "Position", "Rotation", "Snapshot" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::NetSync.Entity_Destroy_Notify), global::NetSync.Entity_Destroy_Notify.Parser, new[]{ "EntityId" }, null, null, null, null),
@@ -3175,7 +3175,6 @@ namespace NetSync {
       lastProcessedInputTick_ = other.lastProcessedInputTick_;
       entityState_ = other.entityState_;
       locomotionSpeed_ = other.locomotionSpeed_;
-      isRunning_ = other.isRunning_;
       lastMoveInput_ = other.lastMoveInput_ != null ? other.lastMoveInput_.Clone() : null;
       lastAimInput_ = other.lastAimInput_ != null ? other.lastAimInput_.Clone() : null;
       position_ = other.position_ != null ? other.position_.Clone() : null;
@@ -3247,20 +3246,8 @@ namespace NetSync {
       }
     }
 
-    /// <summary>Field number for the "is_running" field.</summary>
-    public const int IsRunningFieldNumber = 5;
-    private bool isRunning_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool IsRunning {
-      get { return isRunning_; }
-      set {
-        isRunning_ = value;
-      }
-    }
-
     /// <summary>Field number for the "last_move_input" field.</summary>
-    public const int LastMoveInputFieldNumber = 15;
+    public const int LastMoveInputFieldNumber = 5;
     private global::NetSync.Vec2 lastMoveInput_;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -3272,7 +3259,7 @@ namespace NetSync {
     }
 
     /// <summary>Field number for the "last_aim_input" field.</summary>
-    public const int LastAimInputFieldNumber = 16;
+    public const int LastAimInputFieldNumber = 6;
     private global::NetSync.Vec2 lastAimInput_;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -3284,7 +3271,7 @@ namespace NetSync {
     }
 
     /// <summary>Field number for the "position" field.</summary>
-    public const int PositionFieldNumber = 6;
+    public const int PositionFieldNumber = 7;
     private global::NetSync.Vec3 position_;
     /// <summary>
     /// MovementSnapshot
@@ -3299,7 +3286,7 @@ namespace NetSync {
     }
 
     /// <summary>Field number for the "rotation" field.</summary>
-    public const int RotationFieldNumber = 7;
+    public const int RotationFieldNumber = 8;
     private global::NetSync.Quat rotation_;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -3311,7 +3298,7 @@ namespace NetSync {
     }
 
     /// <summary>Field number for the "last_move_direction" field.</summary>
-    public const int LastMoveDirectionFieldNumber = 8;
+    public const int LastMoveDirectionFieldNumber = 9;
     private global::NetSync.Vec3 lastMoveDirection_;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -3323,7 +3310,7 @@ namespace NetSync {
     }
 
     /// <summary>Field number for the "vertical_velocity" field.</summary>
-    public const int VerticalVelocityFieldNumber = 9;
+    public const int VerticalVelocityFieldNumber = 10;
     private float verticalVelocity_;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -3335,7 +3322,7 @@ namespace NetSync {
     }
 
     /// <summary>Field number for the "jump_count" field.</summary>
-    public const int JumpCountFieldNumber = 10;
+    public const int JumpCountFieldNumber = 11;
     private int jumpCount_;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -3347,7 +3334,7 @@ namespace NetSync {
     }
 
     /// <summary>Field number for the "is_grounded" field.</summary>
-    public const int IsGroundedFieldNumber = 11;
+    public const int IsGroundedFieldNumber = 12;
     private bool isGrounded_;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -3359,7 +3346,7 @@ namespace NetSync {
     }
 
     /// <summary>Field number for the "view_rotation" field.</summary>
-    public const int ViewRotationFieldNumber = 12;
+    public const int ViewRotationFieldNumber = 13;
     private global::NetSync.Quat viewRotation_;
     /// <summary>
     /// ViewSnapshot
@@ -3374,7 +3361,7 @@ namespace NetSync {
     }
 
     /// <summary>Field number for the "skillId" field.</summary>
-    public const int SkillIdFieldNumber = 13;
+    public const int SkillIdFieldNumber = 14;
     private uint skillId_;
     /// <summary>
     /// AbilitySnapshot
@@ -3389,7 +3376,7 @@ namespace NetSync {
     }
 
     /// <summary>Field number for the "remainTime" field.</summary>
-    public const int RemainTimeFieldNumber = 14;
+    public const int RemainTimeFieldNumber = 15;
     private float remainTime_;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -3419,7 +3406,6 @@ namespace NetSync {
       if (LastProcessedInputTick != other.LastProcessedInputTick) return false;
       if (EntityState != other.EntityState) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(LocomotionSpeed, other.LocomotionSpeed)) return false;
-      if (IsRunning != other.IsRunning) return false;
       if (!object.Equals(LastMoveInput, other.LastMoveInput)) return false;
       if (!object.Equals(LastAimInput, other.LastAimInput)) return false;
       if (!object.Equals(Position, other.Position)) return false;
@@ -3442,7 +3428,6 @@ namespace NetSync {
       if (LastProcessedInputTick != 0) hash ^= LastProcessedInputTick.GetHashCode();
       if (EntityState != 0) hash ^= EntityState.GetHashCode();
       if (LocomotionSpeed != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(LocomotionSpeed);
-      if (IsRunning != false) hash ^= IsRunning.GetHashCode();
       if (lastMoveInput_ != null) hash ^= LastMoveInput.GetHashCode();
       if (lastAimInput_ != null) hash ^= LastAimInput.GetHashCode();
       if (position_ != null) hash ^= Position.GetHashCode();
@@ -3488,53 +3473,49 @@ namespace NetSync {
         output.WriteRawTag(37);
         output.WriteFloat(LocomotionSpeed);
       }
-      if (IsRunning != false) {
-        output.WriteRawTag(40);
-        output.WriteBool(IsRunning);
-      }
-      if (position_ != null) {
-        output.WriteRawTag(50);
-        output.WriteMessage(Position);
-      }
-      if (rotation_ != null) {
-        output.WriteRawTag(58);
-        output.WriteMessage(Rotation);
-      }
-      if (lastMoveDirection_ != null) {
-        output.WriteRawTag(66);
-        output.WriteMessage(LastMoveDirection);
-      }
-      if (VerticalVelocity != 0F) {
-        output.WriteRawTag(77);
-        output.WriteFloat(VerticalVelocity);
-      }
-      if (JumpCount != 0) {
-        output.WriteRawTag(80);
-        output.WriteInt32(JumpCount);
-      }
-      if (IsGrounded != false) {
-        output.WriteRawTag(88);
-        output.WriteBool(IsGrounded);
-      }
-      if (viewRotation_ != null) {
-        output.WriteRawTag(98);
-        output.WriteMessage(ViewRotation);
-      }
-      if (SkillId != 0) {
-        output.WriteRawTag(104);
-        output.WriteUInt32(SkillId);
-      }
-      if (RemainTime != 0F) {
-        output.WriteRawTag(117);
-        output.WriteFloat(RemainTime);
-      }
       if (lastMoveInput_ != null) {
-        output.WriteRawTag(122);
+        output.WriteRawTag(42);
         output.WriteMessage(LastMoveInput);
       }
       if (lastAimInput_ != null) {
-        output.WriteRawTag(130, 1);
+        output.WriteRawTag(50);
         output.WriteMessage(LastAimInput);
+      }
+      if (position_ != null) {
+        output.WriteRawTag(58);
+        output.WriteMessage(Position);
+      }
+      if (rotation_ != null) {
+        output.WriteRawTag(66);
+        output.WriteMessage(Rotation);
+      }
+      if (lastMoveDirection_ != null) {
+        output.WriteRawTag(74);
+        output.WriteMessage(LastMoveDirection);
+      }
+      if (VerticalVelocity != 0F) {
+        output.WriteRawTag(85);
+        output.WriteFloat(VerticalVelocity);
+      }
+      if (JumpCount != 0) {
+        output.WriteRawTag(88);
+        output.WriteInt32(JumpCount);
+      }
+      if (IsGrounded != false) {
+        output.WriteRawTag(96);
+        output.WriteBool(IsGrounded);
+      }
+      if (viewRotation_ != null) {
+        output.WriteRawTag(106);
+        output.WriteMessage(ViewRotation);
+      }
+      if (SkillId != 0) {
+        output.WriteRawTag(112);
+        output.WriteUInt32(SkillId);
+      }
+      if (RemainTime != 0F) {
+        output.WriteRawTag(125);
+        output.WriteFloat(RemainTime);
       }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
@@ -3562,53 +3543,49 @@ namespace NetSync {
         output.WriteRawTag(37);
         output.WriteFloat(LocomotionSpeed);
       }
-      if (IsRunning != false) {
-        output.WriteRawTag(40);
-        output.WriteBool(IsRunning);
-      }
-      if (position_ != null) {
-        output.WriteRawTag(50);
-        output.WriteMessage(Position);
-      }
-      if (rotation_ != null) {
-        output.WriteRawTag(58);
-        output.WriteMessage(Rotation);
-      }
-      if (lastMoveDirection_ != null) {
-        output.WriteRawTag(66);
-        output.WriteMessage(LastMoveDirection);
-      }
-      if (VerticalVelocity != 0F) {
-        output.WriteRawTag(77);
-        output.WriteFloat(VerticalVelocity);
-      }
-      if (JumpCount != 0) {
-        output.WriteRawTag(80);
-        output.WriteInt32(JumpCount);
-      }
-      if (IsGrounded != false) {
-        output.WriteRawTag(88);
-        output.WriteBool(IsGrounded);
-      }
-      if (viewRotation_ != null) {
-        output.WriteRawTag(98);
-        output.WriteMessage(ViewRotation);
-      }
-      if (SkillId != 0) {
-        output.WriteRawTag(104);
-        output.WriteUInt32(SkillId);
-      }
-      if (RemainTime != 0F) {
-        output.WriteRawTag(117);
-        output.WriteFloat(RemainTime);
-      }
       if (lastMoveInput_ != null) {
-        output.WriteRawTag(122);
+        output.WriteRawTag(42);
         output.WriteMessage(LastMoveInput);
       }
       if (lastAimInput_ != null) {
-        output.WriteRawTag(130, 1);
+        output.WriteRawTag(50);
         output.WriteMessage(LastAimInput);
+      }
+      if (position_ != null) {
+        output.WriteRawTag(58);
+        output.WriteMessage(Position);
+      }
+      if (rotation_ != null) {
+        output.WriteRawTag(66);
+        output.WriteMessage(Rotation);
+      }
+      if (lastMoveDirection_ != null) {
+        output.WriteRawTag(74);
+        output.WriteMessage(LastMoveDirection);
+      }
+      if (VerticalVelocity != 0F) {
+        output.WriteRawTag(85);
+        output.WriteFloat(VerticalVelocity);
+      }
+      if (JumpCount != 0) {
+        output.WriteRawTag(88);
+        output.WriteInt32(JumpCount);
+      }
+      if (IsGrounded != false) {
+        output.WriteRawTag(96);
+        output.WriteBool(IsGrounded);
+      }
+      if (viewRotation_ != null) {
+        output.WriteRawTag(106);
+        output.WriteMessage(ViewRotation);
+      }
+      if (SkillId != 0) {
+        output.WriteRawTag(112);
+        output.WriteUInt32(SkillId);
+      }
+      if (RemainTime != 0F) {
+        output.WriteRawTag(125);
+        output.WriteFloat(RemainTime);
       }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
@@ -3632,14 +3609,11 @@ namespace NetSync {
       if (LocomotionSpeed != 0F) {
         size += 1 + 4;
       }
-      if (IsRunning != false) {
-        size += 1 + 1;
-      }
       if (lastMoveInput_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(LastMoveInput);
       }
       if (lastAimInput_ != null) {
-        size += 2 + pb::CodedOutputStream.ComputeMessageSize(LastAimInput);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(LastAimInput);
       }
       if (position_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Position);
@@ -3691,9 +3665,6 @@ namespace NetSync {
       }
       if (other.LocomotionSpeed != 0F) {
         LocomotionSpeed = other.LocomotionSpeed;
-      }
-      if (other.IsRunning != false) {
-        IsRunning = other.IsRunning;
       }
       if (other.lastMoveInput_ != null) {
         if (lastMoveInput_ == null) {
@@ -3777,70 +3748,66 @@ namespace NetSync {
             LocomotionSpeed = input.ReadFloat();
             break;
           }
-          case 40: {
-            IsRunning = input.ReadBool();
-            break;
-          }
-          case 50: {
-            if (position_ == null) {
-              Position = new global::NetSync.Vec3();
-            }
-            input.ReadMessage(Position);
-            break;
-          }
-          case 58: {
-            if (rotation_ == null) {
-              Rotation = new global::NetSync.Quat();
-            }
-            input.ReadMessage(Rotation);
-            break;
-          }
-          case 66: {
-            if (lastMoveDirection_ == null) {
-              LastMoveDirection = new global::NetSync.Vec3();
-            }
-            input.ReadMessage(LastMoveDirection);
-            break;
-          }
-          case 77: {
-            VerticalVelocity = input.ReadFloat();
-            break;
-          }
-          case 80: {
-            JumpCount = input.ReadInt32();
-            break;
-          }
-          case 88: {
-            IsGrounded = input.ReadBool();
-            break;
-          }
-          case 98: {
-            if (viewRotation_ == null) {
-              ViewRotation = new global::NetSync.Quat();
-            }
-            input.ReadMessage(ViewRotation);
-            break;
-          }
-          case 104: {
-            SkillId = input.ReadUInt32();
-            break;
-          }
-          case 117: {
-            RemainTime = input.ReadFloat();
-            break;
-          }
-          case 122: {
+          case 42: {
             if (lastMoveInput_ == null) {
               LastMoveInput = new global::NetSync.Vec2();
             }
             input.ReadMessage(LastMoveInput);
             break;
           }
-          case 130: {
+          case 50: {
             if (lastAimInput_ == null) {
               LastAimInput = new global::NetSync.Vec2();
             }
             input.ReadMessage(LastAimInput);
+            break;
+          }
+          case 58: {
+            if (position_ == null) {
+              Position = new global::NetSync.Vec3();
+            }
+            input.ReadMessage(Position);
+            break;
+          }
+          case 66: {
+            if (rotation_ == null) {
+              Rotation = new global::NetSync.Quat();
+            }
+            input.ReadMessage(Rotation);
+            break;
+          }
+          case 74: {
+            if (lastMoveDirection_ == null) {
+              LastMoveDirection = new global::NetSync.Vec3();
+            }
+            input.ReadMessage(LastMoveDirection);
+            break;
+          }
+          case 85: {
+            VerticalVelocity = input.ReadFloat();
+            break;
+          }
+          case 88: {
+            JumpCount = input.ReadInt32();
+            break;
+          }
+          case 96: {
+            IsGrounded = input.ReadBool();
+            break;
+          }
+          case 106: {
+            if (viewRotation_ == null) {
+              ViewRotation = new global::NetSync.Quat();
+            }
+            input.ReadMessage(ViewRotation);
+            break;
+          }
+          case 112: {
+            SkillId = input.ReadUInt32();
+            break;
+          }
+          case 125: {
+            RemainTime = input.ReadFloat();
             break;
           }
         }
@@ -3874,70 +3841,66 @@ namespace NetSync {
             LocomotionSpeed = input.ReadFloat();
             break;
           }
-          case 40: {
-            IsRunning = input.ReadBool();
-            break;
-          }
-          case 50: {
-            if (position_ == null) {
-              Position = new global::NetSync.Vec3();
-            }
-            input.ReadMessage(Position);
-            break;
-          }
-          case 58: {
-            if (rotation_ == null) {
-              Rotation = new global::NetSync.Quat();
-            }
-            input.ReadMessage(Rotation);
-            break;
-          }
-          case 66: {
-            if (lastMoveDirection_ == null) {
-              LastMoveDirection = new global::NetSync.Vec3();
-            }
-            input.ReadMessage(LastMoveDirection);
-            break;
-          }
-          case 77: {
-            VerticalVelocity = input.ReadFloat();
-            break;
-          }
-          case 80: {
-            JumpCount = input.ReadInt32();
-            break;
-          }
-          case 88: {
-            IsGrounded = input.ReadBool();
-            break;
-          }
-          case 98: {
-            if (viewRotation_ == null) {
-              ViewRotation = new global::NetSync.Quat();
-            }
-            input.ReadMessage(ViewRotation);
-            break;
-          }
-          case 104: {
-            SkillId = input.ReadUInt32();
-            break;
-          }
-          case 117: {
-            RemainTime = input.ReadFloat();
-            break;
-          }
-          case 122: {
+          case 42: {
             if (lastMoveInput_ == null) {
               LastMoveInput = new global::NetSync.Vec2();
             }
             input.ReadMessage(LastMoveInput);
             break;
           }
-          case 130: {
+          case 50: {
             if (lastAimInput_ == null) {
               LastAimInput = new global::NetSync.Vec2();
             }
             input.ReadMessage(LastAimInput);
+            break;
+          }
+          case 58: {
+            if (position_ == null) {
+              Position = new global::NetSync.Vec3();
+            }
+            input.ReadMessage(Position);
+            break;
+          }
+          case 66: {
+            if (rotation_ == null) {
+              Rotation = new global::NetSync.Quat();
+            }
+            input.ReadMessage(Rotation);
+            break;
+          }
+          case 74: {
+            if (lastMoveDirection_ == null) {
+              LastMoveDirection = new global::NetSync.Vec3();
+            }
+            input.ReadMessage(LastMoveDirection);
+            break;
+          }
+          case 85: {
+            VerticalVelocity = input.ReadFloat();
+            break;
+          }
+          case 88: {
+            JumpCount = input.ReadInt32();
+            break;
+          }
+          case 96: {
+            IsGrounded = input.ReadBool();
+            break;
+          }
+          case 106: {
+            if (viewRotation_ == null) {
+              ViewRotation = new global::NetSync.Quat();
+            }
+            input.ReadMessage(ViewRotation);
+            break;
+          }
+          case 112: {
+            SkillId = input.ReadUInt32();
+            break;
+          }
+          case 125: {
+            RemainTime = input.ReadFloat();
             break;
           }
         }

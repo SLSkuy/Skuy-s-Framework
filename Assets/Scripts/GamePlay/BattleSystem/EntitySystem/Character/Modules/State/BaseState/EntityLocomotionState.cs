@@ -38,10 +38,7 @@ namespace GamePlay.BattleSystem
                 return true;
             }
 
-            if (JumpRequest)
-            {
-                Movement.Jump(Config.jumpSpeed, Config.jumpCount);
-            }
+            CheckJumpRequest();
 
             return false;
         }

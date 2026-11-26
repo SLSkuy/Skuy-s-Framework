@@ -22,9 +22,10 @@ namespace GamePlay.BattleSystem
         
         protected float DesiredSpeed => Context.DesiredSpeed;
         protected bool JumpRequest => Context.JumpRequest;
+        protected bool RunRequest => Context.RunRequest;
         
-        protected bool IsGrounded => Movement.IsGrounded;
         protected bool IsRunning => Context.IsRunning;
+        protected bool IsGrounded => Movement.IsGrounded;
         #endregion
 
         protected EntityBaseState(EntityContext context) : base(context.Get<EntityStateMachineModule>().StateMachine)   // 通用基类只看到状态机
@@ -35,6 +36,27 @@ namespace GamePlay.BattleSystem
             View = context.Get<ViewModule>();
             Animation = context.Get<AnimationModule>();
             Ability = context.Get<AbilityModule>();
+        }
+        
+        protected bool CheckRunRequest()
+        {
+            if (RunRequest)
+            {
+                Context.RunRequest = false;
+                Context.IsRunning = true;
+                _stateMachine.ChangeState(EntityState.RUN);
+                return true;
+            }
+
+            return false;
+        }
+
+        protected void CheckJumpRequest()
+        {
+            if (JumpRequest)
+            {
+                Movement.Jump(Config.jumpSpeed, Config.jumpCount);
+            }
         }
     }
 }

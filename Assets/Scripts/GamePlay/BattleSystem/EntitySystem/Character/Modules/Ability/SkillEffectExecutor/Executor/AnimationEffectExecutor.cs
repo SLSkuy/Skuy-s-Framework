@@ -24,7 +24,7 @@
                 _animation.PlayActionAnimation(new EntityAnimationRequest
                 {
                     clip = animationEffect.clip,
-                    sampleOffset = animationEffect.sampleOffset,
+                    sampleOffset = AbilityUtils.TicksToSeconds(animationEffect.sampleOffset, _tickRate),
                     duration = duration,
                     blendIn = animationEffect.blendIn,
                     blendOut = animationEffect.blendOut,

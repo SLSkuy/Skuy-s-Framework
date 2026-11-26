@@ -16,6 +16,10 @@ namespace GamePlay.BattleSystem
         public override void Enter()
         {
             Context.DesiredSpeed = 0;
+            
+            // 进入IDLE状态，清除残留操作请求
+            Context.ResetRequest();
+            Context.IsRunning = false;
         }
 
         protected override void CheckStateChange()
@@ -24,8 +28,9 @@ namespace GamePlay.BattleSystem
             
             if (LastMoveInput == Vector2.zero) return;
             
-            // 有移动输入时按档位进入对应地面状态
-            _stateMachine.ChangeState(IsRunning ? EntityState.RUN : EntityState.WALK);
+            if(CheckRunRequest()) return;
+
+            _stateMachine.ChangeState(EntityState.WALK);
         }
 
         #endregion

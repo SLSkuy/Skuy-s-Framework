@@ -33,17 +33,13 @@ namespace GamePlay.BattleSystem
         public void Step(uint tick, float deltaTime, in EntityControlCommand command)
         {
             _context.CurrentTick = tick;
-            _context.LastMoveInput = command.move;
-            _context.LastAimInput = command.aim;
-            _context.IsRunning = command.IsHeld(InputCommandFlags.Run);
-            _context.JumpRequest = command.IsPressed(InputCommandFlags.Jump);
+            _context.UpdateContext(command);
             
             // 处理战斗控制输入，内部处理是否需要进入Action状态
             _combat.ResolveCommand(command);
             
             // 战斗模块先切换状态，新释放的技能在本Tick由ACTION推进一次。
             _stateMachine.Step(deltaTime);
-            _context.ResetTickFlags();
         }
 
         /// <summary>
@@ -74,7 +70,6 @@ namespace GamePlay.BattleSystem
             _movement.RestoreSnapshot(state.movement);
             _view.RestoreSnapshot(state.view);
             _ability.RestoreSnapshot(state.ability);
-            _context.ResetTickFlags();
         }
     }
 }

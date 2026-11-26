@@ -126,24 +126,23 @@ message Player_Snapshot {
     // StateSnapshot
     uint32 entity_state = 3;
     float locomotion_speed = 4;
-    bool is_running = 5;
-    Vec2 last_move_input = 15;
-    Vec2 last_aim_input = 16;
+    Vec2 last_move_input = 5;
+    Vec2 last_aim_input = 6;
     
     // MovementSnapshot
-    Vec3 position = 6;
-    Quat rotation = 7;
-    Vec3 last_move_direction = 8;
-    float vertical_velocity = 9;
-    int32 jump_count = 10;
-    bool is_grounded = 11;
+    Vec3 position = 7;
+    Quat rotation = 8;
+    Vec3 last_move_direction = 9;
+    float vertical_velocity = 10;
+    int32 jump_count = 11;
+    bool is_grounded = 12;
     
     // ViewSnapshot
-    Quat view_rotation = 12;
+    Quat view_rotation = 13;
     
     // AbilitySnapshot
-    uint32 skillId = 13;
-    float remainTime = 14;
+    uint32 skillId = 14;
+    float remainTime = 15;
 }
 
 message World_Snapshot {

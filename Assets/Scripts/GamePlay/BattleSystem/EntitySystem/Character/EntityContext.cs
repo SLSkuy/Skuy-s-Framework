@@ -24,12 +24,13 @@ namespace GamePlay.BattleSystem
 
         #region 瞬时状态
         public bool JumpRequest;
+        public bool RunRequest;
         #endregion
 
         #region 持续状态
         /// <summary>期望速度</summary>
         public float DesiredSpeed;
-        
+
         public bool IsRunning;
         public bool IsFocus;
         #endregion
@@ -95,15 +96,23 @@ namespace GamePlay.BattleSystem
             }
         }
 
-        /// <summary>
-        /// 在 Tick 末尾调用，清除瞬时边沿标志。
-        /// 持续型输入（MoveInput/AimInput/IsSprintHeld/IsRunning）不清除。
-        /// </summary>
-        public void ResetTickFlags()
+        public void UpdateContext(in EntityControlCommand command)
         {
-            JumpRequest = false;
+            LastMoveInput = command.move;
+            LastAimInput = command.aim;
+            
+            // Jump单Tick状态保存，Run跨Tick存在
+            JumpRequest = command.IsPressed(InputCommandFlags.Jump);
+            if(command.IsPressed(InputCommandFlags.Run)) RunRequest = true;
+            // TODO: 处理奔跑请求状态回滚
         }
 
+        public void ResetRequest()
+        {
+            JumpRequest = false;
+            RunRequest = false;
+        }
+        
         public void Reset()
         {
             CurrentTick = 0;
@@ -112,11 +121,11 @@ namespace GamePlay.BattleSystem
             LastAimInput = Vector2.zero;
             
             DesiredSpeed = 0f;
-            
+                
+            ResetRequest();
+
             IsRunning = false;
             IsFocus = false;
-            
-            ResetTickFlags();
         }
     }
 }

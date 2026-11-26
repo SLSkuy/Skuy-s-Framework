@@ -27,16 +27,27 @@ namespace GamePlay.BattleSystem
         protected override void CheckStateChange()
         {
             // 空中二段跳（不切状态，Motor 内部判定 jumpCount 上限）
-            if (JumpRequest)
-            {
-                Movement.Jump(Config.jumpSpeed, Config.jumpCount);
-            }
+            CheckJumpRequest();
+            
+            // 跳跃状态下忽略奔跑切换请求
+            if(RunRequest) Context.RunRequest = false;
 
             // 落地：默认回 walk/run，静止回 IDLE（不含 sprint）
             if (IsGrounded)
             {
-                if (LastMoveInput == Vector2.zero) _stateMachine.ChangeState(EntityState.IDLE);
-                else _stateMachine.ChangeState(IsRunning ? EntityState.RUN : EntityState.WALK);
+                if (LastMoveInput == Vector2.zero)
+                {
+                    _stateMachine.ChangeState(EntityState.IDLE);
+                    return;
+                }
+
+                if(IsRunning)
+                {
+                    _stateMachine.ChangeState(EntityState.RUN);
+                    return;
+                }
+                
+                _stateMachine.ChangeState(EntityState.WALK);
             }
         }
 
