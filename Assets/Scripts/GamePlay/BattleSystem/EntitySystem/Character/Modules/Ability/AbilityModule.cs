@@ -15,9 +15,7 @@ namespace GamePlay.BattleSystem
         private readonly AbilityConfigProxy _abilityConfig = Global.GetDataProxy<AbilityConfigProxy>();
         private readonly SimulationDataProxy _simulation = Global.GetDataProxy<SimulationDataProxy>();
 
-        private MovementModule _movementModule;
-        private ViewModule _viewModule;
-        private AnimationModule _animationModule;
+        private MotionModule _motion;
         
         /// <summary> 条件解释器，按条件配置的实际类型注册 </summary>
         private Dictionary<Type, ICastConditionInterpreter> _conditionInterpreters;
@@ -238,25 +236,13 @@ namespace GamePlay.BattleSystem
         }
 #endif
 
-        public void Tick(float deltaTime)
+        public override void Tick(float deltaTime)
         {
             if (_currentSkill != null)
             {
+                // 提交控制策略
                 ControlPolicy policy = _currentSkill.ControlPolicy;
-                if ((policy & ControlPolicy.LockViewRotate) == ControlPolicy.None)
-                {
-                    // 视角旋转
-                    _viewModule.Look(Context.LastAimInput, deltaTime);                    
-                }
-                
-                if ((policy & ControlPolicy.LockMeshRotate) == ControlPolicy.None)
-                {
-                    // 模型旋转
-                    _movementModule.Rotate(Context.LastMoveInput, _viewModule.Yaw, deltaTime);
-                }
-                
-                // 动画更新
-                _animationModule.Tick(deltaTime);
+                _motion.SubmitControlPolicy(new ControlPolicyRequest(policy), MotionPriority.Ability);
                 
                 // 技能效果
                 _currentSkill?.Tick(deltaTime);
@@ -265,9 +251,7 @@ namespace GamePlay.BattleSystem
         
         protected override void OnBound(EntityCharacter target)
         {
-            _movementModule = Context.Get<MovementModule>();
-            _viewModule = Context.Get<ViewModule>();
-            _animationModule = Context.Get<AnimationModule>();
+            _motion = Context.Get<MotionModule>();
             
             DisposeSkills();
             InitEffectExecutors();

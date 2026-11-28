@@ -7,7 +7,7 @@ namespace GamePlay.BattleSystem
     /// </summary>
     public class RootMotionEffectExecutor : BaseSkillEffectExecutor
     {
-        private readonly MovementModule _movement;
+        private readonly MotionModule _motion;
         private BakedAnimMotionData _motionData;
 
         private uint _elapsedTick;
@@ -16,7 +16,7 @@ namespace GamePlay.BattleSystem
         
         public RootMotionEffectExecutor(EntityContext context) : base(context)
         {
-            _movement = context.Get<MovementModule>();
+            _motion = context.Get<MotionModule>();
         }
 
         public override void ExecuteSkillEffect(SkillEffect effect)
@@ -36,13 +36,21 @@ namespace GamePlay.BattleSystem
             {
                 if (_ignoreY)
                 {
+                    // 提交水平位移请求
                     Vector2 deltaPosXZ = _motionData.EvaluateTickDeltaPosXZ(_elapsedTick++);
-                    _movement.Move(Vector2.up, deltaPosXZ, deltaTime);
+                    _motion.SubmitHorizontal(new HorizontalMotionRequest(deltaPosXZ), MotionPriority.Ability);
                 }
                 else
                 {
-                    Vector3 deltaPos = _motionData.EvaluateTickDeltaPos(_elapsedTick++);
-                    _movement.Move(Vector2.up, deltaPos);
+                    uint tick = _elapsedTick++;
+                    
+                    // 提交水平位移请求
+                    Vector2 deltaPosXZ = _motionData.EvaluateTickDeltaPosXZ(tick);
+                    _motion.SubmitHorizontal(new HorizontalMotionRequest(deltaPosXZ), MotionPriority.Ability);
+                    
+                    // 提交垂直位移请求
+                    float deltaPosY = _motionData.EvaluateTickDeltaPosY(tick);
+                    _motion.SubmitVertical(new VerticalMotionRequest(deltaPosY), MotionPriority.Ability);
                 }
             }
         }

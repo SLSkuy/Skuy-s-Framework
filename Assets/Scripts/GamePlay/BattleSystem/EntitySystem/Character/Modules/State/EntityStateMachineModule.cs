@@ -1,4 +1,5 @@
 ﻿using Framework;
+using UnityEngine;
 
 namespace GamePlay.BattleSystem
 {
@@ -7,26 +8,28 @@ namespace GamePlay.BattleSystem
     /// </summary>
     public class EntityStateMachineModule : EntitySnapshotModuleBase<StateSnapshot>
     {
-        private readonly StateMachine<EntityState> _stateMachine = new();
+        private readonly StateMachine<EntityLocomotionState> _stateMachine = new();
+        
+        private CharacterController _controller;
+        private AbilityModule _ability;
 
         #region 属性
         public override ModuleType Type => ModuleType.StateMachine;
-        public EntityState CurrentState => _stateMachine.CurrentState;
-        public StateMachine<EntityState> StateMachine => _stateMachine;
+        public StateMachine<EntityLocomotionState> StateMachine => _stateMachine;
+        
+        /// <summary>速度状态</summary>
+        public EntityLocomotionState LocomotionState => _stateMachine.CurrentState;
+        /// <summary>移动模式（地面/浮空）</summary>
+        public EntityMovementMode MovementMode { get; private set; }
+        
+        public bool IsGrounded => MovementMode == EntityMovementMode.Grounded;
+        public bool IsCasting => _ability.IsCasting;
         #endregion
-
-        /// <summary>
-        /// 绑定时注册角色状态，等待所有能力就绪后进入初始状态。
-        /// </summary>
-        protected override void OnBound(EntityCharacter target)
-        {
-            RegisterStates();
-        }
         
         /// <summary>
         /// 切换到已注册的角色状态。
         /// </summary>
-        public void ChangeState(EntityState state)
+        public void ChangeState(EntityLocomotionState state)
         {
             _stateMachine.ChangeState(state);
         }
@@ -39,23 +42,20 @@ namespace GamePlay.BattleSystem
             _stateMachine.RegisterState(new EntityIdleState(Context));
             _stateMachine.RegisterState(new EntityWalkState(Context));
             _stateMachine.RegisterState(new EntityRunState(Context));
-            _stateMachine.RegisterState(new EntityAirborneState(Context));
-            _stateMachine.RegisterState(new EntityActionState(Context));
         }
 
-        /// <summary>
-        /// 由实体模拟推进一次状态更新。
-        /// </summary>
-        public void Step(float deltaTime)
+        private void UpdateMovementMode()
         {
-            _stateMachine.Update(deltaTime);
+            MovementMode = _controller.isGrounded ? EntityMovementMode.Grounded : EntityMovementMode.Airborne;
         }
+
+        #region 快照逻辑
 
         public override StateSnapshot CaptureSnapshot()
         {
             return new StateSnapshot
             {
-                entityState = CurrentState,
+                entityState = LocomotionState,
                 lastMoveInput = Context.LastMoveInput,
                 lastAimInput = Context.LastAimInput,
                 locomotionSpeed = Context.DesiredSpeed,
@@ -74,10 +74,39 @@ namespace GamePlay.BattleSystem
             Context.DesiredSpeed = state.locomotionSpeed;
             Context.IsFocus = state.isFocus;
         }
+
+        #endregion
+
+        #region 生命周期
         
+        /// <summary>
+        /// 绑定时注册角色状态，等待所有能力就绪后进入初始状态
+        /// </summary>
+        protected override void OnBound(EntityCharacter target)
+        {
+            _controller = target.GetComponent<CharacterController>();
+            _ability = Context.Get<AbilityModule>();
+            
+            RegisterStates();
+        }
+
+        /// <summary>
+        /// 由实体模拟推进一次状态更新
+        /// </summary>
+        public override void Tick(float deltaTime)
+        {
+            // 优先更新移动模式状态
+            UpdateMovementMode();
+            
+            _stateMachine.Update(deltaTime);
+        }
+        
+                
         public override void Reset()
         {
             _stateMachine.Stop();
         }
+
+        #endregion
     }
 }

@@ -57,6 +57,11 @@ namespace GamePlay.BattleSystem
         }
 
         /// <summary>
+        /// Tick驱动组件更新入口
+        /// </summary>
+        public virtual void Tick(float deltaTime) { }
+
+        /// <summary>
         /// 从上下文读取配置并初始化自身；此时其他模块可能尚未初始化，不启动模拟或状态切换
         /// </summary>
         protected virtual void OnBound(EntityCharacter target) { }

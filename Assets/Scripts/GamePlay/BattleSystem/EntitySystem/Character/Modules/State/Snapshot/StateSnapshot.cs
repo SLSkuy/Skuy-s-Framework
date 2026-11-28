@@ -12,7 +12,7 @@ namespace GamePlay.BattleSystem
         public Vector2 lastMoveInput;
         public Vector2 lastAimInput;
 
-        public EntityState entityState;    // 实体当前状态（待机、死亡等）
+        public EntityLocomotionState entityState;    // 实体当前状态（待机、死亡等）
         
         public float locomotionSpeed;      // 目标期望移动速度
 

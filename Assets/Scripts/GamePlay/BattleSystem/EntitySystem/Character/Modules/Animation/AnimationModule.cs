@@ -337,7 +337,7 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// Tick驱动动画更新
         /// </summary>
-        public void Tick(float deltaTime)
+        public override void Tick(float deltaTime)
         {
             UpdateActionAnimation(deltaTime);
             _graph.Evaluate(deltaTime);

@@ -77,7 +77,11 @@ namespace GamePlay.BattleSystem
                         commandFlag = data.command,
                         commandState = data.commandState,
                         conditions = data.stateConditions.ConvertAll<ITransitionCondition>(condition =>
-                            new EntityStateTransitionCondition { allowedStates = (EntityState[])condition.allowedStates.Clone() }).ToArray()
+                            new EntityStateTransitionCondition
+                            {
+                                allowedStates = condition.allowedStates,
+                                allowedMode = condition.allowedMode
+                            }).ToArray()
                     });
                 }
             }

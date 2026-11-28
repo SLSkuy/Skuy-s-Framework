@@ -42,6 +42,7 @@ namespace GamePlay.BattleSystem
             _context.AddAbility<AnimationModule>();
             _context.AddAbility<AbilityModule>();
             _context.AddAbility<CombatModule>();
+            _context.AddAbility<MotionModule>();
             MovementModule movement = _context.AddAbility<MovementModule>();
             _visualPresentation = _context.AddAbility<EntityVisualPresentation>();
 
@@ -53,7 +54,7 @@ namespace GamePlay.BattleSystem
             _simulator = new EntitySimulator(_context);
 
             // 实体能力注册完毕之后切换到待机状态
-            _context.Get<EntityStateMachineModule>().ChangeState(EntityState.IDLE);
+            _context.Get<EntityStateMachineModule>().ChangeState(EntityLocomotionState.IDLE);
             
             _isInitialized = true;
         }

@@ -27,8 +27,8 @@ namespace Editor
             0, 4, 1, 5, 2, 6, 3, 7
         };
 
-        private static readonly EntityState[] EntityStates = (EntityState[])Enum.GetValues(typeof(EntityState));
-        private static readonly string[] EntityStateNames = Enum.GetNames(typeof(EntityState));
+        private static readonly string[] LocomotionStateNames = GetConditionOptions(typeof(EntityLocomotionState));
+        private static readonly string[] MovementModeNames = GetConditionOptions(typeof(EntityMovementMode));
 
         private TimelineAsset _timeline;
         private TimelineClip[] _timelineClips = Array.Empty<TimelineClip>();
@@ -280,26 +280,32 @@ namespace Editor
             }
         }
 
-        private static void DrawExcludedStates(SerializedProperty states)
+        private static string[] GetConditionOptions(Type enumType)
+        {
+            return Enum.GetNames(enumType).Where(name => name != nameof(EntityLocomotionState.None)).ToArray();
+        }
+
+        private static void DrawExcludedValues<T>(SerializedProperty values, GUIContent label, string[] options) where T : Enum
         {
             int mask = 0;
-            for (int i = 0; i < states.arraySize; i++)
+            for (int i = 0; i < values.arraySize; i++)
             {
-                var state = (EntityState)states.GetArrayElementAtIndex(i).uintValue;
-                int index = Array.IndexOf(EntityStates, state);
+                uint value = values.GetArrayElementAtIndex(i).uintValue;
+                string name = Enum.GetName(typeof(T), value);
+                int index = Array.IndexOf(options, name);
                 if (index >= 0) mask |= 1 << index;
             }
 
             EditorGUI.BeginChangeCheck();
-            int selected = EditorGUILayout.MaskField(new GUIContent("禁止释放状态", "匹配任意勾选状态时禁止释放。"), mask, EntityStateNames);
+            int selected = EditorGUILayout.MaskField(label, mask, options);
             if (!EditorGUI.EndChangeCheck()) return;
 
-            states.ClearArray();
-            for (int i = 0; i < EntityStates.Length; i++)
+            values.ClearArray();
+            for (int i = 0; i < options.Length; i++)
             {
                 if ((selected & (1 << i)) == 0) continue;
-                int index = states.arraySize++;
-                states.GetArrayElementAtIndex(index).uintValue = (uint)EntityStates[i];
+                int index = values.arraySize++;
+                values.GetArrayElementAtIndex(index).uintValue = Convert.ToUInt32(Enum.Parse(typeof(T), options[i]));
             }
         }
 
@@ -343,7 +349,12 @@ namespace Editor
                     }
                     if (condition.isExpanded && condition.managedReferenceValue is EntityStateCastCondition)
                     {
-                        DrawExcludedStates(condition.FindPropertyRelative(nameof(EntityStateCastCondition.exclusiveStates)));
+                        DrawExcludedValues<EntityLocomotionState>(
+                            condition.FindPropertyRelative(nameof(EntityStateCastCondition.exclusiveStates)),
+                            new GUIContent("禁止释放的移动状态"), LocomotionStateNames);
+                        DrawExcludedValues<EntityMovementMode>(
+                            condition.FindPropertyRelative(nameof(EntityStateCastCondition.exclusiveModes)),
+                            new GUIContent("禁止释放的移动模式"), MovementModeNames);
                     }
                     else if (condition.isExpanded)
                     {

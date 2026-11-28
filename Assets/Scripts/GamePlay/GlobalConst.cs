@@ -26,6 +26,11 @@ namespace GamePlay
         public const float DEFAULT_BLEND_OUT = 0.15f;
         #endregion
 
+        #region 全局物理
+        public const float GRAVITY = 12f;
+        public const float MAX_FALL_SPEED = 20f;
+        #endregion
+
 #if UNITY_EDITOR
         #region Gizmos数据
         public const float GIZMOS_VISIBLE_TIME = 0.5f;

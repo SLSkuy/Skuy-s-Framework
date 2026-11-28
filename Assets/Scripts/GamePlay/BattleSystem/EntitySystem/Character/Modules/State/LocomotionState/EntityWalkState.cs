@@ -5,9 +5,9 @@ namespace GamePlay.BattleSystem
     /// <summary>
     /// 实体行走状态
     /// </summary>
-    public class EntityWalkState : EntityLocomotionState
+    public class EntityWalkState : EntityBaseState
     {
-        public override EntityState StateKey => EntityState.WALK;
+        public override EntityLocomotionState StateKey => EntityLocomotionState.WALK;
 
         public EntityWalkState(EntityContext context) : base(context) { }
 
@@ -20,10 +20,10 @@ namespace GamePlay.BattleSystem
 
         protected override void CheckStateChange()
         {
-            if (CheckGroundTransitions()) return;
+            CheckJumpRequest();
             
             // 停止移动 → IDLE；按住 Sprint → SPRINT；toggle 开启 → RUN；否则留 WALK
-            if (LastMoveInput == Vector2.zero) _stateMachine.ChangeState(EntityState.IDLE);
+            if (LastMoveInput == Vector2.zero) _stateMachine.ChangeState(EntityLocomotionState.IDLE);
 
             if (CheckRunRequest()) return;
         }

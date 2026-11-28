@@ -311,9 +311,6 @@ namespace Editor
 
         private sealed class CombatGraphView : GraphView, IEdgeConnectorListener
         {
-            private static readonly EntityState[] EntityStates = (EntityState[])Enum.GetValues(typeof(EntityState));
-            private static readonly string[] EntityStateNames = Enum.GetNames(typeof(EntityState));
-
             private readonly CombatGraphConfig _config;
             private readonly Action<Vector2, Action<uint>> _openPicker;
             private readonly Dictionary<(uint, int), CombatNodeView> _views = new();
@@ -799,30 +796,22 @@ namespace Editor
                         }
                     }
                     if (!expanded) continue;
-                    int mask = 0;
-                    foreach (var allowed in condition.allowedStates)
-                    {
-                        int index = Array.IndexOf(EntityStates, allowed);
-                        if (index >= 0) mask |= 1 << index;
-                    }
                     EditorGUI.BeginChangeCheck();
-                    int selected = EditorGUILayout.MaskField(new GUIContent("允许状态", "匹配任意勾选状态时允许转换。"),
-                        mask, EntityStateNames);
+                    var allowedState = (EntityLocomotionState)EditorGUILayout.EnumPopup(
+                        new GUIContent("移动状态", "None 表示不限制移动状态。"), condition.allowedStates);
+                    var allowedMode = (EntityMovementMode)EditorGUILayout.EnumPopup(
+                        new GUIContent("移动模式", "None 表示不限制移动模式。"), condition.allowedMode);
                     if (EditorGUI.EndChangeCheck())
                     {
-                        Record("编辑允许状态");
-                        condition.allowedStates = EntityStates.Where((value, index) => (selected & (1 << index)) != 0).ToArray();
+                        Record("编辑实体状态条件");
+                        condition.allowedStates = allowedState;
+                        condition.allowedMode = allowedMode;
                     }
                 }
-                if (EditorGUILayout.DropdownButton(new GUIContent("添加条件"), FocusType.Keyboard))
+                if (conditions.Count == 0 && GUILayout.Button("添加实体状态条件"))
                 {
-                    var menu = new GenericMenu();
-                    menu.AddItem(new GUIContent("实体状态"), false, () =>
-                    {
-                        Record("添加转换条件");
-                        transition.stateConditions.Add(new EntityStateTransitionCondition());
-                    });
-                    menu.ShowAsContext();
+                    Record("添加转换条件");
+                    conditions.Add(new EntityStateTransitionCondition());
                 }
             }
 

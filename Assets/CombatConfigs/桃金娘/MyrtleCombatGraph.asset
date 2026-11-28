@@ -79,7 +79,9 @@ MonoBehaviour:
     - command: 16
       targetNodeId: 1
       commandState: 1
-      stateConditions: []
+      stateConditions:
+      - allowedStates: 0
+        allowedMode: 0
       sourceView: 0
       targetView: 1
   - nodeId: 4

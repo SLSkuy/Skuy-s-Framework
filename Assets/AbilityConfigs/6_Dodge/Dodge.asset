@@ -46,7 +46,8 @@ MonoBehaviour:
     - rid: 4293589056357400760
       type: {class: EntityStateCastCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
-        exclusiveStates: 03000000u
+        exclusiveStates:
+        exclusiveModes: 02000000u
     - rid: 4293589106983960695
       type: {class: RootMotionSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:

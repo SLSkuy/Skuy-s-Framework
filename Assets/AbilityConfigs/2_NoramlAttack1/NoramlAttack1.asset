@@ -16,7 +16,7 @@ MonoBehaviour:
   skillName: NoramlAttack1
   cooldown: 0
   durationTicks: 84
-  controlPolicy: 1
+  controlPolicy: 5
   interruptRules:
   - startTick: 36
     endTick: 84
@@ -56,4 +56,5 @@ MonoBehaviour:
     - rid: 4293589056357400756
       type: {class: EntityStateCastCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
-        exclusiveStates: 03000000u
+        exclusiveStates:
+        exclusiveModes: 02000000u

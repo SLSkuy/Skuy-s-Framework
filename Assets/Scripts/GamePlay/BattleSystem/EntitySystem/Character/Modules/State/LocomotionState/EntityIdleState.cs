@@ -5,9 +5,9 @@ namespace GamePlay.BattleSystem
     /// <summary>
     /// 实体待机状态
     /// </summary>
-    public class EntityIdleState : EntityLocomotionState
+    public class EntityIdleState : EntityBaseState
     {
-        public override EntityState StateKey => EntityState.IDLE;
+        public override EntityLocomotionState StateKey => EntityLocomotionState.IDLE;
 
         public EntityIdleState(EntityContext context) : base(context) { }
 
@@ -16,21 +16,17 @@ namespace GamePlay.BattleSystem
         public override void Enter()
         {
             Context.DesiredSpeed = 0;
-            
-            // 进入IDLE状态，清除残留操作请求
-            Context.ResetRequest();
-            Context.IsRunning = false;
         }
 
         protected override void CheckStateChange()
         {
-            if (CheckGroundTransitions()) return;
+            CheckJumpRequest();
             
             if (LastMoveInput == Vector2.zero) return;
             
             if(CheckRunRequest()) return;
 
-            _stateMachine.ChangeState(EntityState.WALK);
+            _stateMachine.ChangeState(EntityLocomotionState.WALK);
         }
 
         #endregion

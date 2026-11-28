@@ -30,8 +30,7 @@ namespace GamePlay.BattleSystem
         #region 持续状态
         /// <summary>期望速度</summary>
         public float DesiredSpeed;
-
-        public bool IsRunning;
+        
         public bool IsFocus;
         #endregion
 
@@ -101,16 +100,8 @@ namespace GamePlay.BattleSystem
             LastMoveInput = command.move;
             LastAimInput = command.aim;
             
-            // Jump单Tick状态保存，Run跨Tick存在
             JumpRequest = command.IsPressed(InputCommandFlags.Jump);
-            if(command.IsPressed(InputCommandFlags.Run)) RunRequest = true;
-            // TODO: 处理奔跑请求状态回滚
-        }
-
-        public void ResetRequest()
-        {
-            JumpRequest = false;
-            RunRequest = false;
+            RunRequest = command.IsPressed(InputCommandFlags.Run);
         }
         
         public void Reset()
@@ -122,9 +113,9 @@ namespace GamePlay.BattleSystem
             
             DesiredSpeed = 0f;
                 
-            ResetRequest();
-
-            IsRunning = false;
+            JumpRequest = false;
+            RunRequest = false;
+            
             IsFocus = false;
         }
     }

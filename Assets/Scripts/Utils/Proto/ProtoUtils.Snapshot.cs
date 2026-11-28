@@ -28,9 +28,9 @@ namespace Utils
                 Position = movement.rootPosition.ToProto(),
                 Rotation = movement.meshRotation.ToProto(),
                 LastMoveDirection = movement.lastMoveDirection.ToProto(),
-                VerticalVelocity = movement.verticalVelocity,
-                JumpCount = movement.jumpCount,
-                IsGrounded = movement.isGrounded,
+                // VerticalVelocity = movement.verticalVelocity,
+                // JumpCount = movement.jumpCount,
+                // IsGrounded = movement.isGrounded,
                 
                 // ViewSnapshot
                 ViewRotation = snapshot.view.viewRotation.ToProto(),
@@ -52,7 +52,7 @@ namespace Utils
             {
                 state = new StateSnapshot
                 {
-                    entityState = (EntityState)snapshot.EntityState,
+                    entityState = (EntityLocomotionState)snapshot.EntityState,
                     locomotionSpeed = snapshot.LocomotionSpeed,
                     lastMoveInput = snapshot.LastMoveInput.ToUnity(),
                     lastAimInput = snapshot.LastAimInput.ToUnity(),
@@ -63,9 +63,9 @@ namespace Utils
                     meshRotation = snapshot.Rotation.ToUnity(),
                     // rootLinearVelocity = snapshot.LinearVelocity.ToUnity(),
                     // meshAngularVelocity = snapshot.AngularVelocity.ToUnity(),
-                    verticalVelocity = snapshot.VerticalVelocity,
-                    jumpCount = snapshot.JumpCount,
-                    isGrounded = snapshot.IsGrounded,
+                    // verticalVelocity = snapshot.VerticalVelocity,
+                    // jumpCount = snapshot.JumpCount,
+                    // isGrounded = snapshot.IsGrounded,
                     lastMoveDirection = snapshot.LastMoveDirection.ToUnity(),
                 },
                 view = new ViewSnapshot

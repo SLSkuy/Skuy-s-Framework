@@ -1,13 +1,11 @@
-﻿using UnityEngine;
-
-namespace GamePlay.BattleSystem
+﻿namespace GamePlay.BattleSystem
 {
     /// <summary>
     /// 移动技能效果处理器，处理技能释放期间的角色位移效果
     /// </summary>
     public class MoveEffectExecutor : BaseSkillEffectExecutor
     {
-        private readonly MovementModule _movement;
+        private readonly MotionModule _motion;
 
         /// <summary> 程序控制移动状态 </summary>
         private float _speed;
@@ -15,7 +13,7 @@ namespace GamePlay.BattleSystem
 
         public MoveEffectExecutor(EntityContext context) : base(context)
         {
-            _movement = context.Get<MovementModule>();
+            _motion = context.Get<MotionModule>();
         }
 
         public override void ExecuteSkillEffect(SkillEffect effect)
@@ -31,7 +29,7 @@ namespace GamePlay.BattleSystem
         {
             if (_isMoving)
             {
-                _movement.Move(Vector2.up, _speed, deltaTime);
+                _motion.SubmitHorizontal(new HorizontalMotionRequest(_speed, deltaTime), MotionPriority.Ability);
             }
         }
 

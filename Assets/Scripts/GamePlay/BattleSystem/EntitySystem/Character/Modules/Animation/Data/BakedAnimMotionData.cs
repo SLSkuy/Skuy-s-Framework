@@ -129,6 +129,12 @@ namespace GamePlay.BattleSystem
             if (tick == 0) return Vector3.zero;
             return EvaluateDeltaPos(tick - 1, tick);
         }
+
+        public float EvaluateTickDeltaPosY(uint tick)
+        {
+            if(tick == 0) return 0f;
+            return EvaluateDeltaPosY(tick - 1, tick);
+        }
         
         public Vector2 EvaluateTickDeltaPosXZ(uint tick)
         {

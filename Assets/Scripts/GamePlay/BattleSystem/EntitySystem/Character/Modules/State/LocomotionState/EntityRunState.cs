@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace GamePlay.BattleSystem
 {
-    public class EntityRunState : EntityLocomotionState
+    public class EntityRunState : EntityBaseState
     {
-        public override EntityState StateKey => EntityState.RUN;
+        public override EntityLocomotionState StateKey => EntityLocomotionState.RUN;
 
         public EntityRunState(EntityContext context) : base(context) { }
 
@@ -17,16 +17,10 @@ namespace GamePlay.BattleSystem
 
         protected override void CheckStateChange()
         {
-            if (CheckGroundTransitions()) return;
-
-            // 停止移动才转换回 IDLE
-            if (LastMoveInput == Vector2.zero) _stateMachine.ChangeState(EntityState.IDLE);
+            CheckJumpRequest();
             
-            // 奔跑状态下直接消耗奔跑请求
-            if(RunRequest) Context.RunRequest = false;
-            
-            // 奔跑界面释放Sprint不再切换回 Walk 状态
-            // else if(!IsRunning) _stateMachine.ChangeState(EntityState.WALK);
+            // 停止移动才转换回 IDLE，浮空状态保持之前的移动速度，不再空中进行切换
+            if (LastMoveInput == Vector2.zero && StateMachine.IsGrounded) _stateMachine.ChangeState(EntityLocomotionState.IDLE);
         }
 
         #endregion

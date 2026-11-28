@@ -1,5 +1,3 @@
-using System;
-
 namespace GamePlay.BattleSystem
 {
     public sealed class EntityStateTransitionConditionInterpreter : ITransitionConditionInterpreter
@@ -13,8 +11,11 @@ namespace GamePlay.BattleSystem
 
         public bool Evaluate(ITransitionCondition condition)
         {
-            EntityStateTransitionCondition stateCondition = (EntityStateTransitionCondition)condition;
-            return Array.IndexOf(stateCondition.allowedStates, _stateMachine.CurrentState) >= 0;
+            EntityStateTransitionCondition stateTransitionCondition = (EntityStateTransitionCondition)condition;
+            return (stateTransitionCondition.allowedStates == EntityLocomotionState.None ||
+                    stateTransitionCondition.allowedStates == _stateMachine.LocomotionState) &&
+                   (stateTransitionCondition.allowedMode == EntityMovementMode.None ||
+                    stateTransitionCondition.allowedMode == _stateMachine.MovementMode);
         }
     }
 }

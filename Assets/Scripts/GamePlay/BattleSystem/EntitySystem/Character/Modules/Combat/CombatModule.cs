@@ -71,9 +71,6 @@ namespace GamePlay.BattleSystem
                     
                     // 释放技能
                     _ability.CastSkill(skillId, reason);
-
-                    // 若非技能派生，则需要进入Action状态
-                    if (checkCast.Code == SkillExecutionCheckCode.Success) _stateMachine.ChangeState(EntityState.ACTION);
                     CurrentNode = targetNode;  
                     break;
                 }
@@ -106,9 +103,8 @@ namespace GamePlay.BattleSystem
 
         private void InitCombatGraph()
         {
-            // TODO: 初始化连招图节点信息
+            // 初始化连招图节点信息
             Graph = _config.CreateRuntimeCombatGraph();
-
             foreach (CombatGraphNode node in Graph.nodes)
             {
                 SkillInstance instance = _ability.RegisterSkill(node.SkillId);

@@ -1,6 +1,4 @@
-﻿using Framework;
-
-namespace GamePlay.BattleSystem
+﻿namespace GamePlay.BattleSystem
 {
     /// <summary>
     /// 单机、预测与权威模式共用的实体模拟实现。
@@ -13,6 +11,8 @@ namespace GamePlay.BattleSystem
         private readonly ViewModule _view;
         private readonly AbilityModule _ability;
         private readonly CombatModule _combat;
+        private readonly MotionModule _motion;
+        private readonly AnimationModule _animation;
 
         /// <summary>
         /// 创建实体模拟并绑定运行上下文。
@@ -20,11 +20,13 @@ namespace GamePlay.BattleSystem
         public EntitySimulator(EntityContext context)
         {
             _context = context;
+            _stateMachine = context.Get<EntityStateMachineModule>();
             _movement = context.Get<MovementModule>();
             _view = context.Get<ViewModule>();
             _ability = context.Get<AbilityModule>();
-            _stateMachine = context.Get<EntityStateMachineModule>();
             _combat = context.Get<CombatModule>();
+            _motion = context.Get<MotionModule>();
+            _animation = context.Get<AnimationModule>();
         }
 
         /// <summary>
@@ -35,11 +37,31 @@ namespace GamePlay.BattleSystem
             _context.CurrentTick = tick;
             _context.UpdateContext(command);
             
-            // 处理战斗控制输入，内部处理是否需要进入Action状态
+            // 处理提交本Tick移动意图
+            // 顺序不能变，先处理连招请求，技能组件接收到释放的请求，处理对应的技能效果
+            // 提交移动请求，然后再处理默认的移动请求，最后处理物理移动更新
             _combat.ResolveCommand(command);
+            _ability.Tick(deltaTime);
+            _stateMachine.Tick(deltaTime);
+            _motion.Tick(deltaTime);    // 更新重力
             
-            // 战斗模块先切换状态，新释放的技能在本Tick由ACTION推进一次。
-            _stateMachine.Step(deltaTime);
+            // 按照优先级解析目标移动信息
+            MotionResult result = _motion.ResolveMotion();
+            
+            // 视角旋转
+            if ((result.Policy & ControlPolicy.LockViewRotate) == ControlPolicy.None)
+                _view.Look(_context.LastAimInput, deltaTime);        
+                
+            // 模型旋转
+            if ((result.Policy & ControlPolicy.LockMeshRotate) == ControlPolicy.None)
+                _movement.Rotate(_context.LastMoveInput, _view.Yaw, deltaTime);                
+            
+            // 角色移动
+            // TODO: 加入Focus锁定模式时，添加不需要旋转的八向移动
+            _movement.Move(result.InputThreshold, result.DeltaPos);
+            
+            // 动画更新
+            _animation.Tick(deltaTime);
         }
 
         /// <summary>

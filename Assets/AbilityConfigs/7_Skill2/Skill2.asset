@@ -16,7 +16,7 @@ MonoBehaviour:
   skillName: Skill2
   cooldown: 0
   durationTicks: 80
-  controlPolicy: 0
+  controlPolicy: 1
   interruptRules: []
   castConditions:
   - rid: 4293589106983960779
@@ -51,4 +51,5 @@ MonoBehaviour:
     - rid: 4293589106983960779
       type: {class: EntityStateCastCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
-        exclusiveStates: 03000000u
+        exclusiveStates:
+        exclusiveModes: 02000000u

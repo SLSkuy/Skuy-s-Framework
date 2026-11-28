@@ -17,9 +17,6 @@ namespace GamePlay.BattleSystem
         private Transform _mesh;
 
         private Vector3 _lastMoveDir;
-        private float _verticalVelocity;
-        private int _jumpCount;
-        private bool _isGrounded;
 
         #region 属性
         public override ModuleType Type => ModuleType.Movement;
@@ -27,8 +24,6 @@ namespace GamePlay.BattleSystem
         public Quaternion Rotation => _mesh ? _mesh.rotation : Quaternion.identity;
         // public Vector3 LinearVelocity { get; private set; }
         // public Vector3 AngularVelocity { get; private set; }
-        public bool IsGrounded => _isGrounded;
-        public int JumpCount => _jumpCount;
         #endregion
 
         /// <summary>
@@ -81,78 +76,26 @@ namespace GamePlay.BattleSystem
         }
 
         /// <summary>
-        /// 位移：平面速度沿 mesh 当前朝向，输入仅提供移动幅度，转向由 Rotate 处理
-        /// </summary>
-        public void Move(Vector2 inputDir, float speed, float dt)
-        {
-            if (!_controller) return;
-
-            // 按输入幅度计算沿模型朝向的移动向量
-            UpdateMoveDirVector(inputDir);
-            ApplyGravity(dt);
-            
-            // 计算位移
-            Vector3 velocity = new Vector3(_lastMoveDir.x, 0f, _lastMoveDir.z) * speed;
-            velocity.y = _verticalVelocity;
-            // LinearVelocity = velocity;
-            _controller.Move(velocity * dt);
-            _isGrounded = _controller.isGrounded;
-        }
-
-        /// <summary>
-        /// 水平根运动位移入口
-        /// </summary>
-        public void Move(Vector2 inputDir, Vector2 deltaPos, float dt)
-        {
-            if (!_controller) return;
-            
-            UpdateMoveDirVector(inputDir);
-            ApplyGravity(dt);
-            
-            // 计算位移
-            Vector3 forward = _lastMoveDir;
-            Vector3 right = Vector3.Cross(Vector3.up, forward);
-            Vector3 movement = right * deltaPos.x + forward * deltaPos.y;
-            movement.y = _verticalVelocity;
-            _controller.Move(movement);
-            _isGrounded = _controller.isGrounded;
-        }
-
-        /// <summary>
         /// 纯动画驱动位移，忽视重力
         /// </summary>
-        public void Move(Vector2 inputDir, Vector3 deltaPos)
+        public void Move(float inputThreshold, Vector3 deltaPos)
         {
             if(!_controller) return;
             
-            UpdateMoveDirVector(inputDir);
+            UpdateMoveVectorLength(inputThreshold);
             
             Vector3 forward = _lastMoveDir;
             Vector3 right = Vector3.Cross(Vector3.up, forward);
             Vector3 movement = right * deltaPos.x + forward * deltaPos.z + Vector3.up * deltaPos.y; 
             _controller.Move(movement);
-            _isGrounded = _controller.isGrounded;
         }
-
-        /// <summary>
-        /// 尝试跳跃，成功则设置垂直速度并累计跳跃次数
-        /// </summary>
-        public bool Jump(float jumpSpeed, int maxJumpCount)
-        {
-            if (_jumpCount >= maxJumpCount) return false;
-
-            _jumpCount++;
-            _verticalVelocity = jumpSpeed;
-            return true;
-        }
-
+        
         /// <summary>
         /// 沿模型水平朝向计算移动向量，输入仅提供幅度，决定应用的速度程度，不决定方向
         /// </summary>
-        private void UpdateMoveDirVector(Vector2 input)
+        private void UpdateMoveVectorLength(float input)
         {
-            float magnitude = Mathf.Clamp01(input.magnitude);
-            if (magnitude <= Mathf.Epsilon)
+            if (input <= Mathf.Epsilon)
             {
                 _lastMoveDir = Vector3.zero;
                 return;
@@ -165,29 +108,7 @@ namespace GamePlay.BattleSystem
                 meshForward = Vector3.forward;
             }
 
-            _lastMoveDir = meshForward.normalized * magnitude;
-        }
-
-        private void ApplyGravity(float dt)
-        {
-            if (_isGrounded)
-            {
-                if (_verticalVelocity < 0f)
-                {
-                    _verticalVelocity = -1f;
-                    _jumpCount = 0;
-                }
-            }
-            else
-            {
-                if (_jumpCount < 1) _jumpCount = 1;
-                _verticalVelocity -= _config.gravity * dt;
-            }
-
-            if (_verticalVelocity < -_config.maxFallSpeed)
-            {
-                _verticalVelocity = -_config.maxFallSpeed;
-            }
+            _lastMoveDir = meshForward.normalized * input;
         }
 
         #region 快照逻辑
@@ -240,9 +161,6 @@ namespace GamePlay.BattleSystem
                 // rootLinearVelocity = LinearVelocity,
                 // meshAngularVelocity = AngularVelocity,
                 lastMoveDirection = _lastMoveDir,
-                verticalVelocity = _verticalVelocity,
-                jumpCount = _jumpCount,
-                isGrounded = _isGrounded
             };
         }
 
@@ -257,22 +175,16 @@ namespace GamePlay.BattleSystem
             // LinearVelocity = state.rootLinearVelocity;
             // LinearVelocity = Vector3.zero;
             _lastMoveDir = state.lastMoveDirection;
-            _verticalVelocity = state.verticalVelocity;
-            _jumpCount = state.jumpCount;
-            _isGrounded = state.isGrounded;
         }
 
         #endregion
         
         /// <summary>
-        /// 清掉上一场留下的速度和跳跃计数。
+        /// 清掉上一场留下的移动信息
         /// </summary>
         public void ResetMotion()
         {
             _lastMoveDir = Vector3.zero;
-            _verticalVelocity = 0f;
-            _jumpCount = 0;
-            _isGrounded = false;
             // LinearVelocity = Vector3.zero;
             // AngularVelocity = Vector3.zero;
         }

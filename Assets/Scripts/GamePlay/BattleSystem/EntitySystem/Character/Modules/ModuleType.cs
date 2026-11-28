@@ -11,5 +11,6 @@ namespace GamePlay.BattleSystem
         Ability,
         Heath,
         Combat,
+        Motion,
     }
 }
