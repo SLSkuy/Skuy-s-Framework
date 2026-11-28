@@ -1,12 +1,20 @@
 ﻿namespace GamePlay.BattleSystem
 {
-    public struct VerticalMotionRequest : IVerticalRequest
+    public enum VerticalMotionRequestType
     {
-        public readonly float DeltaY;
+        Displacement,
+        Velocity
+    }
+    
+    public struct VerticalMotionRequest
+    {
+        public readonly VerticalMotionRequestType Type;
+        public readonly float Value;
         
-        public VerticalMotionRequest(float deltaY)
+        public VerticalMotionRequest(VerticalMotionRequestType type, float value)
         {
-            DeltaY = deltaY;
+            Type = type;
+            Value = value;
         }
     }
 }

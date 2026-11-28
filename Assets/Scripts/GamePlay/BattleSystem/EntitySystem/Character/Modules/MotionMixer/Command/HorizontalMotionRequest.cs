@@ -2,7 +2,7 @@
 
 namespace GamePlay.BattleSystem
 {
-    public struct HorizontalMotionRequest : IMotionRequest
+    public struct HorizontalMotionRequest
     {
         /// <summary>输入程度预制，主要为了适配手柄的轻推</summary>
         public readonly float InputThreshold;

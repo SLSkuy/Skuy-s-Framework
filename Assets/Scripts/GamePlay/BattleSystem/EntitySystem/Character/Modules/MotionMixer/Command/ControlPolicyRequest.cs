@@ -3,7 +3,7 @@
     /// <summary>
     /// 控制策略请求
     /// </summary>
-    public struct ControlPolicyRequest : IMotionRequest
+    public struct ControlPolicyRequest
     {
         public readonly ControlPolicy Policy;
 

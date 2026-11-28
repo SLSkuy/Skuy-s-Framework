@@ -10,7 +10,7 @@ namespace GamePlay.BattleSystem
         private EntityStateMachineModule _stateMachine;
         
         private MotionSlot<HorizontalMotionRequest> _horizontalMotion;
-        private MotionSlot<IVerticalRequest> _verticalMotion;
+        private MotionSlot<VerticalMotionRequest> _verticalMotion;
         private MotionSlot<ControlPolicyRequest> _controlPolicy;
         
         private float _verticalVelocity;
@@ -58,7 +58,7 @@ namespace GamePlay.BattleSystem
             return _horizontalMotion.Submit(motion, priority);
         }
 
-        public bool SubmitVertical(in IVerticalRequest motion, MotionPriority priority)
+        public bool SubmitVertical(in VerticalMotionRequest motion, MotionPriority priority)
         {
             return _verticalMotion.Submit(motion, priority);
         }
@@ -72,15 +72,16 @@ namespace GamePlay.BattleSystem
             // 技能接管 Y 时停止重力积分，接管结束后从零速度恢复。
             if (_verticalMotion.HasValue)
             {
-                if (_verticalMotion.MotionData is VerticalMotionRequest motionRequest)
+                VerticalMotionRequestType type = _verticalMotion.MotionData.Type;
+                if (type == VerticalMotionRequestType.Displacement)
                 {
                     _verticalVelocity = 0;
-                    return motionRequest.DeltaY;
-                }
-
-                if (_verticalMotion.MotionData is VerticalVelocityRequest velocityRequest)
+                    return _verticalMotion.MotionData.Value;
+                } 
+                
+                if (type == VerticalMotionRequestType.Velocity)
                 {
-                    _verticalVelocity = velocityRequest.Velocity;
+                    _verticalVelocity = _verticalMotion.MotionData.Value;
                     return _verticalVelocity * deltaTime;
                 }
             }
@@ -112,7 +113,7 @@ namespace GamePlay.BattleSystem
             _stateMachine = Context.Get<EntityStateMachineModule>();
 
             _horizontalMotion = new MotionSlot<HorizontalMotionRequest>();
-            _verticalMotion = new MotionSlot<IVerticalRequest>();
+            _verticalMotion = new MotionSlot<VerticalMotionRequest>();
             _controlPolicy = new MotionSlot<ControlPolicyRequest>();
         }
 

@@ -50,7 +50,7 @@ namespace GamePlay.BattleSystem
                     
                     // 提交垂直位移请求
                     float deltaPosY = _motionData.EvaluateTickDeltaPosY(tick);
-                    _motion.SubmitVertical(new VerticalMotionRequest(deltaPosY), MotionPriority.Ability);
+                    _motion.SubmitVertical(new VerticalMotionRequest(VerticalMotionRequestType.Displacement, deltaPosY), MotionPriority.Ability);
                 }
             }
         }

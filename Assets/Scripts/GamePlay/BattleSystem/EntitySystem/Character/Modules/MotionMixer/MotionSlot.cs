@@ -3,7 +3,7 @@
     /// <summary>
     /// 单 Tick 运动请求槽，仅保留优先级最高的请求
     /// </summary>
-    public class MotionSlot<T> where T : IMotionRequest
+    public class MotionSlot<T> where T : struct
     {
         #region 属性
         public bool HasValue { get; private set; }

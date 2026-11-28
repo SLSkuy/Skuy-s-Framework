@@ -58,7 +58,7 @@ namespace GamePlay.BattleSystem
             if (!JumpRequest || Context.JumpCount >= Config.jumpCount) return;
                 
             // 提交跳跃请求
-            if (Motion.SubmitVertical(new VerticalVelocityRequest(Config.jumpSpeed), MotionPriority.Locomotion))
+            if (Motion.SubmitVertical(new VerticalMotionRequest(VerticalMotionRequestType.Velocity, Config.jumpSpeed), MotionPriority.Locomotion))
             {
                 Context.JumpCount++;
             }
