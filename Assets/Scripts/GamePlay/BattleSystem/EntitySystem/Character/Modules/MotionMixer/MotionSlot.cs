@@ -3,7 +3,7 @@
     /// <summary>
     /// 单 Tick 运动请求槽，仅保留优先级最高的请求
     /// </summary>
-    public struct MotionSlot<T> where T : struct
+    public class MotionSlot<T> where T : IMotionRequest
     {
         #region 属性
         public bool HasValue { get; private set; }
@@ -27,9 +27,11 @@
         /// <summary>
         /// 清除当前 Tick 的运动请求
         /// </summary>
-        public void Clear()
+        public void Reset()
         {
-            this = default;
+            HasValue = false;
+            MotionData = default;
+            Priority = MotionPriority.Default;
         }
     }
 }

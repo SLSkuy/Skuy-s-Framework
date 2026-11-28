@@ -22,16 +22,16 @@ namespace GamePlay.BattleSystem
         public Vector2 LastAimInput;
         #endregion
 
-        #region 瞬时状态
-        public bool JumpRequest;
-        public bool RunRequest;
-        #endregion
-
-        #region 持续状态
+        #region 移动
         /// <summary>期望速度</summary>
         public float DesiredSpeed;
-        
+        public bool RunRequest;
         public bool IsFocus;
+        #endregion
+
+        #region 跳跃
+        public bool JumpRequest;
+        public int JumpCount;
         #endregion
 
         #region 战斗系统
@@ -111,12 +111,12 @@ namespace GamePlay.BattleSystem
             LastMoveInput = Vector2.zero;
             LastAimInput = Vector2.zero;
             
+            RunRequest = false;
             DesiredSpeed = 0f;
+            IsFocus = false;
                 
             JumpRequest = false;
-            RunRequest = false;
-            
-            IsFocus = false;
+            JumpCount = 0;
         }
     }
 }

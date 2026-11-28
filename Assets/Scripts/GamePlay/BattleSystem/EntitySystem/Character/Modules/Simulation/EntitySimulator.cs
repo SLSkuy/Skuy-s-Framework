@@ -37,16 +37,12 @@
             _context.CurrentTick = tick;
             _context.UpdateContext(command);
             
-            // 处理提交本Tick移动意图
-            // 顺序不能变，先处理连招请求，技能组件接收到释放的请求，处理对应的技能效果
-            // 提交移动请求，然后再处理默认的移动请求，最后处理物理移动更新
+            // 先处理连招与技能效果，再由状态机提交基础移动和跳跃意图。
             _combat.ResolveCommand(command);
             _ability.Tick(deltaTime);
             _stateMachine.Tick(deltaTime);
-            _motion.Tick(deltaTime);    // 更新重力
             
-            // 按照优先级解析目标移动信息
-            MotionResult result = _motion.ResolveMotion();
+            MotionResult result = _motion.ResolveMotion(deltaTime);
             
             // 视角旋转
             if ((result.Policy & ControlPolicy.LockViewRotate) == ControlPolicy.None)

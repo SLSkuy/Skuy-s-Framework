@@ -1,6 +1,6 @@
 ﻿namespace GamePlay.BattleSystem
 {
-    public struct VerticalMotionRequest
+    public struct VerticalMotionRequest : IVerticalRequest
     {
         public readonly float DeltaY;
         

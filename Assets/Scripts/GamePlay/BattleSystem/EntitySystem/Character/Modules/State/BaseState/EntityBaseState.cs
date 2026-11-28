@@ -31,6 +31,9 @@ namespace GamePlay.BattleSystem
         
         protected override void Tick(float deltaTime)
         {
+            // 悬空时自动减少一次跳跃次数
+            Context.JumpCount = StateMachine.IsGrounded ? 0 : Mathf.Max(Context.JumpCount, 1);
+            
             // 提交移动请求
             Motion.SubmitHorizontal(new HorizontalMotionRequest(DesiredSpeed, deltaTime, LastMoveInput.magnitude), MotionPriority.Locomotion);
             Motion.SubmitControlPolicy(new ControlPolicyRequest(ControlPolicy.None), MotionPriority.Locomotion);
@@ -50,10 +53,14 @@ namespace GamePlay.BattleSystem
 
         protected void CheckJumpRequest()
         {
-            if (JumpRequest)
+            // 释放期间不能跳跃
+            if (StateMachine.IsCasting) return;
+            if (!JumpRequest || Context.JumpCount >= Config.jumpCount) return;
+                
+            // 提交跳跃请求
+            if (Motion.SubmitVertical(new VerticalVelocityRequest(Config.jumpSpeed), MotionPriority.Locomotion))
             {
-                // 提交跳跃请求
-                Motion.SubmitJump(new JumpMotionRequest(Config.jumpSpeed, Config.jumpCount));
+                Context.JumpCount++;
             }
         }
     }

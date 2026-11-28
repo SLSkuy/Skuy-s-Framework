@@ -10,30 +10,29 @@ namespace GamePlay.BattleSystem
         private EntityStateMachineModule _stateMachine;
         
         private MotionSlot<HorizontalMotionRequest> _horizontalMotion;
-        private MotionSlot<VerticalMotionRequest> _verticalMotion;
+        private MotionSlot<IVerticalRequest> _verticalMotion;
         private MotionSlot<ControlPolicyRequest> _controlPolicy;
         
         private float _verticalVelocity;
-        private int _jumpCount;
         
         #region 属性
         public override ModuleType Type => ModuleType.Motion;
         #endregion
 
         /// <summary>
-        /// 解析本Tick的Motion数据，写入Context供MovementModule读取使用
+        /// 裁定本 Tick 的运动请求并计算最终位移
         /// </summary>
-        public MotionResult ResolveMotion()
+        public MotionResult ResolveMotion(float deltaTime)
         {
             // 获取控制策略
             ControlPolicy policy = _controlPolicy.MotionData.Policy;
             
             // 输入预制，适配手柄
             float inputThreshold = _horizontalMotion.MotionData.InputThreshold;
-            
+
             // 记录本Tick的目标位移
             Vector2 deltaPosXZ = _horizontalMotion.MotionData.DeltaXZ;
-            float deltaPosY = _verticalMotion.MotionData.DeltaY;
+            float deltaPosY = ResolveVerticalMotion(deltaTime);
             
             MotionResult result = new MotionResult
             {
@@ -42,42 +41,9 @@ namespace GamePlay.BattleSystem
                 DeltaPos = new Vector3(deltaPosXZ.x, deltaPosY, deltaPosXZ.y),
             };
             
-            // 处理完成后，清理残余请求信息，每Tick重置
-            Reset();
+            ResetRequests();
 
             return result;
-        }
-
-        /// <summary>
-        /// 解析基础物理运动请求
-        /// </summary>
-        private void ResolvePhysicsMotion(float dt)
-        {
-            // TODO: 添加重力控制策略（对于无Y轴位移的技能，技能释放期间是否忽略重力影响）
-            if (_stateMachine.IsGrounded)
-            {
-                if (_verticalVelocity < 0f)
-                {
-                    _verticalVelocity = -1f;
-                    _jumpCount = 0;
-                }
-            }
-            else
-            {
-                if (_jumpCount < 1) _jumpCount = 1;
-                _verticalVelocity -= GlobalConst.GRAVITY * dt;
-            }
-        
-            // TODO: 后续考虑接入角色特有重力控制属性
-            float maxFallSpeed = GlobalConst.MAX_FALL_SPEED;
-            if (_verticalVelocity < -maxFallSpeed)
-            {
-                _verticalVelocity = -maxFallSpeed;
-            }
-
-            // 物理更新
-            float deltaPosY = _verticalVelocity * dt;
-            SubmitVertical(new VerticalMotionRequest(deltaPosY), MotionPriority.Locomotion);
         }
 
         #region 移动意图处理
@@ -92,40 +58,68 @@ namespace GamePlay.BattleSystem
             return _horizontalMotion.Submit(motion, priority);
         }
 
-        public bool SubmitVertical(in VerticalMotionRequest motion, MotionPriority priority)
+        public bool SubmitVertical(in IVerticalRequest motion, MotionPriority priority)
         {
             return _verticalMotion.Submit(motion, priority);
         }
 
-        public void SubmitJump(in JumpMotionRequest motion)
-        {
-            // TODO: 万一有释放期间又能跳跃的技能，考虑优化
-            if (_stateMachine.IsCasting) return;    // 技能释放期间不能进行跳跃
-            if (_jumpCount >= motion.MaxJumpCount) return;
-
-            _jumpCount++;
-            _verticalVelocity = motion.JumpSpeed;
-        }
-        
         #endregion
+        
+        private float ResolveVerticalMotion(float deltaTime)
+        {
+            bool isGrounded = _stateMachine.IsGrounded;
+
+            // 技能接管 Y 时停止重力积分，接管结束后从零速度恢复。
+            if (_verticalMotion.HasValue)
+            {
+                if (_verticalMotion.MotionData is VerticalMotionRequest motionRequest)
+                {
+                    _verticalVelocity = 0;
+                    return motionRequest.DeltaY;
+                }
+
+                if (_verticalMotion.MotionData is VerticalVelocityRequest velocityRequest)
+                {
+                    _verticalVelocity = velocityRequest.Velocity;
+                    return _verticalVelocity * deltaTime;
+                }
+            }
+
+            if (isGrounded)
+            {
+                _verticalVelocity = -1f;
+            }
+            else
+            {
+                // TODO: 后续考虑接入角色特有重力控制属性
+                _verticalVelocity = Mathf.Max(_verticalVelocity - GlobalConst.GRAVITY * deltaTime, -GlobalConst.MAX_FALL_SPEED);
+            }
+
+            return _verticalVelocity * deltaTime;
+        }
+
+        private void ResetRequests()
+        {
+            _horizontalMotion.Reset();
+            _verticalMotion.Reset();
+            _controlPolicy.Reset();
+        }
 
         #region 生命周期
 
         protected override void OnBound(EntityCharacter target)
         {
             _stateMachine = Context.Get<EntityStateMachineModule>();
-        }
 
-        public override void Tick(float deltaTime)
-        {
-            ResolvePhysicsMotion(deltaTime);
+            _horizontalMotion = new MotionSlot<HorizontalMotionRequest>();
+            _verticalMotion = new MotionSlot<IVerticalRequest>();
+            _controlPolicy = new MotionSlot<ControlPolicyRequest>();
         }
 
         public override void Reset()
         {
-            _horizontalMotion.Clear();
-            _verticalMotion.Clear();
-            _controlPolicy.Clear();
+            ResetRequests();
+            _verticalVelocity = 0f;
         }
 
         #endregion
