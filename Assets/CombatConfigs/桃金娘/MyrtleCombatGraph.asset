@@ -18,75 +18,77 @@ MonoBehaviour:
   - command: 16
     targetNodeId: 1
     commandState: 1
-    stateConditions:
-    - allowedStates: 4
-      allowedMode: 1
+    conditions:
+    - rid: 4293589172759822529
     sourceView: 0
     targetView: 0
   - command: 256
     targetNodeId: 4
     commandState: 1
-    stateConditions: []
+    conditions: []
     sourceView: 0
     targetView: 0
   - command: 1024
     targetNodeId: 7
     commandState: 1
-    stateConditions: []
+    conditions: []
     sourceView: 0
     targetView: 0
   - command: 16
     targetNodeId: 8
     commandState: 1
-    stateConditions:
-    - allowedStates: 4
-      allowedMode: 2
+    conditions:
+    - rid: 4293589172759822530
     sourceView: 0
     targetView: 0
   - command: 32
     targetNodeId: 12
     commandState: 1
-    stateConditions:
-    - allowedStates: 4
-      allowedMode: 1
+    conditions:
+    - rid: 4293589172759822531
     sourceView: 0
     targetView: 0
-  jumpPosition: {x: 197, y: 746}
+  jumpPosition: {x: 203, y: 798}
   jumpTransitions:
   - command: 4
     targetNodeId: 14
     commandState: 1
-    stateConditions:
-    - allowedStates: 4
-      allowedMode: 1
+    conditions:
+    - rid: 4293589172759822532
+    - rid: 4293589172759822533
     sourceView: 0
     targetView: 0
-  rollPosition: {x: 806, y: 746}
+  - command: 4
+    targetNodeId: 15
+    commandState: 1
+    conditions:
+    - rid: 4293589172759822534
+    - rid: 4293589172759822535
+    sourceView: 0
+    targetView: 0
+  rollPosition: {x: 754, y: 489}
   rollTransitions:
   - command: 128
     targetNodeId: 5
     commandState: 1
-    stateConditions:
-    - allowedStates: 4
-      allowedMode: 1
+    conditions:
+    - rid: 4293589172759822536
     sourceView: 0
     targetView: 0
-  dodgePosition: {x: 806, y: 964}
+  dodgePosition: {x: 754, y: 707}
   dodgeTransitions:
   - command: 2
     targetNodeId: 6
     commandState: 1
-    stateConditions:
-    - allowedStates: 4
-      allowedMode: 1
+    conditions:
+    - rid: 4293589172759822537
     sourceView: 0
     targetView: 0
   - command: 2
     targetNodeId: 13
     commandState: 1
-    stateConditions:
-    - allowedStates: 4
-      allowedMode: 2
+    conditions:
+    - rid: 4293589172759822538
     sourceView: 0
     targetView: 0
   nodes:
@@ -99,17 +101,15 @@ MonoBehaviour:
     - command: 16
       targetNodeId: 2
       commandState: 1
-      stateConditions:
-      - allowedStates: 4
-        allowedMode: 1
+      conditions:
+      - rid: 4293589172759822539
       sourceView: 0
       targetView: 0
     - command: 32
       targetNodeId: 12
       commandState: 1
-      stateConditions:
-      - allowedStates: 4
-        allowedMode: 1
+      conditions:
+      - rid: 4293589172759822540
       sourceView: 0
       targetView: 1
   - nodeId: 2
@@ -120,17 +120,15 @@ MonoBehaviour:
     - command: 16
       targetNodeId: 3
       commandState: 1
-      stateConditions:
-      - allowedStates: 4
-        allowedMode: 1
+      conditions:
+      - rid: 4293589172759822541
       sourceView: 0
       targetView: 0
     - command: 32
       targetNodeId: 12
       commandState: 1
-      stateConditions:
-      - allowedStates: 4
-        allowedMode: 1
+      conditions:
+      - rid: 4293589172759822542
       sourceView: 0
       targetView: 1
   - nodeId: 3
@@ -141,9 +139,8 @@ MonoBehaviour:
     - command: 16
       targetNodeId: 1
       commandState: 1
-      stateConditions:
-      - allowedStates: 4
-        allowedMode: 1
+      conditions:
+      - rid: 4293589172759822543
       sourceView: 0
       targetView: 1
   - nodeId: 4
@@ -153,12 +150,12 @@ MonoBehaviour:
     transitions: []
   - nodeId: 5
     skillId: 1
-    position: {x: 1073, y: 746}
+    position: {x: 1021, y: 489}
     copies: []
     transitions: []
   - nodeId: 6
     skillId: 6
-    position: {x: 1073, y: 905}
+    position: {x: 1021, y: 648}
     copies: []
     transitions: []
   - nodeId: 7
@@ -175,9 +172,8 @@ MonoBehaviour:
     - command: 16
       targetNodeId: 9
       commandState: 1
-      stateConditions:
-      - allowedStates: 4
-        allowedMode: 2
+      conditions:
+      - rid: 4293589172759822544
       sourceView: 0
       targetView: 0
   - nodeId: 9
@@ -188,9 +184,8 @@ MonoBehaviour:
     - command: 16
       targetNodeId: 10
       commandState: 1
-      stateConditions:
-      - allowedStates: 4
-        allowedMode: 2
+      conditions:
+      - rid: 4293589172759822545
       sourceView: 0
       targetView: 0
   - nodeId: 10
@@ -201,9 +196,8 @@ MonoBehaviour:
     - command: 16
       targetNodeId: 11
       commandState: 1
-      stateConditions:
-      - allowedStates: 4
-        allowedMode: 2
+      conditions:
+      - rid: 4293589172759822546
       sourceView: 0
       targetView: 0
   - nodeId: 11
@@ -214,9 +208,8 @@ MonoBehaviour:
     - command: 16
       targetNodeId: 8
       commandState: 1
-      stateConditions:
-      - allowedStates: 4
-        allowedMode: 2
+      conditions:
+      - rid: 4293589172759822547
       sourceView: 0
       targetView: 1
   - nodeId: 12
@@ -227,24 +220,112 @@ MonoBehaviour:
     transitions: []
   - nodeId: 13
     skillId: 13
-    position: {x: 1073, y: 1060}
+    position: {x: 1021, y: 803}
     copies: []
     transitions: []
   - nodeId: 14
     skillId: 14
     position: {x: 388, y: 746}
     copies: []
-    transitions:
-    - command: 4
-      targetNodeId: 15
-      commandState: 1
-      stateConditions:
-      - allowedStates: 4
-        allowedMode: 2
-      sourceView: 0
-      targetView: 0
+    transitions: []
   - nodeId: 15
     skillId: 15
-    position: {x: 566, y: 746}
+    position: {x: 388, y: 875}
     copies: []
     transitions: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 4293589172759822529
+      type: {class: EntityStateTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        allowedStates: 4
+        allowedMode: 1
+    - rid: 4293589172759822530
+      type: {class: EntityStateTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        allowedStates: 4
+        allowedMode: 2
+    - rid: 4293589172759822531
+      type: {class: EntityStateTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        allowedStates: 4
+        allowedMode: 1
+    - rid: 4293589172759822532
+      type: {class: EntityStateTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        allowedStates: 4
+        allowedMode: 1
+    - rid: 4293589172759822533
+      type: {class: JumpCountTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        jumpCount: 0
+    - rid: 4293589172759822534
+      type: {class: EntityStateTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        allowedStates: 4
+        allowedMode: 2
+    - rid: 4293589172759822535
+      type: {class: JumpCountTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        jumpCount: 1
+    - rid: 4293589172759822536
+      type: {class: EntityStateTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        allowedStates: 4
+        allowedMode: 1
+    - rid: 4293589172759822537
+      type: {class: EntityStateTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        allowedStates: 4
+        allowedMode: 1
+    - rid: 4293589172759822538
+      type: {class: EntityStateTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        allowedStates: 4
+        allowedMode: 2
+    - rid: 4293589172759822539
+      type: {class: EntityStateTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        allowedStates: 4
+        allowedMode: 1
+    - rid: 4293589172759822540
+      type: {class: EntityStateTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        allowedStates: 4
+        allowedMode: 1
+    - rid: 4293589172759822541
+      type: {class: EntityStateTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        allowedStates: 4
+        allowedMode: 1
+    - rid: 4293589172759822542
+      type: {class: EntityStateTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        allowedStates: 4
+        allowedMode: 1
+    - rid: 4293589172759822543
+      type: {class: EntityStateTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        allowedStates: 4
+        allowedMode: 1
+    - rid: 4293589172759822544
+      type: {class: EntityStateTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        allowedStates: 4
+        allowedMode: 2
+    - rid: 4293589172759822545
+      type: {class: EntityStateTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        allowedStates: 4
+        allowedMode: 2
+    - rid: 4293589172759822546
+      type: {class: EntityStateTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        allowedStates: 4
+        allowedMode: 2
+    - rid: 4293589172759822547
+      type: {class: EntityStateTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        allowedStates: 4
+        allowedMode: 2

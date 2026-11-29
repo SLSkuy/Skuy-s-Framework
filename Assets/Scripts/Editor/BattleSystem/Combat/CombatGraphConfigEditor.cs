@@ -70,6 +70,18 @@ namespace Editor
                 EditorGUILayout.LabelField($"转换 {priority}", $"{transition.command} · {transition.commandState}");
                 EditorGUILayout.LabelField("源视图", GetViewLabel(transition.sourceView));
                 EditorGUILayout.LabelField("目标节点", $"{label} · {GetViewLabel(transition.targetView)}", EditorStyles.wordWrappedLabel);
+                foreach (var condition in transition.conditions)
+                {
+                    switch (condition)
+                    {
+                        case EntityStateTransitionCondition stateCondition:
+                            EditorGUILayout.LabelField("实体状态", $"{stateCondition.allowedStates} · {stateCondition.allowedMode}");
+                            break;
+                        case JumpCountTransitionCondition jumpCondition:
+                            EditorGUILayout.LabelField("已用跳跃次数", jumpCondition.jumpCount.ToString());
+                            break;
+                    }
+                }
             }
         }
 

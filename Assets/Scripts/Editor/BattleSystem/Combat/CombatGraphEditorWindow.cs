@@ -323,7 +323,7 @@ namespace Editor
             private readonly CombatGraphConfig _config;
             private readonly Action<Vector2, Action<uint>> _openPicker;
             private readonly Dictionary<(uint, int), CombatNodeView> _views = new();
-            private readonly HashSet<EntityStateTransitionCondition> _collapsedConditions = new();
+            private readonly HashSet<ITransitionCondition> _collapsedConditions = new();
             private CombatNodeView _pending;
             private CombatNodeView _selected;
             private CombatGraphConfig.TransitionData _transition;
@@ -789,7 +789,11 @@ namespace Editor
                 }
                 DrawDivider();
                 GUILayout.Label("转换条件", EditorStyles.boldLabel);
-                var conditions = transition.stateConditions;
+                DrawTransitionConditions(transition.conditions);
+            }
+
+            private void DrawTransitionConditions(List<ITransitionCondition> conditions)
+            {
                 for (int i = 0; i < conditions.Count; i++)
                 {
                     var condition = conditions[i];
@@ -797,7 +801,13 @@ namespace Editor
                     bool expanded = !_collapsedConditions.Contains(condition);
                     using (new EditorGUILayout.HorizontalScope())
                     {
-                        if (EditorGUILayout.Foldout(expanded, "实体状态", true) != expanded)
+                        string label = condition switch
+                        {
+                            EntityStateTransitionCondition => "实体状态",
+                            JumpCountTransitionCondition => "跳跃次数",
+                            _ => condition?.GetType().Name ?? "缺失条件"
+                        };
+                        if (EditorGUILayout.Foldout(expanded, label, true) != expanded)
                         {
                             expanded = !expanded;
                             if (expanded) _collapsedConditions.Remove(condition);
@@ -823,23 +833,54 @@ namespace Editor
                             break;
                         }
                     }
-                    if (!expanded) continue;
-                    EditorGUI.BeginChangeCheck();
-                    var allowedState = (EntityLocomotionState)EditorGUILayout.EnumPopup(
-                        new GUIContent("移动状态", "None 表示不限制移动状态。"), condition.allowedStates);
-                    var allowedMode = (EntityMovementMode)EditorGUILayout.EnumPopup(
-                        new GUIContent("移动模式", "None 表示不限制移动模式。"), condition.allowedMode);
-                    if (EditorGUI.EndChangeCheck())
-                    {
-                        Record("编辑实体状态条件");
-                        condition.allowedStates = allowedState;
-                        condition.allowedMode = allowedMode;
-                    }
+                    if (expanded) DrawConditionFields(condition);
                 }
-                if (conditions.Count == 0 && GUILayout.Button("添加实体状态条件"))
+                if (GUILayout.Button("添加条件"))
+                {
+                    var menu = new GenericMenu();
+                    menu.AddItem(new GUIContent("实体状态"), false, () => AddCondition(new EntityStateTransitionCondition()));
+                    menu.AddItem(new GUIContent("跳跃次数"), false, () => AddCondition(new JumpCountTransitionCondition()));
+                    menu.ShowAsContext();
+                }
+
+                void AddCondition(ITransitionCondition condition)
                 {
                     Record("添加转换条件");
-                    conditions.Add(new EntityStateTransitionCondition());
+                    conditions.Add(condition);
+                }
+            }
+
+            private void DrawConditionFields(ITransitionCondition condition)
+            {
+                switch (condition)
+                {
+                    case EntityStateTransitionCondition stateCondition:
+                    {
+                        EditorGUI.BeginChangeCheck();
+                        var allowedState = (EntityLocomotionState)EditorGUILayout.EnumPopup(
+                            new GUIContent("移动状态", "None 表示不限制移动状态。"), stateCondition.allowedStates);
+                        var allowedMode = (EntityMovementMode)EditorGUILayout.EnumPopup(
+                            new GUIContent("移动模式", "None 表示不限制移动模式。"), stateCondition.allowedMode);
+                        if (EditorGUI.EndChangeCheck())
+                        {
+                            Record("编辑实体状态条件");
+                            stateCondition.allowedStates = allowedState;
+                            stateCondition.allowedMode = allowedMode;
+                        }
+                        break;
+                    }
+                    case JumpCountTransitionCondition jumpCondition:
+                    {
+                        EditorGUI.BeginChangeCheck();
+                        int jumpCount = Mathf.Max(0, EditorGUILayout.IntField(
+                            new GUIContent("已用跳跃次数", "角色已用的跳跃次数必须等于此值。"), jumpCondition.jumpCount));
+                        if (EditorGUI.EndChangeCheck())
+                        {
+                            Record("编辑跳跃次数条件");
+                            jumpCondition.jumpCount = jumpCount;
+                        }
+                        break;
+                    }
                 }
             }
 

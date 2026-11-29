@@ -18,7 +18,7 @@ MonoBehaviour:
   durationTicks: 26
   controlPolicy: 0
   interruptRules:
-  - startTick: 20
+  - startTick: 12
     endTick: 26
     reason: 1
   castConditions: []

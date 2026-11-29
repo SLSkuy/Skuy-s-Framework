@@ -44,7 +44,7 @@ namespace GamePlay.BattleSystem
             public InputCommandFlags command;
             public uint targetNodeId;
             public InputCommandState commandState = InputCommandState.Pressed;
-            public List<EntityStateTransitionCondition> stateConditions = new();
+            [SerializeReference] public List<ITransitionCondition> conditions = new();
             public int sourceView;
             public int targetView;
         }
@@ -92,12 +92,7 @@ namespace GamePlay.BattleSystem
                         targetNode = targets[data.targetNodeId],
                         commandFlag = data.command,
                         commandState = data.commandState,
-                        conditions = data.stateConditions.ConvertAll<ITransitionCondition>(condition =>
-                            new EntityStateTransitionCondition
-                            {
-                                allowedStates = condition.allowedStates,
-                                allowedMode = condition.allowedMode
-                            }).ToArray()
+                        conditions = data.conditions.ToArray()
                     });
                 }
             }

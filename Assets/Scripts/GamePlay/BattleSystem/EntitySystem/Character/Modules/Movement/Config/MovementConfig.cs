@@ -9,7 +9,7 @@ namespace GamePlay.BattleSystem
         [Header("移动属性")]
         public float walkSpeed = 2f;
         public float runSpeed = 5f;
-        public float jumpSpeed = 12f;
+        public int jumpCount = 2;
         
         [Header("物理属性")]
         public float radius = 0.2f;

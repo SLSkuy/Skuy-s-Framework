@@ -47,7 +47,16 @@ namespace GamePlay.BattleSystem
         /// <summary>在位移结束后更新地面或浮空模式</summary>
         public void UpdateMovementMode()
         {
-            MovementMode = _controller.isGrounded ? EntityMovementMode.Grounded : EntityMovementMode.Airborne;
+            if (!_controller.isGrounded)
+            {
+                MovementMode = EntityMovementMode.Airborne;
+                Context.JumpCount = Mathf.Max(Context.JumpCount, 1);    // 浮空状态自动减少一次跳跃次数
+            }
+            else
+            {
+                MovementMode = EntityMovementMode.Grounded;
+                Context.JumpCount = 0;
+            }
         }
 
         #region 快照逻辑

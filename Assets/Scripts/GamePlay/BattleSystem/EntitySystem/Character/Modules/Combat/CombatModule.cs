@@ -71,9 +71,16 @@ namespace GamePlay.BattleSystem
             if (command.IsPressed(InputCommandFlags.Jump))
             {
                 CombatGraphJumpNode node = Graph.jumpNode;
-                if (CheckTransitionAndSkill(node, InputCommandFlags.Jump,
-                        InputCommandState.Pressed, SkillInterruptReason.Jump))
-                    return;
+                if (Context.JumpCount < Config.movementConfig.jumpCount)
+                {
+                    // 计算跳跃次数
+                    if (CheckTransitionAndSkill(node, InputCommandFlags.Jump, InputCommandState.Pressed,
+                            SkillInterruptReason.Jump))
+                    {
+                        Context.JumpCount++;
+                        return;
+                    }
+                }
             }
             
             // 处理移动输入的打断操作
@@ -136,7 +143,8 @@ namespace GamePlay.BattleSystem
         {
             _conditionInterpreters = new Dictionary<Type, ITransitionConditionInterpreter>
             {
-                [typeof(EntityStateTransitionCondition)] = new EntityStateTransitionConditionInterpreter(_stateMachine)
+                [typeof(EntityStateTransitionCondition)] = new EntityStateTransitionConditionInterpreter(_stateMachine),
+                [typeof(JumpCountTransitionCondition)] = new JumpCountTransitionConditionInterpreter(Context)
             };
         }
         

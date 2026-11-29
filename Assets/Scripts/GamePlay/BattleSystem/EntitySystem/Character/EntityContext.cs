@@ -25,6 +25,7 @@ namespace GamePlay.BattleSystem
         #region 移动
         /// <summary>期望速度</summary>
         public float DesiredSpeed;
+        public int JumpCount;
         public bool RunRequest;
         public bool IsFocus;
         #endregion
