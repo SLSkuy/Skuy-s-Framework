@@ -11,5 +11,6 @@ namespace GamePlay.BattleSystem
         None = 0,
         LockMeshRotate = 1 << 0,
         LockViewRotate = 1 << 1,
+        LockMovement = 1 << 2,
     }
 }

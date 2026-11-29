@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using GamePlay;
 using GamePlay.BattleSystem;
 using UnityEditor;
 using UnityEngine;
@@ -422,6 +423,9 @@ namespace Editor
                                         AnimationMotionBakerWindow.Open((SkillConfig)skill.targetObject, modelPrefab, clip);
                             }
                             else if (effectValue is AnimationSkillEffect) DrawAnimationField(child);
+                            else if (effectValue is VerticalVelocitySkillEffect && child.name == nameof(VerticalVelocitySkillEffect.Speed))
+                                EditorGUILayout.PropertyField(child, new GUIContent("垂直速度",
+                                    "在起始 Tick 设置一次世界 Y 轴速度，单位为米/秒。正值向上，负值向下，后续由重力处理。"));
                             else EditorGUILayout.PropertyField(child, true);
                             enter = false;
                         }
@@ -522,6 +526,7 @@ namespace Editor
             if (type == typeof(AnimationSkillEffect)) return "动画";
             if (type == typeof(WeaponCapsuleSkillEffect)) return "武器胶囊判定";
             if (type == typeof(RootMotionSkillEffect)) return "根运动位移";
+            if (type == typeof(VerticalVelocitySkillEffect)) return "垂直瞬时速度";
             return type?.Name ?? "缺失效果";
         }
 
@@ -935,7 +940,9 @@ namespace Editor
                 for (int i = 0; i < index; i++)
                     maxId = Math.Max(maxId, (uint)effects.GetArrayElementAtIndex(i).FindPropertyRelative("effectId").longValue);
                 value.effectId = maxId + 1;
-                value.durationTicks = (uint)serialized.FindProperty("durationTicks").longValue;
+                value.durationTicks = value is VerticalVelocitySkillEffect
+                    ? 1u
+                    : (uint)serialized.FindProperty("durationTicks").longValue;
                 if (value is HitBoxSkillEffect hitBox)
                 {
                     hitBox.durationTicks = 1;
@@ -1022,7 +1029,7 @@ namespace Editor
                     _bones[i].localScale = _scales[i];
                 }
             }
-            Vector3 position = Vector3.zero;
+            Vector3 position = Vector3.up * EvaluateVerticalVelocityPreview(effects);
             foreach (SkillEffect effect in effects)
             {
                 if (effect == null) continue;
@@ -1058,6 +1065,32 @@ namespace Editor
             }
             UpdateHitRangePreview(effects, position, facing);
             _preview.Draw(rect, this);
+        }
+
+        private float EvaluateVerticalVelocityPreview(SkillEffect[] effects)
+        {
+            // 以预览原点为地面。同一 Tick 的同优先级请求只采用第一个。
+            float height = 0f;
+            float speed = 0f;
+            float startTick = 0f;
+            foreach (var effect in effects.OfType<VerticalVelocitySkillEffect>()
+                         .Where(effect => effect.startTick <= _tick)
+                         .GroupBy(effect => effect.startTick).OrderBy(group => group.Key).Select(group => group.First()))
+            {
+                height = AdvanceVerticalPreview(height, speed, (effect.startTick - startTick) / tickRate);
+                speed = effect.Speed;
+                startTick = effect.startTick;
+            }
+            return AdvanceVerticalPreview(height, speed, (_tick - startTick) / tickRate);
+        }
+
+        private static float AdvanceVerticalPreview(float height, float speed, float elapsed)
+        {
+            float timeToFallLimit = Mathf.Max(0f, (speed + GlobalConst.MAX_FALL_SPEED) / GlobalConst.GRAVITY);
+            float gravityTime = Mathf.Min(elapsed, timeToFallLimit);
+            float displacement = speed * gravityTime - 0.5f * GlobalConst.GRAVITY * gravityTime * gravityTime;
+            displacement -= GlobalConst.MAX_FALL_SPEED * (elapsed - gravityTime);
+            return Mathf.Max(0f, height + displacement);
         }
 
         private void CreateHitRangePreview()

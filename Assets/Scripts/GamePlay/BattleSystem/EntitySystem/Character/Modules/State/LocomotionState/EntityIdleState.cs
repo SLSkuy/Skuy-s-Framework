@@ -20,8 +20,6 @@ namespace GamePlay.BattleSystem
 
         protected override void CheckStateChange()
         {
-            CheckJumpRequest();
-            
             if (LastMoveInput == Vector2.zero) return;
             
             if(CheckRunRequest()) return;

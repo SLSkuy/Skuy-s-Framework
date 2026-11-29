@@ -18,7 +18,6 @@ namespace GamePlay.BattleSystem
         protected Vector2 LastMoveInput => Context.LastMoveInput;
         
         protected float DesiredSpeed => Context.DesiredSpeed;
-        protected bool JumpRequest => Context.JumpRequest;
         protected bool RunRequest => Context.RunRequest;
         #endregion
 
@@ -31,9 +30,6 @@ namespace GamePlay.BattleSystem
         
         protected override void Tick(float deltaTime)
         {
-            // 悬空时自动减少一次跳跃次数
-            Context.JumpCount = StateMachine.IsGrounded ? 0 : Mathf.Max(Context.JumpCount, 1);
-            
             // 提交移动请求
             Motion.SubmitHorizontal(new HorizontalMotionRequest(DesiredSpeed, deltaTime, LastMoveInput.magnitude), MotionPriority.Locomotion);
             Motion.SubmitControlPolicy(new ControlPolicyRequest(ControlPolicy.None), MotionPriority.Locomotion);
@@ -49,19 +45,6 @@ namespace GamePlay.BattleSystem
             }
 
             return false;
-        }
-
-        protected void CheckJumpRequest()
-        {
-            // 释放期间不能跳跃
-            if (StateMachine.IsCasting) return;
-            if (!JumpRequest || Context.JumpCount >= Config.jumpCount) return;
-                
-            // 提交跳跃请求
-            if (Motion.SubmitVertical(new VerticalMotionRequest(VerticalMotionRequestType.Velocity, Config.jumpSpeed), MotionPriority.Locomotion))
-            {
-                Context.JumpCount++;
-            }
         }
     }
 }

@@ -29,11 +29,6 @@ namespace GamePlay.BattleSystem
         public bool IsFocus;
         #endregion
 
-        #region 跳跃
-        public bool JumpRequest;
-        public int JumpCount;
-        #endregion
-
         #region 战斗系统
         /// <summary>武器锚点</summary>
         public WeaponAnchor Anchor => _character.anchor;
@@ -100,7 +95,6 @@ namespace GamePlay.BattleSystem
             LastMoveInput = command.move;
             LastAimInput = command.aim;
             
-            JumpRequest = command.IsPressed(InputCommandFlags.Jump);
             RunRequest = command.IsPressed(InputCommandFlags.Run);
         }
         
@@ -114,9 +108,6 @@ namespace GamePlay.BattleSystem
             RunRequest = false;
             DesiredSpeed = 0f;
             IsFocus = false;
-                
-            JumpRequest = false;
-            JumpCount = 0;
         }
     }
 }

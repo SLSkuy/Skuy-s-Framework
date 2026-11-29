@@ -31,7 +31,7 @@ namespace GamePlay.BattleSystem
             float inputThreshold = _horizontalMotion.MotionData.InputThreshold;
 
             // 记录本Tick的目标位移
-            Vector2 deltaPosXZ = ResolveHorizontalMotion(deltaTime);
+            Vector2 deltaPosXZ = ResolveHorizontalMotion(policy);
             float deltaPosY = ResolveVerticalMotion(deltaTime);
             
             MotionResult result = new MotionResult
@@ -46,17 +46,14 @@ namespace GamePlay.BattleSystem
             return result;
         }
 
-        private Vector2 ResolveHorizontalMotion(float deltaTime)
+        private Vector2 ResolveHorizontalMotion(ControlPolicy policy)
         {
-            bool isCasting = _stateMachine.IsCasting;
-
-            // 技能正在释放且技能没有位移效果，忽略基础移动内容
-            // TODO: 后续添加了能够边释放边移动的技能再做适配，现阶段技能的释放都忽略
-            if (_horizontalMotion.Priority == MotionPriority.Locomotion && isCasting)
+            // 技能正在释放且技能没有位移效果，以及锁定基础移动，则沿用基础移动逻辑
+            if ((policy & ControlPolicy.LockMovement) != ControlPolicy.None)
             {
                 return Vector2.zero;
             }
-
+            
             return _horizontalMotion.MotionData.Value;
         }
         
