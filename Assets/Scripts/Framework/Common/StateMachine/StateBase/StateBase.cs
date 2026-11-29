@@ -38,8 +38,8 @@ namespace Framework
         /// </summary>
         public void Update(float deltaTime)
         {
-            Tick(deltaTime);
             CheckStateChange();
+            Tick(deltaTime);
         }
 
         /// <summary>

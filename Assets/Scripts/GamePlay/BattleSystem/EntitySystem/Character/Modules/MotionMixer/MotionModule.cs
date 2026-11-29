@@ -51,7 +51,8 @@ namespace GamePlay.BattleSystem
             // 技能正在释放且技能没有位移效果，以及锁定基础移动，则沿用基础移动逻辑
             if ((policy & ControlPolicy.LockMovement) != ControlPolicy.None)
             {
-                return Vector2.zero;
+                // LockMovement只频闭基础移动逻辑
+                if(_horizontalMotion.Priority == MotionPriority.Locomotion) return Vector2.zero;
             }
             
             return _horizontalMotion.MotionData.Value;
