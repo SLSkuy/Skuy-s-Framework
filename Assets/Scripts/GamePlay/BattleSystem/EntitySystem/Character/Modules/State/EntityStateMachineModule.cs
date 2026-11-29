@@ -44,7 +44,8 @@ namespace GamePlay.BattleSystem
             _stateMachine.RegisterState(new EntityRunState(Context));
         }
 
-        private void UpdateMovementMode()
+        /// <summary>在位移结束后更新地面或浮空模式</summary>
+        public void UpdateMovementMode()
         {
             MovementMode = _controller.isGrounded ? EntityMovementMode.Grounded : EntityMovementMode.Airborne;
         }
@@ -95,12 +96,8 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public override void Tick(float deltaTime)
         {
-            // 优先更新移动模式状态
-            UpdateMovementMode();
-            
             _stateMachine.Update(deltaTime);
         }
-        
                 
         public override void Reset()
         {

@@ -20,7 +20,6 @@ MonoBehaviour:
   movementConfig:
     walkSpeed: 1.8
     runSpeed: 4.25
-    jumpCount: 2
     jumpSpeed: 6
     radius: 0.2
     height: 1.7

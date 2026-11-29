@@ -29,8 +29,6 @@ namespace Utils
                 Rotation = movement.meshRotation.ToProto(),
                 LastMoveDirection = movement.lastMoveDirection.ToProto(),
                 // VerticalVelocity = movement.verticalVelocity,
-                // JumpCount = movement.jumpCount,
-                // IsGrounded = movement.isGrounded,
                 
                 // ViewSnapshot
                 ViewRotation = snapshot.view.viewRotation.ToProto(),
@@ -64,8 +62,6 @@ namespace Utils
                     // rootLinearVelocity = snapshot.LinearVelocity.ToUnity(),
                     // meshAngularVelocity = snapshot.AngularVelocity.ToUnity(),
                     // verticalVelocity = snapshot.VerticalVelocity,
-                    // jumpCount = snapshot.JumpCount,
-                    // isGrounded = snapshot.IsGrounded,
                     lastMoveDirection = snapshot.LastMoveDirection.ToUnity(),
                 },
                 view = new ViewSnapshot
