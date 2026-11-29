@@ -98,7 +98,7 @@ namespace GamePlay.BattleSystem
             if (reason == SkillInterruptReason.Replace) 
                 throw new ArgumentException("技能派生必须通过 TryReplaceSkill 提交目标技能", nameof(reason));
             
-            return _currentSkill.CheckInterrupt(reason);
+            return IsCasting && _currentSkill.CheckInterrupt(reason);
         }
 
         /// <summary>

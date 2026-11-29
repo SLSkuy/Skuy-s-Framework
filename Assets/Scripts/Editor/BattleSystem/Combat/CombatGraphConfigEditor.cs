@@ -6,11 +6,17 @@ using UnityEngine;
 
 namespace Editor
 {
-    /// <summary>只读查看连招节点及转换，并打开连招编辑器。</summary>
+    /// <summary>只读查看行为图节点及转换，并打开行为编辑器。</summary>
     [CustomEditor(typeof(CombatGraphConfig))]
     public sealed class CombatGraphConfigEditor : UnityEditor.Editor
     {
-        private readonly HashSet<uint> _expandedNodes = new() { 0, uint.MaxValue };
+        private readonly HashSet<uint> _expandedNodes = new()
+        {
+            CombatGraphConfig.ROOT_NODE_ID,
+            CombatGraphConfig.JUMP_NODE_ID,
+            CombatGraphConfig.ROLL_NODE_ID,
+            CombatGraphConfig.DODGE_NODE_ID
+        };
 
         public override void OnInspectorGUI()
         {
@@ -20,13 +26,15 @@ namespace Editor
 
             EditorGUILayout.Space();
             EditorGUILayout.LabelField($"节点与转换（{config.nodes.Count} 个技能节点）", EditorStyles.boldLabel);
-            DrawNode(config, 0, "入口", config.rootTransitions);
-            DrawNode(config, uint.MaxValue, "任意状态", config.anyTransitions);
+            DrawNode(config, CombatGraphConfig.ROOT_NODE_ID, "连招入口", config.rootTransitions);
+            DrawNode(config, CombatGraphConfig.JUMP_NODE_ID, "跳跃入口", config.jumpTransitions);
+            DrawNode(config, CombatGraphConfig.ROLL_NODE_ID, "翻滚入口", config.rollTransitions);
+            DrawNode(config, CombatGraphConfig.DODGE_NODE_ID, "闪避入口", config.dodgeTransitions);
             foreach (var node in config.nodes)
                 DrawNode(config, node.nodeId, GetNodeLabel(config, node), node.transitions);
 
             EditorGUILayout.Space();
-            if (GUILayout.Button("打开连招编辑器")) CombatGraphEditorWindow.Open(config);
+            if (GUILayout.Button("打开行为编辑器")) CombatGraphEditorWindow.Open(config);
         }
 
         private void DrawNode(CombatGraphConfig config, uint id, string label, List<CombatGraphConfig.TransitionData> transitions)

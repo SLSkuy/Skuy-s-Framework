@@ -13,8 +13,6 @@ namespace GamePlay.BattleSystem
         [Header("战斗命令优先级（从高到低）")]
         public InputCommandFlags[] commandPriorities =
         {
-            InputCommandFlags.Run,
-            InputCommandFlags.Roll,
             InputCommandFlags.SkillQ, 
             InputCommandFlags.SkillE,
             InputCommandFlags.SkillX, 

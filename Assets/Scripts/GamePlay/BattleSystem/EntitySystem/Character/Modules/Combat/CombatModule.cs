@@ -35,58 +35,45 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public void ResolveCommand(in EntityControlCommand command)
         {
-            // 按照优先级处理按键
+            // 闪避处理
+            if (command.IsPressed(InputCommandFlags.Run))
+            {
+                CombatGraphDodgeNode node = Graph.dodgeNode;
+                if (CheckTransitionAndSkill(node, InputCommandFlags.Run, 
+                        InputCommandState.Pressed, SkillInterruptReason.Dodge))
+                    return;
+            }
+            
+            // 翻滚处理
+            if (command.IsPressed(InputCommandFlags.Roll))
+            {
+                CombatGraphRollNode node = Graph.rollNode;
+                if (CheckTransitionAndSkill(node, InputCommandFlags.Roll,
+                        InputCommandState.Pressed, SkillInterruptReason.Dodge))
+                    return;
+            }
+            
+            // 按照优先级处理技能按键
             // 处理技能间的派生
             foreach (InputCommandFlags input in _config.commandPriorities)
             {
                 InputCommandState state = command.GetCommandState(input);
                 if(state == InputCommandState.None) continue;   // 没有对应输入命令
-                
-                // 全局节点入口处理
-                CombatGraphAnyNode anyNode = Graph.anyNode;
-                TransitionCheckResult checkTransition = anyNode.CheckTransition(input, state);
-                if (!checkTransition.IsSuccess)
-                {
-                    // TODO: 处理某一条转换能够执行但是目标技能不能释放后，自动流转到其他的转换边，直到所有转换及目标技能都不能执行
-                    checkTransition = CurrentNode.CheckTransition(input, state);
-                }
 
-                // 当前节点仍然没有可以执行的节点转换，直接退出
-                if (!checkTransition.IsSuccess) continue;
-
-                // 理论上一定能进入这条判断，转换都是进入普通连招节点
-                if (checkTransition.TargetNode is CombatGraphNode targetNode)
+                if (CheckTransitionAndSkill(CurrentNode, input, state, SkillInterruptReason.Replace))
                 {
-                    // 检测技能释放条件
-                    uint skillId = targetNode.SkillId;
-                    SkillInterruptReason reason = SkillInterruptReason.Replace;
-                    if (input is InputCommandFlags.Run or InputCommandFlags.Roll)
-                    {
-                        // 闪避打断
-                        reason = SkillInterruptReason.Dodge;
-                    }
-                    
-                    SkillExecutionCheckResult checkCast = _ability.CheckCast(skillId, reason);
-                    if (!checkCast.IsSuccess) continue;
-                    
-                    // 释放技能
-                    _ability.CastSkill(skillId, reason);
-                    CurrentNode = targetNode;  
-                    break;
+                    // 技能释放成功
+                    return;
                 }
             }
 
-            // 技能状态的打断处理
-            if (!_ability.IsCasting) return;
-
-            // 处理跳跃输入的打断操作
-            if (command.GetCommandState(InputCommandFlags.Jump) == InputCommandState.Pressed)
+            // 跳跃处理
+            if (command.IsPressed(InputCommandFlags.Jump))
             {
-                if (_ability.CheckInterrupt(SkillInterruptReason.Jump))
-                {
-                    _ability.InterruptSkill(SkillInterruptReason.Jump);
+                CombatGraphJumpNode node = Graph.jumpNode;
+                if (CheckTransitionAndSkill(node, InputCommandFlags.Jump,
+                        InputCommandState.Pressed, SkillInterruptReason.Jump))
                     return;
-                }
             }
             
             // 处理移动输入的打断操作
@@ -101,6 +88,30 @@ namespace GamePlay.BattleSystem
             }
         }
 
+        /// <summary>
+        /// 同步检测转换和技能释放是否满足并执行释放
+        /// </summary>
+        private bool CheckTransitionAndSkill(ICombatGraphNode node, InputCommandFlags input, 
+            InputCommandState state, SkillInterruptReason reason)
+        {
+            TransitionCheckResult transitionCheck = node.CheckTransition(input, state);
+            if (transitionCheck.IsSuccess)
+            {
+                CombatGraphNode targetNode = (CombatGraphNode)transitionCheck.TargetNode; 
+                uint skillId = targetNode.SkillId;
+                
+                SkillExecutionCheckResult skillCheck = _ability.CheckCast(skillId, reason);
+                if (skillCheck.IsSuccess)
+                {
+                    _ability.CastSkill(skillId, reason);
+                    CurrentNode = targetNode;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private void InitCombatGraph()
         {
             // 初始化连招图节点信息
@@ -113,7 +124,9 @@ namespace GamePlay.BattleSystem
             }   
             
             Graph.rootNode.OnTransitionCheck += OnTransitionCheck;
-            Graph.anyNode.OnTransitionCheck += OnTransitionCheck;
+            Graph.dodgeNode.OnTransitionCheck += OnTransitionCheck;
+            Graph.rollNode.OnTransitionCheck += OnTransitionCheck;
+            Graph.jumpNode.OnTransitionCheck += OnTransitionCheck;
         }
 
         /// <summary>

@@ -51,8 +51,10 @@ MonoBehaviour:
       allowedMode: 1
     sourceView: 0
     targetView: 0
-  anyPosition: {x: 121, y: 786}
-  anyTransitions:
+  jumpPosition: {x: 121, y: 552}
+  jumpTransitions: []
+  rollPosition: {x: 121, y: 713}
+  rollTransitions:
   - command: 128
     targetNodeId: 5
     commandState: 1
@@ -61,6 +63,8 @@ MonoBehaviour:
       allowedMode: 1
     sourceView: 0
     targetView: 0
+  dodgePosition: {x: 121, y: 853}
+  dodgeTransitions:
   - command: 2
     targetNodeId: 6
     commandState: 1
@@ -141,17 +145,17 @@ MonoBehaviour:
     transitions: []
   - nodeId: 5
     skillId: 1
-    position: {x: 388, y: 853}
+    position: {x: 388, y: 713}
     copies: []
     transitions: []
   - nodeId: 6
     skillId: 6
-    position: {x: 388, y: 727}
+    position: {x: 388, y: 853}
     copies: []
     transitions: []
   - nodeId: 7
     skillId: 7
-    position: {x: 386, y: 595}
+    position: {x: 388, y: 590}
     copies: []
     transitions: []
   - nodeId: 8
@@ -215,6 +219,6 @@ MonoBehaviour:
     transitions: []
   - nodeId: 13
     skillId: 13
-    position: {x: 388, y: 996}
+    position: {x: 388, y: 1008}
     copies: []
     transitions: []

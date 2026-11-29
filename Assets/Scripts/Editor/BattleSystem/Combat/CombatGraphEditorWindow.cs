@@ -12,7 +12,7 @@ using UnityEngine.UIElements;
 
 namespace Editor
 {
-    /// <summary>编辑连招资产中的节点及输入转换。</summary>
+    /// <summary>编辑行为图中的入口、技能节点及转换。</summary>
     public sealed class CombatGraphEditorWindow : EditorWindow, ISearchWindowProvider
     {
         [SerializeField] private CombatGraphConfig config;
@@ -50,17 +50,17 @@ namespace Editor
             return true;
         }
 
-        [MenuItem("Tools/BattleSystem/连招编辑器")]
+        [MenuItem("Tools/BattleSystem/行为编辑器")]
         public static void Open()
         {
-            var window = GetWindow<CombatGraphEditorWindow>("连招编辑器");
+            var window = GetWindow<CombatGraphEditorWindow>("行为编辑器");
             window.Show();
             window._graph?.schedule.Execute(() => window._graph?.FrameAll());
         }
 
         public static void Open(CombatGraphConfig asset)
         {
-            var window = GetWindow<CombatGraphEditorWindow>("连招编辑器");
+            var window = GetWindow<CombatGraphEditorWindow>("行为编辑器");
             window.config = asset;
             window.CreateGUI();
             window.Show();
@@ -97,7 +97,7 @@ namespace Editor
             rootVisualElement.Add(toolbar);
             if (!config)
             {
-                rootVisualElement.Add(new HelpBox("请选择或新建连招配置。", HelpBoxMessageType.Info));
+                rootVisualElement.Add(new HelpBox("请选择或新建行为图配置。", HelpBoxMessageType.Info));
                 return;
             }
             var content = new VisualElement { style = { flexDirection = FlexDirection.Row, flexGrow = 1, minHeight = 0 } };
@@ -113,7 +113,7 @@ namespace Editor
                     EditorUtility.DisplayDialog("无法更换技能表", "新技能表不包含当前图的全部技能，请先删除对应节点。", "确定");
                     return;
                 }
-                Undo.RecordObject(config, "更换连招技能表");
+                Undo.RecordObject(config, "更换行为图技能表");
                 config.skillTable = table;
                 EditorUtility.SetDirty(config);
                 RefreshSkills();
@@ -212,7 +212,7 @@ namespace Editor
 
         private void OnCreateAsset()
         {
-            var path = EditorUtility.SaveFilePanelInProject("新建连招配置", "CombatGraphConfig", "asset", "选择保存位置");
+            var path = EditorUtility.SaveFilePanelInProject("新建行为图配置", "CombatGraphConfig", "asset", "选择保存位置");
             if (string.IsNullOrEmpty(path)) return;
             config = CreateInstance<CombatGraphConfig>();
             AssetDatabase.CreateAsset(config, path);
@@ -230,7 +230,7 @@ namespace Editor
             }
             catch (Exception exception)
             {
-                EditorUtility.DisplayDialog("连招配置无效", exception.Message, "确定");
+                EditorUtility.DisplayDialog("行为图配置无效", exception.Message, "确定");
             }
         }
 
@@ -281,10 +281,19 @@ namespace Editor
                 View = view;
                 title = label;
                 capabilities &= ~(Capabilities.Copiable | Capabilities.Deletable | Capabilities.Collapsible);
-                titleContainer.style.backgroundColor = id == 0 ? new Color(.15f, .42f, .28f)
-                    : id == uint.MaxValue ? new Color(.23f, .35f, .49f)
-                    : view > 0 ? new Color(.48f, .30f, .16f) : new Color(.24f, .28f, .48f);
-                if (id != 0 && id != uint.MaxValue)
+                titleContainer.style.backgroundColor = id switch
+                {
+                    CombatGraphConfig.ROOT_NODE_ID => new Color(.15f, .42f, .28f),
+                    CombatGraphConfig.JUMP_NODE_ID => new Color(.17f, .36f, .59f),
+                    CombatGraphConfig.ROLL_NODE_ID => new Color(.50f, .34f, .13f),
+                    CombatGraphConfig.DODGE_NODE_ID => new Color(.52f, .24f, .37f),
+                    _ => view > 0 ? new Color(.48f, .30f, .16f) : new Color(.24f, .28f, .48f)
+                };
+                if (id >= CombatGraphConfig.JUMP_NODE_ID)
+                {
+                    titleContainer.Q<Label>().style.unityFontStyleAndWeight = FontStyle.Bold;
+                }
+                if (id != CombatGraphConfig.ROOT_NODE_ID && id < CombatGraphConfig.JUMP_NODE_ID)
                 {
                     Input = InstantiatePort(Orientation.Horizontal, Direction.Input, Port.Capacity.Multi, typeof(bool));
                     Input.portName = "进入";
@@ -354,8 +363,10 @@ namespace Editor
                 this.AddManipulator(new ContentDragger());
                 this.AddManipulator(new SelectionDragger());
                 this.AddManipulator(new RectangleSelector());
-                AddNode(0, 0, "入口", asset.rootPosition);
-                AddNode(uint.MaxValue, 0, "任意状态", asset.anyPosition);
+                AddNode(CombatGraphConfig.ROOT_NODE_ID, 0, "连招入口", asset.rootPosition);
+                AddNode(CombatGraphConfig.JUMP_NODE_ID, 0, "跳跃入口", asset.jumpPosition);
+                AddNode(CombatGraphConfig.ROLL_NODE_ID, 0, "翻滚入口", asset.rollPosition);
+                AddNode(CombatGraphConfig.DODGE_NODE_ID, 0, "闪避入口", asset.dodgePosition);
                 foreach (var data in asset.nodes)
                 {
                     var skill = asset.skillTable ? asset.skillTable.skills?.FirstOrDefault(s => s != null && s.skillId == data.skillId) : null;
@@ -497,7 +508,7 @@ namespace Editor
 
             public void AddSkill(uint skillId, Vector2 position, CombatNodeView source = null)
             {
-                Record("添加连招节点");
+                Record("添加技能节点");
                 uint id = _config.nodes.Count == 0 ? 1 : checked(_config.nodes.Max(n => n.nodeId) + 1);
                 var skill = _config.skillTable.skills.First(s => s != null && s.skillId == skillId);
                 _config.nodes.Add(new CombatGraphConfig.NodeData { nodeId = id, skillId = skillId, position = position });
@@ -511,7 +522,7 @@ namespace Editor
 
             private void RemoveNodes(IEnumerable<CombatNodeView> nodes, IEnumerable<Edge> selectedEdges)
             {
-                Record("移除连招节点");
+                Record("移除技能节点");
                 var removedIds = nodes.Where(n => n.View == 0).Select(n => n.Id).ToHashSet();
                 var removedEdges = selectedEdges.Select(edge => edge.userData).ToHashSet();
                 var copies = nodes.Where(n => n.View > 0 && !removedIds.Contains(n.Id))
@@ -548,8 +559,14 @@ namespace Editor
 
             private CombatGraphConfig.NodeData Data(uint id) => _config.nodes.First(n => n.nodeId == id);
 
-            private List<CombatGraphConfig.TransitionData> Transitions(uint id) =>
-                id == 0 ? _config.rootTransitions : id == uint.MaxValue ? _config.anyTransitions : Data(id).transitions;
+            private List<CombatGraphConfig.TransitionData> Transitions(uint id) => id switch
+            {
+                CombatGraphConfig.ROOT_NODE_ID => _config.rootTransitions,
+                CombatGraphConfig.JUMP_NODE_ID => _config.jumpTransitions,
+                CombatGraphConfig.ROLL_NODE_ID => _config.rollTransitions,
+                CombatGraphConfig.DODGE_NODE_ID => _config.dodgeTransitions,
+                _ => Data(id).transitions
+            };
 
             private void Record(string action)
             {
@@ -562,7 +579,13 @@ namespace Editor
                 var transition = new CombatGraphConfig.TransitionData
                 {
                     targetNodeId = target.Id, sourceView = source.View, targetView = target.View,
-                    command = InputCommandFlags.PrimaryAttack
+                    command = source.Id switch
+                    {
+                        CombatGraphConfig.JUMP_NODE_ID => InputCommandFlags.Jump,
+                        CombatGraphConfig.ROLL_NODE_ID => InputCommandFlags.Roll,
+                        CombatGraphConfig.DODGE_NODE_ID => InputCommandFlags.Run,
+                        _ => InputCommandFlags.PrimaryAttack
+                    }
                 };
                 Transitions(source.Id).Add(transition);
                 return transition;
@@ -577,7 +600,7 @@ namespace Editor
 
             private GraphViewChange OnGraphChanged(GraphViewChange change)
             {
-                Record("编辑连招图");
+                Record("编辑行为图");
                 if (change.edgesToCreate != null)
                     foreach (var edge in change.edgesToCreate)
                         edge.userData = CreateTransition((CombatNodeView)edge.output.node, (CombatNodeView)edge.input.node);
@@ -592,8 +615,10 @@ namespace Editor
                     foreach (var node in change.movedElements.OfType<CombatNodeView>())
                     {
                         var position = node.GetPosition().position;
-                        if (node.Id == 0) _config.rootPosition = position;
-                        else if (node.Id == uint.MaxValue) _config.anyPosition = position;
+                        if (node.Id == CombatGraphConfig.ROOT_NODE_ID) _config.rootPosition = position;
+                        else if (node.Id == CombatGraphConfig.JUMP_NODE_ID) _config.jumpPosition = position;
+                        else if (node.Id == CombatGraphConfig.ROLL_NODE_ID) _config.rollPosition = position;
+                        else if (node.Id == CombatGraphConfig.DODGE_NODE_ID) _config.dodgePosition = position;
                         else
                         {
                             var data = Data(node.Id);
@@ -751,13 +776,16 @@ namespace Editor
                     Inspect(_source, transition);
                 }
                 EditorGUI.BeginChangeCheck();
-                var command = (InputCommandFlags)EditorGUILayout.EnumPopup("输入命令", transition.command);
-                var state = (InputCommandState)EditorGUILayout.EnumPopup("命令状态", transition.commandState);
-                if (EditorGUI.EndChangeCheck())
+                using (new EditorGUI.DisabledScope(_source >= CombatGraphConfig.JUMP_NODE_ID))
                 {
-                    Record("编辑输入条件");
-                    transition.command = command;
-                    transition.commandState = state;
+                    var command = (InputCommandFlags)EditorGUILayout.EnumPopup("输入命令", transition.command);
+                    var state = (InputCommandState)EditorGUILayout.EnumPopup("命令状态", transition.commandState);
+                    if (EditorGUI.EndChangeCheck())
+                    {
+                        Record("编辑输入条件");
+                        transition.command = command;
+                        transition.commandState = state;
+                    }
                 }
                 DrawDivider();
                 GUILayout.Label("转换条件", EditorStyles.boldLabel);
@@ -819,11 +847,15 @@ namespace Editor
             {
                 if (_transition == null) return;
                 SkillConfig[] skills = _config.skillTable ? _config.skillTable.skills : null;
-                bool hasSource = _source != 0 && _source != uint.MaxValue;
+                bool hasSource = _views[(_source, 0)].Input != null;
                 var source = hasSource ? FindSkill(_source, skills) : null;
                 var target = FindSkill(_transition.targetNodeId, skills);
-                var reason = _transition.command is InputCommandFlags.Run or InputCommandFlags.Roll
-                    ? SkillInterruptReason.Dodge : SkillInterruptReason.Replace;
+                var reason = _source switch
+                {
+                    CombatGraphConfig.JUMP_NODE_ID => SkillInterruptReason.Jump,
+                    CombatGraphConfig.ROLL_NODE_ID or CombatGraphConfig.DODGE_NODE_ID => SkillInterruptReason.Dodge,
+                    _ => SkillInterruptReason.Replace
+                };
                 preview.Draw(ref model, source, target, hasSource, reason, paneHeight);
             }
 

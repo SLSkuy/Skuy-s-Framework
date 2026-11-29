@@ -14,12 +14,22 @@ namespace GamePlay.BattleSystem
         public CombatGraphRootNode rootNode;
         
         /// <summary>
-        /// 任意如何节点，该节点下的转换可以在任意节点后检测
+        /// 跳跃输入入口节点
         /// </summary>
-        public CombatGraphAnyNode anyNode;
+        public CombatGraphJumpNode jumpNode;
         
         /// <summary>
-        /// 连招节点
+        /// 闪避输入入口节点
+        /// </summary>
+        public CombatGraphDodgeNode dodgeNode;
+        
+        /// <summary>
+        /// 翻滚输入入口节点
+        /// </summary>
+        public CombatGraphRollNode rollNode;
+        
+        /// <summary>
+        /// 行为节点
         /// </summary>
         public CombatGraphNode[] nodes = Array.Empty<CombatGraphNode>();
 
@@ -28,7 +38,9 @@ namespace GamePlay.BattleSystem
             foreach (var node in nodes) node.Dispose();
             
             rootNode.Dispose();
-            anyNode.Dispose();
+            jumpNode.Dispose();
+            dodgeNode.Dispose();
+            rollNode.Dispose();
         }
     }
 }
