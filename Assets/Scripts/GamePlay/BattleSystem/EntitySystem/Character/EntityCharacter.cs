@@ -147,21 +147,17 @@ namespace GamePlay.BattleSystem
         {
             if (!_isInitialized) return;
             _isInitialized = false;
-
-            // 先退出状态，避免状态退出逻辑修改已清理的模块数据
-            EntityStateMachineModule stateMachine = _context.Get<EntityStateMachineModule>();
-            stateMachine.Reset();
             
             // 重置上下文
             _context.Reset();
 
             foreach (EntityModuleBase module in _context.Abilities)
             {
-                if (module == stateMachine || module == _visualPresentation) continue;
+                if (module == _visualPresentation) continue;
                 module.Reset();
             }
 
-            // 移动和视角重置后，再采样最终视觉位姿。
+            // 移动和视角重置后，再采样最终视觉位姿
             _visualPresentation.Reset();
         }
     }

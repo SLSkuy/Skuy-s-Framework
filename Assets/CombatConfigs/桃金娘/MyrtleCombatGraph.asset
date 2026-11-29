@@ -18,7 +18,9 @@ MonoBehaviour:
   - command: 16
     targetNodeId: 1
     commandState: 1
-    stateConditions: []
+    stateConditions:
+    - allowedStates: 4
+      allowedMode: 1
     sourceView: 0
     targetView: 0
   - command: 256
@@ -33,55 +35,103 @@ MonoBehaviour:
     stateConditions: []
     sourceView: 0
     targetView: 0
+  - command: 16
+    targetNodeId: 8
+    commandState: 1
+    stateConditions:
+    - allowedStates: 4
+      allowedMode: 2
+    sourceView: 0
+    targetView: 0
+  - command: 32
+    targetNodeId: 12
+    commandState: 1
+    stateConditions:
+    - allowedStates: 4
+      allowedMode: 1
+    sourceView: 0
+    targetView: 0
   anyPosition: {x: 121, y: 786}
   anyTransitions:
   - command: 128
     targetNodeId: 5
     commandState: 1
-    stateConditions: []
+    stateConditions:
+    - allowedStates: 4
+      allowedMode: 1
     sourceView: 0
     targetView: 0
   - command: 2
     targetNodeId: 6
     commandState: 1
-    stateConditions: []
+    stateConditions:
+    - allowedStates: 4
+      allowedMode: 1
+    sourceView: 0
+    targetView: 0
+  - command: 2
+    targetNodeId: 13
+    commandState: 1
+    stateConditions:
+    - allowedStates: 4
+      allowedMode: 2
     sourceView: 0
     targetView: 0
   nodes:
   - nodeId: 1
     skillId: 2
-    position: {x: 386, y: 288}
+    position: {x: 388, y: 58}
     copies:
-    - {x: 1212, y: 288}
+    - {x: 1214, y: 58}
     transitions:
     - command: 16
       targetNodeId: 2
       commandState: 1
-      stateConditions: []
+      stateConditions:
+      - allowedStates: 4
+        allowedMode: 1
       sourceView: 0
       targetView: 0
+    - command: 32
+      targetNodeId: 12
+      commandState: 1
+      stateConditions:
+      - allowedStates: 4
+        allowedMode: 1
+      sourceView: 0
+      targetView: 1
   - nodeId: 2
     skillId: 3
-    position: {x: 671, y: 288}
+    position: {x: 673, y: 58}
     copies: []
     transitions:
     - command: 16
       targetNodeId: 3
       commandState: 1
-      stateConditions: []
+      stateConditions:
+      - allowedStates: 4
+        allowedMode: 1
       sourceView: 0
       targetView: 0
+    - command: 32
+      targetNodeId: 12
+      commandState: 1
+      stateConditions:
+      - allowedStates: 4
+        allowedMode: 1
+      sourceView: 0
+      targetView: 1
   - nodeId: 3
     skillId: 4
-    position: {x: 946, y: 288}
+    position: {x: 948, y: 58}
     copies: []
     transitions:
     - command: 16
       targetNodeId: 1
       commandState: 1
       stateConditions:
-      - allowedStates: 0
-        allowedMode: 0
+      - allowedStates: 4
+        allowedMode: 1
       sourceView: 0
       targetView: 1
   - nodeId: 4
@@ -102,5 +152,69 @@ MonoBehaviour:
   - nodeId: 7
     skillId: 7
     position: {x: 386, y: 595}
+    copies: []
+    transitions: []
+  - nodeId: 8
+    skillId: 9
+    position: {x: 388, y: 194}
+    copies:
+    - {x: 1343, y: 194}
+    transitions:
+    - command: 16
+      targetNodeId: 9
+      commandState: 1
+      stateConditions:
+      - allowedStates: 4
+        allowedMode: 2
+      sourceView: 0
+      targetView: 0
+  - nodeId: 9
+    skillId: 10
+    position: {x: 629, y: 194}
+    copies: []
+    transitions:
+    - command: 16
+      targetNodeId: 10
+      commandState: 1
+      stateConditions:
+      - allowedStates: 4
+        allowedMode: 2
+      sourceView: 0
+      targetView: 0
+  - nodeId: 10
+    skillId: 11
+    position: {x: 868, y: 194}
+    copies: []
+    transitions:
+    - command: 16
+      targetNodeId: 11
+      commandState: 1
+      stateConditions:
+      - allowedStates: 4
+        allowedMode: 2
+      sourceView: 0
+      targetView: 0
+  - nodeId: 11
+    skillId: 12
+    position: {x: 1097, y: 194}
+    copies: []
+    transitions:
+    - command: 16
+      targetNodeId: 8
+      commandState: 1
+      stateConditions:
+      - allowedStates: 4
+        allowedMode: 2
+      sourceView: 0
+      targetView: 1
+  - nodeId: 12
+    skillId: 8
+    position: {x: 388, y: 327}
+    copies:
+    - {x: 673, y: -93}
+    transitions: []
+  - nodeId: 13
+    skillId: 13
+    position: {x: 388, y: 996}
     copies: []
     transitions: []

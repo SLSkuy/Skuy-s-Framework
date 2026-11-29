@@ -37,11 +37,12 @@
             _context.CurrentTick = tick;
             _context.UpdateContext(command);
             
-            // 先处理连招与技能效果，再由状态机提交基础移动和跳跃意图。
+            // 先处理连招与技能效果，再由状态机提交基础移动和跳跃意图
             _combat.ResolveCommand(command);
             _ability.Tick(deltaTime);
             _stateMachine.Tick(deltaTime);
             
+            // 获取最终移动目标
             MotionResult result = _motion.ResolveMotion(deltaTime);
             
             // 视角旋转

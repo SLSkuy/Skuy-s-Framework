@@ -31,7 +31,7 @@ namespace GamePlay.BattleSystem
             float inputThreshold = _horizontalMotion.MotionData.InputThreshold;
 
             // 记录本Tick的目标位移
-            Vector2 deltaPosXZ = _horizontalMotion.MotionData.DeltaXZ;
+            Vector2 deltaPosXZ = ResolveHorizontalMotion(deltaTime);
             float deltaPosY = ResolveVerticalMotion(deltaTime);
             
             MotionResult result = new MotionResult
@@ -46,24 +46,19 @@ namespace GamePlay.BattleSystem
             return result;
         }
 
-        #region 移动意图处理
-
-        public bool SubmitControlPolicy(in ControlPolicyRequest policy, MotionPriority priority)
+        private Vector2 ResolveHorizontalMotion(float deltaTime)
         {
-            return _controlPolicy.Submit(policy, priority);
-        }
+            bool isCasting = _stateMachine.IsCasting;
 
-        public bool SubmitHorizontal(in HorizontalMotionRequest motion, MotionPriority priority)
-        {
-            return _horizontalMotion.Submit(motion, priority);
-        }
+            // 技能正在释放且技能没有位移效果，忽略基础移动内容
+            // TODO: 后续添加了能够边释放边移动的技能再做适配，现阶段技能的释放都忽略
+            if (_horizontalMotion.Priority == MotionPriority.Locomotion && isCasting)
+            {
+                return Vector2.zero;
+            }
 
-        public bool SubmitVertical(in VerticalMotionRequest motion, MotionPriority priority)
-        {
-            return _verticalMotion.Submit(motion, priority);
+            return _horizontalMotion.MotionData.Value;
         }
-
-        #endregion
         
         private float ResolveVerticalMotion(float deltaTime)
         {
@@ -98,6 +93,25 @@ namespace GamePlay.BattleSystem
 
             return _verticalVelocity * deltaTime;
         }
+
+        #region 移动意图处理
+
+        public bool SubmitControlPolicy(in ControlPolicyRequest policy, MotionPriority priority)
+        {
+            return _controlPolicy.Submit(policy, priority);
+        }
+
+        public bool SubmitHorizontal(in HorizontalMotionRequest motion, MotionPriority priority)
+        {
+            return _horizontalMotion.Submit(motion, priority);
+        }
+
+        public bool SubmitVertical(in VerticalMotionRequest motion, MotionPriority priority)
+        {
+            return _verticalMotion.Submit(motion, priority);
+        }
+
+        #endregion
 
         private void ResetRequests()
         {

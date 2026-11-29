@@ -23,6 +23,7 @@ namespace GamePlay.BattleSystem
         /// <summary> 持续时间 </summary>
         public uint durationTicks;
         
+        /// <summary> 控制命令响应策略 </summary>
         public ControlPolicy controlPolicy;
         
         /// <summary> 技能中断规则 </summary>
