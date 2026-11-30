@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5484dea7bbee44cf9ab77ca28e180fec, type: 3}
+  m_Name: NormalAttack1
+  m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.SkillConfig
+  skillId: 3
+  skillName: NormalAttack1
+  cooldown: 0
+  durationTicks: 90
+  controlPolicy: 0
+  interruptRules:
+  - startTick: 20
+    endTick: 90
+    reason: 5
+  castConditions: []
+  effects:
+  - rid: 4293589194821861481
+  - rid: 4293589194821861482
+  references:
+    version: 2
+    RefIds:
+    - rid: 4293589194821861481
+      type: {class: AnimationSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        effectId: 1
+        startTick: 0
+        durationTicks: 90
+        endPolicy: 0
+        sampleOffset: 0
+        blendIn: 0.15
+        blendOut: 0.15
+        clip: {fileID: 7400000, guid: e9c5dc468b5a4c44590c9d05050b8335, type: 2}
+    - rid: 4293589194821861482
+      type: {class: RootMotionSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        effectId: 2
+        startTick: 0
+        durationTicks: 90
+        endPolicy: 0
+        motionData: {fileID: 11400000, guid: 3e7749228a2fff74a9010088cf57c2e4, type: 2}
+        ignoreY: 1
+        sampleOffset: 0
+        collisionPolicy: 0

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using GamePlay.BattleSystem;
 using UnityEditor;
 using UnityEngine;
@@ -12,13 +13,15 @@ namespace Editor
         private const string ROOT = "Assets/AbilityConfigs";
         private const string DEFAULT_NAME = "新技能";
 
+        public static event Action SkillsChanged;
+
         public static SkillConfig CreateSkill(uint durationTicks)
         {
             if (!AssetDatabase.IsValidFolder(ROOT))
                 AssetDatabase.CreateFolder("Assets", "AbilityConfigs");
 
             var usedIds = new HashSet<uint>();
-            foreach (SkillConfig skill in LoadSkills())
+            foreach (SkillConfig skill in LoadAssets<SkillConfig>())
                 usedIds.Add(skill.skillId);
 
             uint id = 1;
@@ -39,6 +42,87 @@ namespace Editor
             AssetDatabase.CreateAsset(config, $"{folder}/{DEFAULT_NAME}.asset");
             AssetDatabase.SaveAssetIfDirty(config);
             return config;
+        }
+
+        public static string DeleteSkill(SkillConfig deletedSkill)
+        {
+            string deletedFolder = GetFolder(deletedSkill);
+            if (!AssetDatabase.IsMainAsset(deletedSkill) ||
+                !string.Equals(Path.GetDirectoryName(deletedFolder)?.Replace('\\', '/'), ROOT, StringComparison.Ordinal))
+                return $"技能配置必须位于 {ROOT} 下的独立目录。";
+            SkillConfig[] remaining = LoadAssets<SkillConfig>().Where(skill => skill != deletedSkill)
+                .OrderBy(skill => skill.skillId).ToArray();
+            if (remaining.Any(skill => AssetDatabase.GetAssetPath(skill).StartsWith(deletedFolder + "/", StringComparison.OrdinalIgnoreCase)))
+                return "此目录还包含其他技能配置，无法删除整个技能目录。";
+
+            uint deletedId = deletedSkill.skillId;
+            var changedIds = new Dictionary<uint, uint>();
+            var moves = new List<(string Source, string Destination)>();
+            string trashFolder = deletedFolder;
+            for (int i = 0; i < remaining.Length; i++)
+            {
+                SkillConfig skill = remaining[i];
+                uint oldId = skill.skillId;
+                uint newId = (uint)i + 1;
+                if (oldId == deletedId || (i > 0 && remaining[i - 1].skillId == oldId))
+                    return $"技能 ID {oldId} 重复，无法准确更新行为图引用。";
+                if (oldId == newId) continue;
+
+                changedIds.Add(oldId, newId);
+                string source = GetFolder(skill);
+                if (source != GetExpectedFolder(oldId, skill.skillName)) continue;
+
+                string destination = GetExpectedFolder(newId, skill.skillName);
+                if (string.Equals(destination, deletedFolder, StringComparison.OrdinalIgnoreCase))
+                {
+                    trashFolder = AssetDatabase.GenerateUniqueAssetPath($"{ROOT}/待删除技能");
+                    moves.Insert(0, (deletedFolder, trashFolder));
+                }
+                moves.Add((source, destination));
+            }
+
+            var tables = LoadAssets<SkillTable>().Where(table => table.skills.Contains(deletedSkill))
+                .ToDictionary(table => table, table => table.skills.Where(skill => skill != deletedSkill).ToArray());
+            var graphs = LoadAssets<CombatGraphConfig>().Where(graph => graph.skillTable)
+                .ToDictionary(graph => graph, graph => graph.skillTable.skills.Where(skill => skill)
+                    .Select(skill => skill.skillId).ToHashSet());
+            foreach (var (graph, oldIds) in graphs)
+            {
+                var newIds = oldIds.Where(id => id != deletedId)
+                    .Select(id => changedIds.TryGetValue(id, out uint newId) ? newId : id).ToHashSet();
+                if (graph.nodes.Any(node => !oldIds.Contains(node.skillId) && newIds.Contains(node.skillId)))
+                    return $"行为图「{graph.name}」中存在缺失技能的节点，重排后会指向其他技能。请先处理这些节点。";
+            }
+
+            int movedCount = 0;
+            for (; movedCount < moves.Count; movedCount++)
+            {
+                var (source, destination) = moves[movedCount];
+                string error = MoveAsset(source, destination);
+                if (!string.IsNullOrEmpty(error)) return RollBackMoves(error, moves, movedCount);
+            }
+
+            if (!AssetDatabase.MoveAssetToTrash(trashFolder))
+                return RollBackMoves($"无法将技能目录移到回收站：{trashFolder}", moves, movedCount);
+
+            foreach (var (graph, oldIds) in graphs)
+                UpdateGraph(graph, deletedId, changedIds, oldIds);
+
+            foreach (var (table, skills) in tables)
+            {
+                table.skills = skills;
+                SaveChange(table);
+            }
+
+            foreach (SkillConfig skill in remaining)
+            {
+                if (!changedIds.TryGetValue(skill.skillId, out uint newId)) continue;
+                skill.skillId = newId;
+                SaveChange(skill);
+            }
+
+            SkillsChanged?.Invoke();
+            return null;
         }
 
         public static string GetFolder(SkillConfig skill)
@@ -91,10 +175,58 @@ namespace Editor
             return $"{ROOT}/{id}_{name}";
         }
 
-        private static IEnumerable<SkillConfig> LoadSkills()
+        private static IEnumerable<T> LoadAssets<T>() where T : UnityEngine.Object
         {
-            foreach (string guid in AssetDatabase.FindAssets("t:SkillConfig", new[] { ROOT }))
-                yield return AssetDatabase.LoadAssetAtPath<SkillConfig>(AssetDatabase.GUIDToAssetPath(guid));
+            foreach (string guid in AssetDatabase.FindAssets($"t:{typeof(T).Name}", new[] { "Assets" }))
+                yield return AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guid));
+        }
+
+        private static string RollBackMoves(string error, List<(string Source, string Destination)> moves, int movedCount)
+        {
+            for (int i = movedCount - 1; i >= 0; i--)
+            {
+                var (source, destination) = moves[i];
+                string rollbackError = MoveAsset(destination, source);
+                if (!string.IsNullOrEmpty(rollbackError)) error += $"\n目录恢复失败：{rollbackError}";
+            }
+            return error;
+        }
+
+        private static void UpdateGraph(CombatGraphConfig graph, uint deletedId,
+            Dictionary<uint, uint> changedIds, HashSet<uint> oldIds)
+        {
+            bool changed = false;
+            if (oldIds.Contains(deletedId))
+            {
+                var removedNodes = graph.nodes.Where(node => node.skillId == deletedId).Select(node => node.nodeId).ToHashSet();
+                if (removedNodes.Count > 0)
+                {
+                    graph.nodes.RemoveAll(node => removedNodes.Contains(node.nodeId));
+                    graph.rootTransitions.RemoveAll(TargetWasRemoved);
+                    graph.jumpTransitions.RemoveAll(TargetWasRemoved);
+                    graph.rollTransitions.RemoveAll(TargetWasRemoved);
+                    graph.dodgeTransitions.RemoveAll(TargetWasRemoved);
+                    foreach (var node in graph.nodes) node.transitions.RemoveAll(TargetWasRemoved);
+                    changed = true;
+                }
+                bool TargetWasRemoved(CombatGraphConfig.TransitionData transition) => removedNodes.Contains(transition.targetNodeId);
+            }
+
+            foreach (var node in graph.nodes)
+            {
+                if (!oldIds.Contains(node.skillId) || !changedIds.TryGetValue(node.skillId, out uint newId)) continue;
+                node.skillId = newId;
+                changed = true;
+            }
+
+            if (changed) SaveChange(graph);
+        }
+
+        private static void SaveChange(UnityEngine.Object asset)
+        {
+            Undo.ClearUndo(asset);
+            EditorUtility.SetDirty(asset);
+            AssetDatabase.SaveAssetIfDirty(asset);
         }
 
         private static string RenameSkill(SkillConfig skill, string name)

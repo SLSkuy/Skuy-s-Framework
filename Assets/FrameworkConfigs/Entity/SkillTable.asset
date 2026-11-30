@@ -14,17 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.SkillTable
   skills:
   - {fileID: 11400000, guid: 722bd11c2289f1446b424411c22f5eb7, type: 2}
-  - {fileID: 11400000, guid: 94cb2e3639a8b6b4184402e21f59df43, type: 2}
-  - {fileID: 11400000, guid: db4877639b999fc4883b72c1f45e16c6, type: 2}
-  - {fileID: 11400000, guid: 7415e1c45f0dbf842952720be8840795, type: 2}
-  - {fileID: 11400000, guid: 0778859adfea050488319494a75f40c5, type: 2}
   - {fileID: 11400000, guid: fd3d6a06748339e48b2922da3d6a4f51, type: 2}
-  - {fileID: 11400000, guid: f0e56129a4697d54ba00a973efd9e9bd, type: 2}
-  - {fileID: 11400000, guid: 3e5c1abaf3aff1041b0c52eb964a3415, type: 2}
-  - {fileID: 11400000, guid: 7d93f6f252f2fdf43a40c39616028f59, type: 2}
-  - {fileID: 11400000, guid: 099ae9052662ad34da9ff61b53b66ed1, type: 2}
-  - {fileID: 11400000, guid: 6207bb09732ebd147a6d169bff90cd2d, type: 2}
-  - {fileID: 11400000, guid: 20546ec9d4a8f1145bad612d1afb1b0c, type: 2}
-  - {fileID: 11400000, guid: 591981b9b4685774e831f71007521a72, type: 2}
-  - {fileID: 11400000, guid: 24895e20e7270ee4ca1ca73e15afb852, type: 2}
-  - {fileID: 11400000, guid: 2f99a73e4ff846645a3ec3b2bccd99dc, type: 2}
+  - {fileID: 11400000, guid: 51a30143d882707439f38356efdb848e, type: 2}
+  - {fileID: 11400000, guid: 782c5109bdb93454fa909b21a01aba22, type: 2}
+  - {fileID: 11400000, guid: 48499780cbaad1f4f913152e2001d630, type: 2}
+  - {fileID: 11400000, guid: 2796e584f4d8c3e40ae82010637291fd, type: 2}

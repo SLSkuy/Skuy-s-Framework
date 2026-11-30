@@ -254,11 +254,13 @@ namespace Editor
                 if (guid != null) config = AssetDatabase.LoadAssetAtPath<CombatGraphConfig>(AssetDatabase.GUIDToAssetPath(guid));
             }
             Undo.undoRedoPerformed += OnUndoRedo;
+            SkillAssetUtils.SkillsChanged += CreateGUI;
         }
 
         private void OnDisable()
         {
             Undo.undoRedoPerformed -= OnUndoRedo;
+            SkillAssetUtils.SkillsChanged -= CreateGUI;
             _transitionPreview?.Dispose();
             _transitionPreview = null;
         }

@@ -266,19 +266,40 @@ namespace Editor
                     _tick = 0;
                     _playing = false;
                 }
-                using (new EditorGUI.DisabledScope(selectedSkill < 0))
+                using (new EditorGUI.DisabledScope(selectedSkill < 0 || EditorApplication.isPlayingOrWillChangePlaymode))
+                    if (GUILayout.Button("删除技能")) DeleteSelectedSkill();
+            }
+        }
+
+        private void DeleteSelectedSkill()
+        {
+            SkillConfig skill = table.skills[selectedSkill];
+            if (skill)
+            {
+                string message = $"将技能「{skill.skillName}」的整个目录移到回收站，包括技能配置、动画和位移资源。" +
+                    "\n同时移除技能表引用及行为图中的对应节点和连线。" +
+                    "\n剩余技能将按原 ID 顺序重新编号。此操作无法通过 Unity 撤销。";
+                if (!EditorUtility.DisplayDialog("删除技能", message, "删除", "取消")) return;
+
+                string error = SkillAssetUtils.DeleteSkill(skill);
+                if (!string.IsNullOrEmpty(error))
                 {
-                    if (GUILayout.Button(new GUIContent("移出技能表", "保留技能配置和同目录下的资源。")))
-                    {
-                        Undo.RecordObject(table, "移出技能表");
-                        table.skills = table.skills.Where((_, index) => index != selectedSkill).ToArray();
-                        EditorUtility.SetDirty(table);
-                        selectedSkill = Mathf.Min(selectedSkill, table.skills.Length - 1);
-                        _tick = 0;
-                        _playing = false;
-                    }
+                    EditorUtility.DisplayDialog("删除技能失败", error, "确定");
+                    return;
                 }
             }
+            else
+            {
+                Undo.RecordObject(table, "删除缺失技能条目");
+                table.skills = table.skills.Where((_, index) => index != selectedSkill).ToArray();
+                EditorUtility.SetDirty(table);
+                AssetDatabase.SaveAssetIfDirty(table);
+            }
+
+            ClearAnimation();
+            ClearTimeline();
+            BindTable();
+            GUIUtility.ExitGUI();
         }
 
         private static string[] GetConditionOptions(Type enumType)
