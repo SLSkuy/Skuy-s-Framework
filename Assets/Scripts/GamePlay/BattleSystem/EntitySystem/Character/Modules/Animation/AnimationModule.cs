@@ -84,6 +84,7 @@ namespace GamePlay.BattleSystem
 
             float initWeight = isFirstAction ? 1f : 0f;
             AnimationClipPlayable clip = AnimationClipPlayable.Create(_graph, request.clip);
+            clip.SetApplyFootIK(false); // 关闭FootIK
             clip.SetTime(request.sampleOffset);
             
             // 连接混合器
