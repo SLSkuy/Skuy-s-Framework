@@ -6,6 +6,11 @@
     public enum SkillInterruptReason
     {
         /// <summary>
+        /// 衔接动画
+        /// </summary>
+        Bridge,
+        
+        /// <summary>
         /// 移动打断
         /// </summary>
         Locomotion,
@@ -23,7 +28,7 @@
         /// <summary>
         /// 角色受击（普通攻击）
         /// </summary>
-        Hit,
+        Injured,
         
         /// <summary>
         /// 角色受击（暴击/强力攻击）

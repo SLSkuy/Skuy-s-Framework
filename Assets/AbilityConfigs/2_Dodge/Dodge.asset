@@ -20,10 +20,10 @@ MonoBehaviour:
   interruptRules:
   - startTick: 22
     endTick: 70
-    reason: 0
+    reason: 1
   - startTick: 32
     endTick: 70
-    reason: 1
+    reason: 2
   castConditions:
   - rid: 4293589056357400760
   effects:

@@ -52,7 +52,11 @@ MonoBehaviour:
   injuredPosition: {x: 203, y: 985}
   injuredTransitions: []
   landPosition: {x: 203, y: 1142}
-  landTransitions: []
+  landTransitions:
+  - targetNodeId: 12
+    conditions: []
+    sourceView: 0
+    targetView: 0
   nodes:
   - nodeId: 5
     skillId: 1
@@ -114,6 +118,11 @@ MonoBehaviour:
     position: {x: 425, y: 834}
     copies:
     - {x: 425, y: 930}
+    transitions: []
+  - nodeId: 12
+    skillId: 8
+    position: {x: 425, y: 1142}
+    copies: []
     transitions: []
   references:
     version: 2

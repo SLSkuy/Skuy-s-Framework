@@ -16,14 +16,14 @@ MonoBehaviour:
   skillName: NormalAttack4
   cooldown: 0
   durationTicks: 120
-  controlPolicy: 0
+  controlPolicy: 5
   interruptRules:
   - startTick: 58
     endTick: 120
-    reason: 5
+    reason: 3
   - startTick: 58
     endTick: 120
-    reason: 2
+    reason: 6
   castConditions: []
   effects:
   - rid: 4293589194821861486

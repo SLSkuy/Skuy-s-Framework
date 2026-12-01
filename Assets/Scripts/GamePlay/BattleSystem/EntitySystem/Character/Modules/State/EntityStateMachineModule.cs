@@ -12,7 +12,6 @@ namespace GamePlay.BattleSystem
         private readonly StateMachine<EntityLocomotionState> _stateMachine = new();
         
         private CharacterController _controller;
-        private AbilityModule _ability;
 
         #region 属性
         public override ModuleType Type => ModuleType.StateMachine;
@@ -24,10 +23,10 @@ namespace GamePlay.BattleSystem
         public EntityMovementMode MovementMode { get; private set; }
         
         public bool IsGrounded => MovementMode == EntityMovementMode.Grounded;
-        public bool IsCasting => _ability.IsCasting;
         #endregion
 
         #region 事件
+        public event Action OnLand;
         public event Action<EntityMovementMode, EntityMovementMode> OnMovementModeChanged; 
         #endregion
         
@@ -69,6 +68,7 @@ namespace GamePlay.BattleSystem
                     EntityMovementMode oldMode = MovementMode;
                     MovementMode = EntityMovementMode.Grounded;
                     Context.JumpCount = 0;
+                    OnLand?.Invoke();
                     OnMovementModeChanged?.Invoke(oldMode, MovementMode);
                 }
             }
@@ -110,13 +110,13 @@ namespace GamePlay.BattleSystem
         protected override void OnBound(EntityCharacter target)
         {
             _controller = target.GetComponent<CharacterController>();
-            _ability = Context.Get<AbilityModule>();
             
             RegisterStates();
         }
 
         protected override void OnUnbound(EntityCharacter target)
         {
+            OnLand = null;
             OnMovementModeChanged = null;
         }
 

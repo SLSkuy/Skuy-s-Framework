@@ -118,6 +118,16 @@ namespace GamePlay.BattleSystem
             return false;
         }
 
+        #region 事件节点
+
+        private void OnLandEvent()
+        {
+            ICombatGraphNode node = Graph.GetEntryNode(EntryNodeType.Land);
+            CheckTransitionAndCast(node, SkillInterruptReason.Bridge);
+        }
+
+        #endregion
+
         #region 初始化
 
         private void InitCombatGraph()
@@ -184,6 +194,7 @@ namespace GamePlay.BattleSystem
             _ability = Context.Get<AbilityModule>();
             
             _config = Config.combatConfig;
+            _stateMachine.OnLand += OnLandEvent;
             _ability.OnSkillEnded += OnSkillEnded;
             
             InitCombatGraph();
