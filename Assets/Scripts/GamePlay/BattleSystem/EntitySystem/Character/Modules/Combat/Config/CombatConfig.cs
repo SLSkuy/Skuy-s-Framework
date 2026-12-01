@@ -11,14 +11,14 @@ namespace GamePlay.BattleSystem
         public CombatGraphConfig combatGraph;
         
         [Header("战斗命令优先级（从高到低）")]
-        public InputCommandFlags[] commandPriorities =
+        public InputCommandFlag[] commandPriorities =
         {
-            InputCommandFlags.SkillQ, 
-            InputCommandFlags.SkillE,
-            InputCommandFlags.SkillX, 
-            InputCommandFlags.SpecialAction,
-            InputCommandFlags.SpecialAttack,
-            InputCommandFlags.PrimaryAttack
+            InputCommandFlag.SkillQ, 
+            InputCommandFlag.SkillE,
+            InputCommandFlag.SkillX, 
+            InputCommandFlag.SpecialAction,
+            InputCommandFlag.SpecialAttack,
+            InputCommandFlag.PrimaryAttack
         };
 
         /// <summary>

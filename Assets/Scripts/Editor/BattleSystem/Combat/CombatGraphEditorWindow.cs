@@ -583,10 +583,10 @@ namespace Editor
                     targetNodeId = target.Id, sourceView = source.View, targetView = target.View,
                     command = source.Id switch
                     {
-                        CombatGraphConfig.JUMP_NODE_ID => InputCommandFlags.Jump,
-                        CombatGraphConfig.ROLL_NODE_ID => InputCommandFlags.Roll,
-                        CombatGraphConfig.DODGE_NODE_ID => InputCommandFlags.Run,
-                        _ => InputCommandFlags.PrimaryAttack
+                        CombatGraphConfig.JUMP_NODE_ID => InputCommandFlag.Jump,
+                        CombatGraphConfig.ROLL_NODE_ID => InputCommandFlag.Roll,
+                        CombatGraphConfig.DODGE_NODE_ID => InputCommandFlag.Run,
+                        _ => InputCommandFlag.PrimaryAttack
                     }
                 };
                 Transitions(source.Id).Add(transition);
@@ -780,7 +780,7 @@ namespace Editor
                 EditorGUI.BeginChangeCheck();
                 using (new EditorGUI.DisabledScope(_source >= CombatGraphConfig.JUMP_NODE_ID))
                 {
-                    var command = (InputCommandFlags)EditorGUILayout.EnumPopup("输入命令", transition.command);
+                    var command = (InputCommandFlag)EditorGUILayout.EnumPopup("输入命令", transition.command);
                     var state = (InputCommandState)EditorGUILayout.EnumPopup("命令状态", transition.commandState);
                     if (EditorGUI.EndChangeCheck())
                     {

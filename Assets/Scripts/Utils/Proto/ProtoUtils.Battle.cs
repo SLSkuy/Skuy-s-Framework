@@ -21,7 +21,7 @@ namespace Utils
                 InputTick = inputTick,
                 MoveInput = input.MoveInput.ToProto(),
                 AimInput = input.AimInput.ToProto(),
-                Flags = (uint)input.FlagsHeld
+                Flags = (uint)input.FlagHeld
             };
         }
 
@@ -31,7 +31,7 @@ namespace Utils
             {
                 MoveInput = input.MoveInput.ToUnity(),
                 AimInput = input.AimInput.ToUnity(),
-                FlagsHeld = (InputCommandFlags)input.Flags
+                FlagHeld = (InputCommandFlag)input.Flags
             };
         }
         

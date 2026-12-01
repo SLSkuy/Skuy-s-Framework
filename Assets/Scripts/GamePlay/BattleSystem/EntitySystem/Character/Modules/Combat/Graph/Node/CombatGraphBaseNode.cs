@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using Framework;
 using UnityEngine;
 
 namespace GamePlay.BattleSystem
@@ -26,11 +25,11 @@ namespace GamePlay.BattleSystem
         public event Func<ITransitionCondition[], bool> OnTransitionCheck;
         #endregion
         
-        internal void InitializeId(uint id) => nodeId = id;
+        public void InitializeId(uint id) => nodeId = id;
 
         public void AddTransition(CombatGraphTransition transition)
         {
-            if (transition.targetNode is not CombatGraphNode)
+            if (transition.targetNode is not CombatGraphAbilityNode)
             {
                 throw new ArgumentException("连招转换的目标必须是技能节点", nameof(transition));
             }
@@ -38,13 +37,10 @@ namespace GamePlay.BattleSystem
             _transitions.Add(transition);
         }
         
-        public TransitionCheckResult CheckTransition(InputCommandFlags commandFlag, InputCommandState commandState)
+        public TransitionCheckResult CheckTransition()
         {
             foreach (CombatGraphTransition transition in _transitions)
             {
-                // 输入命令不匹配，跳过
-                if (transition.commandFlag != commandFlag || transition.commandState != commandState) continue;
-                
                 if (OnTransitionCheck == null) throw new InvalidOperationException("技能条件检测必须绑定 CombatModule");
                 if (OnTransitionCheck(transition.conditions))
                 {

@@ -41,7 +41,7 @@ namespace GamePlay.BattleSystem
         [Serializable]
         public sealed class TransitionData
         {
-            public InputCommandFlags command;
+            public InputCommandFlag command;
             public uint targetNodeId;
             public InputCommandState commandState = InputCommandState.Pressed;
             [SerializeReference] public List<ITransitionCondition> conditions = new();
@@ -54,32 +54,20 @@ namespace GamePlay.BattleSystem
         {
             var graph = new CombatGraph
             {
-                rootNode = new CombatGraphRootNode(),
-                jumpNode = new CombatGraphJumpNode(),
-                rollNode = new CombatGraphRollNode(),
-                dodgeNode = new CombatGraphDodgeNode(),
-                nodes = new CombatGraphNode[nodes.Count]
+                nodes = new CombatGraphAbilityNode[nodes.Count]
             };
-            graph.rootNode.InitializeId(ROOT_NODE_ID);
-            graph.jumpNode.InitializeId(JUMP_NODE_ID);
-            graph.rollNode.InitializeId(ROLL_NODE_ID);
-            graph.dodgeNode.InitializeId(DODGE_NODE_ID);
-            var targets = new Dictionary<uint, CombatGraphNode>();
+            var targets = new Dictionary<uint, CombatGraphAbilityNode>();
             for (int i = 0; i < nodes.Count; i++)
             {
                 var data = nodes[i];
                 if (data.nodeId == ROOT_NODE_ID || data.nodeId >= JUMP_NODE_ID)
                     throw new InvalidOperationException($"技能节点使用了保留 ID {data.nodeId}");
-                var node = new CombatGraphNode();
+                var node = new CombatGraphAbilityNode();
                 node.InitializeId(data.nodeId);
                 node.InitializeSkill(data.skillId);
                 graph.nodes[i] = node;
                 targets.Add(data.nodeId, node);
             }
-            Bind(graph.rootNode, rootTransitions);
-            Bind(graph.jumpNode, jumpTransitions);
-            Bind(graph.rollNode, rollTransitions);
-            Bind(graph.dodgeNode, dodgeTransitions);
             foreach (var data in nodes) Bind(targets[data.nodeId], data.transitions);
             return graph;
 

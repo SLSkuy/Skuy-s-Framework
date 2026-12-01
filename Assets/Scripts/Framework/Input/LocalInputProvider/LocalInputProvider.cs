@@ -85,30 +85,30 @@ namespace Framework
         
         public InputCommand GetInputCommand()
         {
-            InputCommandFlags flags = InputCommandFlags.None;
+            InputCommandFlag flag = InputCommandFlag.None;
             
             // 基础操作
-            if (_playerActions.Move.IsPressed()) flags |= InputCommandFlags.Locomotion;
-            if (_playerActions.Run.IsPressed()) flags |= InputCommandFlags.Run;
-            if (_playerActions.Jump.IsPressed()) flags |= InputCommandFlags.Jump;
+            if (_playerActions.Move.IsPressed()) flag |= InputCommandFlag.Locomotion;
+            if (_playerActions.Run.IsPressed()) flag |= InputCommandFlag.Run;
+            if (_playerActions.Jump.IsPressed()) flag |= InputCommandFlag.Jump;
             
             // 交互操作
-            if (_playerActions.Interact.IsPressed()) flags |= InputCommandFlags.Interact;
+            if (_playerActions.Interact.IsPressed()) flag |= InputCommandFlag.Interact;
             
             // 战斗操作
-            if (_playerActions.PrimaryAttack.IsPressed()) flags |= InputCommandFlags.PrimaryAttack;
-            if (_playerActions.SpecialAttack.IsPressed()) flags |= InputCommandFlags.SpecialAttack;
-            if (_playerActions.SpecialAction.IsPressed()) flags |= InputCommandFlags.SpecialAction;
-            if (_playerActions.Roll.IsPressed()) flags |= InputCommandFlags.Roll;
-            if (_playerActions.SkillQ.IsPressed()) flags |= InputCommandFlags.SkillQ;
-            if (_playerActions.SkillE.IsPressed()) flags |= InputCommandFlags.SkillE;
-            if (_playerActions.SkillX.IsPressed()) flags |= InputCommandFlags.SkillX;
+            if (_playerActions.PrimaryAttack.IsPressed()) flag |= InputCommandFlag.PrimaryAttack;
+            if (_playerActions.SpecialAttack.IsPressed()) flag |= InputCommandFlag.SpecialAttack;
+            if (_playerActions.SpecialAction.IsPressed()) flag |= InputCommandFlag.SpecialAction;
+            if (_playerActions.Roll.IsPressed()) flag |= InputCommandFlag.Roll;
+            if (_playerActions.SkillQ.IsPressed()) flag |= InputCommandFlag.SkillQ;
+            if (_playerActions.SkillE.IsPressed()) flag |= InputCommandFlag.SkillE;
+            if (_playerActions.SkillX.IsPressed()) flag |= InputCommandFlag.SkillX;
 
             return new InputCommand
             {
                 MoveInput = _playerActions.Move.ReadValue<Vector2>(),
                 AimInput = _playerActions.Aim.ReadValue<Vector2>(),
-                FlagsHeld = flags
+                FlagHeld = flag
             };
         }
 

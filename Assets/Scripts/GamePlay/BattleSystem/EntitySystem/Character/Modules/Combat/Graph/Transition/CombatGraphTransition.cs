@@ -13,7 +13,7 @@ namespace GamePlay.BattleSystem
         public ICombatGraphNode targetNode;
         
         /// <summary>转换目标输入命令标志</summary>
-        public InputCommandFlags commandFlag;
+        public InputCommandFlag commandFlag;
         
         /// <summary>转换目标输入命令状态</summary>
         public InputCommandState commandState;

@@ -23,7 +23,14 @@ MonoBehaviour:
     sourceView: 0
     targetView: 0
   jumpPosition: {x: 203, y: 834}
-  jumpTransitions: []
+  jumpTransitions:
+  - command: 4
+    targetNodeId: 11
+    commandState: 1
+    conditions:
+    - rid: 969287699372179458
+    sourceView: 0
+    targetView: 0
   rollPosition: {x: 203, y: 551}
   rollTransitions:
   - command: 128
@@ -102,9 +109,18 @@ MonoBehaviour:
       - rid: 4293589194821861494
       sourceView: 0
       targetView: 1
+  - nodeId: 11
+    skillId: 7
+    position: {x: 470, y: 834}
+    copies: []
+    transitions: []
   references:
     version: 2
     RefIds:
+    - rid: 969287699372179458
+      type: {class: JumpCountTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        jumpCount: 0
     - rid: 4293589172759822536
       type: {class: EntityStateTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:

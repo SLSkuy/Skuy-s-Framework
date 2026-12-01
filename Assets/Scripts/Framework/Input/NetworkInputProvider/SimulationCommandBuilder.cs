@@ -7,24 +7,24 @@ namespace Framework
     /// </summary>
     public class SimulationCommandBuilder
     {
-        private InputCommandFlags _previousHeldFlags;
+        private InputCommandFlag _previousHeldFlag;
 
         /// <summary>
         /// 根据当前输入状态构建命令。
         /// </summary>
         public EntityControlCommand Build(in InputCommand input)
         {
-            InputCommandFlags heldFlags = input.FlagsHeld;
+            InputCommandFlag heldFlag = input.FlagHeld;
             EntityControlCommand command = new()
             {
                 move = input.MoveInput,
                 aim = input.AimInput,
-                flagsHeld = heldFlags,
-                flagsPressed = heldFlags & ~_previousHeldFlags,
-                flagsReleased = _previousHeldFlags & ~heldFlags
+                flagHeld = heldFlag,
+                flagPressed = heldFlag & ~_previousHeldFlag,
+                flagReleased = _previousHeldFlag & ~heldFlag
             };
 
-            _previousHeldFlags = heldFlags;
+            _previousHeldFlag = heldFlag;
             return command;
         }
 
@@ -33,7 +33,7 @@ namespace Framework
         /// </summary>
         public void Reset()
         {
-            _previousHeldFlags = InputCommandFlags.None;
+            _previousHeldFlag = InputCommandFlag.None;
         }
     }
 }

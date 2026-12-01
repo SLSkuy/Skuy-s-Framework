@@ -35,10 +35,10 @@
         public void Step(uint tick, float deltaTime, in EntityControlCommand command)
         {
             _context.CurrentTick = tick;
-            _context.UpdateContext(command);
+            _context.Command = command;
             
             // 先处理连招与技能效果，再由状态机提交基础移动意图
-            _combat.ResolveCommand(command);
+            _combat.Tick(deltaTime);
             _ability.Tick(deltaTime);
             _stateMachine.Tick(deltaTime);
             

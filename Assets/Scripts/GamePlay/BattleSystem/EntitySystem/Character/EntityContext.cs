@@ -18,15 +18,29 @@ namespace GamePlay.BattleSystem
         public uint CurrentTick;
         
         #region 控制命令
-        public Vector2 LastMoveInput;
-        public Vector2 LastAimInput;
+        public EntityControlCommand Command;
+
+        public Vector2 LastMoveInput
+        {
+            get => Command.move;
+            set => Command.move = value;
+        }
+
+        public Vector2 LastAimInput
+        {
+            get => Command.aim;
+            set => Command.aim = value;
+        }
+        #endregion
+        
+        #region 瞬时请求
+        public bool RunRequest => Command.IsPressed(InputCommandFlag.Run);
         #endregion
 
-        #region 移动
+        #region 持续状态
         /// <summary>期望速度</summary>
         public float DesiredSpeed;
         public int JumpCount;
-        public bool RunRequest;
         public bool IsFocus;
         #endregion
 
@@ -91,23 +105,14 @@ namespace GamePlay.BattleSystem
             }
         }
 
-        public void UpdateContext(in EntityControlCommand command)
-        {
-            LastMoveInput = command.move;
-            LastAimInput = command.aim;
-            
-            RunRequest = command.IsPressed(InputCommandFlags.Run);
-        }
-        
         public void Reset()
         {
             CurrentTick = 0;
             
-            LastMoveInput = Vector2.zero;
-            LastAimInput = Vector2.zero;
+            Command = default;
             
-            RunRequest = false;
             DesiredSpeed = 0f;
+            JumpCount = 0;
             IsFocus = false;
         }
     }

@@ -6,7 +6,7 @@ namespace Framework
     /// 实体控制命令类型枚举定义
     /// </summary>
     [Flags]
-    public enum InputCommandFlags : ushort
+    public enum InputCommandFlag : ushort
     {
         None = 0,
         

@@ -1,5 +1,4 @@
 ﻿using System;
-using Framework;
 
 namespace GamePlay.BattleSystem
 {
@@ -20,6 +19,6 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 检测当前输入条件按照优先级检测是否有满足条件的连招转换，返回满足条件的连招节点
         /// </summary>
-        TransitionCheckResult CheckTransition(InputCommandFlags commandFlag, InputCommandState commandState);
+        TransitionCheckResult CheckTransition();
     }
 }

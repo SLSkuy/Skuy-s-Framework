@@ -4,10 +4,10 @@ using UnityEngine;
 namespace GamePlay.BattleSystem
 {
     /// <summary>
-    /// 连招节点
+    /// 动作能力节点，决定具体释放的行为
     /// </summary>
     [Serializable]
-    public class CombatGraphNode : CombatGraphBaseNode
+    public class CombatGraphAbilityNode : CombatGraphBaseNode
     {
         [Header("连招节点信息")]
         [SerializeField]private uint skillId;
@@ -24,7 +24,7 @@ namespace GamePlay.BattleSystem
         public float SkillExecutionPercent => _instance?.SkillElapsedPercent ?? 0;
         #endregion
 
-        internal void InitializeSkill(uint id) => skillId = id;
+        public void InitializeSkill(uint id) => skillId = id;
 
         #region 初始化
 
