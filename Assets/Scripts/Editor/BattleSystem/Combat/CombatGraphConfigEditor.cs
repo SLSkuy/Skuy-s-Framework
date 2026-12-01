@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using Framework;
 using GamePlay.BattleSystem;
 using UnityEditor;
 using UnityEngine;
@@ -15,7 +16,9 @@ namespace Editor
             CombatGraphConfig.ROOT_NODE_ID,
             CombatGraphConfig.JUMP_NODE_ID,
             CombatGraphConfig.ROLL_NODE_ID,
-            CombatGraphConfig.DODGE_NODE_ID
+            CombatGraphConfig.DODGE_NODE_ID,
+            CombatGraphConfig.INJURED_NODE_ID,
+            CombatGraphConfig.LAND_NODE_ID
         };
 
         public override void OnInspectorGUI()
@@ -30,11 +33,28 @@ namespace Editor
             DrawNode(config, CombatGraphConfig.JUMP_NODE_ID, "跳跃入口", config.jumpTransitions);
             DrawNode(config, CombatGraphConfig.ROLL_NODE_ID, "翻滚入口", config.rollTransitions);
             DrawNode(config, CombatGraphConfig.DODGE_NODE_ID, "闪避入口", config.dodgeTransitions);
+            DrawNode(config, CombatGraphConfig.INJURED_NODE_ID, "受伤入口", config.injuredTransitions);
+            DrawNode(config, CombatGraphConfig.LAND_NODE_ID, "落地入口", config.landTransitions);
             foreach (var node in config.nodes)
                 DrawNode(config, node.nodeId, GetNodeLabel(config, node), node.transitions);
 
             EditorGUILayout.Space();
             if (GUILayout.Button("打开行为编辑器")) CombatGraphEditorWindow.Open(config);
+        }
+
+        internal static string GetTransitionSummary(CombatGraphConfig.TransitionData transition)
+        {
+            if (transition.conditions.Count == 0) return "无条件";
+
+            var command = transition.conditions.OfType<ControlCommandCondition>().FirstOrDefault();
+            string count = $"{transition.conditions.Count} 项条件";
+            return command == null ? count : $"{GetCommandLabel(command)} · {count}";
+        }
+
+        private static string GetCommandLabel(ControlCommandCondition condition)
+        {
+            if (condition.inputFlag == InputCommandFlag.None) return "不限输入";
+            return $"{condition.inputFlag} · {(condition.inputState == InputCommandState.None ? "活动" : condition.inputState.ToString())}";
         }
 
         private void DrawNode(CombatGraphConfig config, uint id, string label, List<CombatGraphConfig.TransitionData> transitions)
@@ -67,13 +87,16 @@ namespace Editor
             string label = target != null ? GetNodeLabel(config, target) : $"缺失节点 {transition.targetNodeId}";
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
             {
-                EditorGUILayout.LabelField($"转换 {priority}", $"{transition.command} · {transition.commandState}");
+                EditorGUILayout.LabelField($"转换 {priority}", GetTransitionSummary(transition));
                 EditorGUILayout.LabelField("源视图", GetViewLabel(transition.sourceView));
                 EditorGUILayout.LabelField("目标节点", $"{label} · {GetViewLabel(transition.targetView)}", EditorStyles.wordWrappedLabel);
                 foreach (var condition in transition.conditions)
                 {
                     switch (condition)
                     {
+                        case ControlCommandCondition commandCondition:
+                            EditorGUILayout.LabelField("控制命令", GetCommandLabel(commandCondition));
+                            break;
                         case EntityStateTransitionCondition stateCondition:
                             EditorGUILayout.LabelField("实体状态", $"{stateCondition.allowedStates} · {stateCondition.allowedMode}");
                             break;

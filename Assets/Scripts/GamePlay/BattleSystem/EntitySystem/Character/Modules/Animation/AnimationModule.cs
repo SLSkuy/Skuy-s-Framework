@@ -13,10 +13,12 @@ namespace GamePlay.BattleSystem
         private const int LOCOMOTION_PORT = 0;
         private const int ACTION_PORT = 1;
 
+        private AnimationConfig _config;
+        
+        private EntityStateMachineModule _stateMachine;
         private MovementModule _movement;
         private ViewModule _view;
-        private AnimationConfig _config;
-
+        
         private Animator _animator;
         private PlayableGraph _graph;
         /// <summary> 顶层动画混合器，用于混合移动动画和战斗动画 </summary>
@@ -45,6 +47,7 @@ namespace GamePlay.BattleSystem
         /// <summary> 角色转向动画参数 </summary>
         private float _curTurn;
 
+        private int _movementModeHash;
         private int _speedHash;
         private int _turnHash;
         #endregion
@@ -252,6 +255,11 @@ namespace GamePlay.BattleSystem
             _animator.SetFloat(_turnHash, _curTurn);
         }
 
+        private void UpdateStateParam(EntityMovementMode oldMode, EntityMovementMode newMode)
+        {
+            _animator.SetInteger(_movementModeHash, (int)newMode);
+        }
+
         /// <summary>
         /// 将 mesh 朝向到视角相对输入朝向的水平夹角映射到 [-1, 1]，左负右正。
         /// </summary>
@@ -283,13 +291,17 @@ namespace GamePlay.BattleSystem
             DestroyGraph();
 
             _animator = GetComponent<Animator>();
+            _stateMachine = Context.Get<EntityStateMachineModule>();
             _movement = Context.Get<MovementModule>();
             _view = Context.Get<ViewModule>();
 
             _config = Config.animationConfig;
 
+            _movementModeHash = Animator.StringToHash("Mode");
             _speedHash = Animator.StringToHash("Speed");
             _turnHash = Animator.StringToHash("Turn");
+
+            _stateMachine.OnMovementModeChanged += UpdateStateParam;
 
             // 创建动画输出通道
             _graph = PlayableGraph.Create("EntityAnimationGraph");

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Framework;
 using UnityEngine;
 
 namespace GamePlay.BattleSystem
@@ -13,6 +12,8 @@ namespace GamePlay.BattleSystem
     public sealed class CombatGraphConfig : ScriptableObject
     {
         public const uint ROOT_NODE_ID = 0;
+        public const uint LAND_NODE_ID = uint.MaxValue - 4;
+        public const uint INJURED_NODE_ID = uint.MaxValue - 3;
         public const uint JUMP_NODE_ID = uint.MaxValue - 2;
         public const uint ROLL_NODE_ID = uint.MaxValue - 1;
         public const uint DODGE_NODE_ID = uint.MaxValue;
@@ -26,6 +27,10 @@ namespace GamePlay.BattleSystem
         public List<TransitionData> rollTransitions = new();
         public Vector2 dodgePosition = new Vector2(40, 520);
         public List<TransitionData> dodgeTransitions = new();
+        public Vector2 injuredPosition = new Vector2(40, 660);
+        public List<TransitionData> injuredTransitions = new();
+        public Vector2 landPosition = new Vector2(40, 800);
+        public List<TransitionData> landTransitions = new();
         public List<NodeData> nodes = new();
 
         [Serializable]
@@ -41,9 +46,7 @@ namespace GamePlay.BattleSystem
         [Serializable]
         public sealed class TransitionData
         {
-            public InputCommandFlag command;
             public uint targetNodeId;
-            public InputCommandState commandState = InputCommandState.Pressed;
             [SerializeReference] public List<ITransitionCondition> conditions = new();
             public int sourceView;
             public int targetView;
@@ -60,7 +63,7 @@ namespace GamePlay.BattleSystem
             for (int i = 0; i < nodes.Count; i++)
             {
                 var data = nodes[i];
-                if (data.nodeId == ROOT_NODE_ID || data.nodeId >= JUMP_NODE_ID)
+                if (data.nodeId == ROOT_NODE_ID || data.nodeId >= LAND_NODE_ID)
                     throw new InvalidOperationException($"技能节点使用了保留 ID {data.nodeId}");
                 var node = new CombatGraphAbilityNode();
                 node.InitializeId(data.nodeId);
@@ -68,8 +71,23 @@ namespace GamePlay.BattleSystem
                 graph.nodes[i] = node;
                 targets.Add(data.nodeId, node);
             }
+
+            AddEntryNode(ROOT_NODE_ID, EntryNodeType.Combat, rootTransitions);
+            AddEntryNode(JUMP_NODE_ID, EntryNodeType.Jump, jumpTransitions);
+            AddEntryNode(ROLL_NODE_ID, EntryNodeType.Roll, rollTransitions);
+            AddEntryNode(DODGE_NODE_ID, EntryNodeType.Dodge, dodgeTransitions);
+            AddEntryNode(INJURED_NODE_ID, EntryNodeType.Injured, injuredTransitions);
+            AddEntryNode(LAND_NODE_ID, EntryNodeType.Land, landTransitions);
             foreach (var data in nodes) Bind(targets[data.nodeId], data.transitions);
             return graph;
+
+            void AddEntryNode(uint id, EntryNodeType type, List<TransitionData> transitions)
+            {
+                var node = new CombatGraphEntryNode(type);
+                node.InitializeId(id);
+                Bind(node, transitions);
+                graph.entryNodes.Add(type, node);
+            }
 
             void Bind(ICombatGraphNode source, List<TransitionData> transitions)
             {
@@ -78,8 +96,6 @@ namespace GamePlay.BattleSystem
                     source.AddTransition(new CombatGraphTransition
                     {
                         targetNode = targets[data.targetNodeId],
-                        commandFlag = data.command,
-                        commandState = data.commandState,
                         conditions = data.conditions.ToArray()
                     });
                 }

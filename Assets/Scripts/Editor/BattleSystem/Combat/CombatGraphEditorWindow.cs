@@ -225,7 +225,7 @@ namespace Editor
             if (!config) return;
             try
             {
-                config.CreateGraph();
+                using var graph = config.CreateGraph();
                 AssetDatabase.SaveAssetIfDirty(config);
             }
             catch (Exception exception)
@@ -289,13 +289,15 @@ namespace Editor
                     CombatGraphConfig.JUMP_NODE_ID => new Color(.17f, .36f, .59f),
                     CombatGraphConfig.ROLL_NODE_ID => new Color(.50f, .34f, .13f),
                     CombatGraphConfig.DODGE_NODE_ID => new Color(.52f, .24f, .37f),
+                    CombatGraphConfig.INJURED_NODE_ID => new Color(.49f, .22f, .20f),
+                    CombatGraphConfig.LAND_NODE_ID => new Color(.21f, .36f, .38f),
                     _ => view > 0 ? new Color(.48f, .30f, .16f) : new Color(.24f, .28f, .48f)
                 };
-                if (id >= CombatGraphConfig.JUMP_NODE_ID)
+                if (id >= CombatGraphConfig.LAND_NODE_ID)
                 {
                     titleContainer.Q<Label>().style.unityFontStyleAndWeight = FontStyle.Bold;
                 }
-                if (id != CombatGraphConfig.ROOT_NODE_ID && id < CombatGraphConfig.JUMP_NODE_ID)
+                if (id != CombatGraphConfig.ROOT_NODE_ID && id < CombatGraphConfig.LAND_NODE_ID)
                 {
                     Input = InstantiatePort(Orientation.Horizontal, Direction.Input, Port.Capacity.Multi, typeof(bool));
                     Input.portName = "进入";
@@ -369,6 +371,8 @@ namespace Editor
                 AddNode(CombatGraphConfig.JUMP_NODE_ID, 0, "跳跃入口", asset.jumpPosition);
                 AddNode(CombatGraphConfig.ROLL_NODE_ID, 0, "翻滚入口", asset.rollPosition);
                 AddNode(CombatGraphConfig.DODGE_NODE_ID, 0, "闪避入口", asset.dodgePosition);
+                AddNode(CombatGraphConfig.INJURED_NODE_ID, 0, "受伤入口", asset.injuredPosition);
+                AddNode(CombatGraphConfig.LAND_NODE_ID, 0, "落地入口", asset.landPosition);
                 foreach (var data in asset.nodes)
                 {
                     var skill = asset.skillTable ? asset.skillTable.skills?.FirstOrDefault(s => s != null && s.skillId == data.skillId) : null;
@@ -567,6 +571,8 @@ namespace Editor
                 CombatGraphConfig.JUMP_NODE_ID => _config.jumpTransitions,
                 CombatGraphConfig.ROLL_NODE_ID => _config.rollTransitions,
                 CombatGraphConfig.DODGE_NODE_ID => _config.dodgeTransitions,
+                CombatGraphConfig.INJURED_NODE_ID => _config.injuredTransitions,
+                CombatGraphConfig.LAND_NODE_ID => _config.landTransitions,
                 _ => Data(id).transitions
             };
 
@@ -580,14 +586,9 @@ namespace Editor
             {
                 var transition = new CombatGraphConfig.TransitionData
                 {
-                    targetNodeId = target.Id, sourceView = source.View, targetView = target.View,
-                    command = source.Id switch
-                    {
-                        CombatGraphConfig.JUMP_NODE_ID => InputCommandFlag.Jump,
-                        CombatGraphConfig.ROLL_NODE_ID => InputCommandFlag.Roll,
-                        CombatGraphConfig.DODGE_NODE_ID => InputCommandFlag.Run,
-                        _ => InputCommandFlag.PrimaryAttack
-                    }
+                    targetNodeId = target.Id,
+                    sourceView = source.View,
+                    targetView = target.View
                 };
                 Transitions(source.Id).Add(transition);
                 return transition;
@@ -621,6 +622,8 @@ namespace Editor
                         else if (node.Id == CombatGraphConfig.JUMP_NODE_ID) _config.jumpPosition = position;
                         else if (node.Id == CombatGraphConfig.ROLL_NODE_ID) _config.rollPosition = position;
                         else if (node.Id == CombatGraphConfig.DODGE_NODE_ID) _config.dodgePosition = position;
+                        else if (node.Id == CombatGraphConfig.INJURED_NODE_ID) _config.injuredPosition = position;
+                        else if (node.Id == CombatGraphConfig.LAND_NODE_ID) _config.landPosition = position;
                         else
                         {
                             var data = Data(node.Id);
@@ -668,7 +671,7 @@ namespace Editor
             {
                 var from = _views[(source, transition.sourceView)];
                 var to = _views[(transition.targetNodeId, transition.targetView)];
-                return $"{from.title} → {to.title}\n{transition.command} · {transition.commandState}";
+                return $"{from.title} → {to.title}\n{CombatGraphConfigEditor.GetTransitionSummary(transition)}";
             }
 
             private void DrawConnections(uint id)
@@ -777,20 +780,10 @@ namespace Editor
                     DrawEdge(_source, transition);
                     Inspect(_source, transition);
                 }
-                EditorGUI.BeginChangeCheck();
-                using (new EditorGUI.DisabledScope(_source >= CombatGraphConfig.JUMP_NODE_ID))
-                {
-                    var command = (InputCommandFlag)EditorGUILayout.EnumPopup("输入命令", transition.command);
-                    var state = (InputCommandState)EditorGUILayout.EnumPopup("命令状态", transition.commandState);
-                    if (EditorGUI.EndChangeCheck())
-                    {
-                        Record("编辑输入条件");
-                        transition.command = command;
-                        transition.commandState = state;
-                    }
-                }
                 DrawDivider();
                 GUILayout.Label("转换条件", EditorStyles.boldLabel);
+                if (transition.conditions.Count == 0)
+                    EditorGUILayout.LabelField("无条件");
                 DrawTransitionConditions(transition.conditions);
             }
 
@@ -805,6 +798,7 @@ namespace Editor
                     {
                         string label = condition switch
                         {
+                            ControlCommandCondition => "控制命令",
                             EntityStateTransitionCondition => "实体状态",
                             JumpCountTransitionCondition => "跳跃次数",
                             _ => condition?.GetType().Name ?? "缺失条件"
@@ -840,6 +834,11 @@ namespace Editor
                 if (GUILayout.Button("添加条件"))
                 {
                     var menu = new GenericMenu();
+                    menu.AddItem(new GUIContent("控制命令"), false, () => AddCondition(new ControlCommandCondition
+                    {
+                        inputFlag = InputCommandFlag.PrimaryAttack,
+                        inputState = InputCommandState.Pressed
+                    }));
                     menu.AddItem(new GUIContent("实体状态"), false, () => AddCondition(new EntityStateTransitionCondition()));
                     menu.AddItem(new GUIContent("跳跃次数"), false, () => AddCondition(new JumpCountTransitionCondition()));
                     menu.ShowAsContext();
@@ -856,6 +855,27 @@ namespace Editor
             {
                 switch (condition)
                 {
+                    case ControlCommandCondition commandCondition:
+                    {
+                        EditorGUI.BeginChangeCheck();
+                        var inputFlag = (InputCommandFlag)EditorGUILayout.EnumFlagsField(
+                            new GUIContent("输入命令", "匹配任一选中的命令。None 表示跳过输入匹配。"),
+                            commandCondition.inputFlag);
+                        InputCommandState inputState;
+                        using (new EditorGUI.DisabledScope(inputFlag == InputCommandFlag.None))
+                        {
+                            inputState = (InputCommandState)EditorGUILayout.EnumPopup(
+                                new GUIContent("命令状态", "None 表示接受按下、持续和松开任一状态。"),
+                                commandCondition.inputState);
+                        }
+                        if (EditorGUI.EndChangeCheck())
+                        {
+                            Record("编辑控制命令条件");
+                            commandCondition.inputFlag = inputFlag;
+                            commandCondition.inputState = inputState;
+                        }
+                        break;
+                    }
                     case EntityStateTransitionCondition stateCondition:
                     {
                         EditorGUI.BeginChangeCheck();

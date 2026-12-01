@@ -15,12 +15,15 @@ MonoBehaviour:
   skillId: 5
   skillName: NormalAttack3
   cooldown: 0
-  durationTicks: 105
+  durationTicks: 100
   controlPolicy: 0
   interruptRules:
   - startTick: 26
     endTick: 100
     reason: 5
+  - startTick: 26
+    endTick: 100
+    reason: 2
   castConditions: []
   effects:
   - rid: 4293589194821861485

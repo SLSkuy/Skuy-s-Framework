@@ -15,12 +15,13 @@ namespace GamePlay.BattleSystem
         
         /// <summary> 条件解释器，按条件配置的实际类型注册 </summary>
         private Dictionary<Type, ITransitionConditionInterpreter> _conditionInterpreters;
+        
+        /// <summary>当前连招节点</summary>
+        private ICombatGraphNode _currentCombatNode;
 
         #region 连招图管理
         /// <summary>连招图实例</summary>
         public CombatGraph Graph { get; private set; }
-        /// <summary>当前连招节点</summary>
-        public ICombatGraphNode CurrentNode { get; private set; }
         
         /// <summary>当前是否处于根节点，即没有进行任何连招</summary>
         // public bool IsRootNode => CurrentNode == Graph.rootNode;
@@ -30,94 +31,94 @@ namespace GamePlay.BattleSystem
         public override ModuleType Type => ModuleType.Combat;
         #endregion
 
-        /// <summary>
-        /// 仅尝试本 Tick 按下的最高优先级命令，不保留或重试输入
-        /// </summary>
-        // public void ResolveCommand(in EntityControlCommand command)
-        // {
-        //     // 闪避处理
-        //     if (command.IsPressed(InputCommandFlag.Run))
-        //     {
-        //         CombatGraphDodgeNode node = Graph.dodgeNode;
-        //         if (CheckTransitionAndSkill(node, InputCommandFlag.Run, 
-        //                 InputCommandState.Pressed, SkillInterruptReason.Dodge))
-        //             return;
-        //     }
-        //     
-        //     // 翻滚处理
-        //     if (command.IsPressed(InputCommandFlag.Roll))
-        //     {
-        //         CombatGraphRollNode node = Graph.rollNode;
-        //         if (CheckTransitionAndSkill(node, InputCommandFlag.Roll,
-        //                 InputCommandState.Pressed, SkillInterruptReason.Dodge))
-        //             return;
-        //     }
-        //     
-        //     // 按照优先级处理技能按键
-        //     // 处理技能间的派生
-        //     foreach (InputCommandFlag input in _config.commandPriorities)
-        //     {
-        //         InputCommandState state = command.GetCommandState(input);
-        //         if(state == InputCommandState.None) continue;   // 没有对应输入命令
-        //
-        //         if (CheckTransitionAndSkill(CurrentNode, input, state, SkillInterruptReason.Replace))
-        //         {
-        //             // 技能释放成功
-        //             return;
-        //         }
-        //     }
-        //
-        //     // 跳跃处理
-        //     if (command.IsPressed(InputCommandFlag.Jump))
-        //     {
-        //         CombatGraphJumpNode node = Graph.jumpNode;
-        //         if (Context.JumpCount < Config.movementConfig.jumpCount)
-        //         {
-        //             // 计算跳跃次数
-        //             if (CheckTransitionAndSkill(node, InputCommandFlag.Jump, InputCommandState.Pressed,
-        //                     SkillInterruptReason.Jump))
-        //             {
-        //                 Context.JumpCount++;
-        //                 return;
-        //             }
-        //         }
-        //     }
-        //     
-        //     // 处理移动输入的打断操作
-        //     InputCommandState locomotionState = command.GetCommandState(InputCommandFlag.Locomotion);
-        //     if (locomotionState is InputCommandState.Pressed or InputCommandState.Held)
-        //     {
-        //         if (_ability.CheckInterrupt(SkillInterruptReason.Locomotion))
-        //         {
-        //             _ability.InterruptSkill(SkillInterruptReason.Locomotion);
-        //             return;
-        //         }
-        //     }
-        // }
-
-        /// <summary>
-        /// 同步检测转换和技能释放是否满足并执行释放
-        /// </summary>
-        private bool CheckTransitionAndSkill(ICombatGraphNode node, InputCommandFlag input, 
-            InputCommandState state, SkillInterruptReason reason)
+        private void ResolveGraph()
         {
-            TransitionCheckResult transitionCheck = node.CheckTransition();
-            if (transitionCheck.IsSuccess)
+            if (ResolveDodge()) return;
+            if (ResolveRoll()) return;
+            if (ResolveCombat()) return;
+            if (ResolveSkill()) return;
+            if (ResolveJump()) return;
+            
+            // 处理移动输入的打断操作
+            InputCommandState locomotionState = Context.Command.GetCommandState(InputCommandFlag.Locomotion);
+            if (locomotionState is InputCommandState.Pressed or InputCommandState.Held)
             {
-                CombatGraphAbilityNode targetNode = (CombatGraphAbilityNode)transitionCheck.TargetNode; 
-                uint skillId = targetNode.SkillId;
+                if (_ability.CheckInterrupt(SkillInterruptReason.Locomotion))
+                {
+                    _ability.InterruptSkill(SkillInterruptReason.Locomotion);
+                    return;
+                }
+            }
+        }
+
+        private bool ResolveDodge()
+        {
+            if (Context.Command.IsPressed(InputCommandFlag.Run))
+            {
+                ICombatGraphNode node = Graph.GetEntryNode(EntryNodeType.Dodge);
+                if (CheckTransitionAndCast(node, SkillInterruptReason.Dodge)) return true;
+            }
+            return false;
+        }
+
+        private bool ResolveRoll()
+        {
+            if (Context.Command.IsPressed(InputCommandFlag.Roll))
+            {
+                ICombatGraphNode node = Graph.GetEntryNode(EntryNodeType.Roll);
+                if (CheckTransitionAndCast(node, SkillInterruptReason.Dodge)) return true;
+            }
+            return false;
+        }
+
+        private bool ResolveCombat()
+        {
+            if (CheckTransitionAndCast(_currentCombatNode, SkillInterruptReason.Replace)) return true;
+            return false;
+        }
+
+        private bool ResolveSkill()
+        {
+            return false;
+        }
+
+        private bool ResolveJump()
+        {
+            if (Context.Command.IsPressed(InputCommandFlag.Jump))
+            {
+                if (Context.JumpCount >= Config.movementConfig.jumpCount) return false;
                 
-                SkillExecutionCheckResult skillCheck = _ability.CheckCast(skillId, reason);
-                if (skillCheck.IsSuccess)
+                ICombatGraphNode node = Graph.GetEntryNode(EntryNodeType.Jump);
+                if (CheckTransitionAndCast(node, SkillInterruptReason.Jump))
+                {
+                    Context.JumpCount++;
+                    return true;
+                }
+            }
+            return false;
+        }
+        
+        private bool CheckTransitionAndCast(ICombatGraphNode node, SkillInterruptReason reason)
+        {
+            TransitionCheckResult transition = node.CheckTransition();
+            if (transition.IsSuccess)
+            {
+                CombatGraphAbilityNode abilityNode = transition.TargetNode as CombatGraphAbilityNode;
+                uint skillId = abilityNode.SkillId;
+                
+                SkillExecutionCheckResult execution = _ability.CheckCast(skillId, reason);
+                if (execution.IsSuccess)
                 {
                     _ability.CastSkill(skillId, reason);
-                    CurrentNode = targetNode;
+                    _currentCombatNode = abilityNode;
                     return true;
                 }
             }
 
             return false;
         }
+
+        #region 初始化
 
         private void InitCombatGraph()
         {
@@ -128,7 +129,12 @@ namespace GamePlay.BattleSystem
                 SkillInstance instance = _ability.RegisterSkill(node.SkillId);
                 node.BindSkillInstance(instance);     
                 node.OnTransitionCheck += OnTransitionCheck;
-            }   
+            }
+
+            foreach (CombatGraphEntryNode node in Graph.entryNodes.Values)
+            {
+                node.OnTransitionCheck += OnTransitionCheck;
+            }
         }
 
         /// <summary>
@@ -138,11 +144,14 @@ namespace GamePlay.BattleSystem
         {
             _conditionInterpreters = new Dictionary<Type, ITransitionConditionInterpreter>
             {
+                [typeof(ControlCommandCondition)] = new ControlCommandConditionInterpreter(Context),
                 [typeof(EntityStateTransitionCondition)] = new EntityStateTransitionConditionInterpreter(_stateMachine),
                 [typeof(JumpCountTransitionCondition)] = new JumpCountTransitionConditionInterpreter(Context)
             };
         }
-        
+
+        #endregion
+
         #region 事件回调
 
         private bool OnTransitionCheck(ITransitionCondition[] conditions)
@@ -189,15 +198,20 @@ namespace GamePlay.BattleSystem
             
             _ability.OnSkillEnded -= OnSkillEnded;
         }
+
+        public override void Tick(float deltaTime)
+        {
+            ResolveGraph();
+        }
         
         public override void Reset()
         {
-            // CurrentNode = Graph.rootNode;
+            _currentCombatNode = Graph.GetEntryNode(EntryNodeType.Combat);
         }
 
         private void DisposeGraph()
         {
-            CurrentNode = null;
+            _currentCombatNode = null;
             Graph?.Dispose();
         }
         

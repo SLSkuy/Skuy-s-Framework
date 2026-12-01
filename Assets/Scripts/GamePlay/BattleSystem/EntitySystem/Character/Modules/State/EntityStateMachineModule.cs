@@ -1,4 +1,5 @@
-﻿using Framework;
+﻿using System;
+using Framework;
 using UnityEngine;
 
 namespace GamePlay.BattleSystem
@@ -25,6 +26,10 @@ namespace GamePlay.BattleSystem
         public bool IsGrounded => MovementMode == EntityMovementMode.Grounded;
         public bool IsCasting => _ability.IsCasting;
         #endregion
+
+        #region 事件
+        public event Action<EntityMovementMode, EntityMovementMode> OnMovementModeChanged; 
+        #endregion
         
         /// <summary>
         /// 切换到已注册的角色状态。
@@ -49,13 +54,23 @@ namespace GamePlay.BattleSystem
         {
             if (!_controller.isGrounded)
             {
-                MovementMode = EntityMovementMode.Airborne;
-                Context.JumpCount = Mathf.Max(Context.JumpCount, 1);    // 浮空状态自动减少一次跳跃次数
+                if (MovementMode != EntityMovementMode.Airborne)
+                {
+                    EntityMovementMode oldMode = MovementMode;
+                    MovementMode = EntityMovementMode.Airborne;
+                    Context.JumpCount = Mathf.Max(Context.JumpCount, 1);    // 浮空状态自动减少一次跳跃次数
+                    OnMovementModeChanged?.Invoke(oldMode, MovementMode);
+                }
             }
             else
             {
-                MovementMode = EntityMovementMode.Grounded;
-                Context.JumpCount = 0;
+                if (MovementMode != EntityMovementMode.Grounded)
+                {
+                    EntityMovementMode oldMode = MovementMode;
+                    MovementMode = EntityMovementMode.Grounded;
+                    Context.JumpCount = 0;
+                    OnMovementModeChanged?.Invoke(oldMode, MovementMode);
+                }
             }
         }
 
@@ -98,6 +113,11 @@ namespace GamePlay.BattleSystem
             _ability = Context.Get<AbilityModule>();
             
             RegisterStates();
+        }
+
+        protected override void OnUnbound(EntityCharacter target)
+        {
+            OnMovementModeChanged = null;
         }
 
         /// <summary>

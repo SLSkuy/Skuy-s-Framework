@@ -15,49 +15,53 @@ MonoBehaviour:
   skillTable: {fileID: 11400000, guid: d5aa2803e962eba47b5f609fd199b5f3, type: 2}
   rootPosition: {x: 203, y: 393}
   rootTransitions:
-  - command: 16
-    targetNodeId: 7
-    commandState: 1
+  - targetNodeId: 7
     conditions:
+    - rid: 969287699372179556
     - rid: 4293589194821861490
     sourceView: 0
     targetView: 0
   jumpPosition: {x: 203, y: 834}
   jumpTransitions:
-  - command: 4
-    targetNodeId: 11
-    commandState: 1
+  - targetNodeId: 11
     conditions:
     - rid: 969287699372179458
+    - rid: 969287699372179606
     sourceView: 0
     targetView: 0
+  - targetNodeId: 11
+    conditions:
+    - rid: 969287699372179602
+    - rid: 969287699372179604
+    sourceView: 0
+    targetView: 1
   rollPosition: {x: 203, y: 551}
   rollTransitions:
-  - command: 128
-    targetNodeId: 5
-    commandState: 1
+  - targetNodeId: 5
     conditions:
     - rid: 4293589172759822536
     sourceView: 0
     targetView: 0
   dodgePosition: {x: 203, y: 692}
   dodgeTransitions:
-  - command: 2
-    targetNodeId: 6
-    commandState: 1
+  - targetNodeId: 6
     conditions:
     - rid: 4293589194821861489
     sourceView: 0
     targetView: 0
+  injuredPosition: {x: 203, y: 985}
+  injuredTransitions: []
+  landPosition: {x: 203, y: 1142}
+  landTransitions: []
   nodes:
   - nodeId: 5
     skillId: 1
-    position: {x: 470, y: 551}
+    position: {x: 425, y: 551}
     copies: []
     transitions: []
   - nodeId: 6
     skillId: 2
-    position: {x: 470, y: 692}
+    position: {x: 425, y: 692}
     copies: []
     transitions: []
   - nodeId: 7
@@ -66,10 +70,9 @@ MonoBehaviour:
     copies:
     - {x: 1472, y: 393}
     transitions:
-    - command: 16
-      targetNodeId: 8
-      commandState: 1
+    - targetNodeId: 8
       conditions:
+      - rid: 969287699372179557
       - rid: 4293589194821861491
       sourceView: 0
       targetView: 0
@@ -78,10 +81,9 @@ MonoBehaviour:
     position: {x: 677, y: 393}
     copies: []
     transitions:
-    - command: 16
-      targetNodeId: 9
-      commandState: 1
+    - targetNodeId: 9
       conditions:
+      - rid: 969287699372179558
       - rid: 4293589194821861492
       sourceView: 0
       targetView: 0
@@ -90,10 +92,9 @@ MonoBehaviour:
     position: {x: 936, y: 393}
     copies: []
     transitions:
-    - command: 16
-      targetNodeId: 10
-      commandState: 1
+    - targetNodeId: 10
       conditions:
+      - rid: 969287699372179559
       - rid: 4293589194821861493
       sourceView: 0
       targetView: 0
@@ -102,17 +103,17 @@ MonoBehaviour:
     position: {x: 1210, y: 393}
     copies: []
     transitions:
-    - command: 16
-      targetNodeId: 7
-      commandState: 1
+    - targetNodeId: 7
       conditions:
+      - rid: 969287699372179560
       - rid: 4293589194821861494
       sourceView: 0
       targetView: 1
   - nodeId: 11
     skillId: 7
-    position: {x: 470, y: 834}
-    copies: []
+    position: {x: 425, y: 834}
+    copies:
+    - {x: 425, y: 930}
     transitions: []
   references:
     version: 2
@@ -121,6 +122,45 @@ MonoBehaviour:
       type: {class: JumpCountTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
         jumpCount: 0
+    - rid: 969287699372179556
+      type: {class: ControlCommandCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        inputFlag: 16
+        inputState: 1
+    - rid: 969287699372179557
+      type: {class: ControlCommandCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        inputFlag: 16
+        inputState: 1
+    - rid: 969287699372179558
+      type: {class: ControlCommandCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        inputFlag: 16
+        inputState: 1
+    - rid: 969287699372179559
+      type: {class: ControlCommandCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        inputFlag: 16
+        inputState: 1
+    - rid: 969287699372179560
+      type: {class: ControlCommandCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        inputFlag: 16
+        inputState: 1
+    - rid: 969287699372179602
+      type: {class: JumpCountTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        jumpCount: 1
+    - rid: 969287699372179604
+      type: {class: EntityStateTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        allowedStates: 4
+        allowedMode: 2
+    - rid: 969287699372179606
+      type: {class: EntityStateTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        allowedStates: 4
+        allowedMode: 1
     - rid: 4293589172759822536
       type: {class: EntityStateTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:

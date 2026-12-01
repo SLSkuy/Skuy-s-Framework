@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 6b9e1e791794e654882e1bbc6595e7d4
+guid: f3a462f87f4fd5d4dae92fc083253baa
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
@@ -32,22 +32,22 @@ ModelImporter:
     extraUserProperties: []
     clipAnimations:
     - serializedVersion: 16
-      name: KA_Jump01_Start
+      name: KA_Jump01_Loop
       takeName: Unreal Take
       internalID: 8993902097722301239
       firstFrame: 0
-      lastFrame: 30
+      lastFrame: 15
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
       cycleOffset: 0
       loop: 0
       hasAdditiveReferencePose: 0
-      loopTime: 0
+      loopTime: 1
       loopBlend: 0
-      loopBlendOrientation: 1
+      loopBlendOrientation: 0
       loopBlendPositionY: 0
-      loopBlendPositionXZ: 1
+      loopBlendPositionXZ: 0
       keepOriginalOrientation: 0
       keepOriginalPositionY: 1
       keepOriginalPositionXZ: 0

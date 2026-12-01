@@ -206,6 +206,8 @@ namespace Editor
                     graph.jumpTransitions.RemoveAll(TargetWasRemoved);
                     graph.rollTransitions.RemoveAll(TargetWasRemoved);
                     graph.dodgeTransitions.RemoveAll(TargetWasRemoved);
+                    graph.injuredTransitions.RemoveAll(TargetWasRemoved);
+                    graph.landTransitions.RemoveAll(TargetWasRemoved);
                     foreach (var node in graph.nodes) node.transitions.RemoveAll(TargetWasRemoved);
                     changed = true;
                 }

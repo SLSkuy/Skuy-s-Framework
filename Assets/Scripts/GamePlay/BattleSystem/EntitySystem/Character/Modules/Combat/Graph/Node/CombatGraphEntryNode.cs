@@ -9,11 +9,16 @@ namespace GamePlay.BattleSystem
     [Serializable]
     public class CombatGraphEntryNode : CombatGraphBaseNode
     {
-        [Header("入口节点类型")] 
-        [SerializeField]private EntryNodeType type;
+        [Header("入口节点类型")]
+        [SerializeField] private EntryNodeType type;
 
-        #region MyRegion
+        #region 属性
         public EntryNodeType Type => type;
         #endregion
+
+        public CombatGraphEntryNode(EntryNodeType type)
+        {
+            this.type = type;
+        }
     }
 }
