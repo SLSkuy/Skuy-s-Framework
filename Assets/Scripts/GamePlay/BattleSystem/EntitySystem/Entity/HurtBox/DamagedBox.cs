@@ -7,7 +7,7 @@ namespace GamePlay.BattleSystem
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Collider))]
-    public sealed class HurtBox : MonoBehaviour
+    public sealed class DamagedBox : MonoBehaviour
     {
         private EntityCharacter _owner;
         private Collider _collider;

@@ -75,7 +75,7 @@ namespace GamePlay.BattleSystem
                 Collider collider = _overlapResults[i];
                 _overlapResults[i] = null;
 
-                if (!collider.TryGetComponent(out HurtBox hurtBox)) continue;
+                if (!collider.TryGetComponent(out DamagedBox hurtBox)) continue;
                 EntityCharacter target = hurtBox.Owner;
                 if (!_hits.Add(target)) continue;   // 已经处理过了
 
