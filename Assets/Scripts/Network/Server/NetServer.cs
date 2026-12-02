@@ -470,7 +470,7 @@ namespace Network
         public override void Init()
         {
             // 获取数据配置
-            _assetHandle = Global.Load<NetServerConfig>("Config_NetServerConfig");
+            _assetHandle = Global.Load<NetServerConfig>("FrameworkConfig_NetServerConfig");
             _serverConfig = _assetHandle.AssetObject as NetServerConfig;
             
             _messageProcessor = new MessageProcessor();

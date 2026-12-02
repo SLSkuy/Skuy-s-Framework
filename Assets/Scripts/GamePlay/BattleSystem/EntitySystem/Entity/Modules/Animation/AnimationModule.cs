@@ -232,7 +232,7 @@ namespace GamePlay.BattleSystem
         private void UpdateSpeedParam()
         {
             // 动画速度只在表现层平滑，不参与移动模拟或快照恢复
-            float targetSpeed = Context.DesiredSpeed * Context.LastMoveInput.magnitude; // 神秘手柄输入
+            float targetSpeed = Context.DesiredSpeed * Context.MoveInput.magnitude; // 神秘手柄输入
             float smoothTime = _config.animSpeedSmoothTime;
             float blend = smoothTime > 0f ? 1f - Mathf.Exp(-Time.deltaTime / smoothTime) : 1f;
             _curSpeed = Mathf.Lerp(_curSpeed, targetSpeed, blend);
@@ -266,7 +266,7 @@ namespace GamePlay.BattleSystem
         /// </summary>
         private float CalculateTurn()
         {
-            Vector2 moveInput = Context.LastMoveInput;
+            Vector2 moveInput = Context.MoveInput;
             if (moveInput.sqrMagnitude <= Mathf.Epsilon) return 0f;
 
             Vector3 inputDirection = Quaternion.Euler(0f, _view.Yaw, 0f) * new Vector3(moveInput.x, 0f, moveInput.y);

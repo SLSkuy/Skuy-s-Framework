@@ -38,7 +38,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: 
-    - GroupName: Config
+    - GroupName: FrameworkConfig
       GroupDesc: "SO\u914D\u7F6E\u6587\u4EF6\u5206\u7EC4"
       AssetTags: 
       ActiveRuleName: EnableGroup

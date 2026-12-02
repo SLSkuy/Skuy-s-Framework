@@ -1,7 +1,4 @@
-﻿using Framework;
-using GamePlay.DataProxy;
-
-namespace GamePlay.BattleSystem
+﻿namespace GamePlay.BattleSystem
 {
     /// <summary>
     /// 玩家角色，装配玩家角色特有能力与模块，并托管固定Tick模拟
@@ -9,16 +6,13 @@ namespace GamePlay.BattleSystem
     public class PlayerCharacter : EntityCharacter
     {
         #region 属性
-
         private PlayerSimulator PlayerSimulator => (PlayerSimulator)_simulator;
-
-        public PlayerContext PlayerContext => (PlayerContext)Context;
-
+        private PlayerContext PlayerContext => (PlayerContext)_context;
         #endregion
 
         protected override EntityContext InitContext()
         {
-            EntityConfig config = Global.GetDataProxy<CharacterConfigProxy>().Config;
+            // EntityConfig config = Global.GetDataProxy<EntityConfigProxy>().Config;
             return new PlayerContext(this, config);
         }
 
@@ -27,7 +21,7 @@ namespace GamePlay.BattleSystem
             _context.AddAbility<CombatModule>();
         }
 
-        protected override EntitySimulator InitSimulator() => new PlayerSimulator(_context);
+        protected override EntitySimulator InitSimulator() => new PlayerSimulator(PlayerContext);
 
         #region 玩家模拟入口
 

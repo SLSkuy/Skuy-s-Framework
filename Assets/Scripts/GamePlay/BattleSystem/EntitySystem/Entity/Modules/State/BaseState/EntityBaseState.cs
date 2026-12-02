@@ -15,7 +15,7 @@ namespace GamePlay.BattleSystem
         #region 基础状态属性
         protected MovementConfig Config => Context.Config.movementConfig;
         
-        protected Vector2 LastMoveInput => Context.LastMoveInput;
+        protected Vector2 LastMoveInput => Context.MoveInput;
         
         protected float DesiredSpeed => Context.DesiredSpeed;
         protected bool RunRequest => Context.RunRequest;

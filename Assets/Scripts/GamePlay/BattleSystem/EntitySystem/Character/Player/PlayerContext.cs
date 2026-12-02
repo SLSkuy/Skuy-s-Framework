@@ -5,37 +5,43 @@ namespace GamePlay.BattleSystem
 {
     public class PlayerContext : EntityContext
     {
-        // #region 配置
-        // public PlayerEntityConfig PlayerConfig => (PlayerEntityConfig)Config;
-        // #endregion
-        //
-        // #region 控制命令
-        // public EntityControlCommand Command;
-        //
-        // public Vector2 LastMoveInput
-        // {
-        //     get => Command.move;
-        //     set => Command.move = value;
-        // }
-        //
-        // public Vector2 LastAimInput
-        // {
-        //     get => Command.aim;
-        //     set => Command.aim = value;
-        // }
-        // #endregion
-        //
-        // #region 移动状态
-        // /// <summary>奔跑状态请求</summary>
-        // public bool RunRequest => Command.IsPressed(InputCommandFlag.Run);
-        // /// <summary>期望速度</summary>
-        // public float DesiredSpeed;
-        // /// <summary>已跳跃的次数</summary>
-        // public int JumpCount;
-        // /// <summary>是否处于瞄准敌人状态</summary>
-        // public bool IsFocus;    // TODO: 考虑移动到状态机
-        // #endregion
+        #region 配置
+        public PlayerEntityConfig PlayerConfig => (PlayerEntityConfig)Config;
+        #endregion
+        
+        #region 控制命令
+        public EntityControlCommand Command;
+        
+        public override Vector2 MoveInput
+        {
+            get => Command.move;
+            set => Command.move = value;
+        }
+        
+        public override Vector2 AimInput
+        {
+            get => Command.aim;
+            set => Command.aim = value;
+        }
+        #endregion
+        
+        #region 移动状态
+        public override bool RunRequest => Command.IsPressed(InputCommandFlag.Run);
+        #endregion
         
         public PlayerContext(PlayerCharacter character, EntityConfig config) : base(character, config) { }
+
+        #region 生命周期
+
+        protected override void ResetContext()
+        {
+            Command = default;
+            
+            DesiredSpeed = 0f;
+            JumpCount = 0;
+            IsFocus = false;
+        }
+
+        #endregion
     }
 }

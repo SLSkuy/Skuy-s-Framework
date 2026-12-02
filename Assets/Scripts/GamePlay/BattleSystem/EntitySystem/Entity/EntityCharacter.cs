@@ -1,5 +1,4 @@
 ﻿using Framework;
-using GamePlay.DataProxy;
 using UnityEngine;
 
 namespace GamePlay.BattleSystem
@@ -9,6 +8,8 @@ namespace GamePlay.BattleSystem
     /// </summary>
     public class EntityCharacter : MonoBehaviour, IPoolable
     {
+        [Header("实体配置")] public EntityConfig config;
+        
         // TODO: 独立的装备管理模块处理武器信息
         [Header("武器根节点")] public WeaponAnchor anchor;
         
@@ -57,8 +58,8 @@ namespace GamePlay.BattleSystem
         /// </summary>
         protected virtual EntityContext InitContext()
         {
-            // 注册上下文
-            EntityConfig config = Global.GetDataProxy<CharacterConfigProxy>().Config;
+            // 注册上下文    TODO: 使用数据代理获取配置文件，暂直接在编辑器中拖拽
+            // EntityConfig config = Global.GetDataProxy<EntityConfigProxy>().Config;
             return new EntityContext(this, config);
         }
         

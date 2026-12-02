@@ -81,8 +81,8 @@ namespace GamePlay.BattleSystem
             return new StateSnapshot
             {
                 entityState = LocomotionState,
-                lastMoveInput = Context.LastMoveInput,
-                lastAimInput = Context.LastAimInput,
+                lastMoveInput = Context.MoveInput,
+                lastAimInput = Context.AimInput,
                 locomotionSpeed = Context.DesiredSpeed,
                 isFocus = Context.IsFocus,
             };
@@ -94,8 +94,8 @@ namespace GamePlay.BattleSystem
             ChangeState(state.entityState);
             
             // Enter 仅初始化新动作；回滚后覆盖为权威进度，同状态恢复也必须写回
-            Context.LastMoveInput = state.lastMoveInput;
-            Context.LastAimInput = state.lastAimInput;
+            Context.MoveInput = state.lastMoveInput;
+            Context.AimInput = state.lastAimInput;
             Context.DesiredSpeed = state.locomotionSpeed;
             Context.IsFocus = state.isFocus;
         }

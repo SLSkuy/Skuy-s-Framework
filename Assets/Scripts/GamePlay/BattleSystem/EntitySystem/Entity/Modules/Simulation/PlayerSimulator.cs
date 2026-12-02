@@ -5,17 +5,19 @@
     /// </summary>
     public class PlayerSimulator : EntitySimulator
     {
+        private readonly PlayerContext _playerContext;
         private readonly CombatModule _combat;
 
-        public PlayerSimulator(EntityContext context) : base(context)
+        public PlayerSimulator(PlayerContext context) : base(context)
         {
+            _playerContext = context;
             _combat = context.Get<CombatModule>();
         }
 
         public void Tick(uint tick, float deltaTime, in EntityControlCommand command)
         {
-            _context.CurrentTick = tick;
-            _context.Command = command;
+            _playerContext.CurrentTick = tick;
+            _playerContext.Command = command;
             
             // 先处理连招与技能效果，再由状态机提交基础移动意图
             _combat.Tick(deltaTime);
@@ -27,11 +29,11 @@
             
             // 视角旋转
             if ((result.Policy & ControlPolicy.LockViewRotate) == ControlPolicy.None)
-                _view.Look(_context.LastAimInput, deltaTime);        
+                _view.Look(_playerContext.AimInput, deltaTime);        
             
             // 模型旋转
             if ((result.Policy & ControlPolicy.LockMeshRotate) == ControlPolicy.None)
-                _movement.Rotate(_context.LastMoveInput, _view.Yaw, deltaTime);                
+                _movement.Rotate(_playerContext.MoveInput, _view.Yaw, deltaTime);                
             
             // 角色移动
             // TODO: 加入Focus锁定模式时，添加不需要旋转的八向移动

@@ -22,7 +22,7 @@ namespace Network
 
         public KcpSession(EndPoint remoteEndPoint, Action<KcpSession, byte[], int> output, uint conv = 0)
         {
-            KcpTransportConfig config = Global.Load<KcpTransportConfig>("Config_KcpTransportConfig").AssetObject as KcpTransportConfig;
+            KcpTransportConfig config = Global.Load<KcpTransportConfig>("FrameworkConfig_KcpTransportConfig").AssetObject as KcpTransportConfig;
             Conv = conv > 0 ? conv : config.conv;
             RemoteEndPoint = remoteEndPoint;
             _output = output;

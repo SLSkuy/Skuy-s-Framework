@@ -16,8 +16,5 @@ namespace GamePlay.BattleSystem
         
         [Header("动画属性")]
         public AnimationConfig animationConfig = new AnimationConfig();
-
-        [Header("战斗输入映射")]
-        public CombatConfig combatConfig = new CombatConfig();
     }
 }

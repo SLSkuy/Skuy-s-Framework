@@ -16,34 +16,25 @@ namespace GamePlay.BattleSystem
         
         public readonly EntityConfig Config;
         public uint CurrentTick;
-        
+
         #region 控制命令
-        public EntityControlCommand Command;
-
-        public Vector2 LastMoveInput
-        {
-            get => Command.move;
-            set => Command.move = value;
-        }
-
-        public Vector2 LastAimInput
-        {
-            get => Command.aim;
-            set => Command.aim = value;
-        }
-        #endregion
-        
-        #region 瞬时请求
-        public bool RunRequest => Command.IsPressed(InputCommandFlag.Run);
+        /// <summary>移动意图控制命令</summary>
+        public virtual Vector2 MoveInput { get; set; }  // TODO: 敌人追击状态产出控制命令
+        /// <summary>视角朝向意图控制命令</summary>
+        public virtual Vector2 AimInput { get; set; }   // TODO: 敌人追击状态产出控制命令
         #endregion
 
-        #region 持续状态
+        #region 移动状态
+        /// <summary>奔跑状态请求</summary>
+        public virtual bool RunRequest { get; set; }    // TODO: 感觉敌人不需要这个字段，考虑只让玩家拥有这个字段
         /// <summary>期望速度</summary>
         public float DesiredSpeed;
-        public int JumpCount;
-        public bool IsFocus;
+        /// <summary>已跳跃的次数</summary>
+        public int JumpCount;   // TODO: 感觉敌人不需要这个字段，考虑只让玩家拥有这个字段
+        /// <summary>是否处于锁定敌人状态</summary>
+        public bool IsFocus;    // TODO: 考虑移动到状态机
         #endregion
-
+        
         #region 战斗系统
         /// <summary>武器锚点</summary> TODO: 使用装备模块管理武器装备
         public WeaponAnchor Anchor => _character.anchor;
@@ -114,14 +105,15 @@ namespace GamePlay.BattleSystem
 
         public void Reset()
         {
+            ResetContext();
+            
             CurrentTick = 0;
-            
-            Command = default;
-            
-            DesiredSpeed = 0f;
-            JumpCount = 0;
-            IsFocus = false;
         }
+
+        /// <summary>
+        /// 重置上下文
+        /// </summary>
+        protected virtual void ResetContext() { }
 
         #endregion
     }

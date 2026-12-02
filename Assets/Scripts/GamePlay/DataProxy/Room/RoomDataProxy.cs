@@ -7,7 +7,7 @@ namespace GamePlay.DataProxy
 {
     public class RoomDataProxy : BaseDataProxy
     {
-        public override string DataPath => "Config_RoomConfig";
+        public override string DataPath => "FrameworkConfig_RoomConfig";
         public override bool IsNeedSaveToLocal => false;
 
         private AssetHandle _handle;

@@ -10,7 +10,7 @@ namespace GamePlay.DataProxy
     /// </summary>
     public class AbilityConfigProxy : BaseDataProxy
     {
-        public override string DataPath => "Config_SkillTable";
+        public override string DataPath => "FrameworkConfig_SkillTable";
         public override bool IsNeedSaveToLocal => false;
         
         private readonly Dictionary<uint, SkillConfig> _skills = new();

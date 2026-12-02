@@ -6,7 +6,7 @@ namespace GamePlay.DataProxy
 {
     public class SimulationDataProxy : BaseDataProxy
     {
-        public override string DataPath => "Config_SimulationConfig";
+        public override string DataPath => "FrameworkConfig_SimulationConfig";
         public override bool IsNeedSaveToLocal => false;
 
         private AssetHandle _handle;
@@ -28,7 +28,7 @@ namespace GamePlay.DataProxy
 
         public override void Load()
         {
-            _handle = Global.Load<SimulationConfig>("Config_SimulationConfig");
+            _handle = Global.Load<SimulationConfig>(DataPath);
             _config = _handle.AssetObject as  SimulationConfig;
         }
 

@@ -9,6 +9,8 @@ namespace GamePlay.BattleSystem
     /// </summary>
     public class CombatModule : EntityModuleBase
     {
+        private PlayerContext _playerContext;
+        
         private EntityStateMachineModule _stateMachine;
         private AbilityModule _ability;
         private CombatConfig _config;
@@ -40,7 +42,7 @@ namespace GamePlay.BattleSystem
             if (ResolveJump()) return;
             
             // 处理移动输入的打断操作
-            InputCommandState locomotionState = Context.Command.GetCommandState(InputCommandFlag.Locomotion);
+            InputCommandState locomotionState = _playerContext.Command.GetCommandState(InputCommandFlag.Locomotion);
             if (locomotionState is InputCommandState.Pressed or InputCommandState.Held)
             {
                 if (_ability.CheckInterrupt(SkillInterruptReason.Locomotion))
@@ -53,7 +55,7 @@ namespace GamePlay.BattleSystem
 
         private bool ResolveDodge()
         {
-            if (Context.Command.IsPressed(InputCommandFlag.Run))
+            if (_playerContext.Command.IsPressed(InputCommandFlag.Run))
             {
                 ICombatGraphNode node = Graph.GetEntryNode(EntryNodeType.Dodge);
                 if (CheckTransitionAndCast(node, SkillInterruptReason.Dodge)) return true;
@@ -63,7 +65,7 @@ namespace GamePlay.BattleSystem
 
         private bool ResolveRoll()
         {
-            if (Context.Command.IsPressed(InputCommandFlag.Roll))
+            if (_playerContext.Command.IsPressed(InputCommandFlag.Roll))
             {
                 ICombatGraphNode node = Graph.GetEntryNode(EntryNodeType.Roll);
                 if (CheckTransitionAndCast(node, SkillInterruptReason.Dodge)) return true;
@@ -84,14 +86,14 @@ namespace GamePlay.BattleSystem
 
         private bool ResolveJump()
         {
-            if (Context.Command.IsPressed(InputCommandFlag.Jump))
+            if (_playerContext.Command.IsPressed(InputCommandFlag.Jump))
             {
-                if (Context.JumpCount >= Config.movementConfig.jumpCount) return false;
+                if (_playerContext.JumpCount >= Config.movementConfig.jumpCount) return false;
                 
                 ICombatGraphNode node = Graph.GetEntryNode(EntryNodeType.Jump);
                 if (CheckTransitionAndCast(node, SkillInterruptReason.Jump))
                 {
-                    Context.JumpCount++;
+                    _playerContext.JumpCount++;
                     return true;
                 }
             }
@@ -190,10 +192,12 @@ namespace GamePlay.BattleSystem
         
         protected override void OnBound(EntityCharacter target)
         {
+            _playerContext = (PlayerContext)Context;
+            _config = ((PlayerEntityConfig)Config).combatConfig;
+            
             _stateMachine = Context.Get<EntityStateMachineModule>();
             _ability = Context.Get<AbilityModule>();
-            
-            _config = Config.combatConfig;
+
             _stateMachine.OnLand += OnLandEvent;
             _ability.OnSkillEnded += OnSkillEnded;
             

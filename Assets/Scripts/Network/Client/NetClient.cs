@@ -421,7 +421,7 @@ namespace Network
         public override void Init()
         {
             // 获取数据配置
-            _assetHandle = Global.Load<NetClientConfig>("Config_NetClientConfig");
+            _assetHandle = Global.Load<NetClientConfig>("FrameworkConfig_NetClientConfig");
             _clientConfig = _assetHandle.AssetObject as NetClientConfig;
             
             _messageProcessor = new MessageProcessor();

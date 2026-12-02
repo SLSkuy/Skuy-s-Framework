@@ -227,6 +227,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 155c38928a274ff7a8961de2529551f3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.EnemyCharacter
+  config: {fileID: 11400000, guid: 18394bf2596df3847a91203fb14e3b0b, type: 2}
   anchor: {fileID: 0}
 --- !u!114 &6019194987925613399
 MonoBehaviour:
