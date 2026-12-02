@@ -104,7 +104,8 @@ namespace GamePlay.BattleSystem
             for (int i = 0; i < _frames.Count; i++)
             {
                 PlayerPredictionSnapshot predicted = _frames[i];
-                character.Tick(predicted.tick, stepDeltaTime, predicted.command);
+                character.UpdateCommand(predicted.command); // TODO: 考虑优化调用形式
+                character.Tick(predicted.tick, stepDeltaTime);
                 predicted.snapshot = character.CaptureSnapshot();
                 _buffers.AddFrame(predicted);
             }

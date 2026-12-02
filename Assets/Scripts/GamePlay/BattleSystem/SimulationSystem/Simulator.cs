@@ -133,7 +133,8 @@ namespace GamePlay.BattleSystem
             foreach (KeyValuePair<uint, NetPlayer> pair in _playerManager.Entities)
             {
                 if (pair.Value.Identity.IsReplica) continue;
-                pair.Value.Character.Tick(tick, deltaTime, _playerCommands[pair.Key]);
+                pair.Value.Character.UpdateCommand(_playerCommands[pair.Key]);  // TODO: 考虑优化调用形式，此处步进所有实体，玩家实体特殊处理
+                pair.Value.Character.Tick(tick, deltaTime);
             }
         }
 

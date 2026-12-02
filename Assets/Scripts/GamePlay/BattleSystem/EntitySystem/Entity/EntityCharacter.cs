@@ -4,24 +4,39 @@ using UnityEngine;
 namespace GamePlay.BattleSystem
 {
     /// <summary>
+    /// 可捕获快照实体角色
+    /// </summary>
+    public abstract class EntityCharacter<TSnapshot> : EntityCharacter where TSnapshot : struct
+    {
+        public abstract TSnapshot CaptureSnapshot();
+        public abstract void RestoreSnapshot(in TSnapshot snapshot);
+    }
+    
+    /// <summary>
     /// 场景角色实体：装配模块与状态机，并托管固定 Tick 模拟
     /// </summary>
-    public class EntityCharacter : MonoBehaviour, IPoolable
+    public abstract class EntityCharacter: MonoBehaviour, IPoolable
     {
         [Header("实体配置")] public EntityConfig config;
         
         // TODO: 独立的装备管理模块处理武器信息
         [Header("武器根节点")] public WeaponAnchor anchor;
         
-        // 能力组件
+        // ========== 基础能力组件 ==========
+        protected EntityStateMachineModule _stateMachine;
         protected EntityVisualPresentation _visualPresentation;
-        protected EntitySimulator _simulator;
-        protected EntityContext _context;
+        protected AttributeModule _attribute;
+        protected MovementModule _movement;
+        protected ViewModule _view;
+        protected AnimationModule _animation;
+        protected AbilityModule _ability;
+        protected MotionModule _motion;
+        // ========== 基础能力组件 ==========
         
         private bool _isInitialized;
 
         #region 属性
-        public EntityContext Context => _context;
+        public EntityContext Context { get; private set; }
         public bool IsInitialized => _isInitialized;
         #endregion
 
@@ -32,24 +47,23 @@ namespace GamePlay.BattleSystem
         {
             if (_isInitialized) return;
             
-            _context = InitContext();   // 注册实体上下文
+            Context = InitContext();   // 注册实体上下文
             
             // 注册所有实体通用能力组件
-            EntityStateMachineModule stateMachine = _context.AddAbility<EntityStateMachineModule>();    // 状态机
-            _visualPresentation = _context.AddAbility<EntityVisualPresentation>();  // 快照插值
-            _context.AddAbility<AttributeModule>(); // 属性
-            _context.AddAbility<MovementModule>();  // 移动能力
-            _context.AddAbility<ViewModule>();      // 视角能力
-            _context.AddAbility<AnimationModule>(); // 动画能力
-            _context.AddAbility<AbilityModule>();   // 技能释放能力
-            _context.AddAbility<MotionModule>();    // 移动意图混合器
+            _stateMachine = Context.AddAbility<EntityStateMachineModule>();         // 状态机
+            _visualPresentation = Context.AddAbility<EntityVisualPresentation>();   // 快照插值
+            _attribute = Context.AddAbility<AttributeModule>();                     // 属性
+            _movement = Context.AddAbility<MovementModule>();                       // 移动能力
+            _view = Context.AddAbility<ViewModule>();                               // 视角能力
+            _animation = Context.AddAbility<AnimationModule>();                     // 动画能力
+            _ability = Context.AddAbility<AbilityModule>();                         // 技能释放能力
+            _motion = Context.AddAbility<MotionModule>();                           // 移动意图混合器
             
             InitAbility();  // 注册实体特有能力组件
-            _context.BindAbilities(isReplica);  // 全部能力登记后统一绑定并初始化，防止组件间依赖导致空引用
-            _simulator = InitSimulator();   // 注册模拟控制器
+            Context.BindAbilities(isReplica);  // 全部能力登记后统一绑定并初始化，防止组件间依赖导致空引用
 
             // 实体能力注册完毕之后切换到待机状态
-            stateMachine.ChangeState(EntityLocomotionState.IDLE);
+            _stateMachine.ChangeState(EntityLocomotionState.IDLE);
             _isInitialized = true;
         }
 
@@ -65,8 +79,10 @@ namespace GamePlay.BattleSystem
         
         /// <summary>注册实体特有能力组件</summary>
         protected virtual void InitAbility() { }
-        
-        protected virtual EntitySimulator InitSimulator() => new(_context);
+
+        #region 模拟入口
+        public abstract void Tick(uint tick, float deltaTime);
+        #endregion
         
         #region 画面插值
         
@@ -121,9 +137,9 @@ namespace GamePlay.BattleSystem
             _isInitialized = false;
             
             // 重置上下文
-            _context.Reset();
+            Context.Reset();
 
-            foreach (EntityModuleBase module in _context.Abilities)
+            foreach (EntityModuleBase module in Context.Abilities)
             {
                 if (module == _visualPresentation) continue;
                 module.Reset();

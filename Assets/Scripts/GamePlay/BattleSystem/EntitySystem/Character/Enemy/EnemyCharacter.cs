@@ -3,11 +3,10 @@
     /// <summary>
     /// 敌怪角色，装配敌怪角色特有能力与模块，并托管固定Tick模拟
     /// </summary>
-    public class EnemyCharacter : EntityCharacter
+    public class EnemyCharacter : EntityCharacter<EnemySnapshot>
     {
         #region 属性
-        private EnemySimulator EnemySimulator => (EnemySimulator)_simulator;
-        private EnemyContext EnemyContext => (EnemyContext)_context;
+        private EnemyContext EnemyContext => (EnemyContext)Context;
         #endregion
 
         protected override EntityContext InitContext()
@@ -20,23 +19,45 @@
             // TODO: 初始化行为树控制组件
         }
 
-        protected override EntitySimulator InitSimulator() => new EnemySimulator(EnemyContext);
-
         #region 敌怪模拟入口
 
-        public void Tick(uint tick, float deltaTime)
+        public override void Tick(uint tick, float deltaTime)
         {
-            EnemySimulator.Tick(tick, deltaTime);
+            EnemyContext.CurrentTick = tick;
+            
+            _ability.Tick(deltaTime);
+            _stateMachine.Tick(deltaTime);
+            
+            // 获取最终移动目标
+            MotionResult result = _motion.ResolveMotion(deltaTime);
+            
+            // 视角旋转
+            if ((result.Policy & ControlPolicy.LockViewRotate) == ControlPolicy.None)
+                _view.Look(EnemyContext.AimInput, deltaTime);        
+            
+            // 模型旋转
+            if ((result.Policy & ControlPolicy.LockMeshRotate) == ControlPolicy.None)
+                _movement.Rotate(EnemyContext.MoveInput, _view.Yaw, deltaTime);                
+            
+            // 角色移动
+            // TODO: 加入Focus锁定模式时，添加不需要旋转的八向移动
+            _movement.Move(result.InputThreshold, result.DeltaPos);
+            
+            // 移动完成之后更新移动模式状态
+            _stateMachine.UpdateMovementMode();
+            
+            // 动画更新
+            _animation.Tick(deltaTime);
         }
 
-        public EnemySnapshot CaptureSnapshot()
+        public override EnemySnapshot CaptureSnapshot()
         {
-            return EnemySimulator.CaptureSnapshot();
+            return default;
         }
 
-        public void RestoreSimulator(in EnemySnapshot state)
+        public override void RestoreSnapshot(in EnemySnapshot snapshot)
         {
-            EnemySimulator.RestoreSnapshot(state);
+            
         }
         
         #endregion

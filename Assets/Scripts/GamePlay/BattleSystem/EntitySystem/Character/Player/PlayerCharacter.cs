@@ -3,11 +3,12 @@
     /// <summary>
     /// 玩家角色，装配玩家角色特有能力与模块，并托管固定Tick模拟
     /// </summary>
-    public class PlayerCharacter : EntityCharacter
+    public class PlayerCharacter : EntityCharacter<PlayerSnapshot>
     {
+        private CombatModule _combat;
+        
         #region 属性
-        private PlayerSimulator PlayerSimulator => (PlayerSimulator)_simulator;
-        private PlayerContext PlayerContext => (PlayerContext)_context;
+        private PlayerContext PlayerContext => (PlayerContext)Context;
         #endregion
 
         protected override EntityContext InitContext()
@@ -18,32 +19,75 @@
 
         protected override void InitAbility()
         {
-            _context.AddAbility<CombatModule>();
+           _combat = PlayerContext.AddAbility<CombatModule>();
         }
-
-        protected override EntitySimulator InitSimulator() => new PlayerSimulator(PlayerContext);
 
         #region 玩家模拟入口
 
-        public void Tick(uint tick, float deltaTime, in EntityControlCommand command)
+        /// <summary>
+        /// 更新玩家控制命令
+        /// </summary>
+        public void UpdateCommand(in EntityControlCommand command)
         {
-            PlayerSimulator.Tick(tick, deltaTime, command);
+            PlayerContext.Command = command;
+        }
+
+        public override void Tick(uint tick, float deltaTime)
+        {
+            PlayerContext.CurrentTick = tick;
+            
+            // 先处理连招与技能效果，再由状态机提交基础移动意图
+            _combat.Tick(deltaTime);
+            _ability.Tick(deltaTime);
+            _stateMachine.Tick(deltaTime);
+            
+            // 获取最终移动目标
+            MotionResult result = _motion.ResolveMotion(deltaTime);
+            
+            // 视角旋转
+            if ((result.Policy & ControlPolicy.LockViewRotate) == ControlPolicy.None)
+                _view.Look(PlayerContext.AimInput, deltaTime);        
+            
+            // 模型旋转
+            if ((result.Policy & ControlPolicy.LockMeshRotate) == ControlPolicy.None)
+                _movement.Rotate(PlayerContext.MoveInput, _view.Yaw, deltaTime);                
+            
+            // 角色移动
+            // TODO: 加入Focus锁定模式时，添加不需要旋转的八向移动
+            _movement.Move(result.InputThreshold, result.DeltaPos);
+            
+            // 移动完成之后更新移动模式状态
+            _stateMachine.UpdateMovementMode();
+            
+            // 动画更新
+            _animation.Tick(deltaTime);
         }
 
         /// <summary>
         /// 获取快照状态
         /// </summary>
-        public PlayerSnapshot CaptureSnapshot()
+        public override PlayerSnapshot CaptureSnapshot()
         {
-            return PlayerSimulator.CaptureSnapshot();
+            StateSnapshot state = _stateMachine.CaptureSnapshot();
+            MovementSnapshot movement = _movement.CaptureSnapshot();
+            ViewSnapshot view = _view.CaptureSnapshot();
+
+            return new PlayerSnapshot
+            {
+                state = state,
+                movement = movement,
+                view = view,
+            };
         }
 
         /// <summary>
         /// 写回模拟状态，不改画面采样
         /// </summary>
-        public void RestoreSnapshot(in PlayerSnapshot state)
+        public override void RestoreSnapshot(in PlayerSnapshot state)
         {
-            PlayerSimulator.RestoreSnapshot(state);
+            _stateMachine.RestoreSnapshot(state.state);
+            _movement.RestoreSnapshot(state.movement);
+            _view.RestoreSnapshot(state.view);
         }
 
         #endregion
