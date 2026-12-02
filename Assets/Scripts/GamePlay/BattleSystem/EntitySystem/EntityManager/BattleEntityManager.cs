@@ -157,7 +157,7 @@ namespace GamePlay.BattleSystem
         {
             PlayerCharacter character = identity.GetComponent<PlayerCharacter>();
             character.Init(role == EntityRole.Replica);
-            character.RestoreSnapshot(snapshot);
+            character.ApplySnapshotAndVisual(snapshot);
 
             PlayerIdentity playerIdentity = (PlayerIdentity)identity;
             playerIdentity.BindPlayerID(playerId);

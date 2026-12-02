@@ -72,7 +72,6 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public SkillStateCheckResult CheckCast()
         {
-            if (State == SkillState.Casting) return SkillStateCheckResult.Casting;
             if (State == SkillState.Locked) return SkillStateCheckResult.SkillLocked;
 
             // 自身结束后会开始冷却；有冷却的技能不能在同一次提交中重启。

@@ -90,7 +90,7 @@ namespace GamePlay.BattleSystem
         {
             if (!_simulator.TryGet(entityId, out _, out PlayerCharacter character) || !character.IsInitialized) return;
 
-            character.RestoreSimulation(state);
+            character.RestoreSnapshot(state);
         }
 
         /// <summary>

@@ -147,7 +147,7 @@ GameObject:
   - component: {fileID: 9189720457831569209}
   - component: {fileID: 6019194987925613399}
   m_Layer: 0
-  m_Name: Enemy-Goblin
+  m_Name: Enemy_Goblin
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -180,7 +180,7 @@ Animator:
   m_GameObject: {fileID: 2547078062513330004}
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: f5255da99f6af944b907e552b710ca49, type: 3}
-  m_Controller: {fileID: 9100000, guid: d96973fdabc008643962d57e749106c7, type: 2}
+  m_Controller: {fileID: 0}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -371,7 +371,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: "\u602A\u517D"
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 5866666021909216657, guid: f5255da99f6af944b907e552b710ca49, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []

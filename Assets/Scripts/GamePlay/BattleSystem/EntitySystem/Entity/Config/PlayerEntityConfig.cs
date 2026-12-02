@@ -2,7 +2,7 @@
 
 namespace GamePlay.BattleSystem
 {
-    [CreateAssetMenu(fileName = "PlayerEntityConfig", menuName = "GamePlay/PlayerEntityConfig")]
+    [CreateAssetMenu(fileName = "PlayerEntityConfig", menuName = "GamePlay/EntityConfig/PlayerEntityConfig")]
     public class PlayerEntityConfig : EntityConfig
     {
         [Header("战斗输入映射")]

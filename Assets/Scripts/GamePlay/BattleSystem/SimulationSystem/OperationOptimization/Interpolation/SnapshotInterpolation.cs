@@ -250,7 +250,7 @@ namespace GamePlay.BattleSystem
             for (int i = 0; i < _crossedFrames.Count; i++)
             {
                 PlayerAuthoritySnapshot snapshot = _crossedFrames[i];
-                character.RestoreSnapshot(snapshot.state);  // TODO: 根据Player和其他实体进行分开处理，当前暂时只处理玩家快照
+                character.ApplySnapshotAndVisual(snapshot.state);  // TODO: 根据Player和其他实体进行分开处理，当前暂时只处理玩家快照
                 track.AppliedSnapshotTick = snapshot.snapshotTick;
                 track.HasAppliedSnapshot = true;
             }

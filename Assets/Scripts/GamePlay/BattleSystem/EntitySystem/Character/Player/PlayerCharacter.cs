@@ -41,7 +41,7 @@
         /// <summary>
         /// 写回模拟状态，不改画面采样
         /// </summary>
-        public void RestoreSimulation(in PlayerSnapshot state)
+        public void RestoreSnapshot(in PlayerSnapshot state)
         {
             PlayerSimulator.RestoreSnapshot(state);
         }
@@ -53,9 +53,9 @@
         /// <summary>
         /// 写回模拟状态并让画面立刻对齐快照，玩家特有方法，用于处理预测/回滚情况
         /// </summary>
-        public void RestoreSnapshot(in PlayerSnapshot state)
+        public void ApplySnapshotAndVisual(in PlayerSnapshot state)
         {
-            RestoreSimulation(state);
+            RestoreSnapshot(state);
             _visualPresentation.SnapToAuthority();
         }
 

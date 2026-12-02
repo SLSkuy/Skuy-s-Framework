@@ -47,7 +47,7 @@
         }
         
         /// <summary>
-        /// 捕获完整回滚状态。
+        /// 捕获完整回滚状态
         /// </summary>
         public PlayerSnapshot CaptureSnapshot()
         {
@@ -64,7 +64,7 @@
         }
 
         /// <summary>
-        /// 一次性恢复完整回滚状态。
+        /// 一次性恢复完整回滚状态
         /// </summary>
         public void RestoreSnapshot(in PlayerSnapshot state)
         {

@@ -117,7 +117,6 @@ namespace GamePlay.BattleSystem
             _latestSnapshotTick = snapshot.SnapshotTick;
             foreach (var playerState in snapshot.PlayerSnapshots)
             {
-                
                 if (!Kernel.TryGet(playerState.EntityId, out PlayerIdentity identity, out PlayerCharacter character)) continue;
                 if (!identity || !character.IsInitialized) continue;
 
