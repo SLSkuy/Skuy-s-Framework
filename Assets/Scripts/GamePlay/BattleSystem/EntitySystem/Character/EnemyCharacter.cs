@@ -5,6 +5,13 @@
     /// </summary>
     public class EnemyCharacter : EntityCharacter
     {
+        #region 敌怪模拟入口
+
+        public void Tick(uint tick, float deltaTime)
+        {
+            
+        }
         
+        #endregion
     }
 }

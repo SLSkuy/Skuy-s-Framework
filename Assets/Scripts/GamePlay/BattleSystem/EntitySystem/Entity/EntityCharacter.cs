@@ -13,9 +13,9 @@ namespace GamePlay.BattleSystem
         [Header("武器根节点")] public WeaponAnchor anchor;
         
         // 能力组件
-        private EntityVisualPresentation _visualPresentation;
-        private EntitySimulator _simulator;
-        private EntityContext _context;
+        protected EntityVisualPresentation _visualPresentation;
+        protected EntitySimulator _simulator;
+        protected EntityContext _context;
         
         private bool _isInitialized;
 
@@ -31,61 +31,41 @@ namespace GamePlay.BattleSystem
         {
             if (_isInitialized) return;
             
-            // 注册上下文
-            CharacterConfig config = Global.GetDataProxy<CharacterConfigProxy>().Config;
-            _context = new EntityContext(this, config);
+            _context = InitContext();   // 注册实体上下文
             
-            // 统一收集能力组件
-            _context.AddAbility<EntityStateMachineModule>();
-            _context.AddAbility<AttributeModule>();
-            _context.AddAbility<ViewModule>();
-            _context.AddAbility<AnimationModule>();
-            _context.AddAbility<AbilityModule>();
-            _context.AddAbility<CombatModule>();
-            _context.AddAbility<MotionModule>();
-            MovementModule movement = _context.AddAbility<MovementModule>();
-            _visualPresentation = _context.AddAbility<EntityVisualPresentation>();
-
-            // 全部能力登记后统一绑定并初始化，防止组件间依赖导致空引用
-            _context.BindAbilities();
-            movement.SetReplicaMode(isReplica);
+            // 注册所有实体通用能力组件
+            EntityStateMachineModule stateMachine = _context.AddAbility<EntityStateMachineModule>();    // 状态机
+            _visualPresentation = _context.AddAbility<EntityVisualPresentation>();  // 快照插值
+            _context.AddAbility<AttributeModule>(); // 属性
+            _context.AddAbility<MovementModule>();  // 移动能力
+            _context.AddAbility<ViewModule>();      // 视角能力
+            _context.AddAbility<AnimationModule>(); // 动画能力
+            _context.AddAbility<AbilityModule>();   // 技能释放能力
+            _context.AddAbility<MotionModule>();    // 移动意图混合器
             
-            // 注册模拟控制器
-            _simulator = new EntitySimulator(_context);
+            InitAbility();  // 注册实体特有能力组件
+            _context.BindAbilities(isReplica);  // 全部能力登记后统一绑定并初始化，防止组件间依赖导致空引用
+            _simulator = InitSimulator();   // 注册模拟控制器
 
             // 实体能力注册完毕之后切换到待机状态
-            _context.Get<EntityStateMachineModule>().ChangeState(EntityLocomotionState.IDLE);
-            
+            stateMachine.ChangeState(EntityLocomotionState.IDLE);
             _isInitialized = true;
         }
+
+        /// <summary>
+        /// 注册实体角色上下文
+        /// </summary>
+        protected virtual EntityContext InitContext()
+        {
+            // 注册上下文
+            EntityConfig config = Global.GetDataProxy<CharacterConfigProxy>().Config;
+            return new EntityContext(this, config);
+        }
         
-        #region 模拟入口
-
-        /// <summary>
-        /// 使用完整命令推进一次固定 Tick 模拟
-        /// </summary>
-        public void Step(uint tick, float deltaTime, in EntityControlCommand command)
-        {
-            _simulator.Step(tick, deltaTime, command);
-        }
-
-        /// <summary>
-        /// 获取快照状态
-        /// </summary>
-        public EntitySnapshot CaptureSnapshot()
-        {
-            return _simulator.CaptureSnapshot();
-        }
-
-        /// <summary>
-        /// 写回模拟状态，不改画面采样
-        /// </summary>
-        public void RestoreSimulation(in EntitySnapshot state)
-        {
-            _simulator.RestoreSnapshot(state);
-        }
-
-        #endregion
+        /// <summary>注册实体特有能力组件</summary>
+        protected virtual void InitAbility() { }
+        
+        protected virtual EntitySimulator InitSimulator() => new(_context);
         
         #region 画面插值
         
@@ -127,15 +107,6 @@ namespace GamePlay.BattleSystem
         public void SyncPresentationRotation()
         {
             _visualPresentation.SyncLogicalRotation();
-        }
-        
-        /// <summary>
-        /// 写回模拟状态并让画面立刻对齐快照
-        /// </summary>
-        public void RestoreSnapshot(in EntitySnapshot state)
-        {
-            RestoreSimulation(state);
-            _visualPresentation.SnapToAuthority();
         }
         
         #endregion

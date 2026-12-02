@@ -14,7 +14,7 @@ namespace GamePlay.BattleSystem
         private readonly Dictionary<Type, EntityModuleBase> _modules = new();
         private readonly EntityCharacter _character;
         
-        public readonly CharacterConfig Config;
+        public readonly EntityConfig Config;
         public uint CurrentTick;
         
         #region 控制命令
@@ -45,20 +45,22 @@ namespace GamePlay.BattleSystem
         #endregion
 
         #region 战斗系统
-        /// <summary>武器锚点</summary>
+        /// <summary>武器锚点</summary> TODO: 使用装备模块管理武器装备
         public WeaponAnchor Anchor => _character.anchor;
         #endregion
 
         #region 属性
         /// <summary> 已登记的实体模块，仅提供遍历入口。 </summary>
-        internal IEnumerable<EntityModuleBase> Abilities => _modules.Values;
+        public IEnumerable<EntityModuleBase> Abilities => _modules.Values;
         #endregion
 
-        public EntityContext(EntityCharacter character, CharacterConfig config)
+        public EntityContext(EntityCharacter character, EntityConfig config)
         {
             _character = character;
             Config = config;
         }
+
+        #region 实体能力管理
 
         /// <summary>
         /// 按具体类型获取必需模块；未装配时直接暴露注册错误。
@@ -97,13 +99,18 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 所有能力收集完成后统一绑定并初始化，模块不依赖绑定顺序。
         /// </summary>
-        internal void BindAbilities()
+        public void BindAbilities(bool isReplica)
         {
             foreach (EntityModuleBase module in _modules.Values)
             {
                 module.Bind(_character);
+                module.SetReplicaMode(isReplica);
             }
         }
+
+        #endregion
+
+        #region 生命周期
 
         public void Reset()
         {
@@ -115,5 +122,7 @@ namespace GamePlay.BattleSystem
             JumpCount = 0;
             IsFocus = false;
         }
+
+        #endregion
     }
 }

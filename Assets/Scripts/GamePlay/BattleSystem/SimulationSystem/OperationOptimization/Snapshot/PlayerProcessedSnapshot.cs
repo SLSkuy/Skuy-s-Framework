@@ -7,6 +7,6 @@ namespace GamePlay.BattleSystem
     {
         public uint entityId;
         public uint lastProcessedInputTick;
-        public EntitySnapshot snapshot;
+        public PlayerSnapshot snapshot;
     }
 }

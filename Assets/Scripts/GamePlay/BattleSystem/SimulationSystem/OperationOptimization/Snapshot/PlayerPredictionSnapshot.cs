@@ -10,6 +10,6 @@ namespace GamePlay.BattleSystem
     {
         public uint tick;
         public EntityControlCommand command;
-        public EntitySnapshot snapshot;
+        public PlayerSnapshot snapshot;
     }
 }

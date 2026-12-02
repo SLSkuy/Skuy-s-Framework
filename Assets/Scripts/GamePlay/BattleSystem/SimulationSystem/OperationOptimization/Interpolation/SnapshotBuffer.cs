@@ -8,7 +8,7 @@ namespace GamePlay.BattleSystem
     /// </summary>
     public sealed class SnapshotBuffer
     {
-        private readonly List<EntityAuthoritySnapshot> _frames;
+        private readonly List<PlayerAuthoritySnapshot> _frames;
         private readonly int _maxFrameCount;
 
         #region 属性
@@ -38,17 +38,17 @@ namespace GamePlay.BattleSystem
             }
 
             _maxFrameCount = maxFrameCount;
-            _frames = new List<EntityAuthoritySnapshot>(maxFrameCount);
+            _frames = new List<PlayerAuthoritySnapshot>(maxFrameCount);
         }
 
         /// <summary>
         /// 添加或覆盖同一快照 tick 的权威帧。
         /// </summary>
-        public void AddFrame(in EntityAuthoritySnapshot snapshot)
+        public void AddFrame(in PlayerAuthoritySnapshot snapshot)
         {
             for (int i = 0; i < _frames.Count; i++)
             {
-                EntityAuthoritySnapshot current = _frames[i];
+                PlayerAuthoritySnapshot current = _frames[i];
                 if (current.snapshotTick == snapshot.snapshotTick)
                 {
                     _frames[i] = snapshot;
@@ -70,7 +70,7 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 取包住播放时刻的前后两帧。播放时刻落在最新一帧上时没有后帧，返回 false。
         /// </summary>
-        public bool TryGetFrame(double playbackTick, out EntityAuthoritySnapshot from, out EntityAuthoritySnapshot to)
+        public bool TryGetFrame(double playbackTick, out PlayerAuthoritySnapshot from, out PlayerAuthoritySnapshot to)
         {
             from = default;
             to = default;
@@ -98,7 +98,7 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 取出已越过的帧之后、不超过 throughTick 的帧，按时间顺序写入。
         /// </summary>
-        public void CopyFramesThrough(uint throughTick, uint appliedTick, bool hasApplied, List<EntityAuthoritySnapshot> destination)
+        public void CopyFramesThrough(uint throughTick, uint appliedTick, bool hasApplied, List<PlayerAuthoritySnapshot> destination)
         {
             destination.Clear();
             for (int i = 0; i < _frames.Count; i++)
@@ -113,7 +113,7 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 取最旧一帧。
         /// </summary>
-        public bool TryGetOldest(out EntityAuthoritySnapshot snapshot)
+        public bool TryGetOldest(out PlayerAuthoritySnapshot snapshot)
         {
             if (_frames.Count == 0)
             {
@@ -128,7 +128,7 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 取最新一帧。
         /// </summary>
-        public bool TryGetLatest(out EntityAuthoritySnapshot snapshot)
+        public bool TryGetLatest(out PlayerAuthoritySnapshot snapshot)
         {
             if (_frames.Count == 0)
             {

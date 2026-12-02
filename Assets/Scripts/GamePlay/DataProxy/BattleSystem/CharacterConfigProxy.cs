@@ -12,13 +12,13 @@ namespace GamePlay.DataProxy
         private AssetHandle _asset;
 
         #region 属性
-        public CharacterConfig Config;
+        public EntityConfig Config;
         #endregion
         
         public override void Load()
         {
-            _asset = Global.Load<CharacterConfig>(DataPath);
-            Config = _asset.AssetObject as CharacterConfig;
+            _asset = Global.Load<EntityConfig>(DataPath);
+            Config = _asset.AssetObject as EntityConfig;
         }
 
         public override void Destroy()

@@ -43,7 +43,7 @@ namespace Utils
         // ========== 战局事件 ==========
         // ========== 战局事件 ==========
         
-        public static Player_Spawn_Notify ToProto(this EntitySpawnRequest request, uint entityId, Guid playerId, in EntitySnapshot snapshot)
+        public static Player_Spawn_Notify ToProto(this EntitySpawnRequest request, uint entityId, Guid playerId, in PlayerSnapshot snapshot)
         {
             return new Player_Spawn_Notify
             {

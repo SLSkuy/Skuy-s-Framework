@@ -59,7 +59,7 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 广播实体生成消息，用于已经在房间中的玩家
         /// </summary>
-        public void BroadcastPlayerSpawnNotify(uint entityId, Guid playerId, in EntitySpawnRequest request, in EntitySnapshot snapshot)
+        public void BroadcastPlayerSpawnNotify(uint entityId, Guid playerId, in EntitySpawnRequest request, in PlayerSnapshot snapshot)
         {
             uint[] activeIDs = _room.GetAllPlayerConnectionID();
             _room.SendGroupReliable(activeIDs, NetEvent.GAME_PLAYER_SPAWN_NOTIFY, request.ToProto(entityId, playerId, snapshot));
@@ -69,7 +69,7 @@ namespace GamePlay.BattleSystem
         /// 发送实体生成消息，用于给新加入的玩家
         /// </summary>
         public void SendPlayerSpawnNotify(Guid playerId, uint entityId, Guid ownerPlayerId, in EntitySpawnRequest request,
-            in EntitySnapshot snapshot)
+            in PlayerSnapshot snapshot)
         {
             _room.SendReliable(playerId, NetEvent.GAME_PLAYER_SPAWN_NOTIFY, request.ToProto(entityId, ownerPlayerId, snapshot));
         }

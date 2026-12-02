@@ -5,18 +5,18 @@ namespace GamePlay.BattleSystem
     /// <summary>
     /// 模拟注册槽：身份、角色、命令边沿；收集时把输入源快照转为命令。
     /// </summary>
-    public sealed class NetEntity
+    public sealed class NetPlayer
     {
         private readonly SimulationCommandBuilder _commandBuilder;
         private IInputProvider _inputSource;
 
         #region 属性
         public PlayerIdentity Identity { get; }
-        public EntityCharacter Character { get; }
+        public PlayerCharacter Character { get; }
         public EntityControlCommand CurrentTickInput { get; private set; }
         #endregion
 
-        public NetEntity(PlayerIdentity identity, EntityCharacter character)
+        public NetPlayer(PlayerIdentity identity, PlayerCharacter character)
         {
             _commandBuilder = new SimulationCommandBuilder();
             Character = character;

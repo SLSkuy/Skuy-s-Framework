@@ -15,6 +15,6 @@ namespace GamePlay.GameData
         /// <summary>
         /// 该玩家在这一局里的出场进度
         /// </summary>
-        public EntitySnapshot Snapshot = new();
+        public PlayerSnapshot Snapshot = new();
     }
 }

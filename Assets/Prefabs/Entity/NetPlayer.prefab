@@ -154,7 +154,7 @@ GameObject:
   - component: {fileID: 4028197484943108775}
   - component: {fileID: 6309289621052532212}
   - component: {fileID: 8705368391808782593}
-  - component: {fileID: 600000000000000002}
+  - component: {fileID: -108282012512766412}
   - component: {fileID: -3892562791115840830}
   m_Layer: 0
   m_Name: NetPlayer
@@ -227,7 +227,7 @@ CharacterController:
   m_SkinWidth: 0.0001
   m_MinMoveDistance: 0
   m_Center: {x: 0, y: 0.85, z: 0}
---- !u!114 &600000000000000002
+--- !u!114 &-108282012512766412
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -236,9 +236,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 6549454998251404434}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46837910ba0645d8906d6363aaae08b2, type: 3}
+  m_Script: {fileID: 11500000, guid: 3c424b21fae84bd7b213f2b4704d4407, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GamePlay.EntitySystem.EntityCharacter
+  m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.PlayerCharacter
   anchor: {fileID: 1679613724216630847}
 --- !u!114 &-3892562791115840830
 MonoBehaviour:

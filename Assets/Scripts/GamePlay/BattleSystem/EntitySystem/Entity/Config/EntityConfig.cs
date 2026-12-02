@@ -2,8 +2,8 @@
 
 namespace GamePlay.BattleSystem
 {
-    [CreateAssetMenu(fileName = "CharacterConfig", menuName = "GamePlay/CharacterConfig")]
-    public class CharacterConfig : ScriptableObject
+    [CreateAssetMenu(fileName = "EntityConfig", menuName = "GamePlay/EntityConfig")]
+    public class EntityConfig : ScriptableObject
     {
         [Header("基础实体属性")]
         public AttributeConfig attributeConfig = new AttributeConfig();

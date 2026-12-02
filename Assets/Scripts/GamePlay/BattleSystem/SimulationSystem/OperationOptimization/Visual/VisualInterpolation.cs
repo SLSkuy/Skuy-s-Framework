@@ -19,10 +19,10 @@ namespace GamePlay.BattleSystem
             _simulator.PresentVisual += PresentVisualPoses;
         }
 
-        private bool ShouldPresent(NetEntity entity)
+        private bool ShouldPresent(NetPlayer player)
         {
-            if (!entity.Character.IsInitialized) return false;
-            if(entity.Identity.IsReplica) return false;
+            if (!player.Character.IsInitialized) return false;
+            if(player.Identity.IsReplica) return false;
 
             return true;
         }
@@ -32,11 +32,11 @@ namespace GamePlay.BattleSystem
         /// </summary>
         private void PrepareSimulationTick()
         {
-            foreach (KeyValuePair<uint, NetEntity> pair in _simulator.Entities)
+            foreach (KeyValuePair<uint, NetPlayer> pair in _simulator.Entities)
             {
-                NetEntity entity = pair.Value;
-                if (!ShouldPresent(entity)) continue;
-                entity.Character.PrepareSimulationTick();
+                NetPlayer player = pair.Value;
+                if (!ShouldPresent(player)) continue;
+                player.Character.PrepareSimulationTick();
             }
         }
 
@@ -45,11 +45,11 @@ namespace GamePlay.BattleSystem
         /// </summary>
         private void CaptureAuthorityTick()
         {
-            foreach (KeyValuePair<uint, NetEntity> pair in _simulator.Entities)
+            foreach (KeyValuePair<uint, NetPlayer> pair in _simulator.Entities)
             {
-                NetEntity entity = pair.Value;
-                if (!ShouldPresent(entity)) continue;
-                entity.Character.CaptureAuthorityAfterTick();
+                NetPlayer player = pair.Value;
+                if (!ShouldPresent(player)) continue;
+                player.Character.CaptureAuthorityAfterTick();
             }
         }
 
@@ -59,11 +59,11 @@ namespace GamePlay.BattleSystem
         private void PresentVisualPoses()
         {
             float alpha = _simulator.InterpolationAlpha;
-            foreach (KeyValuePair<uint, NetEntity> pair in _simulator.Entities)
+            foreach (KeyValuePair<uint, NetPlayer> pair in _simulator.Entities)
             {
-                NetEntity entity = pair.Value;
-                if (!ShouldPresent(entity)) continue;
-                entity.Character.PresentVisualPose(alpha);
+                NetPlayer player = pair.Value;
+                if (!ShouldPresent(player)) continue;
+                player.Character.PresentVisualPose(alpha);
             }
         }
 

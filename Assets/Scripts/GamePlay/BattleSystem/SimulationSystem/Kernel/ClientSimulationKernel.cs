@@ -118,13 +118,13 @@ namespace GamePlay.BattleSystem
             foreach (var playerState in snapshot.PlayerSnapshots)
             {
                 
-                if (!Kernel.TryGet(playerState.EntityId, out EntityIdentity identity, out EntityCharacter character)) continue;
+                if (!Kernel.TryGet(playerState.EntityId, out PlayerIdentity identity, out PlayerCharacter character)) continue;
                 if (!identity || !character.IsInitialized) continue;
 
                 // 只有 Replica 的实体进行插值处理
                 if (identity.IsReplica)
                 {
-                    _snapshotInterpolation.AddFrame(playerState.EntityId, new EntityAuthoritySnapshot
+                    _snapshotInterpolation.AddFrame(playerState.EntityId, new PlayerAuthoritySnapshot
                     {
                         snapshotTick = snapshot.SnapshotTick,
                         state = playerState.ToSnapshot(),
@@ -134,7 +134,7 @@ namespace GamePlay.BattleSystem
                 // 记录权威状态，进行预测和解
                 if (identity.IsPredict)
                 {
-                    _clientPrediction.ReceiveAuthorityFrame(playerState.EntityId, playerState.LastProcessedInputTick, new EntityAuthoritySnapshot
+                    _clientPrediction.ReceiveAuthorityFrame(playerState.EntityId, playerState.LastProcessedInputTick, new PlayerAuthoritySnapshot
                     {
                         snapshotTick = snapshot.SnapshotTick,
                         state = playerState.ToSnapshot(),

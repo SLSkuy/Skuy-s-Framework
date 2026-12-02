@@ -102,16 +102,16 @@ namespace GamePlay.BattleSystem
         private void OnSnapshotTick(uint snapshotTick, float deltaTime)
         {
             _snapshotBuffer.Clear();
-            foreach (KeyValuePair<uint, NetEntity> pair in Kernel.Entities)
+            foreach (KeyValuePair<uint, NetPlayer> pair in Kernel.Entities)
             {
-                NetEntity entity = pair.Value;
-                if (!entity.Character || !entity.Character.IsInitialized) continue;
+                NetPlayer player = pair.Value;
+                if (!player.Character || !player.Character.IsInitialized) continue;
 
                 _snapshotBuffer.Add(new PlayerProcessedSnapshot
                 {
                     entityId = pair.Key,
-                    lastProcessedInputTick = entity.GetLastProcessInputTick(),
-                    snapshot = entity.Character.CaptureSnapshot(),
+                    lastProcessedInputTick = player.GetLastProcessInputTick(),
+                    snapshot = player.Character.CaptureSnapshot(),
                 });
             }
             _serverHandler.BroadcastWorldSnapshot(snapshotTick, _snapshotBuffer);

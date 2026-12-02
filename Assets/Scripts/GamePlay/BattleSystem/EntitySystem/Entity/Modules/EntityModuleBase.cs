@@ -22,7 +22,7 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 实体配置
         /// </summary>
-        protected CharacterConfig Config => Context.Config;
+        protected EntityConfig Config => Context.Config;
         #endregion
 
         /// <summary>
@@ -33,6 +33,11 @@ namespace GamePlay.BattleSystem
             Target = target;
             OnBound(target);
         }
+
+        /// <summary>
+        /// 设置Replica模式角色实体如何驱动
+        /// </summary>
+        public virtual void SetReplicaMode(bool isReplica) { }
 
         /// <summary>
         /// 清理还池运行状态，保留绑定与配置

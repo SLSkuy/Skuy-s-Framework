@@ -117,7 +117,7 @@ namespace GamePlay.BattleSystem
 
         public void OnPlayerJoin(Guid playerId)
         {
-            EntitySnapshot snapshot = _saveData.GetPlayerSnapshot(playerId);
+            PlayerSnapshot snapshot = _saveData.GetPlayerSnapshot(playerId);
             EntitySpawnRequest request = new EntitySpawnRequest
             {
                 entityType = EntityType.Player,
@@ -153,9 +153,9 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 装配玩家实体状态，绑定玩家ID/模拟角色
         /// </summary>
-        private void AssemblePlayer(EntityIdentity identity, Guid playerId, in EntitySnapshot snapshot, EntityRole role, bool isLocal)
+        private void AssemblePlayer(EntityIdentity identity, Guid playerId, in PlayerSnapshot snapshot, EntityRole role, bool isLocal)
         {
-            EntityCharacter character = identity.GetComponent<EntityCharacter>();
+            PlayerCharacter character = identity.GetComponent<PlayerCharacter>();
             character.Init(role == EntityRole.Replica);
             character.RestoreSnapshot(snapshot);
 
@@ -246,7 +246,7 @@ namespace GamePlay.BattleSystem
         public void RestorePlayer(Guid playerId)
         {
             EntityIdentity identity = _players[playerId];
-            EntityCharacter character = identity.GetComponent<EntityCharacter>();
+            PlayerCharacter character = identity.GetComponent<PlayerCharacter>();
             _saveData.RestorePlayerSnapshot(playerId, character.CaptureSnapshot());
         }
 
@@ -295,7 +295,7 @@ namespace GamePlay.BattleSystem
             uint entityId = notify.EntityId;
             Guid playerId = Guid.Parse(notify.PlayerId);
             EntitySpawnRequest request = notify.ToCommand();
-            EntitySnapshot snapshot = notify.Snapshot.ToSnapshot();
+            PlayerSnapshot snapshot = notify.Snapshot.ToSnapshot();
             GameObject instance = InstantiateEntity(request);
             if (!instance.TryGetComponent(out EntityIdentity identity))
             {
@@ -330,8 +330,8 @@ namespace GamePlay.BattleSystem
             foreach (var pair in _players)
             {
                 PlayerIdentity playerIdentity = pair.Value;
-                EntityCharacter character = playerIdentity.GetComponent<EntityCharacter>();
-                EntitySnapshot snapshot = character.CaptureSnapshot();
+                PlayerCharacter character = playerIdentity.GetComponent<PlayerCharacter>();
+                PlayerSnapshot snapshot = character.CaptureSnapshot();
                 EntitySpawnRequest request = new EntitySpawnRequest
                 {
                     entityType = EntityType.Player,
@@ -341,6 +341,8 @@ namespace GamePlay.BattleSystem
                     
                 _serverHandler.SendPlayerSpawnNotify(playerId, playerIdentity.EntityId, playerIdentity.PlayerID, request, snapshot);
             }
+            
+            // TODO: 其他实体信息传输
         }
 
         #endregion

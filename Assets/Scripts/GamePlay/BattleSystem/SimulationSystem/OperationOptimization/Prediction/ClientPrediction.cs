@@ -31,17 +31,17 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public void Predict(uint inputTick)
         {
-            foreach (KeyValuePair<uint, NetEntity> pair in _simulator.Entities)
+            foreach (KeyValuePair<uint, NetPlayer> pair in _simulator.Entities)
             {
-                NetEntity entity = pair.Value;
-                if (entity.Identity.IsPredict)
+                NetPlayer player = pair.Value;
+                if (player.Identity.IsPredict)
                 {
                     // TODO: 考虑优化，不再采用循环，而是缓存对应需要预测的实体，暂时不弄
                     _buffers.AddFrame(new PlayerPredictionSnapshot
                     {
                         tick = inputTick,
-                        command = entity.CurrentTickInput,
-                        snapshot = entity.Character.CaptureSnapshot()
+                        command = player.CurrentTickInput,
+                        snapshot = player.Character.CaptureSnapshot()
                     });                    
                 }
             }
@@ -50,7 +50,7 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 按快照序号接收世界状态，按输入确认序号裁剪预测历史；确认点未推进时仍应用新世界状态。
         /// </summary>
-        public void ReceiveAuthorityFrame(uint entityId, uint lastProcessedTick, in EntityAuthoritySnapshot snapshot)
+        public void ReceiveAuthorityFrame(uint entityId, uint lastProcessedTick, in PlayerAuthoritySnapshot snapshot)
         {
             if (snapshot.snapshotTick <= _lastAuthoritySnapshotTick || lastProcessedTick < _lastAckTick) return;
             
@@ -58,7 +58,7 @@ namespace GamePlay.BattleSystem
             bool inputAdvanced = lastProcessedTick > _lastAckTick;  // 输入确认没变，但权威世界可能改变，需要重新更新后面的世界
             
             _lastAckTick = lastProcessedTick;
-            EntitySnapshot authority = snapshot.state;
+            PlayerSnapshot authority = snapshot.state;
             // 这一拍不在历史里：写入权威状态，丢掉该确认点及之前的记录，再重放仍留着的后续命令。
             if (!inputAdvanced || !_buffers.TryGetFrame(lastProcessedTick, out PlayerPredictionSnapshot local))
             {
@@ -86,9 +86,9 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 把给定状态写回模拟，不改画面采样（回滚）
         /// </summary>
-        private void Restore(uint entityId, in EntitySnapshot state)
+        private void Restore(uint entityId, in PlayerSnapshot state)
         {
-            if (!_simulator.TryGet(entityId, out _, out EntityCharacter character) || !character.IsInitialized) return;
+            if (!_simulator.TryGet(entityId, out _, out PlayerCharacter character) || !character.IsInitialized) return;
 
             character.RestoreSimulation(state);
         }
@@ -98,13 +98,13 @@ namespace GamePlay.BattleSystem
         /// </summary>
         private void Replay(uint entityId)
         {
-            if (!_simulator.TryGet(entityId, out _, out EntityCharacter character) || !character.IsInitialized) return;
+            if (!_simulator.TryGet(entityId, out _, out PlayerCharacter character) || !character.IsInitialized) return;
 
             float stepDeltaTime = _simulator.TickDeltaTime;
             for (int i = 0; i < _frames.Count; i++)
             {
                 PlayerPredictionSnapshot predicted = _frames[i];
-                character.Step(predicted.tick, stepDeltaTime, predicted.command);
+                character.Tick(predicted.tick, stepDeltaTime, predicted.command);
                 predicted.snapshot = character.CaptureSnapshot();
                 _buffers.AddFrame(predicted);
             }
@@ -115,7 +115,7 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 位置、身体朝向和视角都在和解阈值内时返回 true
         /// </summary>
-        private bool CheckThreshold(in EntitySnapshot local, in EntitySnapshot authority)
+        private bool CheckThreshold(in PlayerSnapshot local, in PlayerSnapshot authority)
         {
             // 状态比较
             if (local.state.entityState != authority.state.entityState) return false;

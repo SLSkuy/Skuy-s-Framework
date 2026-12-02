@@ -6,19 +6,19 @@ namespace GamePlay.BattleSystem
     /// <summary>
     /// 模拟核中模拟实体对象管理
     /// </summary>
-    public class NetEntityManager : IDisposable
+    public class NetPlayerManager : IDisposable
     {
-        private readonly Dictionary<uint, NetEntity> _entities = new();
+        private readonly Dictionary<uint, NetPlayer> _entities = new();
 
         #region 属性
         public int Count => _entities.Count;
-        public IReadOnlyDictionary<uint, NetEntity> Entities => _entities;
+        public IReadOnlyDictionary<uint, NetPlayer> Entities => _entities;
         #endregion
         
         /// <summary>
         /// 托管注册实体
         /// </summary>
-        public bool Register(PlayerIdentity identity, EntityCharacter character)
+        public bool Register(PlayerIdentity identity, PlayerCharacter character)
         {
             if (!identity || !character) return false;
 
@@ -26,7 +26,7 @@ namespace GamePlay.BattleSystem
             if (entityId == 0) return false;
             if (_entities.ContainsKey(entityId)) return false;
 
-            _entities.Add(entityId, new NetEntity(identity, character));
+            _entities.Add(entityId, new NetPlayer(identity, character));
             return true;
         }
 
@@ -38,9 +38,9 @@ namespace GamePlay.BattleSystem
             return entityId != 0 && _entities.Remove(entityId);
         }
 
-        public bool TryGet(uint entityId, out NetEntity entity)
+        public bool TryGet(uint entityId, out NetPlayer player)
         {
-            return _entities.TryGetValue(entityId, out entity);
+            return _entities.TryGetValue(entityId, out player);
         }
 
         public bool Contains(uint entityId)

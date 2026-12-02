@@ -71,20 +71,20 @@ namespace GamePlay.DataProxy
         /// <summary>
         /// 尝试获取玩家存档中的实体数据，存档中不存在实体数据时返回默认值
         /// </summary>
-        public EntitySnapshot GetPlayerSnapshot(Guid uuid)
+        public PlayerSnapshot GetPlayerSnapshot(Guid uuid)
         {
             if (_playerData.TryGetValue(uuid, out PlayerData player))
             {
                 return player.Snapshot;
             }
 
-            return new EntitySnapshot();
+            return new PlayerSnapshot();
         }
 
         /// <summary>
         /// 保存玩家实体数据
         /// </summary>
-        public void RestorePlayerSnapshot(Guid uuid, EntitySnapshot snapshot)
+        public void RestorePlayerSnapshot(Guid uuid, PlayerSnapshot snapshot)
         {
             if (_playerData.TryGetValue(uuid, out PlayerData player))
             {

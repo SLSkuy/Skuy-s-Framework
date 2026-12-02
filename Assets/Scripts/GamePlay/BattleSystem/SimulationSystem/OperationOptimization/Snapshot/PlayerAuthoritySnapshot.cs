@@ -6,9 +6,9 @@ namespace GamePlay.BattleSystem
     /// 可供远端角色插值使用的服务端快照
     /// </summary>
     [Serializable]
-    public struct EntityAuthoritySnapshot
+    public struct PlayerAuthoritySnapshot
     {
         public uint snapshotTick;
-        public EntitySnapshot state;
+        public PlayerSnapshot state;
     }
 }

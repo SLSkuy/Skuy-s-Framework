@@ -10,7 +10,7 @@ namespace GamePlay.BattleSystem
         private readonly SimulationDataProxy _simulationData = Global.GetDataProxy<SimulationDataProxy>();
 
         private readonly Dictionary<uint, EntityControlCommand> _playerCommands = new();    // 玩家输入
-        private readonly NetEntityManager _entityManager = new();    // 模拟实体管理
+        private readonly NetPlayerManager _playerManager = new();    // 模拟实体管理
         private TickSystem _simulationTickSystem;   // 模拟Tick
         private TickSystem _snapshotTickSystem;     // 快照Tick
 
@@ -25,7 +25,7 @@ namespace GamePlay.BattleSystem
         public float TickDeltaTime => _simulationTickSystem?.TickDeltaTime ?? 0;
         public float InterpolationAlpha => _simulationTickSystem?.InterpolationAlpha ?? 0f;
         
-        public IReadOnlyDictionary<uint, NetEntity> Entities => _entityManager.Entities;
+        public IReadOnlyDictionary<uint, NetPlayer> Entities => _playerManager.Entities;
         #endregion
         
         #region 事件
@@ -117,11 +117,11 @@ namespace GamePlay.BattleSystem
         private void CollectCommand()
         {
             _playerCommands.Clear();
-            foreach (KeyValuePair<uint, NetEntity> pair in _entityManager.Entities)
+            foreach (KeyValuePair<uint, NetPlayer> pair in _playerManager.Entities)
             {
-                NetEntity entity = pair.Value;
-                if(entity.Identity.IsReplica) continue; // 复制实体不进行步长模拟，只消耗权威快照
-                _playerCommands.Add(pair.Key, entity.CollectCommand());
+                NetPlayer player = pair.Value;
+                if(player.Identity.IsReplica) continue; // 复制实体不进行步长模拟，只消耗权威快照
+                _playerCommands.Add(pair.Key, player.CollectCommand());
             }
         }
 
@@ -130,10 +130,10 @@ namespace GamePlay.BattleSystem
         /// </summary>
         private void DoSimulator(uint tick, float deltaTime)
         {
-            foreach (KeyValuePair<uint, NetEntity> pair in _entityManager.Entities)
+            foreach (KeyValuePair<uint, NetPlayer> pair in _playerManager.Entities)
             {
                 if (pair.Value.Identity.IsReplica) continue;
-                pair.Value.Character.Step(tick, deltaTime, _playerCommands[pair.Key]);
+                pair.Value.Character.Tick(tick, deltaTime, _playerCommands[pair.Key]);
             }
         }
 
@@ -141,24 +141,24 @@ namespace GamePlay.BattleSystem
 
         #region 模拟实体管理
 
-        public bool Register(PlayerIdentity identity, EntityCharacter character)
+        public bool Register(PlayerIdentity identity, PlayerCharacter character)
         {
-            return _entityManager.Register(identity, character);
+            return _playerManager.Register(identity, character);
         }
 
         public bool Unregister(uint entityId)
         {
-            return _entityManager.Unregister(entityId);
+            return _playerManager.Unregister(entityId);
         }
 
-        public bool TryGet(uint entityId, out NetEntity entity)
+        public bool TryGet(uint entityId, out NetPlayer player)
         {
-            return _entityManager.TryGet(entityId, out entity);
+            return _playerManager.TryGet(entityId, out player);
         }
 
-        public bool TryGet(uint entityId, out EntityIdentity identity, out EntityCharacter character)
+        public bool TryGet(uint entityId, out PlayerIdentity identity, out PlayerCharacter character)
         {
-            if (TryGet(entityId, out NetEntity entity))
+            if (TryGet(entityId, out NetPlayer entity))
             {
                 identity = entity.Identity;
                 character = entity.Character;
@@ -175,7 +175,7 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public bool SetInputSource(uint entityId, IInputProvider inputSource)
         {
-            if (!TryGet(entityId, out NetEntity entity)) return false;
+            if (!TryGet(entityId, out NetPlayer entity)) return false;
             
             entity.SetInputSource(inputSource);
             return true;
@@ -210,7 +210,7 @@ namespace GamePlay.BattleSystem
                 _snapshotTickSystem = null;
             }
             
-            _entityManager.Dispose();
+            _playerManager.Dispose();
             _playerCommands.Clear();
             
             PrepareSimulation = null;

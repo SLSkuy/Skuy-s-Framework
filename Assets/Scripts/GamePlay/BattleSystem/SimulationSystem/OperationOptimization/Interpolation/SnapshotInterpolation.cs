@@ -20,7 +20,7 @@ namespace GamePlay.BattleSystem
             public bool HasAppliedSnapshot;
         }
 
-        private readonly List<EntityAuthoritySnapshot> _crossedFrames = new();
+        private readonly List<PlayerAuthoritySnapshot> _crossedFrames = new();
         private readonly Dictionary<uint, EntityTrack> _tracks = new();
         private readonly List<uint> _expiredEntityIds = new();
         private readonly Simulator _simulator;
@@ -48,7 +48,7 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 写入一帧权威快照，不改实体。
         /// </summary>
-        public void AddFrame(uint entityId, in EntityAuthoritySnapshot snapshot)
+        public void AddFrame(uint entityId, in PlayerAuthoritySnapshot snapshot)
         {
             if (!_tracks.TryGetValue(entityId, out EntityTrack track))
             {
@@ -99,7 +99,7 @@ namespace GamePlay.BattleSystem
             foreach (KeyValuePair<uint, EntityTrack> pair in _tracks)
             {
                 // 清除失活实体记录
-                if (!_simulator.TryGet(pair.Key, out _, out EntityCharacter character))
+                if (!_simulator.TryGet(pair.Key, out _, out PlayerCharacter character))
                 {
                     _expiredEntityIds.Add(pair.Key);
                     continue;
@@ -200,7 +200,7 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 根据playbackTick，获取包围playbackTick的两个快照，进行快照插值
         /// </summary>
-        private void PresentEntity(EntityTrack track, EntityCharacter character, double currentPlaybackTick)
+        private void PresentEntity(EntityTrack track, PlayerCharacter character, double currentPlaybackTick)
         {
             SnapshotBuffer buffer = track.Buffer;
             if (buffer.Count == 0) return;
@@ -208,7 +208,7 @@ namespace GamePlay.BattleSystem
             // 当前播放头Tick位置小于缓存的最旧的快照，直接使用最旧的快照
             if (currentPlaybackTick < buffer.OldestTick)
             {
-                if (buffer.TryGetOldest(out EntityAuthoritySnapshot oldestSnapshot))
+                if (buffer.TryGetOldest(out PlayerAuthoritySnapshot oldestSnapshot))
                 {
                     ApplyCrossed(track, character, buffer, oldestSnapshot.snapshotTick);    // 直接应用离散状态
                     ApplySnapshot(character, oldestSnapshot);   // 写入移动连续状态插值位置
@@ -218,10 +218,10 @@ namespace GamePlay.BattleSystem
             }
             
             // 获取包围当前播放头Tick位置的两个快照
-            if (!buffer.TryGetFrame(currentPlaybackTick, out EntityAuthoritySnapshot previousSnapshot, out EntityAuthoritySnapshot nextSnapshot))
+            if (!buffer.TryGetFrame(currentPlaybackTick, out PlayerAuthoritySnapshot previousSnapshot, out PlayerAuthoritySnapshot nextSnapshot))
             {
                 // 当前播放头Tick位置大于缓存的最新的快照，直接使用最新的快照
-                if (buffer.TryGetLatest(out EntityAuthoritySnapshot latestSnapshot))
+                if (buffer.TryGetLatest(out PlayerAuthoritySnapshot latestSnapshot))
                 {
                     ApplyCrossed(track, character, buffer, latestSnapshot.snapshotTick);
                     ApplySnapshot(character, latestSnapshot);
@@ -244,13 +244,13 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 播放头跨过快照时写入离散状态，离散状态不能插值
         /// </summary>
-        private void ApplyCrossed(EntityTrack track, EntityCharacter character, SnapshotBuffer buffer, uint throughTick)
+        private void ApplyCrossed(EntityTrack track, PlayerCharacter character, SnapshotBuffer buffer, uint throughTick)
         {
             buffer.CopyFramesThrough(throughTick, track.AppliedSnapshotTick, track.HasAppliedSnapshot, _crossedFrames);
             for (int i = 0; i < _crossedFrames.Count; i++)
             {
-                EntityAuthoritySnapshot snapshot = _crossedFrames[i];
-                character.RestoreSnapshot(snapshot.state);
+                PlayerAuthoritySnapshot snapshot = _crossedFrames[i];
+                character.RestoreSnapshot(snapshot.state);  // TODO: 根据Player和其他实体进行分开处理，当前暂时只处理玩家快照
                 track.AppliedSnapshotTick = snapshot.snapshotTick;
                 track.HasAppliedSnapshot = true;
             }
@@ -261,14 +261,14 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 直接应用快照表现，对于非离散状态则应使用插值，例如移动逻辑
         /// </summary>
-        private void ApplySnapshot(EntityCharacter character, in EntityAuthoritySnapshot snapshot)
+        private void ApplySnapshot(EntityCharacter character, in PlayerAuthoritySnapshot snapshot)
         {
             // 应用移动快照
             MovementSnapshot movement = snapshot.state.movement;
             character.PresentReplicaPose(movement.rootPosition, movement.meshRotation, snapshot.state.view.viewRotation);
         }
 
-        private void InterpolateSnapshot(EntityCharacter character, in EntityAuthoritySnapshot previousSnapshot, in EntityAuthoritySnapshot nextSnapshot, float interpolationFactor)
+        private void InterpolateSnapshot(EntityCharacter character, in PlayerAuthoritySnapshot previousSnapshot, in PlayerAuthoritySnapshot nextSnapshot, float interpolationFactor)
         {
             // 插值实体姿态
             InterpolatePose(character, previousSnapshot, nextSnapshot, interpolationFactor);
@@ -277,7 +277,7 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 插值实体移动旋转相关表现
         /// </summary>
-        private void InterpolatePose(EntityCharacter character, in EntityAuthoritySnapshot previousSnapshot, in EntityAuthoritySnapshot nextSnapshot, float interpolationFactor)
+        private void InterpolatePose(EntityCharacter character, in PlayerAuthoritySnapshot previousSnapshot, in PlayerAuthoritySnapshot nextSnapshot, float interpolationFactor)
         {
             MovementSnapshot previousMovement = previousSnapshot.state.movement;
             MovementSnapshot nextMovement = nextSnapshot.state.movement;

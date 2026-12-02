@@ -116,7 +116,7 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 按 Replica 切换驱动 CharacterController 或静态胶囊。
         /// </summary>
-        public void SetReplicaMode(bool isReplica)
+        public override void SetReplicaMode(bool isReplica)
         {
             if (isReplica)
             {

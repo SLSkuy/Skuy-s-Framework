@@ -9,7 +9,7 @@ namespace Utils
     /// </summary>
     public static partial class ProtoUtils
     {
-        public static Player_Snapshot ToProto(this in EntitySnapshot snapshot, uint entityId, uint lastProcessedInputTick)
+        public static Player_Snapshot ToProto(this in PlayerSnapshot snapshot, uint entityId, uint lastProcessedInputTick)
         {
             MovementSnapshot movement = snapshot.movement;
             StateSnapshot state = snapshot.state;
@@ -34,19 +34,19 @@ namespace Utils
                 ViewRotation = snapshot.view.viewRotation.ToProto(),
                 
                 // AbilitySnapshot
-                SkillId = snapshot.ability.skillId,
-                RemainTime = snapshot.ability.elapsedTime,
+                // SkillId = snapshot.ability.skillId,
+                // RemainTime = snapshot.ability.elapsedTime,
                 
                 // LinearVelocity = movement.rootLinearVelocity.ToProto(),
                 // AngularVelocity = movement.meshAngularVelocity.ToProto(),
             };
         }
 
-        public static EntitySnapshot ToSnapshot(this Player_Snapshot snapshot)
+        public static PlayerSnapshot ToSnapshot(this Player_Snapshot snapshot)
         {
             Quaternion viewRotation = snapshot.ViewRotation.ToUnity();
             Vector3 euler = viewRotation.eulerAngles;
-            return new EntitySnapshot
+            return new PlayerSnapshot
             {
                 state = new StateSnapshot
                 {
@@ -70,11 +70,11 @@ namespace Utils
                     yaw = euler.y,
                     pitch = MathUtils.NormalizePitch(euler.x)
                 },
-                ability = new AbilitySnapshot
-                {
-                    skillId = snapshot.SkillId,
-                    elapsedTime = snapshot.RemainTime,
-                }
+                // ability = new AbilitySnapshot
+                // {
+                //     skillId = snapshot.SkillId,
+                //     elapsedTime = snapshot.RemainTime,
+                // }
             };
         }
     }
