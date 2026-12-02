@@ -102,9 +102,9 @@ namespace GamePlay.BattleSystem
         private void OnSnapshotTick(uint snapshotTick, float deltaTime)
         {
             _snapshotBuffer.Clear();
-            foreach (KeyValuePair<uint, NetPlayer> pair in Kernel.Entities)
+            foreach (KeyValuePair<uint, SimulationPlayer> pair in Kernel.Entities)
             {
-                NetPlayer player = pair.Value;
+                SimulationPlayer player = pair.Value;
                 if (!player.Character || !player.Character.IsInitialized) continue;
 
                 _snapshotBuffer.Add(new PlayerProcessedSnapshot

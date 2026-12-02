@@ -31,9 +31,9 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public void Predict(uint inputTick)
         {
-            foreach (KeyValuePair<uint, NetPlayer> pair in _simulator.Entities)
+            foreach (KeyValuePair<uint, SimulationPlayer> pair in _simulator.Entities)
             {
-                NetPlayer player = pair.Value;
+                SimulationPlayer player = pair.Value;
                 if (player.Identity.IsPredict)
                 {
                     // TODO: 考虑优化，不再采用循环，而是缓存对应需要预测的实体，暂时不弄

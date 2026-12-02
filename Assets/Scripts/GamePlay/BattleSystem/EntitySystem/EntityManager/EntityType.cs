@@ -7,5 +7,6 @@ namespace GamePlay.BattleSystem
     {
         None,
         Player,
+        Enemy,
     }
 }

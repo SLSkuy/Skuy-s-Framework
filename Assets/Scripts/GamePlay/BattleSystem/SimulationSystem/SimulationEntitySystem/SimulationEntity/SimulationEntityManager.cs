@@ -6,13 +6,14 @@ namespace GamePlay.BattleSystem
     /// <summary>
     /// 模拟核中模拟实体对象管理
     /// </summary>
-    public class NetPlayerManager : IDisposable
+    public class SimulationEntityManager : IDisposable
     {
-        private readonly Dictionary<uint, NetPlayer> _entities = new();
+        private readonly Dictionary<uint, SimulationEntity> _entities = new();
+        private readonly Dictionary<uint, SimulationPlayer> _players = new();
 
         #region 属性
-        public int Count => _entities.Count;
-        public IReadOnlyDictionary<uint, NetPlayer> Entities => _entities;
+        public int Count => _players.Count;
+        public IReadOnlyDictionary<uint, SimulationPlayer> Players => _players;
         #endregion
         
         /// <summary>
@@ -24,9 +25,9 @@ namespace GamePlay.BattleSystem
 
             uint entityId = identity.EntityId;
             if (entityId == 0) return false;
-            if (_entities.ContainsKey(entityId)) return false;
+            if (_players.ContainsKey(entityId)) return false;
 
-            _entities.Add(entityId, new NetPlayer(identity, character));
+            _players.Add(entityId, new SimulationPlayer(identity, character));
             return true;
         }
 
@@ -35,22 +36,22 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public bool Unregister(uint entityId)
         {
-            return entityId != 0 && _entities.Remove(entityId);
+            return entityId != 0 && _players.Remove(entityId);
         }
 
-        public bool TryGet(uint entityId, out NetPlayer player)
+        public bool TryGet(uint entityId, out SimulationPlayer player)
         {
-            return _entities.TryGetValue(entityId, out player);
+            return _players.TryGetValue(entityId, out player);
         }
 
         public bool Contains(uint entityId)
         {
-            return entityId != 0 && _entities.ContainsKey(entityId);
+            return entityId != 0 && _players.ContainsKey(entityId);
         }
         
         public void Dispose()
         {
-            _entities.Clear();
+            _players.Clear();
         }
     }
 }

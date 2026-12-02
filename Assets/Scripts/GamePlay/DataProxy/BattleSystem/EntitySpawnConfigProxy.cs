@@ -13,6 +13,7 @@ namespace GamePlay.DataProxy
         private readonly Dictionary<EntityType, string> _locations = new()
         {
             { EntityType.Player , "Entity_NetPlayer" },
+            { EntityType.Enemy, "Entity_Enemy_Goblin"}, // TODO: 通过实体资源ID索引路径查找对应预制体资源
         };
 
         public string GetEntityLocation(EntityType entityType)

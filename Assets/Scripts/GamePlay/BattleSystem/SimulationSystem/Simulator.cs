@@ -10,7 +10,7 @@ namespace GamePlay.BattleSystem
         private readonly SimulationDataProxy _simulationData = Global.GetDataProxy<SimulationDataProxy>();
 
         private readonly Dictionary<uint, EntityControlCommand> _playerCommands = new();    // 玩家输入
-        private readonly NetPlayerManager _playerManager = new();    // 模拟实体管理
+        private readonly SimulationEntityManager _entityManager = new();    // 模拟实体管理
         private TickSystem _simulationTickSystem;   // 模拟Tick
         private TickSystem _snapshotTickSystem;     // 快照Tick
 
@@ -25,7 +25,7 @@ namespace GamePlay.BattleSystem
         public float TickDeltaTime => _simulationTickSystem?.TickDeltaTime ?? 0;
         public float InterpolationAlpha => _simulationTickSystem?.InterpolationAlpha ?? 0f;
         
-        public IReadOnlyDictionary<uint, NetPlayer> Entities => _playerManager.Entities;
+        public IReadOnlyDictionary<uint, SimulationPlayer> Entities => _entityManager.Players;
         #endregion
         
         #region 事件
@@ -117,9 +117,9 @@ namespace GamePlay.BattleSystem
         private void CollectCommand()
         {
             _playerCommands.Clear();
-            foreach (KeyValuePair<uint, NetPlayer> pair in _playerManager.Entities)
+            foreach (KeyValuePair<uint, SimulationPlayer> pair in _entityManager.Players)
             {
-                NetPlayer player = pair.Value;
+                SimulationPlayer player = pair.Value;
                 if(player.Identity.IsReplica) continue; // 复制实体不进行步长模拟，只消耗权威快照
                 _playerCommands.Add(pair.Key, player.CollectCommand());
             }
@@ -130,7 +130,7 @@ namespace GamePlay.BattleSystem
         /// </summary>
         private void DoSimulator(uint tick, float deltaTime)
         {
-            foreach (KeyValuePair<uint, NetPlayer> pair in _playerManager.Entities)
+            foreach (KeyValuePair<uint, SimulationPlayer> pair in _entityManager.Players)
             {
                 if (pair.Value.Identity.IsReplica) continue;
                 pair.Value.Character.UpdateCommand(_playerCommands[pair.Key]);  // TODO: 考虑优化调用形式，此处步进所有实体，玩家实体特殊处理
@@ -144,22 +144,22 @@ namespace GamePlay.BattleSystem
 
         public bool Register(PlayerIdentity identity, PlayerCharacter character)
         {
-            return _playerManager.Register(identity, character);
+            return _entityManager.Register(identity, character);
         }
 
         public bool Unregister(uint entityId)
         {
-            return _playerManager.Unregister(entityId);
+            return _entityManager.Unregister(entityId);
         }
 
-        public bool TryGet(uint entityId, out NetPlayer player)
+        public bool TryGet(uint entityId, out SimulationPlayer player)
         {
-            return _playerManager.TryGet(entityId, out player);
+            return _entityManager.TryGet(entityId, out player);
         }
 
         public bool TryGet(uint entityId, out PlayerIdentity identity, out PlayerCharacter character)
         {
-            if (TryGet(entityId, out NetPlayer entity))
+            if (TryGet(entityId, out SimulationPlayer entity))
             {
                 identity = entity.Identity;
                 character = entity.Character;
@@ -176,7 +176,7 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public bool SetInputSource(uint entityId, IInputProvider inputSource)
         {
-            if (!TryGet(entityId, out NetPlayer entity)) return false;
+            if (!TryGet(entityId, out SimulationPlayer entity)) return false;
             
             entity.SetInputSource(inputSource);
             return true;
@@ -211,7 +211,7 @@ namespace GamePlay.BattleSystem
                 _snapshotTickSystem = null;
             }
             
-            _playerManager.Dispose();
+            _entityManager.Dispose();
             _playerCommands.Clear();
             
             PrepareSimulation = null;

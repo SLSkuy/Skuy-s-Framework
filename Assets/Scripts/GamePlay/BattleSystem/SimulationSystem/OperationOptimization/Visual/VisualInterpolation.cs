@@ -19,7 +19,7 @@ namespace GamePlay.BattleSystem
             _simulator.PresentVisual += PresentVisualPoses;
         }
 
-        private bool ShouldPresent(NetPlayer player)
+        private bool ShouldPresent(SimulationPlayer player)
         {
             if (!player.Character.IsInitialized) return false;
             if(player.Identity.IsReplica) return false;
@@ -32,9 +32,9 @@ namespace GamePlay.BattleSystem
         /// </summary>
         private void PrepareSimulationTick()
         {
-            foreach (KeyValuePair<uint, NetPlayer> pair in _simulator.Entities)
+            foreach (KeyValuePair<uint, SimulationPlayer> pair in _simulator.Entities)
             {
-                NetPlayer player = pair.Value;
+                SimulationPlayer player = pair.Value;
                 if (!ShouldPresent(player)) continue;
                 player.Character.PrepareSimulationTick();
             }
@@ -45,9 +45,9 @@ namespace GamePlay.BattleSystem
         /// </summary>
         private void CaptureAuthorityTick()
         {
-            foreach (KeyValuePair<uint, NetPlayer> pair in _simulator.Entities)
+            foreach (KeyValuePair<uint, SimulationPlayer> pair in _simulator.Entities)
             {
-                NetPlayer player = pair.Value;
+                SimulationPlayer player = pair.Value;
                 if (!ShouldPresent(player)) continue;
                 player.Character.CaptureAuthorityAfterTick();
             }
@@ -59,9 +59,9 @@ namespace GamePlay.BattleSystem
         private void PresentVisualPoses()
         {
             float alpha = _simulator.InterpolationAlpha;
-            foreach (KeyValuePair<uint, NetPlayer> pair in _simulator.Entities)
+            foreach (KeyValuePair<uint, SimulationPlayer> pair in _simulator.Entities)
             {
-                NetPlayer player = pair.Value;
+                SimulationPlayer player = pair.Value;
                 if (!ShouldPresent(player)) continue;
                 player.Character.PresentVisualPose(alpha);
             }
