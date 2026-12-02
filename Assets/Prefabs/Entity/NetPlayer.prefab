@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 8564280503726742582}
   - component: {fileID: 289005407139460449}
   - component: {fileID: 6131307658838171668}
-  m_Layer: 6
+  m_Layer: 7
   m_Name: Body
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -264,7 +264,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7914665300811015866}
-  m_Layer: 6
+  m_Layer: 7
   m_Name: HitBox
   m_TagString: Untagged
   m_Icon: {fileID: 0}
