@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Framework;
 using GamePlay.DataProxy;
 using GamePlay.Room;
@@ -104,6 +105,9 @@ namespace GamePlay.BattleSystem
             _entityManager.DestroyEntity(request);
         }
 
+        /// <summary>获取当前模拟核中已注册的实体快照</summary>
+        public List<SimulationEntity> GetActiveEntities() => _entityManager.GetActiveEntities();
+
         /// <summary>
         /// 初始化实体系统，生成本机玩家，监听远端实体生成命令
         /// </summary>
@@ -170,6 +174,17 @@ namespace GamePlay.BattleSystem
             ((HostSimulationKernel)_simulator).HandlePlayerInput(playerId, input);
         }
         
+        #endregion
+
+        #region DEBUG入口
+#if UNITY_EDITOR
+        /// <summary>查询当前战局中已注册的本地主控玩家。</summary>
+        public bool TryGetLocalPlayer(out SimulationPlayer player)
+        {
+            player = null;
+            return IsRunning && _entityManager.TryGetPlayer(Global.GetDataProxy<PlayerInfoDataProxy>().UUID, out player);
+        }
+#endif
         #endregion
     }
 }

@@ -80,6 +80,11 @@ namespace GamePlay.BattleSystem
             }
 
             GameObject instance = InstantiateEntity(request);
+            if (!instance)
+            {
+                throw new InvalidOperationException($"无法实例化 {request.entityType} 资源 {request.resId}。");
+            }
+
             try
             {
                 if (!instance.TryGetComponent(out EntityCharacter character) || character is PlayerCharacter ||
@@ -92,8 +97,12 @@ namespace GamePlay.BattleSystem
                 identity.BindInfo(EntityManager.AllocateId(true), request.entityType, EntityRole.AI);
                 character.Init();
 
-                SimulationEntity entity = new SimulationEntity(identity, character);
-                EntityManager.Register(entity);
+                SimulationEntity entity = new SimulationEntity(identity, character, request.resId);
+                if (!EntityManager.Register(entity))
+                {
+                    throw new InvalidOperationException($"实体 ID {identity.EntityId} 注册失败。");
+                }
+
                 return entity;
             }
             catch
@@ -128,7 +137,6 @@ namespace GamePlay.BattleSystem
 
         private GameObject InstantiateEntity(in EntitySpawnRequest request)
         {
-            // TODO: 配置查表找到对应的资源位置
             string location = _spawnConfigData.GetEntityLocation(request.entityType, request.resId);
             InstantiateOptions options = new(true, request.position, request.rotation);
             return Global.Instantiate(location, options);

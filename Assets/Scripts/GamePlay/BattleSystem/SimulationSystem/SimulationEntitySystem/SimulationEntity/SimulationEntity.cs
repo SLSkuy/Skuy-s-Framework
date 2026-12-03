@@ -9,6 +9,11 @@ namespace GamePlay.BattleSystem
     public class SimulationEntity : IDisposable
     {
         #region 属性
+#if UNITY_EDITOR
+        /// <summary>模拟角色资源ID，仅在编辑器下有效</summary>
+        public uint ResourceId { get; }
+#endif
+        
         public EntityIdentity Identity { get; }
         public EntityCharacter Character { get; }
         #endregion
@@ -18,6 +23,15 @@ namespace GamePlay.BattleSystem
             Identity = identity;
             Character = character;
         }
+        
+#if UNITY_EDITOR
+        public SimulationEntity(EntityIdentity identity, EntityCharacter character, uint resourceId)
+        {
+            Identity = identity;
+            Character = character;
+            ResourceId = resourceId;
+        }
+#endif
 
         public virtual void Tick(uint tick, float deltaTime)
         {

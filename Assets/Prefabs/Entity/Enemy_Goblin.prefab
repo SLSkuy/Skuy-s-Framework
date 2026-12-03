@@ -143,7 +143,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5846972156484580446}
   - component: {fileID: 4484352375105611795}
-  - component: {fileID: 6607736359320028185}
+  - component: {fileID: 403569169738458463}
   - component: {fileID: 9189720457831569209}
   - component: {fileID: 6019194987925613399}
   m_Layer: 0
@@ -192,8 +192,8 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
---- !u!136 &6607736359320028185
-CapsuleCollider:
+--- !u!143 &403569169738458463
+CharacterController:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -207,13 +207,15 @@ CapsuleCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 2
-  m_Radius: 0.4
+  serializedVersion: 3
   m_Height: 3
-  m_Direction: 1
+  m_Radius: 0.4
+  m_SlopeLimit: 45
+  m_StepOffset: 0.3
+  m_SkinWidth: 0.0001
+  m_MinMoveDistance: 0
   m_Center: {x: 0, y: 1.5, z: 0}
 --- !u!114 &9189720457831569209
 MonoBehaviour:
@@ -227,7 +229,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 155c38928a274ff7a8961de2529551f3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.EnemyCharacter
-  config: {fileID: 11400000, guid: 18394bf2596df3847a91203fb14e3b0b, type: 2}
+  config: {fileID: 11400000, guid: 344f4d085ac0d1b4dbcc5d4a3d9db090, type: 2}
   anchor: {fileID: 0}
 --- !u!114 &6019194987925613399
 MonoBehaviour:

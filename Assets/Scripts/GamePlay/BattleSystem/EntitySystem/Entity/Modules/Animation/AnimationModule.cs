@@ -243,6 +243,7 @@ namespace GamePlay.BattleSystem
             _animator.SetFloat(_speedHash, _curSpeed);
         }
 
+        // TODO: 考虑将Turn/Mode等动画参数从通用动作组件中移除，留给玩家动画组件中自行迭代
         private void UpdateTurnParam()
         {
             float targetTurn = CalculateTurn();
