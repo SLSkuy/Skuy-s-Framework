@@ -4,6 +4,8 @@ C# naming, style, member order, and data-flow guards. Project structure and modu
 
 Use C#, 4-space indent, braces on their own line. Types/methods: `PascalCase`. Locals/parameters: `camelCase`. Update existing XML summaries and comments in place; keep banner comments on their field groups.
 
+**Keep changes clean, simple and focused.** Make the smallest complete change that satisfies the task. Reuse existing code where it fits, and avoid unnecessary helpers, unrelated refactors, and formatting churn.
+
 **Preserve comments, delete dead code.** Remove replaced implementations; do not comment them out or wrap in `#if false`. Keep compatibility code only when requested, and mark it as legacy.
 
 ## Types
@@ -33,8 +35,9 @@ private int _clientId;
 [SerializeField] private int entityId;
 ```
 
-* **Private fields:** `_camelCase` (including private static: `_config`, `_instance`, `_fsm`).
-* **`[SerializeField] private`:** `camelCase`, no underscore (`animIn`, `entityId`).
+* **Serialized fields:** `camelCase`, with no underscore prefix, regardless of access modifier. This includes fields Unity serializes by default and fields marked `[SerializeField]` or `[SerializeReference]`.
+* **Constants:** Member `const` uses `UPPER_SNAKE_CASE` (`MAX_TICK_RATE`). Local `const` uses `camelCase` (`maxTickRate`).
+* **Private fields:** `_camelCase` for non-serialized, non-constant fields (including private static: `_config`, `_instance`, `_fsm`), with the `static readonly` exception below.
 * **Public fields:** `camelCase`; prefer properties when there is logic (`public bool tickDrive;`).
 * **`protected readonly`:** `PascalCase` (`protected readonly EntityContext Context;`).
 * **Private `static readonly` collections/locks:** `PascalCase` (`Lock`, `SubSystems`).
@@ -45,7 +48,7 @@ private int _clientId;
 * **Public / `protected virtual`:** `PascalCase` (`Move`, `Init`, `Tick`, `CheckStateChange`).
 * **Unity lifecycle:** keep Unity names (`Awake`, `Update`, `OnDestroy`, …).
 * **Event callbacks:** `On` prefix (`OnSessionEnded`, `OnPlayerInputTick`). Subscribe with `eventName += OnXxx`.
-* **Network message callbacks:** `Handle` prefix (`HandlePlayerLeaveNotify`, `HandleSpawnNotify`). Handler adapters and feature methods in `#region 客户端消息处理` / `#region 服务端消息处理` only. Do not use `Handle` for a C# event subscriber, or `On` for a wire-message method.
+* **Network message callbacks:** `Handle` prefix (`HandlePlayerLeaveNotify`, `HandleSpawnNotify`). Put private Handler adapters in `#region 接收消息`. Put feature entry points in `#region 客户端消息处理` when the client receives the message and `#region 服务端消息处理` when the server receives it. C# event subscribers use the `On` prefix.
 * **Framework hooks:** only `_Init()` and `_Destroy()`; do not add other public underscore APIs.
 * **Async:** `Async` suffix (`LoadResourceAsync`).
 * **Parameter wrap:** wrap at line width, several parameters per line, continuation indent 4 spaces. Do not put one parameter per line.
@@ -101,11 +104,13 @@ Reference: `RoomClientHandler.cs`, `RoomServerHandler.cs`, `ProcedureHandler.cs`
 * New code may use only `#region 属性`, `#region 事件`, `#region 生命周期`, `#region 子系统生命周期`, `#region 客户端消息处理`, `#region 服务端消息处理`. Handler files may also use `#region 消息绑定`, `#region 发送消息`, `#region 接收消息`. Generated UI screen scripts may also use `#region UI回调` for their control callbacks.
 * XML summaries on public types, public methods, and non-obvious `protected virtual` methods when useful.
 * Use `[Header]`, `[Tooltip]`, `[SerializeField]`, `[RequireComponent]`, `[DisallowMultipleComponent]` where they fit.
-* Match the surrounding file for `var` vs explicit types and expression-bodied members.
+* **Generated code:** Preserve existing `#region` / `#endregion` blocks when changing a generator or regenerating its output. Change region structure only when the task calls for it.
+* **Local variable declarations:** Prefer explicit types, including in `foreach` loops. Use `var` when the type cannot be written explicitly, such as for an anonymous type.
+* Match the surrounding file for expression-bodied members.
 
 ## Network Handler
 
-A feature that sends or receives gameplay network messages owns a dedicated Handler class. The Handler is the only place that binds events and talks to `NetClient` / `NetServer`. The feature owns business state and exposes `HandleXxx` methods the Handler calls. Those methods sit last in the feature file, split by who received the message:
+A feature that sends or receives gameplay network messages owns a dedicated Handler class. The Handler owns gameplay message binding and transport calls, with the room player adapter described below. The feature owns business state and exposes `HandleXxx` methods the Handler calls. Those methods sit last in the feature file, split by who received the message:
 
 - `#region 客户端消息处理` — the local client applied a message the host sent
 - `#region 服务端消息处理` — the host applied a message a client sent
@@ -161,7 +166,9 @@ _clientHandler.SendGameLeaveRequest();
 
 ### Bind
 
-`Bind` registers; `Unbind` unregisters the same set and clears the transport reference. The feature calls them at the matching lifetime (start listen / stop host, complete join / stop client). Do not register from the feature, and do not leave Bind/Unbind as a side effect of Send.
+`Bind` registers; `Unbind` unregisters the same set and clears the transport reference. The feature calls them at the matching lifetime (start listen / stop host, complete join / stop client). Each Handler registers and unregisters its own concrete messages through these methods. Keep binding separate from Send.
+
+**Room player adapter exception.** `RoomManager.RegisterPlayerHandler` and `RoomManager.UnregisterPlayerHandler` bridge server transport callbacks to player-scoped callbacks. The adapter maps a connection ID to the UUID of a player who has joined the room before forwarding the message. Each Handler still chooses and registers its own message types and callbacks through this adapter in `Bind`, and unregisters them in `Unbind`.
 
 ### Handle
 
