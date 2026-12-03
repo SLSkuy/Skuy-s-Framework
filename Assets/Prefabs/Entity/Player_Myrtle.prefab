@@ -157,7 +157,7 @@ GameObject:
   - component: {fileID: -108282012512766412}
   - component: {fileID: -3892562791115840830}
   m_Layer: 0
-  m_Name: NetPlayer
+  m_Name: Player_Myrtle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

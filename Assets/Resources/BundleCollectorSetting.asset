@@ -25,8 +25,8 @@ MonoBehaviour:
     AutoCollectShaders: 1
     IgnoreRuleName: NormalIgnoreRule
     Groups:
-    - GroupName: Entity
-      GroupDesc: "\u5B9E\u4F53\u9884\u5236\u4F53\u5206\u7EC4"
+    - GroupName: CombatEntity
+      GroupDesc: "\u6218\u5C40\u5B9E\u4F53"
       AssetTags: 
       ActiveRuleName: EnableGroup
       Collectors:
@@ -38,8 +38,21 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: 
+    - GroupName: CombatConfig
+      GroupDesc: "\u6218\u5C40\u914D\u7F6E"
+      AssetTags: 
+      ActiveRuleName: EnableGroup
+      Collectors:
+      - CollectPath: Assets/CombatConfigs/ResConfigs
+        CollectorGUID: 809acc82d6da4534bb90e540bf4c154c
+        CollectorType: 0
+        AddressRuleName: AddressByGroupAndFileName
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
     - GroupName: FrameworkConfig
-      GroupDesc: "SO\u914D\u7F6E\u6587\u4EF6\u5206\u7EC4"
+      GroupDesc: "\u5168\u5C40\u914D\u7F6E"
       AssetTags: 
       ActiveRuleName: EnableGroup
       Collectors:
@@ -52,7 +65,7 @@ MonoBehaviour:
         AssetTags: 
         UserData: 
     - GroupName: UI
-      GroupDesc: "UI\u9884\u5236\u4F53\u5206\u7EC4"
+      GroupDesc: "UI\u9884\u5236\u4F53"
       AssetTags: 
       ActiveRuleName: EnableGroup
       Collectors:

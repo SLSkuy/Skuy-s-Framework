@@ -10,7 +10,9 @@ namespace Editor
 {
     internal static class SkillAssetUtils
     {
-        private const string ROOT = "Assets/AbilityConfigs";
+        private const string COMBAT_CONFIG_ROOT = "Assets/CombatConfigs";
+        private const string ABILITY_CONFIG_FOLDER = "AbilityConfigs";
+        private const string ROOT = COMBAT_CONFIG_ROOT + "/" + ABILITY_CONFIG_FOLDER;
         private const string DEFAULT_NAME = "新技能";
 
         public static event Action SkillsChanged;
@@ -18,7 +20,7 @@ namespace Editor
         public static SkillConfig CreateSkill(uint durationTicks)
         {
             if (!AssetDatabase.IsValidFolder(ROOT))
-                AssetDatabase.CreateFolder("Assets", "AbilityConfigs");
+                AssetDatabase.CreateFolder(COMBAT_CONFIG_ROOT, ABILITY_CONFIG_FOLDER);
 
             var usedIds = new HashSet<uint>();
             foreach (SkillConfig skill in LoadAssets<SkillConfig>())

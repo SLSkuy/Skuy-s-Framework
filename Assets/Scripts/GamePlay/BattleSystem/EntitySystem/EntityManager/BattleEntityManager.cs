@@ -15,7 +15,7 @@ namespace GamePlay.BattleSystem
     /// </summary>
     public class BattleEntityManager : IDisposable
     {
-        private readonly EntitySpawnConfigProxy _spawnConfigData = Global.GetDataProxy<EntitySpawnConfigProxy>();
+        private readonly EntityResConfigProxy _spawnConfigData = Global.GetDataProxy<EntityResConfigProxy>();
         private readonly PlayerInfoDataProxy _playerData = Global.GetDataProxy<PlayerInfoDataProxy>();
         private readonly GameSaveDataProxy _saveData = Global.GetDataProxy<GameSaveDataProxy>();
         
@@ -129,7 +129,7 @@ namespace GamePlay.BattleSystem
         private GameObject InstantiateEntity(in EntitySpawnRequest request)
         {
             // TODO: 配置查表找到对应的资源位置
-            string location = _spawnConfigData.GetEntityLocation(request.entityType);
+            string location = _spawnConfigData.GetEntityLocation(request.entityType, request.resId);
             InstantiateOptions options = new(true, request.position, request.rotation);
             return Global.Instantiate(location, options);
         }

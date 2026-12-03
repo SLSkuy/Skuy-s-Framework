@@ -26,7 +26,7 @@ namespace GamePlay.GamePlayManager
             
             // 局内数据
             Global.RegisterDataProxy<AbilityConfigProxy>();
-            Global.RegisterDataProxy<EntitySpawnConfigProxy>();
+            Global.RegisterDataProxy<EntityResConfigProxy>();
             Global.RegisterDataProxy<EntityConfigProxy>();
             Global.RegisterDataProxy<GameSaveDataProxy>();
         }
