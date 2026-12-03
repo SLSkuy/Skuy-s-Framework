@@ -34,6 +34,7 @@ MonoBehaviour:
     - rid: 969287699372179608
       type: {class: AnimationSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
+        isActive: 1
         effectId: 1
         startTick: 0
         durationTicks: 60
@@ -45,6 +46,7 @@ MonoBehaviour:
     - rid: 969287702313697369
       type: {class: RootMotionSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
+        isActive: 1
         effectId: 2
         startTick: 0
         durationTicks: 60

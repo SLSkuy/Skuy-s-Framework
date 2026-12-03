@@ -30,6 +30,7 @@ MonoBehaviour:
     - rid: 969287724235227376
       type: {class: AnimationSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
+        isActive: 1
         effectId: 1
         startTick: 0
         durationTicks: 92

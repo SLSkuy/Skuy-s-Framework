@@ -29,6 +29,7 @@ MonoBehaviour:
     - rid: 4293588675574366438
       type: {class: AnimationSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
+        isActive: 1
         effectId: 1
         startTick: 0
         durationTicks: 65
@@ -40,6 +41,7 @@ MonoBehaviour:
     - rid: 4293588675574366439
       type: {class: MoveSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
+        isActive: 1
         effectId: 2
         startTick: 0
         durationTicks: 65
@@ -49,5 +51,5 @@ MonoBehaviour:
     - rid: 4293589056357400761
       type: {class: EntityStateCastCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
-        exclusiveStates:
+        exclusiveStates: 
         exclusiveModes: 02000000u

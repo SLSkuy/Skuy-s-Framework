@@ -429,7 +429,9 @@ namespace Editor
                         bool enter = true;
                         while (child.NextVisible(enter) && !SerializedProperty.EqualContents(child, end))
                         {
-                            if (effectValue is HitBoxSkillEffect) DrawHitBoxField(child);
+                            if (child.name == nameof(SkillEffect.isActive))
+                                EditorGUILayout.PropertyField(child, new GUIContent("启用技能效果"));
+                            else if (effectValue is HitBoxSkillEffect) DrawHitBoxField(child);
                             else if (effectValue is WeaponCapsuleSkillEffect) DrawWeaponCapsuleField(child);
                             else if (effectValue is RootMotionSkillEffect && child.name == nameof(RootMotionSkillEffect.motionData))
                                 SkillAssetUtils.DrawLocalAsset(child, new GUIContent("根运动数据",
@@ -957,6 +959,7 @@ namespace Editor
                 SerializedProperty effects = serialized.FindProperty("effects");
                 int index = effects.arraySize++;
                 SkillEffect value = (SkillEffect)Activator.CreateInstance(type);
+                value.isActive = true;
                 uint maxId = 0;
                 for (int i = 0; i < index; i++)
                     maxId = Math.Max(maxId, (uint)effects.GetArrayElementAtIndex(i).FindPropertyRelative("effectId").longValue);
@@ -1025,7 +1028,8 @@ namespace Editor
 
         private void DrawPreview(SkillConfig skill)
         {
-            SkillEffect[] effects = skill.effects ?? Array.Empty<SkillEffect>();
+            IEnumerable<SkillEffect> activeEffects = (skill.effects ?? Array.Empty<SkillEffect>())
+                .Where(effect => effect != null && effect.isActive);
             using (new EditorGUILayout.HorizontalScope())
             {
                 EditorGUI.BeginChangeCheck();
@@ -1033,7 +1037,7 @@ namespace Editor
                 if (EditorGUI.EndChangeCheck()) RebuildModel();
                 if (GUILayout.Button("居中", GUILayout.Width(45))) FrameModel();
             }
-            if (!_previewWeaponAnchor && effects.Any(effect => effect is WeaponCapsuleSkillEffect))
+            if (!_previewWeaponAnchor && activeEffects.Any(effect => effect is WeaponCapsuleSkillEffect))
                 EditorGUILayout.HelpBox("请选择已在 EntityCharacter 上配置武器挂点的预览 Prefab。", MessageType.Info);
             Rect rect = GUILayoutUtility.GetRect(100, 100, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
             if (Event.current.type != EventType.Repaint || rect.width <= 0 || rect.height <= 0)
@@ -1050,10 +1054,10 @@ namespace Editor
                     _bones[i].localScale = _scales[i];
                 }
             }
-            Vector3 position = Vector3.up * EvaluateVerticalVelocityPreview(effects);
-            foreach (SkillEffect effect in effects)
+            Vector3 position = Vector3.up * EvaluateVerticalVelocityPreview(activeEffects);
+            bool sampledAnimation = false;
+            foreach (SkillEffect effect in activeEffects)
             {
-                if (effect == null) continue;
                 float elapsedTicks = _tick - effect.startTick;
                 if (elapsedTicks < 0f) continue;
                 elapsedTicks = Mathf.Min(elapsedTicks, effect.durationTicks);
@@ -1069,8 +1073,12 @@ namespace Editor
                     position += displacement;
                 }
                 else if (_model && effect is AnimationSkillEffect animation && animation.clip)
+                {
                     SamplePose(animation.clip, AbilityUtils.TicksToSeconds(animation.sampleOffset, tickRate) + elapsed);
+                    sampledAnimation = true;
+                }
             }
+            if (!sampledAnimation) ClearAnimation();
             // Playables 经 Animator 提取根运动；根节点保持初始变换，只有移动效果驱动容器。
             Quaternion facing = Quaternion.identity;
             if (_model)
@@ -1084,17 +1092,17 @@ namespace Editor
                 position = _previewActor.position;
                 facing = _previewFacing ? _previewFacing.rotation : _previewActor.rotation;
             }
-            UpdateHitRangePreview(effects, position, facing);
+            UpdateHitRangePreview(activeEffects, position, facing);
             _preview.Draw(rect, this);
         }
 
-        private float EvaluateVerticalVelocityPreview(SkillEffect[] effects)
+        private float EvaluateVerticalVelocityPreview(IEnumerable<SkillEffect> activeEffects)
         {
             // 以预览原点为地面。同一 Tick 的同优先级请求只采用第一个。
             float height = 0f;
             float speed = 0f;
             float startTick = 0f;
-            foreach (var effect in effects.OfType<VerticalVelocitySkillEffect>()
+            foreach (VerticalVelocitySkillEffect effect in activeEffects.OfType<VerticalVelocitySkillEffect>()
                          .Where(effect => effect.startTick <= _tick)
                          .GroupBy(effect => effect.startTick).OrderBy(group => group.Key).Select(group => group.First()))
             {
@@ -1131,13 +1139,12 @@ namespace Editor
             renderer.receiveShadows = false;
         }
 
-        private void UpdateHitRangePreview(SkillEffect[] effects, Vector3 position, Quaternion facing)
+        private void UpdateHitRangePreview(IEnumerable<SkillEffect> activeEffects, Vector3 position, Quaternion facing)
         {
             _hitRangeVertices.Clear();
             _hitRangeIndices.Clear();
-            foreach (SkillEffect effect in effects)
+            foreach (SkillEffect effect in activeEffects)
             {
-                if (effect == null) continue;
                 float elapsedTicks = _tick - effect.startTick;
                 if (elapsedTicks < 0 || elapsedTicks >= effect.durationTicks) continue;
 

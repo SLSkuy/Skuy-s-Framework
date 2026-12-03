@@ -36,6 +36,7 @@ MonoBehaviour:
     - rid: 969287751476445419
       type: {class: WeaponCapsuleSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
+        isActive: 1
         effectId: 3
         startTick: 46
         durationTicks: 4
@@ -46,6 +47,7 @@ MonoBehaviour:
     - rid: 969287751476445420
       type: {class: HitBoxSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
+        isActive: 1
         effectId: 4
         startTick: 50
         durationTicks: 1
@@ -56,6 +58,7 @@ MonoBehaviour:
     - rid: 4293589194821861486
       type: {class: AnimationSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
+        isActive: 1
         effectId: 1
         startTick: 0
         durationTicks: 120
@@ -67,6 +70,7 @@ MonoBehaviour:
     - rid: 4293589194821861488
       type: {class: RootMotionSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
+        isActive: 0
         effectId: 2
         startTick: 0
         durationTicks: 120

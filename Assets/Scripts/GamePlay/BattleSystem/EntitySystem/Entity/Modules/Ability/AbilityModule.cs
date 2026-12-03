@@ -194,7 +194,11 @@ namespace GamePlay.BattleSystem
         
         private void OnExecuteSkillEffect(SkillEffect effect)
         {
-            _executors[effect.GetType()].ExecuteSkillEffect(effect);
+            ISkillEffectExecutor executor = _executors[effect.GetType()];
+            if (executor.CheckSkillEffectActive(effect))
+            {
+                executor.ExecuteSkillEffect(effect);
+            }
         }
 
         private void OnStopSkillEffect(SkillEffect effect)

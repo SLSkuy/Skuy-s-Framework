@@ -8,6 +8,9 @@ namespace GamePlay.BattleSystem
     [Serializable]
     public abstract class SkillEffect
     {
+        /// <summary>技能效果是否启用</summary>
+        public bool isActive;
+        
         /// <summary> 技能效果ID </summary>
         public uint effectId;
         

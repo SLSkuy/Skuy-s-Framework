@@ -54,17 +54,15 @@ namespace GamePlay.BattleSystem
         {
             StringBuilder builder = new StringBuilder();
 
+            builder.AppendLine("===== 实体控制输入 =====");
             builder.AppendLine($"MoveInput: {move}");
-            builder.Append($"AimInput: {aim}");
-
+            builder.AppendLine($"AimInput: {aim}");
             foreach (InputCommandFlag commandFlag in Enum.GetValues(typeof(InputCommandFlag)))
             {
                 if (commandFlag == InputCommandFlag.None) continue;
-
-                builder.AppendLine();
-                builder.Append($"{commandFlag}: {GetCommandState(commandFlag)}");
+                builder.AppendLine($"{commandFlag}: {GetCommandState(commandFlag)}");
             }
-
+            builder.AppendLine();
             return builder.ToString();
         }
 #endif

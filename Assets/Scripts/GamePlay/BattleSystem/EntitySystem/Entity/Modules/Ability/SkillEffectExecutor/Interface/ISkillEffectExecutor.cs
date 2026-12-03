@@ -2,6 +2,7 @@
 {
     public interface ISkillEffectExecutor
     {
+        bool CheckSkillEffectActive(SkillEffect skillEffect);
         void ExecuteSkillEffect(SkillEffect effect);
         void StopExecution();
         

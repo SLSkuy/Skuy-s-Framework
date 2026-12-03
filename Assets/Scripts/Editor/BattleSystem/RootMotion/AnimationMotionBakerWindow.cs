@@ -519,6 +519,7 @@ namespace Editor
             uint maxId = skill.effects.Where(effect => effect != null).Select(effect => effect.effectId).DefaultIfEmpty().Max();
             return new RootMotionSkillEffect
             {
+                isActive = true,
                 effectId = checked(maxId + 1),
                 startTick = animation?.startTick ?? 0,
                 durationTicks = animation?.durationTicks ?? skill.durationTicks

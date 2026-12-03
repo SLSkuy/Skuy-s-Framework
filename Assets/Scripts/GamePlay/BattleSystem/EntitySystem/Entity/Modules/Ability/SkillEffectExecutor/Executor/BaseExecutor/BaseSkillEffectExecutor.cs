@@ -6,6 +6,8 @@
 
         protected BaseSkillEffectExecutor(EntityContext context) { _context = context; }
         
+        public bool CheckSkillEffectActive(SkillEffect skillEffect) => skillEffect.isActive;
+        
         /// <summary>
         /// 执行技能效果
         /// </summary>
