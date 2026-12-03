@@ -19,14 +19,14 @@ namespace GamePlay.BattleSystem
         private readonly PlayerInfoDataProxy _playerData = Global.GetDataProxy<PlayerInfoDataProxy>();
         private readonly GameSaveDataProxy _saveData = Global.GetDataProxy<GameSaveDataProxy>();
         
-        private readonly Dictionary<uint, EntityIdentity> _entities = new();
-        private readonly Dictionary<Guid, PlayerIdentity> _players = new();
-        private uint _nextEntityId = 1; // 实体ID从1开始分配
-        
         private readonly BattleServerHandler _serverHandler;
         private readonly BattleClientHandler _clientHandler;
         
         private readonly ISimulationKernel _simulator;
+
+        #region 属性
+        private SimulationEntityManager EntityManager => _simulator.Kernel.EntityManager;
+        #endregion
 
         public BattleEntityManager(ISimulationKernel kernel)
         {
@@ -62,33 +62,45 @@ namespace GamePlay.BattleSystem
             GameObject instance = InstantiateEntity(request);
             if (instance.TryGetComponent<EntityIdentity>(out _))
             {
-                throw new InvalidOperationException($"实例 {instance.name} 存在 {nameof(EntityIdentity)}，需使用SpawnNetEntity函数进行网络实体生成");
+                string instanceName = instance.name;
+                Global.Release(instance);
+                throw new InvalidOperationException($"实例 {instanceName} 存在 {nameof(EntityIdentity)}，需使用 {nameof(SpawnEntity)} 注册到模拟核。");
             }
             return instance;
         }
 
         /// <summary>
-        /// 生成远端实体对象
+        /// 同步生成网络同步实体对象
         /// </summary>
-        public EntityIdentity SpawnNetEntity(in EntitySpawnRequest request)
+        public SimulationEntity SpawnEntity(in EntitySpawnRequest request)
         {
-            GameObject instance = InstantiateEntity(request);
-            if (!instance.TryGetComponent(out EntityIdentity entityIdentity))
+            if (request.entityType == EntityType.Player)
             {
-                throw new InvalidOperationException($"实例 {instance.name} 缺少 {nameof(EntityIdentity)}，不能分配实体号");
+                throw new InvalidOperationException("玩家实体使用玩家生成流程，不能使用实体生成流程");
             }
-            
-            AllocateId(entityIdentity);
-            entityIdentity.BindEntityType(request.entityType);
-            return entityIdentity;
-        }
 
-        private GameObject InstantiateEntity(in EntitySpawnRequest request)
-        {
-            string location = _spawnConfigData.GetEntityLocation(request.entityType);
-            InstantiateOptions options = new (true, request.position, request.rotation);
-            GameObject instance = Global.Instantiate(location, options);
-            return instance;
+            GameObject instance = InstantiateEntity(request);
+            try
+            {
+                if (!instance.TryGetComponent(out EntityCharacter character) || character is PlayerCharacter ||
+                    !instance.TryGetComponent(out EntityIdentity identity) || identity is PlayerIdentity)
+                {
+                    throw new InvalidOperationException($"配置预制体 {instance.name} 的根节点需要普通实体的 EntityIdentity 和 EntityCharacter 组件。");
+                }
+
+                // 信息身份数据绑定
+                identity.BindInfo(EntityManager.AllocateId(true), request.entityType, EntityRole.AI);
+                character.Init();
+
+                SimulationEntity entity = new SimulationEntity(identity, character);
+                EntityManager.Register(entity);
+                return entity;
+            }
+            catch
+            {
+                Global.Release(instance);
+                throw;
+            }
         }
 
         /// <summary>
@@ -96,19 +108,30 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public void DestroyEntity(in EntityDestroyRequest request)
         {
-            if (RemoveEntity(request.entityId, out EntityIdentity identity))
+            if (!EntityManager.TryGetEntity(request.entityId, out SimulationEntity entity)) return;
+
+            if (entity is SimulationPlayer player && _simulator is HostSimulationKernel host)
             {
-                if (identity is PlayerIdentity playerIdentity) _players.Remove(playerIdentity.PlayerID);
-                Global.Release(identity.gameObject);   
+                // 玩家实体同步销毁远程输入端
+                host.UnregisterRemoteInput(player.Identity.PlayerID);
             }
+            EntityManager.Unregister(request.entityId); // 从模拟核中注销实体
         }
 
+        /// <summary>
+        /// 销毁所有实体
+        /// </summary>
         public void DestroyAll()
         {
-            foreach (EntityIdentity entityIdentity in _entities.Values)
-            {
-                Global.Release(entityIdentity.gameObject);
-            }
+            EntityManager.DestroyAll();
+        }
+
+        private GameObject InstantiateEntity(in EntitySpawnRequest request)
+        {
+            // TODO: 配置查表找到对应的资源位置
+            string location = _spawnConfigData.GetEntityLocation(request.entityType);
+            InstantiateOptions options = new(true, request.position, request.rotation);
+            return Global.Instantiate(location, options);
         }
 
         #endregion
@@ -125,12 +148,10 @@ namespace GamePlay.BattleSystem
                 rotation = Quaternion.identity,
             };
             
-            // 主机装配远端玩家
-            EntityIdentity identity = SpawnNetEntity(request);
+            // 主机装配本地或远端玩家
             bool isLocal = playerId == _playerData.UUID;
-            AssemblePlayer(identity, playerId, snapshot, EntityRole.Authority, isLocal);
-            
-            _serverHandler.BroadcastPlayerSpawnNotify(identity.EntityId, playerId, request, snapshot);
+            SimulationPlayer player = SpawnPlayer(request, EntityManager.AllocateId(), playerId, snapshot, EntityRole.Authority, isLocal);
+            _serverHandler.BroadcastPlayerSpawnNotify(player.Identity.EntityId, playerId, request, snapshot);
         }
 
         /// <summary>
@@ -138,44 +159,55 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public void OnPlayerLeave(Guid playerId)
         {
-            PlayerIdentity playerIdentity = _players[playerId];
-            RestorePlayer(playerId);
-            
-            _simulator.Kernel.Unregister(playerIdentity.EntityId);
-            ((HostSimulationKernel)_simulator).UnregisterRemoteInput(playerId);
-            _players.Remove(playerId);
+            PlayerIdentity playerIdentity = EntityManager.GetPlayer(playerId).Identity;
+            RestorePlayer(playerId);    // 保存玩家数据
 
             EntityDestroyRequest request = new EntityDestroyRequest { entityId = playerIdentity.EntityId };
             DestroyEntity(request);
             _serverHandler.BroadcastEntityDestroyNotify(request);
         }
-
-        /// <summary>
-        /// 装配玩家实体状态，绑定玩家ID/模拟角色
-        /// </summary>
-        private void AssemblePlayer(EntityIdentity identity, Guid playerId, in PlayerSnapshot snapshot, EntityRole role, bool isLocal)
+        
+        private void BindPlayerInput(PlayerIdentity identity, PlayerCharacter character, bool isLocal)
         {
-            PlayerCharacter character = identity.GetComponent<PlayerCharacter>();
-            character.Init(role == EntityRole.Replica);
-            character.ApplySnapshotAndVisual(snapshot);
-
-            PlayerIdentity playerIdentity = (PlayerIdentity)identity;
-            playerIdentity.BindPlayerID(playerId);
-            playerIdentity.BindEntityRole(role);
-                
-            _players.Add(playerId, playerIdentity);
-            _simulator.Kernel.Register(playerIdentity, character);
-
             // 本地操控玩家，设置摄像机跟随
             if (isLocal)
             {
                 Global.Get<CameraManager>().SetTarget(character.Context.Get<ViewModule>().Orientation);
-                _simulator.Kernel.SetInputSource(identity.EntityId, Global.Get<LocalInputManager>().Provider);
+                _simulator.Kernel.SetInputSource(identity.PlayerID, Global.Get<LocalInputManager>().Provider);
             }
             else
             {
                 // 主机端装配远程输入
-                if(_simulator is HostSimulationKernel kernel) kernel.RegisterRemoteInput(playerId, identity.EntityId); 
+                if (_simulator is HostSimulationKernel kernel) kernel.RegisterRemoteInput(identity.PlayerID, identity.EntityId);
+            }
+        }
+
+        private SimulationPlayer SpawnPlayer(in EntitySpawnRequest request, uint entityId, Guid playerId, in PlayerSnapshot snapshot, EntityRole role, bool isLocal)
+        {
+            GameObject instance = InstantiateEntity(request);
+            try
+            {
+                if (!instance.TryGetComponent(out PlayerIdentity identity) || 
+                    !instance.TryGetComponent(out PlayerCharacter character))
+                {
+                    throw new InvalidOperationException($"实例 {instance.name} 缺少玩家身份或角色组件。");
+                }
+
+                // 信息身份数据绑定
+                identity.BindInfo(entityId, request.entityType, role);
+                identity.BindPlayerID(playerId);
+                character.Init(identity.IsReplica);
+                character.ApplySnapshotAndVisual(snapshot);
+                
+                SimulationPlayer player = new SimulationPlayer(identity, character); 
+                EntityManager.Register(player);  // 模拟核中注册实体
+                BindPlayerInput(identity, character, isLocal);  // 注册完毕之后设置输入来源
+                return player;
+            }
+            catch
+            {
+                Global.Release(instance);
+                throw;
             }
         }
 
@@ -183,51 +215,9 @@ namespace GamePlay.BattleSystem
 
         #region 查询
 
-        public bool TryGetEntity(uint entityId, out EntityIdentity entityIdentity)
-        {
-            return _entities.TryGetValue(entityId, out entityIdentity);
-        }
-
-        public bool TryGetPlayer(Guid playerId, out PlayerIdentity playerIdentity)
-        {
-            return _players.TryGetValue(playerId, out playerIdentity);
-        }
-
-        public List<EntityIdentity> GetActiveEntities()
-        {
-            return _entities.Values.ToList();
-        }
-
-        #endregion
-
-        #region 实体ID
-
-        private uint AllocateId(EntityIdentity identity)
-        {
-            identity.BindEntityID(_nextEntityId++);
-            _entities.Add(identity.EntityId, identity);
-            return identity.EntityId;
-        }
-
-        private void AddEntity(uint entityId, EntityIdentity identity)
-        {
-            identity.BindEntityID(entityId);
-            _entities.Add(entityId, identity);
-        }
-
-        private bool RemoveEntity(uint entityId, out EntityIdentity identity)
-        {
-            if (!_entities.Remove(entityId, out identity)) return false;
-            if (identity is PlayerIdentity playerIdentity) _players.Remove(playerIdentity.PlayerID);
-            return true;
-        }
-
-        private bool RemoveEntity(uint entityId)
-        {
-            if(!_entities.Remove(entityId, out EntityIdentity identity)) return false;
-            if(identity is PlayerIdentity playerIdentity) _players.Remove(playerIdentity.PlayerID);
-            return true;
-        }
+        public bool TryGetEntity(uint entityId, out SimulationEntity entity) => EntityManager.TryGetEntity(entityId, out entity);
+        public bool TryGetPlayer(Guid playerId, out SimulationPlayer player) => EntityManager.TryGetPlayer(playerId, out player);
+        public List<SimulationEntity> GetActiveEntities() => EntityManager.Entities.Values.ToList();
 
         #endregion
 
@@ -235,8 +225,7 @@ namespace GamePlay.BattleSystem
 
         public void RestoreEntity(uint entityId)
         {
-            EntityIdentity identity = _entities[entityId];
-            EntityCharacter character = identity.GetComponent<EntityCharacter>();
+            _ = EntityManager.GetEntity(entityId);
             // TODO: 存档实体数据
         }
 
@@ -245,20 +234,19 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public void RestorePlayer(Guid playerId)
         {
-            EntityIdentity identity = _players[playerId];
-            PlayerCharacter character = identity.GetComponent<PlayerCharacter>();
+            PlayerCharacter character = EntityManager.GetPlayer(playerId).Character;
             _saveData.RestorePlayerSnapshot(playerId, character.CaptureSnapshot());
         }
 
         /// <summary>
-        /// 存储当前所有实体的快照到存档中
+        /// 存储当前所有玩家实体的快照到存档中
         /// </summary>
         public void RestoreAllEntity()
         {
             // 存储玩家实体
-            foreach (PlayerIdentity identity in _players.Values)
+            foreach (SimulationPlayer player in EntityManager.Players.Values)
             {
-                RestorePlayer(identity.PlayerID);
+                _saveData.RestorePlayerSnapshot(player.Identity.PlayerID, player.Character.CaptureSnapshot());
             }
         }
 
@@ -267,7 +255,7 @@ namespace GamePlay.BattleSystem
         #region 生命周期
 
         public void Dispose()
-        {
+        {   
             DestroyAll();
             
             if (_clientHandler != null)
@@ -280,10 +268,6 @@ namespace GamePlay.BattleSystem
                 _serverHandler.SpawnSyncRequested -= HandleSpawnSyncRequested;
             }
             
-            _entities.Clear();
-            _players.Clear();
-            
-            _nextEntityId = 1;
         }
 
         #endregion
@@ -296,25 +280,17 @@ namespace GamePlay.BattleSystem
             Guid playerId = Guid.Parse(notify.PlayerId);
             EntitySpawnRequest request = notify.ToCommand();
             PlayerSnapshot snapshot = notify.Snapshot.ToSnapshot();
-            GameObject instance = InstantiateEntity(request);
-            if (!instance.TryGetComponent(out EntityIdentity identity))
-            {
-                throw new InvalidOperationException($"实例 {instance.name} 缺少 {nameof(EntityIdentity)}，不能分配实体号");
-            }
-            
-            AddEntity(entityId, identity);
-            identity.BindEntityType(request.entityType);
-            
+            if (EntityManager.Contains(entityId)) return;
+
             bool isLocal = playerId == _playerData.UUID;    // 判断是否为本地玩家
             EntityRole role = isLocal ? EntityRole.Predict : EntityRole.Replica;
-            AssemblePlayer(identity, playerId, snapshot, role, isLocal);
+            SpawnPlayer(request, entityId, playerId, snapshot, role, isLocal);
         }
         
         private void HandleEntityDestroyReceived(Entity_Destroy_Notify notify)
         {
             EntityDestroyRequest request = notify.ToCommand();
             DestroyEntity(request);
-            _simulator.Kernel.Unregister(request.entityId);
         }
 
         #endregion
@@ -327,10 +303,10 @@ namespace GamePlay.BattleSystem
         private void HandleSpawnSyncRequested(Guid playerId)
         {
             // 遍历所有玩家
-            foreach (var pair in _players)
+            foreach (SimulationPlayer player in EntityManager.Players.Values)
             {
-                PlayerIdentity playerIdentity = pair.Value;
-                PlayerCharacter character = playerIdentity.GetComponent<PlayerCharacter>();
+                PlayerIdentity playerIdentity = player.Identity;
+                PlayerCharacter character = player.Character;
                 PlayerSnapshot snapshot = character.CaptureSnapshot();
                 EntitySpawnRequest request = new EntitySpawnRequest
                 {

@@ -1,4 +1,5 @@
-﻿using GamePlay.BattleSystem;
+﻿using System;
+using GamePlay.BattleSystem;
 using UnityEngine;
 using NetSync;
 
@@ -9,13 +10,13 @@ namespace Utils
     /// </summary>
     public static partial class ProtoUtils
     {
-        public static Player_Snapshot ToProto(this in PlayerSnapshot snapshot, uint entityId, uint lastProcessedInputTick)
+        public static Player_Snapshot ToProto(this in PlayerSnapshot snapshot, Guid playerId, uint lastProcessedInputTick)
         {
             MovementSnapshot movement = snapshot.movement;
             StateSnapshot state = snapshot.state;
             return new Player_Snapshot
             {
-                EntityId = entityId,
+                PlayerId = playerId.ToString(),
                 LastProcessedInputTick = lastProcessedInputTick,
                 
                 // StateSnapshot

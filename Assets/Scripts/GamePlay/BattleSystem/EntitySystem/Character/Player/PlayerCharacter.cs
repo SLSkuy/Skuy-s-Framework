@@ -8,7 +8,7 @@
         private CombatModule _combat;
         
         #region 属性
-        private PlayerContext PlayerContext => (PlayerContext)Context;
+        private new PlayerContext Context => (PlayerContext)base.Context;
         #endregion
 
         protected override EntityContext InitContext()
@@ -19,7 +19,7 @@
 
         protected override void InitAbility()
         {
-           _combat = PlayerContext.AddAbility<CombatModule>();
+           _combat = Context.AddAbility<CombatModule>();
         }
 
         #region 玩家模拟入口
@@ -29,12 +29,12 @@
         /// </summary>
         public void UpdateCommand(in EntityControlCommand command)
         {
-            PlayerContext.Command = command;
+            Context.Command = command;
         }
 
         public override void Tick(uint tick, float deltaTime)
         {
-            PlayerContext.CurrentTick = tick;
+            Context.CurrentTick = tick;
             
             // 先处理连招与技能效果，再由状态机提交基础移动意图
             _combat.Tick(deltaTime);
@@ -46,11 +46,11 @@
             
             // 视角旋转
             if ((result.Policy & ControlPolicy.LockViewRotate) == ControlPolicy.None)
-                _view.Look(PlayerContext.AimInput, deltaTime);        
+                _view.Look(Context.AimInput, deltaTime);        
             
             // 模型旋转
             if ((result.Policy & ControlPolicy.LockMeshRotate) == ControlPolicy.None)
-                _movement.Rotate(PlayerContext.MoveInput, _view.Yaw, deltaTime);                
+                _movement.Rotate(Context.MoveInput, _view.Yaw, deltaTime);                
             
             // 角色移动
             // TODO: 加入Focus锁定模式时，添加不需要旋转的八向移动

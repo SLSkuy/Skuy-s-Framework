@@ -52,7 +52,7 @@ namespace Utils
                 PlayerId = playerId.ToString(),
                 Position = request.position.ToProto(),
                 Rotation = request.rotation.ToProto(),
-                Snapshot = snapshot.ToProto(entityId, 0),
+                Snapshot = snapshot.ToProto(playerId, 0),
             };
         }
 

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Text;
 using Framework;
 using UnityEngine;
 
@@ -47,5 +48,25 @@ namespace GamePlay.BattleSystem
             
             return InputCommandState.None;
         }
+
+#if UNITY_EDITOR
+        public readonly override string ToString()
+        {
+            StringBuilder builder = new StringBuilder();
+
+            builder.AppendLine($"MoveInput: {move}");
+            builder.Append($"AimInput: {aim}");
+
+            foreach (InputCommandFlag commandFlag in Enum.GetValues(typeof(InputCommandFlag)))
+            {
+                if (commandFlag == InputCommandFlag.None) continue;
+
+                builder.AppendLine();
+                builder.Append($"{commandFlag}: {GetCommandState(commandFlag)}");
+            }
+
+            return builder.ToString();
+        }
+#endif
     }
 }

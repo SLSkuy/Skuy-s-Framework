@@ -9,7 +9,7 @@ namespace GamePlay.BattleSystem
     {
         private readonly SimulationDataProxy _simulationData = Global.GetDataProxy<SimulationDataProxy>();
 
-        private readonly Dictionary<uint, EntityControlCommand> _playerCommands = new();    // 玩家输入
+        private readonly Dictionary<Guid, EntityControlCommand> _playerCommands = new();    // 玩家输入
         private readonly SimulationEntityManager _entityManager = new();    // 模拟实体管理
         private TickSystem _simulationTickSystem;   // 模拟Tick
         private TickSystem _snapshotTickSystem;     // 快照Tick
@@ -25,7 +25,9 @@ namespace GamePlay.BattleSystem
         public float TickDeltaTime => _simulationTickSystem?.TickDeltaTime ?? 0;
         public float InterpolationAlpha => _simulationTickSystem?.InterpolationAlpha ?? 0f;
         
-        public IReadOnlyDictionary<uint, SimulationPlayer> Entities => _entityManager.Players;
+        public SimulationEntityManager EntityManager => _entityManager;
+        public IReadOnlyDictionary<uint, SimulationEntity> Entities => _entityManager.Entities;
+        public IReadOnlyDictionary<Guid, SimulationPlayer> Players => _entityManager.Players;
         #endregion
         
         #region 事件
@@ -89,15 +91,15 @@ namespace GamePlay.BattleSystem
             _snapshotTickSystem.Tick += OnSnapshotTick;
             _snapshotTickSystem.Start();
         }
-        
+
         private void OnSimulationTick(uint tick, float deltaTime)
         {
             PrepareSimulation?.Invoke();
             CollectPlayerInput?.Invoke(tick);
-            
+
             CollectCommand();
-            DoSimulator(tick, deltaTime);
-            
+            StepEntities(tick, deltaTime);
+
             CaptureSnapshot?.Invoke();
             LocalPredict?.Invoke(tick, deltaTime);
         }
@@ -117,24 +119,33 @@ namespace GamePlay.BattleSystem
         private void CollectCommand()
         {
             _playerCommands.Clear();
-            foreach (KeyValuePair<uint, SimulationPlayer> pair in _entityManager.Players)
+            foreach (KeyValuePair<Guid, SimulationPlayer> pair in _entityManager.Players)
             {
                 SimulationPlayer player = pair.Value;
-                if(player.Identity.IsReplica) continue; // 复制实体不进行步长模拟，只消耗权威快照
+                if (player.Identity.IsReplica) continue; // 复制实体不进行步长模拟，只消耗权威快照
                 _playerCommands.Add(pair.Key, player.CollectCommand());
             }
         }
 
         /// <summary>
-        /// 每个世界 Tick 推进所有非复制实体，输入缺失时使用收集阶段生成的回退命令
+        /// 每个世界 Tick 先推进玩家，再推进其他非复制实体；玩家输入缺失时使用收集阶段生成的回退命令
         /// </summary>
-        private void DoSimulator(uint tick, float deltaTime)
+        private void StepEntities(uint tick, float deltaTime)
         {
-            foreach (KeyValuePair<uint, SimulationPlayer> pair in _entityManager.Players)
+            // 推进玩家实体
+            foreach (SimulationPlayer player in Players.Values)
             {
-                if (pair.Value.Identity.IsReplica) continue;
-                pair.Value.Character.UpdateCommand(_playerCommands[pair.Key]);  // TODO: 考虑优化调用形式，此处步进所有实体，玩家实体特殊处理
-                pair.Value.Character.Tick(tick, deltaTime);
+                if (player.Identity.IsReplica) continue;
+                player.Character.UpdateCommand(_playerCommands[player.Identity.PlayerID]);
+                player.Tick(tick, deltaTime);
+            }
+
+            // 推进非玩家实体
+            foreach (SimulationEntity entity in Entities.Values)
+            {
+                // 排除玩家实体
+                if (entity is SimulationPlayer || entity.Identity.IsReplica) continue;
+                entity.Tick(tick, deltaTime);
             }
         }
 
@@ -142,42 +153,19 @@ namespace GamePlay.BattleSystem
 
         #region 模拟实体管理
 
-        public bool Register(PlayerIdentity identity, PlayerCharacter character)
-        {
-            return _entityManager.Register(identity, character);
-        }
-
-        public bool Unregister(uint entityId)
-        {
-            return _entityManager.Unregister(entityId);
-        }
-
-        public bool TryGet(uint entityId, out SimulationPlayer player)
-        {
-            return _entityManager.TryGet(entityId, out player);
-        }
-
-        public bool TryGet(uint entityId, out PlayerIdentity identity, out PlayerCharacter character)
-        {
-            if (TryGet(entityId, out SimulationPlayer entity))
-            {
-                identity = entity.Identity;
-                character = entity.Character;
-                return true;
-            }
-
-            identity = null;
-            character = null;
-            return false;
-        }
-
+        public bool Register(SimulationEntity entity) => _entityManager.Register(entity);
+        public bool Unregister(uint entityId) => _entityManager.Unregister(entityId);
+        public SimulationEntity GetEntity(uint entityId) => _entityManager.GetEntity(entityId);
+        public bool TryGetEntity(uint entityId, out SimulationEntity entity) => _entityManager.TryGetEntity(entityId, out entity);
+        public SimulationPlayer GetPlayer(Guid playerId) => _entityManager.GetPlayer(playerId);
+        public bool TryGetPlayer(Guid playerId, out SimulationPlayer player) => _entityManager.TryGetPlayer(playerId, out player);
+        
         /// <summary>
         /// 设置模拟实体的控制命令来源
         /// </summary>
-        public bool SetInputSource(uint entityId, IInputProvider inputSource)
+        public bool SetInputSource(Guid playerId, IInputProvider inputSource)
         {
-            if (!TryGet(entityId, out SimulationPlayer entity)) return false;
-            
+            if (!TryGetPlayer(playerId, out SimulationPlayer entity)) return false;
             entity.SetInputSource(inputSource);
             return true;
         }

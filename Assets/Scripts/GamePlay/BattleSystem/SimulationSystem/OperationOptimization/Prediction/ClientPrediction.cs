@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Framework;
 using GamePlay.DataProxy;
 using UnityEngine;
@@ -31,9 +32,8 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public void Predict(uint inputTick)
         {
-            foreach (KeyValuePair<uint, SimulationPlayer> pair in _simulator.Entities)
+            foreach (SimulationPlayer player in _simulator.Players.Values)
             {
-                SimulationPlayer player = pair.Value;
                 if (player.Identity.IsPredict)
                 {
                     // TODO: 考虑优化，不再采用循环，而是缓存对应需要预测的实体，暂时不弄
@@ -50,7 +50,7 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 按快照序号接收世界状态，按输入确认序号裁剪预测历史；确认点未推进时仍应用新世界状态。
         /// </summary>
-        public void ReceiveAuthorityFrame(uint entityId, uint lastProcessedTick, in PlayerAuthoritySnapshot snapshot)
+        public void ReceiveAuthorityFrame(Guid playerId, uint lastProcessedTick, in PlayerAuthoritySnapshot snapshot)
         {
             if (snapshot.snapshotTick <= _lastAuthoritySnapshotTick || lastProcessedTick < _lastAckTick) return;
             
@@ -62,10 +62,10 @@ namespace GamePlay.BattleSystem
             // 这一拍不在历史里：写入权威状态，丢掉该确认点及之前的记录，再重放仍留着的后续命令。
             if (!inputAdvanced || !_buffers.TryGetFrame(lastProcessedTick, out PlayerPredictionSnapshot local))
             {
-                Restore(entityId, authority);
+                RestorePlayer(playerId, authority);
                 _buffers.GetFramesAfter(lastProcessedTick, _frames);
                 _buffers.RemoveFramesUntil(lastProcessedTick);
-                Replay(entityId);
+                ReplayPlayer(playerId);
                 return;
             }
 
@@ -77,29 +77,30 @@ namespace GamePlay.BattleSystem
             }
 
             // 超出阈值：模拟回到权威状态，用已保存的命令重放确认点之后的输入。
-            Restore(entityId, authority);
+            RestorePlayer(playerId, authority);
             _buffers.GetFramesAfter(lastProcessedTick, _frames);
             _buffers.RemoveFramesUntil(lastProcessedTick);
-            Replay(entityId);
+            ReplayPlayer(playerId);
         }
         
         /// <summary>
         /// 把给定状态写回模拟，不改画面采样（回滚）
         /// </summary>
-        private void Restore(uint entityId, in PlayerSnapshot state)
+        private void RestorePlayer(Guid playerId, in PlayerSnapshot state)
         {
-            if (!_simulator.TryGet(entityId, out _, out PlayerCharacter character) || !character.IsInitialized) return;
+            if (!_simulator.TryGetPlayer(playerId, out SimulationPlayer player) || !player.Character.IsInitialized) return;
 
-            character.RestoreSnapshot(state);
+            player.Character.RestoreSnapshot(state);
         }
 
         /// <summary>
         /// 按模拟 Tick 间隔重放 _frames 里的已存命令，并把新快照写回缓冲（重放）
         /// </summary>
-        private void Replay(uint entityId)
+        private void ReplayPlayer(Guid playerId)
         {
-            if (!_simulator.TryGet(entityId, out _, out PlayerCharacter character) || !character.IsInitialized) return;
+            if (!_simulator.TryGetPlayer(playerId, out SimulationPlayer player) || !player.Character.IsInitialized) return;
 
+            PlayerCharacter character = player.Character;
             float stepDeltaTime = _simulator.TickDeltaTime;
             for (int i = 0; i < _frames.Count; i++)
             {

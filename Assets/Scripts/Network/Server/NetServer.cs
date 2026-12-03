@@ -137,6 +137,7 @@ namespace Network
             _reliableTransport.Send(reliableSessionId, data);
         }
 
+        // ReSharper disable Unity.PerformanceAnalysis
         /// <summary>
         /// 给一组客户端发送消息
         /// </summary>
@@ -148,6 +149,7 @@ namespace Network
             }
         }
 
+        // ReSharper disable Unity.PerformanceAnalysis
         public void SendGroupWithout(uint without, uint[] clientIds, NetEvent evt, IMessage message)
         {
             foreach (var clientId in clientIds)
@@ -157,6 +159,7 @@ namespace Network
             }
         }
 
+        // ReSharper disable Unity.PerformanceAnalysis
         /// <summary>
         /// 给一组客户端发送消息，使用可靠传输发送
         /// </summary>
@@ -168,6 +171,7 @@ namespace Network
             }
         }
         
+        // ReSharper disable Unity.PerformanceAnalysis
         public void SendGroupReliableWithout(uint without, uint[] clientIds, NetEvent evt, IMessage message)
         {
             foreach (var clientId in clientIds)
@@ -193,6 +197,7 @@ namespace Network
             BroadcastReliable(NetUtils.Proto2Bytes(evt, message));
         }
 
+        // ReSharper disable Unity.PerformanceAnalysis
         public void Broadcast(byte[] data)
         {
             foreach (Connection client in _connectionManager.GetAllConnections())
@@ -204,6 +209,7 @@ namespace Network
             }
         }
 
+        // ReSharper disable Unity.PerformanceAnalysis
         /// <summary>
         /// 使用可靠传输(TCP)广播
         /// </summary>

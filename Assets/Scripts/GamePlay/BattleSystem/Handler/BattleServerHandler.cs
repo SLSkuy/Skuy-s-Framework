@@ -49,7 +49,7 @@ namespace GamePlay.BattleSystem
             World_Snapshot message = new World_Snapshot { SnapshotTick = snapshotTick };
             foreach (var sample in samples)
             {
-                message.PlayerSnapshots.Add(sample.snapshot.ToProto(sample.entityId, sample.lastProcessedInputTick));
+                message.PlayerSnapshots.Add(sample.snapshot.ToProto(sample.playerId, sample.lastProcessedInputTick));
             }
 
             uint[] activeIDs = _room.GetAllPlayerConnectionID();

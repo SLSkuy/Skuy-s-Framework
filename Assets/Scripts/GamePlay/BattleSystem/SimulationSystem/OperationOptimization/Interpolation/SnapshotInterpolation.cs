@@ -13,7 +13,7 @@ namespace GamePlay.BattleSystem
     {
         private readonly SimulationDataProxy _simulationData = Global.GetDataProxy<SimulationDataProxy>();
         
-        private class EntityTrack
+        private class PlayerTrack
         {
             public SnapshotBuffer Buffer;
             public uint AppliedSnapshotTick;
@@ -21,8 +21,8 @@ namespace GamePlay.BattleSystem
         }
 
         private readonly List<PlayerAuthoritySnapshot> _crossedFrames = new();
-        private readonly Dictionary<uint, EntityTrack> _tracks = new();
-        private readonly List<uint> _expiredEntityIds = new();
+        private readonly Dictionary<Guid, PlayerTrack> _tracks = new();
+        private readonly List<Guid> _expiredPlayerIds = new();
         private readonly Simulator _simulator;
         
         private readonly float _snapshotTickRate;
@@ -48,16 +48,16 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 写入一帧权威快照，不改实体。
         /// </summary>
-        public void AddFrame(uint entityId, in PlayerAuthoritySnapshot snapshot)
+        public void AddFrame(Guid playerId, in PlayerAuthoritySnapshot snapshot)
         {
-            if (!_tracks.TryGetValue(entityId, out EntityTrack track))
+            if (!_tracks.TryGetValue(playerId, out PlayerTrack track))
             {
-                track = new EntityTrack
+                track = new PlayerTrack
                 {
                     Buffer = new SnapshotBuffer(_snapshotBufferCapacity)
                 };
 
-                _tracks.Add(entityId, track);
+                _tracks.Add(playerId, track);
             }
 
             track.Buffer.AddFrame(snapshot);
@@ -95,24 +95,25 @@ namespace GamePlay.BattleSystem
                 AdvancePlayback(deltaTime, latestReceivedSnapshotTick);
             }
 
-            _expiredEntityIds.Clear();
-            foreach (KeyValuePair<uint, EntityTrack> pair in _tracks)
+            _expiredPlayerIds.Clear();
+            foreach (KeyValuePair<Guid, PlayerTrack> pair in _tracks)
             {
                 // 清除失活实体记录
-                if (!_simulator.TryGet(pair.Key, out _, out PlayerCharacter character))
+                if (!_simulator.TryGetPlayer(pair.Key, out SimulationPlayer player))
                 {
-                    _expiredEntityIds.Add(pair.Key);
+                    _expiredPlayerIds.Add(pair.Key);
                     continue;
                 }
 
+                PlayerCharacter character = player.Character;
                 if (!character.IsInitialized) continue;
 
                 PresentEntity(pair.Value, character, _currentPlaybackTick);
             }
 
-            for (int i = 0; i < _expiredEntityIds.Count; i++)
+            for (int i = 0; i < _expiredPlayerIds.Count; i++)
             {
-                _tracks.Remove(_expiredEntityIds[i]);
+                _tracks.Remove(_expiredPlayerIds[i]);
             }
 
             if (_tracks.Count == 0)
@@ -160,7 +161,7 @@ namespace GamePlay.BattleSystem
         /// </summary>
         private bool CanStartPlayback()
         {
-            foreach (EntityTrack track in _tracks.Values)
+            foreach (PlayerTrack track in _tracks.Values)
             {
                 SnapshotBuffer buffer = track.Buffer;
                 if (buffer.Count < 2) continue;
@@ -180,7 +181,7 @@ namespace GamePlay.BattleSystem
             oldestBufferedSnapshotTick = uint.MaxValue;
             bool hasFrame = false;
 
-            foreach (EntityTrack track in _tracks.Values)
+            foreach (PlayerTrack track in _tracks.Values)
             {
                 SnapshotBuffer buffer = track.Buffer;
                 if (buffer.Count == 0) continue;
@@ -200,7 +201,7 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 根据playbackTick，获取包围playbackTick的两个快照，进行快照插值
         /// </summary>
-        private void PresentEntity(EntityTrack track, PlayerCharacter character, double currentPlaybackTick)
+        private void PresentEntity(PlayerTrack track, PlayerCharacter character, double currentPlaybackTick)
         {
             SnapshotBuffer buffer = track.Buffer;
             if (buffer.Count == 0) return;
@@ -244,7 +245,7 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 播放头跨过快照时写入离散状态，离散状态不能插值
         /// </summary>
-        private void ApplyCrossed(EntityTrack track, PlayerCharacter character, SnapshotBuffer buffer, uint throughTick)
+        private void ApplyCrossed(PlayerTrack track, PlayerCharacter character, SnapshotBuffer buffer, uint throughTick)
         {
             buffer.CopyFramesThrough(throughTick, track.AppliedSnapshotTick, track.HasAppliedSnapshot, _crossedFrames);
             for (int i = 0; i < _crossedFrames.Count; i++)
@@ -296,7 +297,7 @@ namespace GamePlay.BattleSystem
         public void Clear()
         {
             _tracks.Clear();
-            _expiredEntityIds.Clear();
+            _expiredPlayerIds.Clear();
             _crossedFrames.Clear();
 
             _currentPlaybackTick = 0;

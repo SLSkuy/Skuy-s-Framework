@@ -1,3 +1,4 @@
+using System;
 using Framework;
 using NetSync;
 using Utils;
@@ -117,13 +118,17 @@ namespace GamePlay.BattleSystem
             _latestSnapshotTick = snapshot.SnapshotTick;
             foreach (var playerState in snapshot.PlayerSnapshots)
             {
-                if (!Kernel.TryGet(playerState.EntityId, out PlayerIdentity identity, out PlayerCharacter character)) continue;
+                Guid playerId = Guid.Parse(playerState.PlayerId);
+                if (!Kernel.TryGetPlayer(playerId, out SimulationPlayer player)) continue;
+                
+                PlayerIdentity identity = player.Identity;
+                PlayerCharacter character = player.Character;
                 if (!identity || !character.IsInitialized) continue;
 
                 // 只有 Replica 的实体进行插值处理
                 if (identity.IsReplica)
                 {
-                    _snapshotInterpolation.AddFrame(playerState.EntityId, new PlayerAuthoritySnapshot
+                    _snapshotInterpolation.AddFrame(playerId, new PlayerAuthoritySnapshot
                     {
                         snapshotTick = snapshot.SnapshotTick,
                         state = playerState.ToSnapshot(),
@@ -133,13 +138,15 @@ namespace GamePlay.BattleSystem
                 // 记录权威状态，进行预测和解
                 if (identity.IsPredict)
                 {
-                    _clientPrediction.ReceiveAuthorityFrame(playerState.EntityId, playerState.LastProcessedInputTick, new PlayerAuthoritySnapshot
+                    _clientPrediction.ReceiveAuthorityFrame(playerId, playerState.LastProcessedInputTick, new PlayerAuthoritySnapshot
                     {
                         snapshotTick = snapshot.SnapshotTick,
                         state = playerState.ToSnapshot(),
                     });
                 }
             }
+            
+            // TODO: 处理非玩家实体
         }
 
         #endregion

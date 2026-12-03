@@ -1,3 +1,5 @@
+using System;
+
 namespace GamePlay.BattleSystem
 {
     /// <summary>
@@ -5,7 +7,7 @@ namespace GamePlay.BattleSystem
     /// </summary>
     public struct PlayerProcessedSnapshot
     {
-        public uint entityId;
+        public Guid playerId;
         public uint lastProcessedInputTick;
         public PlayerSnapshot snapshot;
     }

@@ -64,7 +64,7 @@ namespace GamePlay.BattleSystem
         {
             NetworkInputProvider provider = new NetworkInputProvider(_simulationData.MaxBufferedInputs, _simulationData.MaxFutureInputs);
             _remoteInputs[playerId] = provider;
-            Kernel.SetInputSource(entityId, provider);
+            Kernel.SetInputSource(playerId, provider);
         }
 
         /// <summary>
@@ -102,14 +102,13 @@ namespace GamePlay.BattleSystem
         private void OnSnapshotTick(uint snapshotTick, float deltaTime)
         {
             _snapshotBuffer.Clear();
-            foreach (KeyValuePair<uint, SimulationPlayer> pair in Kernel.Entities)
+            foreach (SimulationPlayer player in Kernel.Players.Values)
             {
-                SimulationPlayer player = pair.Value;
                 if (!player.Character || !player.Character.IsInitialized) continue;
 
                 _snapshotBuffer.Add(new PlayerProcessedSnapshot
                 {
-                    entityId = pair.Key,
+                    playerId = player.Identity.PlayerID,
                     lastProcessedInputTick = player.GetLastProcessInputTick(),
                     snapshot = player.Character.CaptureSnapshot(),
                 });

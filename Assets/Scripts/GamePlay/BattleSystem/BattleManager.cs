@@ -31,8 +31,9 @@ namespace GamePlay.BattleSystem
         {
             if (!IsRunning) return;
             
-            DestroySimulationKernel();
+            _simulator.StopSession();
             DestroyEntitySystem();
+            DestroySimulationKernel();
         }
 
         #region 模拟核管理
@@ -91,6 +92,17 @@ namespace GamePlay.BattleSystem
         #endregion
 
         #region 实体管理
+
+        /// <summary>生成普通实体并注册到本机模拟核</summary>
+        public SimulationEntity SpawnEntity(in EntitySpawnRequest request)
+        {
+            return _entityManager.SpawnEntity(request);
+        }
+
+        public void DestroyEntity(in EntityDestroyRequest request)
+        {
+            _entityManager.DestroyEntity(request);
+        }
 
         /// <summary>
         /// 初始化实体系统，生成本机玩家，监听远端实体生成命令

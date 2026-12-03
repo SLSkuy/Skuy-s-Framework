@@ -1,10 +1,9 @@
 ﻿using System;
-using System.Collections.Generic;
 
 namespace GamePlay.BattleSystem
 {
     /// <summary>
-    /// 本地主控玩家/主机玩家，插值画面表现
+    /// 本地推进的实体，插值画面表现
     /// 逻辑位置保持Tick驱动
     /// </summary>
     public class VisualInterpolation : IDisposable
@@ -19,10 +18,10 @@ namespace GamePlay.BattleSystem
             _simulator.PresentVisual += PresentVisualPoses;
         }
 
-        private bool ShouldPresent(SimulationPlayer player)
+        private bool ShouldPresent(SimulationEntity entity)
         {
-            if (!player.Character.IsInitialized) return false;
-            if(player.Identity.IsReplica) return false;
+            if (!entity.Character.IsInitialized) return false;
+            if (entity.Identity.IsReplica) return false;
 
             return true;
         }
@@ -32,11 +31,10 @@ namespace GamePlay.BattleSystem
         /// </summary>
         private void PrepareSimulationTick()
         {
-            foreach (KeyValuePair<uint, SimulationPlayer> pair in _simulator.Entities)
+            foreach (SimulationEntity entity in _simulator.Entities.Values)
             {
-                SimulationPlayer player = pair.Value;
-                if (!ShouldPresent(player)) continue;
-                player.Character.PrepareSimulationTick();
+                if (!ShouldPresent(entity)) continue;
+                entity.Character.PrepareSimulationTick();
             }
         }
 
@@ -45,11 +43,10 @@ namespace GamePlay.BattleSystem
         /// </summary>
         private void CaptureAuthorityTick()
         {
-            foreach (KeyValuePair<uint, SimulationPlayer> pair in _simulator.Entities)
+            foreach (SimulationEntity entity in _simulator.Entities.Values)
             {
-                SimulationPlayer player = pair.Value;
-                if (!ShouldPresent(player)) continue;
-                player.Character.CaptureAuthorityAfterTick();
+                if (!ShouldPresent(entity)) continue;
+                entity.Character.CaptureAuthorityAfterTick();
             }
         }
 
@@ -59,13 +56,14 @@ namespace GamePlay.BattleSystem
         private void PresentVisualPoses()
         {
             float alpha = _simulator.InterpolationAlpha;
-            foreach (KeyValuePair<uint, SimulationPlayer> pair in _simulator.Entities)
+            foreach (SimulationEntity entity in _simulator.Entities.Values)
             {
-                SimulationPlayer player = pair.Value;
-                if (!ShouldPresent(player)) continue;
-                player.Character.PresentVisualPose(alpha);
+                if (!ShouldPresent(entity)) continue;
+                entity.Character.PresentVisualPose(alpha);
             }
         }
+
+        #region 生命周期
 
         public void Dispose()
         {
@@ -73,5 +71,7 @@ namespace GamePlay.BattleSystem
             _simulator.CaptureSnapshot -= CaptureAuthorityTick;
             _simulator.PresentVisual -= PresentVisualPoses;
         }
+
+        #endregion
     }
 }

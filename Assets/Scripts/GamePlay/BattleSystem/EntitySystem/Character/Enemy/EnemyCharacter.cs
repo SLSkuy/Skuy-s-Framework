@@ -6,7 +6,7 @@
     public class EnemyCharacter : EntityCharacter<EnemySnapshot>
     {
         #region 属性
-        private EnemyContext EnemyContext => (EnemyContext)Context;
+        private new EnemyContext Context => (EnemyContext)base.Context;
         #endregion
 
         protected override EntityContext InitContext()
@@ -23,7 +23,7 @@
 
         public override void Tick(uint tick, float deltaTime)
         {
-            EnemyContext.CurrentTick = tick;
+            Context.CurrentTick = tick;
             
             _ability.Tick(deltaTime);
             _stateMachine.Tick(deltaTime);
@@ -33,11 +33,11 @@
             
             // 视角旋转
             if ((result.Policy & ControlPolicy.LockViewRotate) == ControlPolicy.None)
-                _view.Look(EnemyContext.AimInput, deltaTime);        
+                _view.Look(Context.AimInput, deltaTime);        
             
             // 模型旋转
             if ((result.Policy & ControlPolicy.LockMeshRotate) == ControlPolicy.None)
-                _movement.Rotate(EnemyContext.MoveInput, _view.Yaw, deltaTime);                
+                _movement.Rotate(Context.MoveInput, _view.Yaw, deltaTime);                
             
             // 角色移动
             // TODO: 加入Focus锁定模式时，添加不需要旋转的八向移动

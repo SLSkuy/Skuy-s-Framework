@@ -6,7 +6,7 @@ namespace GamePlay.BattleSystem
     public class PlayerContext : EntityContext
     {
         #region 配置
-        public PlayerEntityConfig PlayerConfig => (PlayerEntityConfig)Config;
+        public new PlayerEntityConfig Config => (PlayerEntityConfig)base.Config;
         #endregion
         
         #region 控制命令

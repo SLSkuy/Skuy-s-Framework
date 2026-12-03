@@ -49,10 +49,19 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 分配实体角色
         /// </summary>
-        /// <param name="newRole"></param>
         public void BindEntityRole(EntityRole newRole = EntityRole.AI)
         {
             role = newRole;
+        }
+
+        /// <summary>
+        /// 绑定实体身份信息
+        /// </summary>
+        public void BindInfo(uint newId, EntityType newType, EntityRole newRole)
+        {
+            BindEntityID(newId);
+            BindEntityType(newType);
+            BindEntityRole(newRole);
         }
 
         /// <summary>

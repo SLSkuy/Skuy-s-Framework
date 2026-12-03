@@ -120,7 +120,7 @@ message Input_Command {
 
 // 玩家实体在某一Tick的状态
 message Player_Snapshot {
-    uint32 entityId = 1;
+    string playerId = 1;
     uint32 lastProcessedInputTick = 2;
     
     // StateSnapshot
