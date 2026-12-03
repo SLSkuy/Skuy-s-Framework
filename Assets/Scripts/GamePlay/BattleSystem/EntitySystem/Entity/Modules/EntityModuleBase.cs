@@ -9,15 +9,16 @@ namespace GamePlay.BattleSystem
     public abstract class EntityModuleBase : MonoBehaviour, IPoolable
     {
         #region 属性
-        public EntityCharacter Target { get; private set; }
+        /// <summary>组件所属实体</summary>
+        public EntityCharacter Character { get; private set; }
         public abstract ModuleType Type { get; }
-        public bool HasTarget => Target;
+        public bool HasTarget => Character;
         public bool IsEnabled { get; private set; } = true;
 
         /// <summary>
         /// 实体控制数据上下文
         /// </summary>
-        protected EntityContext Context => Target.Context;
+        protected EntityContext Context => Character.Context;
         
         /// <summary>
         /// 实体配置
@@ -30,7 +31,7 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public void Bind(EntityCharacter target)
         {
-            Target = target;
+            Character = target;
             OnBound(target);
         }
 
@@ -56,8 +57,8 @@ namespace GamePlay.BattleSystem
 
         public virtual void Unbind()
         {
-            EntityCharacter oldTarget = Target;
-            Target = null;
+            EntityCharacter oldTarget = Character;
+            Character = null;
             OnUnbound(oldTarget);
         }
 

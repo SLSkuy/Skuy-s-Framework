@@ -28,9 +28,20 @@ MonoBehaviour:
   effects:
   - rid: 4293589194821861483
   - rid: 4293589194821861484
+  - rid: 969287751476445417
   references:
     version: 2
     RefIds:
+    - rid: 969287751476445417
+      type: {class: WeaponCapsuleSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        effectId: 3
+        startTick: 9
+        durationTicks: 4
+        endPolicy: 0
+        weaponHeight: 1
+        weaponRadius: 0.1
+        hitRate: 4
     - rid: 4293589194821861483
       type: {class: AnimationSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:

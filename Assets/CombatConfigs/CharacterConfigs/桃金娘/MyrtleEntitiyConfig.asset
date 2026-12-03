@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: MyrtleEntitiyConfig
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.PlayerEntityConfig
   attributeConfig:
-    hp: 0
-    mp: 0
-    def: 0
-    atk: 0
+    hp: 2500
+    mp: 100
+    atk: 300
+    def: 240
   movementConfig:
     walkSpeed: 1.8
     runSpeed: 4.25

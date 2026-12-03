@@ -87,6 +87,7 @@ namespace GamePlay.BattleSystem
             return module;
         }
 
+        // ReSharper disable Unity.PerformanceAnalysis
         /// <summary>
         /// 所有能力收集完成后统一绑定并初始化，模块不依赖绑定顺序。
         /// </summary>

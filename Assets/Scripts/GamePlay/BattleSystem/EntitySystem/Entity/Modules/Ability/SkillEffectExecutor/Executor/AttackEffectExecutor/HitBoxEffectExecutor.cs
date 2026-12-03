@@ -8,6 +8,8 @@ namespace GamePlay.BattleSystem
         /// <summary>当前命中窗口中已结算的实体角色</summary>
         private readonly HashSet<EntityCharacter> _hits = new();
         
+        // TODO: 临时直接使用属性数据，后续考虑配置攻击倍率等信息
+        private readonly AttributeModule _attribute;
         private readonly MovementModule _movement;
         private Collider[] _overlapResults = new Collider[32];
 
@@ -22,6 +24,7 @@ namespace GamePlay.BattleSystem
 
         public HitBoxEffectExecutor(EntityContext context) : base(context)
         {
+            _attribute = context.Get<AttributeModule>();
             _movement = context.Get<MovementModule>();
         }
 
@@ -80,7 +83,7 @@ namespace GamePlay.BattleSystem
                 if (!_hits.Add(target)) continue;   // 已经处理过了
 
                 // TODO: 替换临时伤害结算算法
-                target.Context.Get<AttributeModule>().Damage(_context.Config.attributeConfig.atk);
+                target.Context.Get<AttributeModule>().Damage(_attribute);
             }
         }
 

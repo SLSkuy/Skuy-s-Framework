@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: EnemyEntityConfig
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.EnemyEntityConfig
   attributeConfig:
-    hp: 0
+    hp: 1200
     mp: 0
-    def: 0
-    atk: 0
+    atk: 500
+    def: 240
   movementConfig:
     walkSpeed: 2
     runSpeed: 5

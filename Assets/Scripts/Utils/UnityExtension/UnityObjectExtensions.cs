@@ -7,6 +7,7 @@ namespace Utils
     /// </summary>
     public static class UnityObjectExtensions
     {
+        // ReSharper disable Unity.PerformanceAnalysis
         /// <summary>
         /// 尝试获取指定组件，若不存在则自动添加。
         /// </summary>
@@ -21,6 +22,7 @@ namespace Utils
             return obj.AddComponent<T>();
         }
 
+        // ReSharper disable Unity.PerformanceAnalysis
         /// <summary>
         /// 尝试获取指定组件，若不存在则自动添加。
         /// </summary>
