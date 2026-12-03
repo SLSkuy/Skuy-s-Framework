@@ -12,7 +12,7 @@ When editing `Assets/Scripts/**/*.cs`, read and follow [.agents/rules/coding-sty
 
 ## Development Workflow
 
-For Unity Editor operations through MCP, use the repository skill at [.agents/skills/unity-mcp-skill/SKILL.md](.agents/skills/unity-mcp-skill/SKILL.md); load its references only as needed. Ordinary C# edits follow the coding guide above.
+Use Unity CLI for Unity Editor operations. Ordinary C# edits follow the coding guide above.
 
 Code changes do not require writing or running tests. Do not add test execution or coverage requirements to the development workflow.
 
