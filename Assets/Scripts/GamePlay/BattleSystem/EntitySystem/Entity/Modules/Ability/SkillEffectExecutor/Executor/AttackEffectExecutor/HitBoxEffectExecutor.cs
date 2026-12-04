@@ -7,11 +7,11 @@ namespace GamePlay.BattleSystem
     {
         /// <summary>当前命中窗口中已结算的实体角色</summary>
         private readonly HashSet<EntityCharacter> _hits = new();
+        private Collider[] _overlapResults = new Collider[32];
         
         // TODO: 临时直接使用属性数据，后续考虑配置攻击倍率等信息
         private readonly AttributeModule _attribute;
         private readonly MovementModule _movement;
-        private Collider[] _overlapResults = new Collider[32];
 
 #if UNITY_EDITOR
         private readonly Queue<(Matrix4x4 Matrix, float VisibleUntil)> _queryGizmos = new();

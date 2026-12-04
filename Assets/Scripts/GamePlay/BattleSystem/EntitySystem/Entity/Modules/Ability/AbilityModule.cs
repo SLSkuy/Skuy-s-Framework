@@ -171,6 +171,7 @@ namespace GamePlay.BattleSystem
                 { typeof(RootMotionSkillEffect), new RootMotionEffectExecutor(Context) },
                 { typeof(HitBoxSkillEffect), new HitBoxEffectExecutor(Context) },
                 { typeof(WeaponCapsuleSkillEffect), new WeaponCapsuleEffectExecutor(Context) },
+                { typeof(WeaponAnchorSweepSkillEffect), new WeaponAnchorSweepEffectExecutor(Context) },
             };
         }
         

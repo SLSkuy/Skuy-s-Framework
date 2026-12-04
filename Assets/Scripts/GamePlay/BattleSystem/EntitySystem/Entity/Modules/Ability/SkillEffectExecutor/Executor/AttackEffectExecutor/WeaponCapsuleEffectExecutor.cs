@@ -8,10 +8,10 @@ namespace GamePlay.BattleSystem
     {
         /// <summary>当前命中窗口中已结算的实体角色</summary>
         private readonly HashSet<EntityCharacter> _hits = new();
+        private Collider[] _overlapResults = new Collider[32];
 
         private readonly AttributeModule _attribute;
         private readonly Transform _weaponAnchor;
-        private Collider[] _overlapResults = new Collider[32];
 
 #if UNITY_EDITOR
         private readonly Queue<(Vector3 Start, Vector3 End, Quaternion Rotation, float Radius, float VisibleUntil)>
