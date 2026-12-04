@@ -40,7 +40,7 @@ namespace Editor
             _viewDistance = Mathf.Max(1, bounds.extents.magnitude * 1.3f / Mathf.Sin(halfFov));
         }
 
-        public void Draw(Rect rect, EditorWindow window)
+        public void Draw(Rect rect, EditorWindow window, IReadOnlyList<Vector3> pointMarkers = null)
         {
             HandleInput(rect, window);
             if (Event.current.type != EventType.Repaint || rect.width <= 0 || rect.height <= 0)
@@ -51,6 +51,21 @@ namespace Editor
             _preview.camera.transform.SetPositionAndRotation(_viewPivot - rotation * Vector3.forward * _viewDistance, rotation);
             _preview.Render(true);
             GUI.DrawTexture(rect, _preview.EndPreview(), ScaleMode.StretchToFill, false);
+
+            if (pointMarkers == null || pointMarkers.Count == 0) return;
+            GUI.BeginClip(rect);
+            foreach (Vector3 point in pointMarkers)
+            {
+                Vector3 viewportPoint = _preview.camera.WorldToViewportPoint(point);
+                if (viewportPoint.z < _preview.camera.nearClipPlane) continue;
+
+                const float markerSize = 5f;
+                float x = viewportPoint.x * rect.width;
+                float y = (1f - viewportPoint.y) * rect.height;
+                EditorGUI.DrawRect(new Rect(x - markerSize * 0.5f, y - markerSize * 0.5f, markerSize, markerSize),
+                    Color.yellow);
+            }
+            GUI.EndClip();
         }
 
         public void Dispose()

@@ -6,6 +6,7 @@ using PhysicsShape = Unity.Physics;
 
 namespace GamePlay.BattleSystem
 {
+    // TODO: 重构，重新设计受击区域，不再使用Unity Collider
     public class WeaponAnchorSweepEffectExecutor : BaseSkillEffectExecutor
     {
         private readonly HashSet<EntityCharacter> _hits = new();
@@ -13,6 +14,11 @@ namespace GamePlay.BattleSystem
 
         private readonly AttributeModule _attribute;
         private readonly Transform _weaponAnchor;
+
+#if UNITY_EDITOR
+        private readonly Queue<(Vector3 Start, Vector3 End, float VisibleUntil)> _gizmoLines = new();
+        private float _gizmoPointsVisibleUntil;
+#endif
 
         private Vector3[] _samplePoints;
         private Vector3[] _lastSamplePositions;
@@ -31,6 +37,9 @@ namespace GamePlay.BattleSystem
             if (effect is not WeaponAnchorSweepSkillEffect weaponEffect) return;
 
             _hits.Clear();
+#if UNITY_EDITOR
+            _gizmoPointsVisibleUntil = 0f;
+#endif
             _samplePoints = weaponEffect.samplePoints;
             int pointCount = _samplePoints.Length;
             _isAttacking = _weaponAnchor && pointCount >= 2;
@@ -50,6 +59,9 @@ namespace GamePlay.BattleSystem
             if (!_isAttacking) return;
 
             SampleWorldPositions(_currentSamplePositions);
+#if UNITY_EDITOR
+            RecordGizmos();
+#endif
             Physics.SyncTransforms();
 
             for (int i = 1; i < _samplePoints.Length; i++)
@@ -67,9 +79,70 @@ namespace GamePlay.BattleSystem
             _hits.Clear();
         }
 
+        /// <summary>以武器挂点的位置和朝向为基准，将米制偏移转换到世界空间。</summary>
+        public static Matrix4x4 GetSampleMatrix(Transform anchor)
+        {
+            return Matrix4x4.TRS(anchor.position, anchor.rotation, Vector3.one);
+        }
+
+#if UNITY_EDITOR
+        internal void DrawGizmos()
+        {
+            float now = Time.unscaledTime;
+            RemoveExpiredGizmoLines(now);
+            bool showPoints = now < _gizmoPointsVisibleUntil;
+            if (!showPoints && _gizmoLines.Count == 0) return;
+
+            Color previousColor = Gizmos.color;
+            Matrix4x4 previousMatrix = Gizmos.matrix;
+            Gizmos.color = Color.yellow;
+            Gizmos.matrix = Matrix4x4.identity;
+            foreach ((Vector3 start, Vector3 end, float _) in _gizmoLines)
+            {
+                Gizmos.DrawLine(start, end);
+            }
+            if (showPoints)
+            {
+                for (int i = 0; i < _samplePoints.Length; i++)
+                {
+                    Gizmos.DrawSphere(_lastSamplePositions[i], 0.015f);
+                }
+            }
+            Gizmos.matrix = previousMatrix;
+            Gizmos.color = previousColor;
+        }
+
+        private void RecordGizmos()
+        {
+            float now = Time.unscaledTime;
+            RemoveExpiredGizmoLines(now);
+            float visibleUntil = now + GlobalConst.GIZMOS_VISIBLE_TIME;
+            _gizmoPointsVisibleUntil = visibleUntil;
+            for (int i = 0; i < _samplePoints.Length; i++)
+            {
+                Vector3 currentPoint = _currentSamplePositions[i];
+                Vector3 lastPoint = _lastSamplePositions[i];
+                _gizmoLines.Enqueue((lastPoint, currentPoint, visibleUntil));
+                if (i > 0)
+                {
+                    _gizmoLines.Enqueue((_currentSamplePositions[i - 1], currentPoint, visibleUntil));
+                    _gizmoLines.Enqueue((_lastSamplePositions[i - 1], lastPoint, visibleUntil));
+                }
+            }
+        }
+
+        private void RemoveExpiredGizmoLines(float now)
+        {
+            while (_gizmoLines.Count > 0 && _gizmoLines.Peek().VisibleUntil <= now)
+            {
+                _gizmoLines.Dequeue();
+            }
+        }
+#endif
+
         private void SampleWorldPositions(Vector3[] positions)
         {
-            Matrix4x4 localToWorld = _weaponAnchor.localToWorldMatrix;
+            Matrix4x4 localToWorld = GetSampleMatrix(_weaponAnchor);
             for (int i = 0; i < _samplePoints.Length; i++)
             {
                 positions[i] = localToWorld.MultiplyPoint3x4(_samplePoints[i]);
@@ -79,8 +152,8 @@ namespace GamePlay.BattleSystem
         private void CheckSweepFace(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
         {
             // 四点可能不共面，沿对角线拆成两个零厚度三角形。
-            bool hasFirstTriangle = Vector3.Cross(b - a, c - a).sqrMagnitude > 0f;
-            bool hasSecondTriangle = Vector3.Cross(c - a, d - a).sqrMagnitude > 0f;
+            bool hasFirstTriangle = HasTriangleArea(a, b, c);
+            bool hasSecondTriangle = HasTriangleArea(a, c, d);
             if (!hasFirstTriangle && !hasSecondTriangle) return;
 
             Vector3 min = Vector3.Min(Vector3.Min(a, b), Vector3.Min(c, d));
@@ -135,6 +208,11 @@ namespace GamePlay.BattleSystem
                 if (secondTriangle.IsCreated) secondTriangle.Dispose();
                 System.Array.Clear(_overlapResults, 0, hitCount);
             }
+        }
+
+        private static bool HasTriangleArea(Vector3 a, Vector3 b, Vector3 c)
+        {
+            return Vector3.Cross(b - a, c - a).sqrMagnitude > 0f;
         }
 
         private static bool IntersectsTriangle(BlobAssetReference<PhysicsShape.Collider> hurtShape,

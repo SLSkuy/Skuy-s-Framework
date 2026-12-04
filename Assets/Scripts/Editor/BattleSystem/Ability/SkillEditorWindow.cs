@@ -46,6 +46,7 @@ namespace Editor
         private Mesh _hitRangeMesh;
         private readonly List<Vector3> _hitRangeVertices = new();
         private readonly List<int> _hitRangeIndices = new();
+        private readonly List<Vector3> _sweepPreviewPoints = new();
         private Transform[] _bones;
         private int[] _animationRootIndices;
         private Vector3[] _positions;
@@ -433,6 +434,7 @@ namespace Editor
                                 EditorGUILayout.PropertyField(child, new GUIContent("启用技能效果"));
                             else if (effectValue is HitBoxSkillEffect) DrawHitBoxField(child);
                             else if (effectValue is WeaponCapsuleSkillEffect) DrawWeaponCapsuleField(child);
+                            else if (effectValue is WeaponAnchorSweepSkillEffect) DrawWeaponAnchorSweepField(child);
                             else if (effectValue is RootMotionSkillEffect && child.name == nameof(RootMotionSkillEffect.motionData))
                                 SkillAssetUtils.DrawLocalAsset(child, new GUIContent("根运动数据",
                                     "根运动烘焙窗口生成的位移数据。"), typeof(BakedAnimMotionData));
@@ -511,6 +513,20 @@ namespace Editor
             else EditorGUILayout.PropertyField(field, label, true);
         }
 
+        private static void DrawWeaponAnchorSweepField(SerializedProperty field)
+        {
+            GUIContent label = field.name switch
+            {
+                nameof(SkillEffect.startTick) => new GUIContent("起始 Tick"),
+                nameof(SkillEffect.durationTicks) => new GUIContent("持续 Tick"),
+                nameof(WeaponAnchorSweepSkillEffect.samplePoints) =>
+                    new GUIContent("采样点", "以武器挂点为原点和朝向的偏移，单位为米。沿武器依次排列，至少配置两个点。"),
+                _ => null
+            };
+            if (label == null) EditorGUILayout.PropertyField(field, true);
+            else EditorGUILayout.PropertyField(field, label, true);
+        }
+
         private static void DrawRootMotionField(SerializedProperty field)
         {
             GUIContent label = field.name switch
@@ -548,6 +564,7 @@ namespace Editor
         {
             if (type == typeof(AnimationSkillEffect)) return "动画";
             if (type == typeof(WeaponCapsuleSkillEffect)) return "武器胶囊判定";
+            if (type == typeof(WeaponAnchorSweepSkillEffect)) return "武器挂点扫掠";
             if (type == typeof(RootMotionSkillEffect)) return "根运动位移";
             if (type == typeof(VerticalVelocitySkillEffect)) return "垂直瞬时速度";
             return type?.Name ?? "缺失效果";
@@ -979,6 +996,10 @@ namespace Editor
                     capsule.weaponHeight = 1f;
                     capsule.weaponRadius = 0.1f;
                 }
+                else if (value is WeaponAnchorSweepSkillEffect sweep)
+                {
+                    sweep.samplePoints = new[] { Vector3.zero, Vector3.forward };
+                }
                 effects.GetArrayElementAtIndex(index).managedReferenceValue = value;
                 effects.GetArrayElementAtIndex(index).isExpanded = true;
                 serialized.ApplyModifiedProperties();
@@ -1037,7 +1058,7 @@ namespace Editor
                 if (EditorGUI.EndChangeCheck()) RebuildModel();
                 if (GUILayout.Button("居中", GUILayout.Width(45))) FrameModel();
             }
-            if (!_previewWeaponAnchor && activeEffects.Any(effect => effect is WeaponCapsuleSkillEffect))
+            if (!_previewWeaponAnchor && activeEffects.Any(effect => effect is WeaponCapsuleSkillEffect or WeaponAnchorSweepSkillEffect))
                 EditorGUILayout.HelpBox("请选择已在 EntityCharacter 上配置武器挂点的预览 Prefab。", MessageType.Info);
             Rect rect = GUILayoutUtility.GetRect(100, 100, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
             if (Event.current.type != EventType.Repaint || rect.width <= 0 || rect.height <= 0)
@@ -1045,6 +1066,14 @@ namespace Editor
                 _preview.Draw(rect, this);
                 return;
             }
+            SamplePreviewPose(activeEffects, _tick, out Vector3 position, out Quaternion facing);
+            UpdateHitRangePreview(activeEffects, position, facing);
+            _preview.Draw(rect, this, _sweepPreviewPoints);
+        }
+
+        private void SamplePreviewPose(IEnumerable<SkillEffect> activeEffects, float tick,
+            out Vector3 position, out Quaternion facing)
+        {
             if (_model)
             {
                 for (int i = 0; i < _bones.Length; i++)
@@ -1054,11 +1083,11 @@ namespace Editor
                     _bones[i].localScale = _scales[i];
                 }
             }
-            Vector3 position = Vector3.up * EvaluateVerticalVelocityPreview(activeEffects);
+            position = Vector3.up * EvaluateVerticalVelocityPreview(activeEffects, tick);
             bool sampledAnimation = false;
             foreach (SkillEffect effect in activeEffects)
             {
-                float elapsedTicks = _tick - effect.startTick;
+                float elapsedTicks = tick - effect.startTick;
                 if (elapsedTicks < 0f) continue;
                 elapsedTicks = Mathf.Min(elapsedTicks, effect.durationTicks);
                 float elapsed = elapsedTicks / tickRate;
@@ -1080,7 +1109,7 @@ namespace Editor
             }
             if (!sampledAnimation) ClearAnimation();
             // Playables 经 Animator 提取根运动；根节点保持初始变换，只有移动效果驱动容器。
-            Quaternion facing = Quaternion.identity;
+            facing = Quaternion.identity;
             if (_model)
             {
                 foreach (int index in _animationRootIndices)
@@ -1092,25 +1121,23 @@ namespace Editor
                 position = _previewActor.position;
                 facing = _previewFacing ? _previewFacing.rotation : _previewActor.rotation;
             }
-            UpdateHitRangePreview(activeEffects, position, facing);
-            _preview.Draw(rect, this);
         }
 
-        private float EvaluateVerticalVelocityPreview(IEnumerable<SkillEffect> activeEffects)
+        private float EvaluateVerticalVelocityPreview(IEnumerable<SkillEffect> activeEffects, float tick)
         {
             // 以预览原点为地面。同一 Tick 的同优先级请求只采用第一个。
             float height = 0f;
             float speed = 0f;
             float startTick = 0f;
             foreach (VerticalVelocitySkillEffect effect in activeEffects.OfType<VerticalVelocitySkillEffect>()
-                         .Where(effect => effect.startTick <= _tick)
+                         .Where(effect => effect.startTick <= tick)
                          .GroupBy(effect => effect.startTick).OrderBy(group => group.Key).Select(group => group.First()))
             {
                 height = AdvanceVerticalPreview(height, speed, (effect.startTick - startTick) / tickRate);
                 speed = effect.Speed;
                 startTick = effect.startTick;
             }
-            return AdvanceVerticalPreview(height, speed, (_tick - startTick) / tickRate);
+            return AdvanceVerticalPreview(height, speed, (tick - startTick) / tickRate);
         }
 
         private static float AdvanceVerticalPreview(float height, float speed, float elapsed)
@@ -1143,8 +1170,16 @@ namespace Editor
         {
             _hitRangeVertices.Clear();
             _hitRangeIndices.Clear();
+            _sweepPreviewPoints.Clear();
             foreach (SkillEffect effect in activeEffects)
             {
+                if (effect is WeaponAnchorSweepSkillEffect sweep)
+                {
+                    if (_previewWeaponAnchor && IsSweepPreviewActive(sweep, _tick))
+                        AddSweepPreview(sweep);
+                    continue;
+                }
+
                 float elapsedTicks = _tick - effect.startTick;
                 if (elapsedTicks < 0 || elapsedTicks >= effect.durationTicks) continue;
 
@@ -1177,6 +1212,27 @@ namespace Editor
             _hitRangeMesh.Clear();
             _hitRangeMesh.SetVertices(_hitRangeVertices);
             _hitRangeMesh.SetIndices(_hitRangeIndices, MeshTopology.Lines, 0);
+        }
+
+        private static bool IsSweepPreviewActive(WeaponAnchorSweepSkillEffect sweep, float tick)
+        {
+            float elapsedTicks = tick - sweep.startTick;
+            return sweep.durationTicks > 0 && elapsedTicks >= 0f && elapsedTicks <= sweep.durationTicks;
+        }
+
+        private void AddSweepPreview(WeaponAnchorSweepSkillEffect sweep)
+        {
+            Matrix4x4 anchorPose = WeaponAnchorSweepEffectExecutor.GetSampleMatrix(_previewWeaponAnchor);
+            Vector3 neighbor = default;
+            for (int i = 0; i < sweep.samplePoints.Length; i++)
+            {
+                Vector3 point = anchorPose.MultiplyPoint3x4(sweep.samplePoints[i]);
+                _sweepPreviewPoints.Add(point);
+                if (i > 0)
+                    AddHitRangeLine(neighbor, point);
+
+                neighbor = point;
+            }
         }
 
         private void AddHitRangeLine(Vector3 start, Vector3 end)

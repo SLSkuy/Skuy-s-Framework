@@ -239,6 +239,7 @@ namespace GamePlay.BattleSystem
 
             ((HitBoxEffectExecutor)_executors[typeof(HitBoxSkillEffect)]).DrawGizmos();
             ((WeaponCapsuleEffectExecutor)_executors[typeof(WeaponCapsuleSkillEffect)]).DrawGizmos();
+            ((WeaponAnchorSweepEffectExecutor)_executors[typeof(WeaponAnchorSweepSkillEffect)]).DrawGizmos();
         }
 #endif
 

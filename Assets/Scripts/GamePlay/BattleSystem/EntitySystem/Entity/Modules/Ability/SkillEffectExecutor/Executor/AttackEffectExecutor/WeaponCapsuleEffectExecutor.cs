@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace GamePlay.BattleSystem
 {
+    // TODO: 重构，重新设计受击区域，不再使用Unity Collider
     public class WeaponCapsuleEffectExecutor : BaseSkillEffectExecutor
     {
         /// <summary>当前命中窗口中已结算的实体角色</summary>

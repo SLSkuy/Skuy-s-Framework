@@ -28,21 +28,21 @@ MonoBehaviour:
   effects:
   - rid: 4293589194821861483
   - rid: 4293589194821861484
-  - rid: 969287751476445417
+  - rid: 969287767928864896
   references:
     version: 2
     RefIds:
-    - rid: 969287751476445417
-      type: {class: WeaponCapsuleSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+    - rid: 969287767928864896
+      type: {class: WeaponAnchorSweepSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
         isActive: 1
-        effectId: 3
+        effectId: 4
         startTick: 9
         durationTicks: 4
         endPolicy: 0
-        weaponHeight: 1
-        weaponRadius: 0.1
-        hitRate: 4
+        samplePoints:
+        - {x: 0, y: 0, z: 0}
+        - {x: 0, y: 0, z: 1}
     - rid: 4293589194821861483
       type: {class: AnimationSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
