@@ -128,7 +128,7 @@ namespace Editor
             _effectTypes = TypeCache.GetTypesDerivedFrom<SkillEffect>()
                 .Where(type => !type.IsAbstract && !type.ContainsGenericParameters && type.IsSerializable &&
                     type.GetConstructor(Type.EmptyTypes) != null).OrderBy(type => type.FullName).ToArray();
-            _conditionTypes = TypeCache.GetTypesDerivedFrom<ICastCondition>()
+            _conditionTypes = TypeCache.GetTypesDerivedFrom<CastConditionBase>()
                 .Where(type => type.IsClass && !type.IsAbstract && !type.ContainsGenericParameters && type.IsSerializable &&
                     type.GetConstructor(Type.EmptyTypes) != null).OrderBy(type => type.FullName).ToArray();
             if (!table)
@@ -370,22 +370,30 @@ namespace Editor
                         if (GUILayout.Button("×", GUILayout.Width(24)))
                         { conditions.DeleteArrayElementAtIndex(i); break; }
                     }
-                    if (condition.isExpanded && condition.managedReferenceValue is EntityStateCastCondition)
+                    if (!condition.isExpanded || condition.managedReferenceValue == null) continue;
+
+                    EditorGUILayout.PropertyField(condition.FindPropertyRelative(nameof(CastConditionBase.isActive)),
+                        new GUIContent("启用释放条件"));
+                    if (condition.managedReferenceValue is StateCastCondition)
                     {
                         DrawExcludedValues<EntityLocomotionState>(
-                            condition.FindPropertyRelative(nameof(EntityStateCastCondition.exclusiveStates)),
+                            condition.FindPropertyRelative(nameof(StateCastCondition.exclusiveStates)),
                             new GUIContent("禁止释放的移动状态"), LocomotionStateNames);
                         DrawExcludedValues<EntityMovementMode>(
-                            condition.FindPropertyRelative(nameof(EntityStateCastCondition.exclusiveModes)),
+                            condition.FindPropertyRelative(nameof(StateCastCondition.exclusiveModes)),
                             new GUIContent("禁止释放的移动模式"), MovementModeNames);
                     }
-                    else if (condition.isExpanded)
+                    else
                     {
                         SerializedProperty child = condition.Copy();
                         SerializedProperty end = child.GetEndProperty();
                         bool enter = true;
                         while (child.NextVisible(enter) && !SerializedProperty.EqualContents(child, end))
-                        { EditorGUILayout.PropertyField(child, true); enter = false; }
+                        {
+                            if (child.name != nameof(CastConditionBase.isActive))
+                                EditorGUILayout.PropertyField(child, true);
+                            enter = false;
+                        }
                     }
                 }
             }

@@ -45,8 +45,9 @@ MonoBehaviour:
         blendOut: 0.15
         clip: {fileID: 7400000, guid: d9d5b46802ed0cb498494e2cf7d1417c, type: 2}
     - rid: 4293589056357400760
-      type: {class: EntityStateCastCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      type: {class: StateCastCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
+        isActive: 1
         exclusiveStates: 
         exclusiveModes: 02000000u
     - rid: 4293589106983960695

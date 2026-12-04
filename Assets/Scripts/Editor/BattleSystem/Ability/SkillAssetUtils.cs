@@ -85,7 +85,7 @@ namespace Editor
 
             var tables = LoadAssets<SkillTable>().Where(table => table.skills.Contains(deletedSkill))
                 .ToDictionary(table => table, table => table.skills.Where(skill => skill != deletedSkill).ToArray());
-            var graphs = LoadAssets<CombatGraphConfig>().Where(graph => graph.skillTable)
+            var graphs = LoadAssets<BehaviourConfig>().Where(graph => graph.skillTable)
                 .ToDictionary(graph => graph, graph => graph.skillTable.skills.Where(skill => skill)
                     .Select(skill => skill.skillId).ToHashSet());
             foreach (var (graph, oldIds) in graphs)
@@ -194,7 +194,7 @@ namespace Editor
             return error;
         }
 
-        private static void UpdateGraph(CombatGraphConfig graph, uint deletedId,
+        private static void UpdateGraph(BehaviourConfig graph, uint deletedId,
             Dictionary<uint, uint> changedIds, HashSet<uint> oldIds)
         {
             bool changed = false;
@@ -213,7 +213,7 @@ namespace Editor
                     foreach (var node in graph.nodes) node.transitions.RemoveAll(TargetWasRemoved);
                     changed = true;
                 }
-                bool TargetWasRemoved(CombatGraphConfig.TransitionData transition) => removedNodes.Contains(transition.targetNodeId);
+                bool TargetWasRemoved(BehaviourConfig.TransitionData transition) => removedNodes.Contains(transition.targetNodeId);
             }
 
             foreach (var node in graph.nodes)

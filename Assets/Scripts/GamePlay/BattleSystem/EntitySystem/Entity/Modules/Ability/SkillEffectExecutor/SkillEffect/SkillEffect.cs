@@ -9,7 +9,7 @@ namespace GamePlay.BattleSystem
     public abstract class SkillEffect
     {
         /// <summary>技能效果是否启用</summary>
-        public bool isActive;
+        public bool isActive = true;
         
         /// <summary> 技能效果ID </summary>
         public uint effectId;

@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b608621a3684aef97bebf21173763a3, type: 3}
+  m_Name: GoblinEntityConfig
+  m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.EnemyEntityConfig
+  attributeConfig:
+    hp: 1200
+    mp: 0
+    atk: 500
+    def: 240
+  movementConfig:
+    walkSpeed: 2
+    runSpeed: 5
+    jumpCount: 2
+    radius: 0.4
+    height: 3
+    meshTurnSpeed: 360
+  viewConfig:
+    aimHorizontalSpeed: 180
+    aimVerticalSpeed: 120
+    minAimPitch: -40
+    maxAimPitch: 70
+  animationConfig:
+    animatorController: {fileID: 9100000, guid: d96973fdabc008643962d57e749106c7, type: 2}
+    animSpeedSmoothTime: 0.1
+    animTurnSmoothTime: 0.1
+  behaviourConfig: {fileID: 11400000, guid: e0ae22a9d8e554f47a42ddc80e097e58, type: 2}

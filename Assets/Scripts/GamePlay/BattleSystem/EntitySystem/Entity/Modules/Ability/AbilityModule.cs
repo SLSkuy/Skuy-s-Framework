@@ -179,7 +179,7 @@ namespace GamePlay.BattleSystem
         {
             _conditionInterpreters = new Dictionary<Type, ICastConditionInterpreter>
             {
-                { typeof(EntityStateCastCondition), new EntityStateCastConditionInterpreter(Context) }
+                { typeof(StateCastCondition), new EntityStateCastConditionInterpreter(Context) }
             };
         }
         
@@ -188,7 +188,7 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 检测执行条件
         /// </summary>
-        private bool OnCastCheck(ICastCondition castCondition)
+        private bool OnCastCheck(CastConditionBase castCondition)
         {
             return _conditionInterpreters[castCondition.GetType()].Evaluate(castCondition);
         }

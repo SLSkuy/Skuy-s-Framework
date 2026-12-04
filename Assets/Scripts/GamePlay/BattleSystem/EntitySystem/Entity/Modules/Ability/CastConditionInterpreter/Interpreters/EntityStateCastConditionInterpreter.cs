@@ -12,9 +12,9 @@
             _stateMachine = context.Get<EntityStateMachineModule>();
         }
 
-        public bool Evaluate(ICastCondition castCondition)
+        public bool Evaluate(CastConditionBase castCondition)
         {
-            EntityStateCastCondition stateCastCondition = (EntityStateCastCondition)castCondition;
+            StateCastCondition stateCastCondition = (StateCastCondition)castCondition;
             foreach (EntityLocomotionState state in stateCastCondition.exclusiveStates)
             {
                 if (_stateMachine.LocomotionState == state) return false;

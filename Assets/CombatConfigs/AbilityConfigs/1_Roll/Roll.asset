@@ -49,7 +49,8 @@ MonoBehaviour:
         speed: 4
         collisionPolicy: 0
     - rid: 4293589056357400761
-      type: {class: EntityStateCastCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      type: {class: StateCastCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
+        isActive: 1
         exclusiveStates: 
         exclusiveModes: 02000000u
