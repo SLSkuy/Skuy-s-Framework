@@ -18,7 +18,8 @@ namespace Editor
             BehaviourConfig.ROLL_NODE_ID,
             BehaviourConfig.DODGE_NODE_ID,
             BehaviourConfig.INJURED_NODE_ID,
-            BehaviourConfig.LAND_NODE_ID
+            BehaviourConfig.LAND_NODE_ID,
+            BehaviourConfig.DEATH_NODE_ID
         };
 
         public override void OnInspectorGUI()
@@ -35,6 +36,7 @@ namespace Editor
             DrawNode(config, BehaviourConfig.DODGE_NODE_ID, "闪避入口", config.dodgeTransitions);
             DrawNode(config, BehaviourConfig.INJURED_NODE_ID, "受伤入口", config.injuredTransitions);
             DrawNode(config, BehaviourConfig.LAND_NODE_ID, "落地入口", config.landTransitions);
+            DrawNode(config, BehaviourConfig.DEATH_NODE_ID, "死亡入口", config.deathTransitions);
             foreach (var node in config.nodes)
                 DrawNode(config, node.nodeId, GetNodeLabel(config, node), node.transitions);
 

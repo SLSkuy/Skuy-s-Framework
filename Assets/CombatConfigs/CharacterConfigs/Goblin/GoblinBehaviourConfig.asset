@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 036c2ff7d25e4ef495260c54333be11c, type: 3}
   m_Name: GoblinBehaviourConfig
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.BehaviourConfig
-  skillTable: {fileID: 11400000, guid: d5aa2803e962eba47b5f609fd199b5f3, type: 2}
   rootPosition: {x: 40, y: 100}
   rootTransitions: []
   jumpPosition: {x: 40, y: 240}
@@ -29,12 +28,24 @@ MonoBehaviour:
     targetView: 0
   landPosition: {x: 40, y: 800}
   landTransitions: []
+  deathPosition: {x: 40, y: 940}
+  deathTransitions:
+  - targetNodeId: 2
+    conditions: []
+    sourceView: 0
+    targetView: 0
   nodes:
   - nodeId: 1
     skillId: 9
     position: {x: 256, y: 660}
     copies: []
     transitions: []
+  - nodeId: 2
+    skillId: 10
+    position: {x: 256, y: 940}
+    copies: []
+    transitions: []
+  skillTable: {fileID: 11400000, guid: d5aa2803e962eba47b5f609fd199b5f3, type: 2}
   references:
     version: 2
     RefIds: []

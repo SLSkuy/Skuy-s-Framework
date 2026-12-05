@@ -31,6 +31,7 @@ namespace GamePlay.BattleSystem
         protected AnimationModule _animation;
         protected AbilityModule _ability;
         protected MotionModule _motion;
+        protected BehaviourModule _behaviour;
         // ========== 基础能力组件 ==========
         
         private bool _isInitialized;
@@ -58,8 +59,7 @@ namespace GamePlay.BattleSystem
             _animation = Context.AddAbility<AnimationModule>();                     // 动画能力
             _ability = Context.AddAbility<AbilityModule>();                         // 技能释放能力
             _motion = Context.AddAbility<MotionModule>();                           // 移动意图混合器
-            
-            InitAbility();  // 注册实体特有能力组件
+            _behaviour = InitBehaviour();                                           // 行为控制能力
             Context.BindAbilities(isReplica);  // 全部能力登记后统一绑定并初始化，防止组件间依赖导致空引用
 
             // 实体能力注册完毕之后切换到待机状态
@@ -67,18 +67,10 @@ namespace GamePlay.BattleSystem
             _isInitialized = true;
         }
 
-        /// <summary>
-        /// 注册实体角色上下文
-        /// </summary>
-        protected virtual EntityContext InitContext()
-        {
-            // 注册上下文    TODO: 使用数据代理获取配置文件，暂直接在编辑器中拖拽
-            // EntityConfig config = Global.GetDataProxy<EntityConfigProxy>().Config;
-            return new EntityContext(this, config);
-        }
-        
+        /// <summary>注册实体角色上下文</summary>
+        protected abstract EntityContext InitContext();
         /// <summary>注册实体特有能力组件</summary>
-        protected virtual void InitAbility() { }
+        protected abstract BehaviourModule InitBehaviour();
 
         #region 模拟入口
         public abstract void Tick(uint tick, float deltaTime);

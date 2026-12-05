@@ -10,7 +10,7 @@ namespace GamePlay.BattleSystem
         Interaction,
         Ability,
         Heath,
-        Combat,
+        BehaviourGraph,
         Motion,
     }
 }

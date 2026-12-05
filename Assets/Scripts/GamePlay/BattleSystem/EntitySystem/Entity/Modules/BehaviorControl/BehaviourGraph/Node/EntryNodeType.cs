@@ -40,5 +40,10 @@
         // MotionStop,
         
         #endregion
+
+        /// <summary>
+        /// 死亡入口节点
+        /// </summary>
+        Death,
     }
 }

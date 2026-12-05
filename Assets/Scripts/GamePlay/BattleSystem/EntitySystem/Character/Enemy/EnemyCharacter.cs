@@ -14,9 +14,9 @@
             return new EnemyContext(this, config);
         }
 
-        protected override void InitAbility()
+        protected override BehaviourModule InitBehaviour()
         {
-            // TODO: 初始化行为树控制组件
+            return Context.AddAbility<BehaviourTreeModule>();
         }
 
         #region 敌怪模拟入口
@@ -25,6 +25,7 @@
         {
             Context.CurrentTick = tick;
             
+            _behaviour.Tick(deltaTime);
             _ability.Tick(deltaTime);
             _stateMachine.Tick(deltaTime);
             

@@ -21,6 +21,9 @@ MonoBehaviour:
   - startTick: 0
     endTick: 92
     reason: 4
+  - startTick: 0
+    endTick: 92
+    reason: 5
   castConditions: []
   effects:
   - rid: 969287724235227376

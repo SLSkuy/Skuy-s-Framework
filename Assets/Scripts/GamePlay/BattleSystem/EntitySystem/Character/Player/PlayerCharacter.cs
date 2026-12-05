@@ -5,8 +5,6 @@
     /// </summary>
     public class PlayerCharacter : EntityCharacter<PlayerSnapshot>
     {
-        private CombatModule _combat;
-        
         #region 属性
         private new PlayerContext Context => (PlayerContext)base.Context;
         #endregion
@@ -17,9 +15,9 @@
             return new PlayerContext(this, config);
         }
 
-        protected override void InitAbility()
+        protected override BehaviourModule InitBehaviour()
         {
-           _combat = Context.AddAbility<CombatModule>();
+           return Context.AddAbility<CombatBehaviourModule>();
         }
 
         #region 玩家模拟入口
@@ -37,7 +35,7 @@
             Context.CurrentTick = tick;
             
             // 先处理连招与技能效果，再由状态机提交基础移动意图
-            _combat.Tick(deltaTime);
+            _behaviour.Tick(deltaTime);
             _ability.Tick(deltaTime);
             _stateMachine.Tick(deltaTime);
             

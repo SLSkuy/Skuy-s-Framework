@@ -12,6 +12,7 @@ namespace GamePlay.BattleSystem
     public class BehaviourConfig : ScriptableObject
     {
         public const uint ROOT_NODE_ID = 0;
+        public const uint DEATH_NODE_ID = uint.MaxValue - 5;
         public const uint LAND_NODE_ID = uint.MaxValue - 4;
         public const uint INJURED_NODE_ID = uint.MaxValue - 3;
         public const uint JUMP_NODE_ID = uint.MaxValue - 2;
@@ -24,6 +25,8 @@ namespace GamePlay.BattleSystem
         public Vector2 dodgePosition = new Vector2(40, 520); public List<TransitionData> dodgeTransitions = new();
         public Vector2 injuredPosition = new Vector2(40, 660); public List<TransitionData> injuredTransitions = new();
         public Vector2 landPosition = new Vector2(40, 800); public List<TransitionData> landTransitions = new();
+        public Vector2 deathPosition = new Vector2(40, 940);
+        public List<TransitionData> deathTransitions = new();
         public List<NodeData> nodes = new();
         
         public SkillTable skillTable;
@@ -57,7 +60,7 @@ namespace GamePlay.BattleSystem
             for (int i = 0; i < nodes.Count; i++)
             {
                 var data = nodes[i];
-                if (data.nodeId == ROOT_NODE_ID || data.nodeId >= LAND_NODE_ID)
+                if (data.nodeId == ROOT_NODE_ID || data.nodeId >= DEATH_NODE_ID)
                     throw new InvalidOperationException($"技能节点使用了保留 ID {data.nodeId}");
                 var node = new BehaviourAbilityNode(data.nodeId, data.skillId);
                 graph.nodes[i] = node;
@@ -70,6 +73,7 @@ namespace GamePlay.BattleSystem
             AddEntryNode(DODGE_NODE_ID, EntryNodeType.Dodge, dodgeTransitions);
             AddEntryNode(INJURED_NODE_ID, EntryNodeType.Injured, injuredTransitions);
             AddEntryNode(LAND_NODE_ID, EntryNodeType.Land, landTransitions);
+            AddEntryNode(DEATH_NODE_ID, EntryNodeType.Death, deathTransitions);
             foreach (var data in nodes) Bind(targets[data.nodeId], data.transitions);
             return graph;
 
