@@ -130,7 +130,7 @@ namespace GamePlay.BattleSystem
         {
             // TODO: 处理死亡事件
             BehaviourNodeBase node = Graph.GetEntryNode(EntryNodeType.Death);
-            CheckTransitionAndCast(node, SkillInterruptReason.Critical);
+            CheckTransitionAndCast(node, SkillInterruptReason.Death);
         }
         
         #endregion

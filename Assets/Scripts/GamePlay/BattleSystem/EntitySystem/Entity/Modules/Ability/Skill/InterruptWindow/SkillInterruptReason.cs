@@ -39,5 +39,10 @@
         /// 技能派生
         /// </summary>
         Replace,
+        
+        /// <summary>
+        /// 角色死亡
+        /// </summary>
+        Death,
     }
 }
