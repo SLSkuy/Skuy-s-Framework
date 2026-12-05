@@ -83,6 +83,7 @@ namespace GamePlay.BattleSystem
         public T AddAbility<T>() where T : EntityModuleBase
         {
             T module = _character.GetOrAddComponent<T>();
+            if (_modules.ContainsKey(typeof(T))) return module;
             _modules.Add(typeof(T), module);
             return module;
         }
@@ -91,11 +92,19 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 所有能力收集完成后统一绑定并初始化，模块不依赖绑定顺序。
         /// </summary>
-        public void BindAbilities(bool isReplica)
+        public void BindAbilities()
         {
             foreach (EntityModuleBase module in _modules.Values)
             {
                 module.Bind(_character);
+            }
+        }
+        
+        // ReSharper disable Unity.PerformanceAnalysis
+        public void SetReplicaMode(bool isReplica)
+        {
+            foreach (EntityModuleBase module in _modules.Values)
+            {
                 module.SetReplicaMode(isReplica);
             }
         }

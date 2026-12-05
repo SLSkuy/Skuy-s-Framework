@@ -35,6 +35,7 @@ namespace GamePlay.BattleSystem
         // ========== 基础能力组件 ==========
         
         private bool _isInitialized;
+        private bool _isInitAbility;    // 能力组件是否已经初始化，防止池化后重复构建能力组件
 
         #region 属性
         public EntityContext Context { get; private set; }
@@ -46,8 +47,16 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public void Init(bool isReplica = false)
         {
-            if (_isInitialized) return;
-            
+            if(!_isInitAbility) InitCapacity(); // 已经初始化
+            Context.SetReplicaMode(isReplica);  // 设置实体运行模式
+
+            // 实体能力注册完毕之后切换到待机状态
+            _stateMachine.ChangeState(EntityLocomotionState.IDLE);
+            _isInitialized = true;
+        }
+
+        private void InitCapacity()
+        {
             Context = InitContext();   // 注册实体上下文
             
             // 注册所有实体通用能力组件
@@ -60,11 +69,9 @@ namespace GamePlay.BattleSystem
             _ability = Context.AddAbility<AbilityModule>();                         // 技能释放能力
             _motion = Context.AddAbility<MotionModule>();                           // 移动意图混合器
             _behaviour = InitBehaviour();                                           // 行为控制能力
-            Context.BindAbilities(isReplica);  // 全部能力登记后统一绑定并初始化，防止组件间依赖导致空引用
 
-            // 实体能力注册完毕之后切换到待机状态
-            _stateMachine.ChangeState(EntityLocomotionState.IDLE);
-            _isInitialized = true;
+            Context.BindAbilities();  // 全部能力登记后统一绑定并初始化，防止组件间依赖导致空引用
+            _isInitAbility = true;
         }
 
         /// <summary>注册实体角色上下文</summary>
@@ -139,6 +146,12 @@ namespace GamePlay.BattleSystem
 
             // 移动和视角重置后，再采样最终视觉位姿
             _visualPresentation.Reset();
+        }
+
+        public void OnDestroy()
+        {
+            _isInitialized = false;
+            _isInitAbility = false;
         }
     }
 }
