@@ -8,8 +8,6 @@ namespace GamePlay.BattleSystem
     /// </summary>
     public class AttributeModule : EntitySnapshotModuleBase<AttributeSnapshot>
     {
-        private bool _isDied;
-        
         private float _hp;
         private float _mp;
         private float _atk;
@@ -18,7 +16,7 @@ namespace GamePlay.BattleSystem
         #region 属性
         public override ModuleType Type => ModuleType.Heath;
 
-        public bool IsDied => _isDied;
+        public bool IsHealthEmpty => _hp == 0;
 
         /// <summary>最大生命值</summary>
         public float MaxHp => Config.attributeConfig.hp;
@@ -36,8 +34,8 @@ namespace GamePlay.BattleSystem
         #endregion
 
         #region 事件
-        /// <summary>实体死亡</summary>
-        public event Action OnDeath;
+        /// <summary>实体生命值清空</summary>
+        public event Action OnHealthEmpty;
         /// <summary>实体受伤</summary>
         public event Action<DamageResult> OnDamage;
         #endregion
@@ -46,8 +44,8 @@ namespace GamePlay.BattleSystem
 
         public void Damage(AttributeModule attacker)
         {
-            // 已死亡实体不再接收伤害
-            if (_isDied) return;
+            // 生命值清零实体不再接收伤害
+            if (IsHealthEmpty) return;
             
             // TODO: 后续考虑添加伤害类型
             DamageResult damageResult = AttributeUtils.CalculateDamageResult(attacker, this);
@@ -61,8 +59,7 @@ namespace GamePlay.BattleSystem
             if (damageResult.fatalDamage)
             {
                 _hp = 0;
-                _isDied = true;
-                OnDeath?.Invoke();
+                OnHealthEmpty?.Invoke();
             }
         }
 
@@ -96,7 +93,6 @@ namespace GamePlay.BattleSystem
 
         public override void Reset()
         {
-            _isDied = false;
             _hp = Config.attributeConfig.hp;
             _mp = Config.attributeConfig.mp;
             _atk = Config.attributeConfig.atk;

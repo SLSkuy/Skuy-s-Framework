@@ -6,7 +6,7 @@
     public class BehaviourTreeModule : BehaviourModule
     {
         #region 属性
-        protected new EnemyContext Context => (EnemyContext)base.Context;
+        private new EnemyContext Context => (EnemyContext)base.Context;
         #endregion
 
         private void ResolveBehaviourTree()

@@ -102,7 +102,7 @@ namespace GamePlay.BattleSystem
 
         public void DestroyEntity(in EntityDestroyRequest request)
         {
-            _entityManager.DestroyEntity(request);
+            _entityManager.RequestDestroyEntity(request);
         }
 
         /// <summary>获取当前模拟核中已注册的实体快照</summary>
@@ -149,6 +149,7 @@ namespace GamePlay.BattleSystem
         public override void Update(float deltaTime)
         {
             _simulator?.Update(deltaTime);
+            _entityManager?.FlushPendingRequest();
         }
 
         public override void Destroy()

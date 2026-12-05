@@ -16,16 +16,30 @@ namespace GamePlay.BattleSystem
         
         /// <summary>当前连招节点</summary>
         protected BehaviourNodeBase _currentNode;
+        private uint _deathSkillId;
         
         #region 属性
         public override ModuleType Type => ModuleType.BehaviourGraph;
         public BehaviourGraph Graph { get; private set; }
+        #endregion
+
+        #region 事件
+        /// <summary>死亡动画播放完毕</summary>
+        public event Action DeathPresentationFinished;
         #endregion
         
         /// <summary>
         /// 检测转换条件和释放条件是否都满足并执行对应节点行为
         /// </summary>
         protected bool CheckTransitionAndCast(BehaviourNodeBase node, SkillInterruptReason reason)
+        {
+            return CheckTransitionAndCast(node, reason, out _);
+        }
+
+        /// <summary>
+        /// 检测转换条件和释放条件是否都满足并执行对应节点行为
+        /// </summary>
+        protected bool CheckTransitionAndCast(BehaviourNodeBase node, SkillInterruptReason reason, out uint id)
         {
             TransitionCheckResult transition = node.CheckTransition();
             if (transition.IsSuccess)
@@ -36,12 +50,14 @@ namespace GamePlay.BattleSystem
                 SkillExecutionCheckResult execution = _ability.CheckCast(skillId, reason);
                 if (execution.IsSuccess)
                 {
+                    id = skillId;
                     _ability.CastSkill(skillId, reason);
                     _currentNode = abilityNode;
                     return true;
                 }
             }
 
+            id = 0;
             return false;
         }
 
@@ -101,6 +117,12 @@ namespace GamePlay.BattleSystem
 
         private void OnSkillEnded(SkillEndResult result)
         {
+            if (result.SkillId == _deathSkillId && result.Code == SkillEndCode.Completed)
+            {
+                _deathSkillId = 0;
+                DeathPresentationFinished?.Invoke();
+            }
+
             if (result.Code != SkillEndCode.Replaced) Reset();
         }
 
@@ -120,17 +142,25 @@ namespace GamePlay.BattleSystem
         /// <summary>受伤事件</summary>
         protected virtual void OnInjuredEvent(DamageResult result)
         {
+            if (result.fatalDamage) return; // 致命伤害动画不做处理，交由死亡动画处理
+            
             // TODO: 处理受伤事件
             BehaviourNodeBase node = Graph.GetEntryNode(EntryNodeType.Injured);
             CheckTransitionAndCast(node, SkillInterruptReason.Injured);
         }
 
         /// <summary>死亡事件</summary>
-        protected virtual void OnDeathEvent()
+        protected virtual void OnHealthEmptyEvent()
         {
-            // TODO: 处理死亡事件
-            BehaviourNodeBase node = Graph.GetEntryNode(EntryNodeType.Death);
-            CheckTransitionAndCast(node, SkillInterruptReason.Death);
+            if (Graph.TryGetEntryNode(EntryNodeType.Death, out BehaviourEntryNode node) &&
+                CheckTransitionAndCast(node, SkillInterruptReason.Death, out uint skillId))
+            {
+                _deathSkillId = skillId;
+                return;
+            }
+
+            // 没有可播放的死亡技能，直接完成死亡表现
+            DeathPresentationFinished?.Invoke();
         }
         
         #endregion
@@ -147,7 +177,7 @@ namespace GamePlay.BattleSystem
 
             _stateMachine.OnLand += OnLandEvent;
             _attribute.OnDamage += OnInjuredEvent;
-            _attribute.OnDeath += OnDeathEvent;
+            _attribute.OnHealthEmpty += OnHealthEmptyEvent;
             _ability.OnSkillEnded += OnSkillEnded;
             
             InitBehaviourGraph();
@@ -161,6 +191,8 @@ namespace GamePlay.BattleSystem
             DisposeGraph();
             
             _ability.OnSkillEnded -= OnSkillEnded;
+
+            DeathPresentationFinished = null;
         }
         
         public override void Reset()

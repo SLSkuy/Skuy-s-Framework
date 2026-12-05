@@ -1,4 +1,5 @@
-﻿using Framework;
+﻿using System;
+using Framework;
 using UnityEngine;
 
 namespace GamePlay.BattleSystem
@@ -42,6 +43,11 @@ namespace GamePlay.BattleSystem
         public bool IsInitialized => _isInitialized;
         #endregion
 
+        #region 事件
+        /// <summary>实体死亡事件</summary>
+        public event Action Death;
+        #endregion
+
         /// <summary>
         /// 初始化实体入口。
         /// </summary>
@@ -69,6 +75,7 @@ namespace GamePlay.BattleSystem
             _ability = Context.AddAbility<AbilityModule>();                         // 技能释放能力
             _motion = Context.AddAbility<MotionModule>();                           // 移动意图混合器
             _behaviour = InitBehaviour();                                           // 行为控制能力
+            _behaviour.DeathPresentationFinished += OnDeath;
 
             Context.BindAbilities();  // 全部能力登记后统一绑定并初始化，防止组件间依赖导致空引用
             _isInitAbility = true;
@@ -126,6 +133,19 @@ namespace GamePlay.BattleSystem
         }
         
         #endregion
+
+        #region 事件回调
+
+        /// <summary>
+        /// 实体死亡回收流程
+        /// </summary>
+        protected virtual void OnDeath()
+        {
+            // TODO: 播放实体销毁特效
+            Death?.Invoke();
+        }
+
+        #endregion
         
         /// <summary>
         /// 还池时清掉上一场的运动、视角和状态。
@@ -148,7 +168,7 @@ namespace GamePlay.BattleSystem
             _visualPresentation.Reset();
         }
 
-        public void OnDestroy()
+        private void OnDestroy()
         {
             _isInitialized = false;
             _isInitAbility = false;

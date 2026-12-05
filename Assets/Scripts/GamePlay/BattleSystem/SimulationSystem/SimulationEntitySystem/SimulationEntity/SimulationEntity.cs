@@ -8,6 +8,8 @@ namespace GamePlay.BattleSystem
     /// </summary>
     public class SimulationEntity : IDisposable
     {
+        private readonly Action<EntityDestroyRequest> _destroyAction;
+
         #region 属性
 #if UNITY_EDITOR
         /// <summary>模拟角色资源ID，仅在编辑器下有效</summary>
@@ -18,17 +20,19 @@ namespace GamePlay.BattleSystem
         public EntityCharacter Character { get; }
         #endregion
 
-        public SimulationEntity(EntityIdentity identity, EntityCharacter character)
+        public SimulationEntity(EntityIdentity identity, EntityCharacter character, 
+            Action<EntityDestroyRequest> destroyAction = null)
         {
             Identity = identity;
             Character = character;
+            _destroyAction = destroyAction;
+            if (_destroyAction != null) Character.Death += OnDeath;
         }
         
 #if UNITY_EDITOR
-        public SimulationEntity(EntityIdentity identity, EntityCharacter character, uint resourceId)
+        public SimulationEntity(EntityIdentity identity, EntityCharacter character, 
+            Action<EntityDestroyRequest> destroyAction, uint resourceId) : this(identity, character, destroyAction)
         {
-            Identity = identity;
-            Character = character;
             ResourceId = resourceId;
         }
 #endif
@@ -38,10 +42,16 @@ namespace GamePlay.BattleSystem
             Character.Tick(tick, deltaTime);
         }
 
+        private void OnDeath()
+        {
+            _destroyAction?.Invoke(new EntityDestroyRequest(Identity.EntityId));
+        }
+
         #region 生命周期
 
         public void Dispose()
         {
+            Character.Death -= OnDeath;
             Global.Release(Character.gameObject);
         }
 
