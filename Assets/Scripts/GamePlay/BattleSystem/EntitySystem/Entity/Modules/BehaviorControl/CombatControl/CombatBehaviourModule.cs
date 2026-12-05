@@ -8,7 +8,7 @@ namespace GamePlay.BattleSystem
     public class CombatBehaviourModule : BehaviourModule
     {
         #region 属性
-        protected new PlayerContext Context => (PlayerContext)base.Context;
+        private new PlayerContext Context => (PlayerContext)base.Context;
         #endregion
 
         private void ResolveGraph()

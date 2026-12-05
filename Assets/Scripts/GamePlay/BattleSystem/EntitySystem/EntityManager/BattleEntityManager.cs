@@ -23,6 +23,8 @@ namespace GamePlay.BattleSystem
         private readonly BattleClientHandler _clientHandler;
         
         private readonly ISimulationKernel _simulator;
+        
+        private readonly Queue<EntityDestroyRequest> _pendingDestroyRequests = new();
 
         #region 属性
         private SimulationEntityManager EntityManager => _simulator.Kernel.EntityManager;
@@ -85,6 +87,7 @@ namespace GamePlay.BattleSystem
                 throw new InvalidOperationException($"无法实例化 {request.entityType} 资源 {request.resId}。");
             }
 
+            SimulationEntity entity = null;
             try
             {
                 if (!instance.TryGetComponent(out EntityCharacter character) || character is PlayerCharacter ||
@@ -97,7 +100,11 @@ namespace GamePlay.BattleSystem
                 identity.BindInfo(EntityManager.AllocateId(true), request.entityType, EntityRole.AI);
                 character.Init();
 
-                SimulationEntity entity = new SimulationEntity(identity, character, request.resId);
+#if UNITY_EDITOR
+                entity = new SimulationEntity(identity, character, RequestDestroyEntity, request.resId);
+#else
+                entity = new SimulationEntity(identity, character, RequestDestroyEntity);
+#endif
                 if (!EntityManager.Register(entity))
                 {
                     throw new InvalidOperationException($"实体 ID {identity.EntityId} 注册失败。");
@@ -107,15 +114,24 @@ namespace GamePlay.BattleSystem
             }
             catch
             {
-                Global.Release(instance);
+                if (entity != null) entity.Dispose();
+                else Global.Release(instance);
                 throw;
             }
         }
 
         /// <summary>
-        /// 销毁实体
+        /// 请求销毁实体，实体销毁将在模拟Tick完成后执行，避免出现循环错误
         /// </summary>
-        public void DestroyEntity(in EntityDestroyRequest request)
+        public void RequestDestroyEntity(EntityDestroyRequest request)
+        {
+            _pendingDestroyRequests.Enqueue(request);
+        }
+        
+        /// <summary>
+        /// 执行销毁实体
+        /// </summary>
+        private void DestroyEntity(in EntityDestroyRequest request)
         {
             if (!EntityManager.TryGetEntity(request.entityId, out SimulationEntity entity)) return;
 
@@ -125,6 +141,23 @@ namespace GamePlay.BattleSystem
                 host.UnregisterRemoteInput(player.Identity.PlayerID);
             }
             EntityManager.Unregister(request.entityId); // 从模拟核中注销实体
+        }
+
+        /// <summary>
+        /// 刷新实体管理请求
+        /// </summary>
+        public void FlushPendingRequest()
+        {
+            // 处理销毁请求
+            if (_pendingDestroyRequests.Count != 0)
+            {
+                EntityDestroyRequest[] requests = _pendingDestroyRequests.ToArray();
+                _pendingDestroyRequests.Clear();
+                foreach (EntityDestroyRequest request in requests)
+                {
+                    DestroyEntity(request);
+                }
+            }
         }
 
         /// <summary>

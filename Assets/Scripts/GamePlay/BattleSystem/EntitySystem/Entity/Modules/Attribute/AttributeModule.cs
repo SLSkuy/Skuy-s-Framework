@@ -36,8 +36,8 @@ namespace GamePlay.BattleSystem
         #endregion
 
         #region 事件
-        /// <summary>实体死亡</summary>
-        public event Action OnDeath;
+        /// <summary>实体生命值清空</summary>
+        public event Action OnHealthEmpty;
         /// <summary>实体受伤</summary>
         public event Action<DamageResult> OnDamage;
         #endregion
@@ -62,7 +62,7 @@ namespace GamePlay.BattleSystem
             {
                 _hp = 0;
                 _isDied = true;
-                OnDeath?.Invoke();
+                OnHealthEmpty?.Invoke();
             }
         }
 
