@@ -34,11 +34,17 @@ namespace GamePlay.BattleSystem
                 appliedDamage = defender.CurrentHp;
                 fatalDamage = true;    
             }
+            
+            MovementModule defenderMovement = defender.Character.Context.Get<MovementModule>();
+            Vector3 toAttacker = attacker.transform.position - defender.transform.position;
+            Vector3 defenderForward = Vector3.ProjectOnPlane(defenderMovement.Rotation * Vector3.forward, Vector3.up);
+            DamageDir dir = Vector3.Dot(defenderForward, toAttacker) < 0f ? DamageDir.Back : DamageDir.Front;
 
             return new DamageResult
             {
                 Attacker = attacker,
                 Defender = defender,
+                dir = dir,
                 fatalDamage = fatalDamage,
                 desiredDamage = desiredDamage,
                 appliedDamage = appliedDamage,

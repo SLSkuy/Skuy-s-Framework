@@ -11,6 +11,9 @@ namespace GamePlay.BattleSystem
         public AttributeModule Attacker;
         public AttributeModule Defender;
 
+        /// <summary>受击者受击方向</summary>
+        public DamageDir dir;
+
         /// <summary>是否为致命伤害</summary>
         public bool fatalDamage;
         /// <summary>期望伤害</summary>
