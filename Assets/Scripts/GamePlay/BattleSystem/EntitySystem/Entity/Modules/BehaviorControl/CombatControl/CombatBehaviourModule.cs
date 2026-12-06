@@ -11,6 +11,8 @@ namespace GamePlay.BattleSystem
         private new PlayerContext Context => (PlayerContext)base.Context;
         #endregion
 
+        #region 行为图解析
+
         private void ResolveGraph()
         {
             if (ResolveDodge()) return;
@@ -78,6 +80,8 @@ namespace GamePlay.BattleSystem
             return false;
         }
 
+        #endregion
+        
         #region 初始化
 
         protected override void InitConditionInterpreters()

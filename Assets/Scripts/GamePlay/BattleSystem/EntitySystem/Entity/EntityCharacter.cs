@@ -76,6 +76,7 @@ namespace GamePlay.BattleSystem
             _motion = Context.AddAbility<MotionModule>();                           // 移动意图混合器
             _behaviour = InitBehaviour();                                           // 行为控制能力
             _behaviour.DeathPresentationFinished += OnDeath;
+            InitCharacterCapacity();                                                // 派生实体特殊能力
 
             Context.BindAbilities();  // 全部能力登记后统一绑定并初始化，防止组件间依赖导致空引用
             _isInitAbility = true;
@@ -85,6 +86,8 @@ namespace GamePlay.BattleSystem
         protected abstract EntityContext InitContext();
         /// <summary>注册实体特有能力组件</summary>
         protected abstract BehaviourModule InitBehaviour();
+        /// <summary>注册角色特有实体组件</summary>
+        protected virtual void InitCharacterCapacity() { }
 
         #region 模拟入口
         public abstract void Tick(uint tick, float deltaTime);
@@ -172,6 +175,8 @@ namespace GamePlay.BattleSystem
         {
             _isInitialized = false;
             _isInitAbility = false;
+            
+            Death = null;
         }
     }
 }

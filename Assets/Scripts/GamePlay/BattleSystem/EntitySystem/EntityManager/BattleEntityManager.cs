@@ -258,7 +258,7 @@ namespace GamePlay.BattleSystem
 
         public bool TryGetEntity(uint entityId, out SimulationEntity entity) => EntityManager.TryGetEntity(entityId, out entity);
         public bool TryGetPlayer(Guid playerId, out SimulationPlayer player) => EntityManager.TryGetPlayer(playerId, out player);
-        public List<SimulationEntity> GetActiveEntities() => EntityManager.Entities.Values.ToList();
+        public SimulationEntity[] GetActiveEntities() => EntityManager.Entities.Values.ToArray();
 
         #endregion
 

@@ -250,7 +250,7 @@ namespace GamePlay.BattleSystem.Editor
 
             EntityType type = FilterTypes[_typeFilterIndex];
             string nameFilter = _nameFilter.Trim();
-            List<SimulationEntity> entities = battle.GetActiveEntities();
+            SimulationEntity[] entities = battle.GetActiveEntities();
 
             int count = 0;
             using (var scroll = new EditorGUILayout.ScrollViewScope(_scrollPosition, GUILayout.ExpandHeight(true)))
