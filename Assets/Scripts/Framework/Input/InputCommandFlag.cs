@@ -19,6 +19,8 @@ namespace Framework
         
         /// <summary> 键盘F键，交互控制 </summary>
         Interact = 1 << 3,
+        /// <summary> 锁定目标 </summary>
+        Lock = 1 << 11,
         
         /// <summary> 鼠标左键，普通攻击 </summary>
         PrimaryAttack = 1 << 4,

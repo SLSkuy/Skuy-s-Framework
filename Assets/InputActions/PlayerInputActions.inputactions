@@ -67,6 +67,16 @@
                     "priority": 0
                 },
                 {
+                    "name": "Lock",
+                    "type": "Button",
+                    "id": "cffe0f66-e77b-42fc-8980-dbd4c2f064a7",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
                     "name": "PrimaryAttack",
                     "type": "Button",
                     "id": "6c2ab1b8-8984-453a-af3d-a3c78ae1679a",
@@ -477,6 +487,17 @@
                     "processors": "",
                     "groups": "",
                     "action": "SkillX",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "ef04b243-878a-4214-a2cf-8868eaf59f84",
+                    "path": "<Mouse>/middleButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Lock",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

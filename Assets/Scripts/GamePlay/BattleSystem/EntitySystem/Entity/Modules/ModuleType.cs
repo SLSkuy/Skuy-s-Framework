@@ -12,5 +12,6 @@ namespace GamePlay.BattleSystem
         Heath,
         BehaviourGraph,
         Motion,
+        LockOn,
     }
 }

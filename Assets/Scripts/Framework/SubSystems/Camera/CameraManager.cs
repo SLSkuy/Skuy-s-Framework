@@ -31,7 +31,6 @@ namespace Framework
                 {
                     state = entry.state,
                     camera = cam,
-                    priority = entry.priority
                 };
 
                 _cameraMap.Add(entry.state, runtimeEntry);
@@ -41,9 +40,14 @@ namespace Framework
         }
         
         /// <summary>
-        /// 设置摄像机跟随目标
+        /// 设置指定状态摄像机的注视目标
         /// </summary>
-        public void SetTarget(Transform target)
+        public void SetLookAt(GameCameraState state, Transform target)
+        {
+            _cameraMap[state].camera.LookAt = target;
+        }
+
+        public void SetFollow(Transform target)
         {
             foreach (var entry in _cameraMap.Values)
             {
@@ -71,7 +75,7 @@ namespace Framework
             foreach (var entry in _cameraMap.Values)
                 entry.camera.Priority = 0;
 
-            _cameraMap[state].camera.Priority = _cameraMap[state].priority;
+            _cameraMap[state].camera.Priority = 1;
             Debug.Log($"[CameraManager] 切换到 {state}");
         }
         

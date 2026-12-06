@@ -1,4 +1,6 @@
 ﻿using System;
+using Framework;
+using GamePlay.DataProxy;
 using UnityEngine;
 
 namespace GamePlay.BattleSystem
@@ -11,11 +13,13 @@ namespace GamePlay.BattleSystem
     {
         #region 属性
         public Guid PlayerID { get; private set; }
+        public bool IsLocalPlayer { get; private set; }
         #endregion
 
         public void BindPlayerID(Guid uuid)
         {
             PlayerID = uuid;
+            IsLocalPlayer = Global.GetDataProxy<PlayerInfoDataProxy>().UUID == uuid;
         }
 
         public override void Reset()

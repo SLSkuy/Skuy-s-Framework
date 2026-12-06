@@ -17,5 +17,8 @@ MonoBehaviour:
     camera: {fileID: 7964976121750435660, guid: 19b3253930b339e449e336c185f4c47d, type: 3}
     priority: 1
   - state: 1
+    camera: {fileID: 7964976121750435660, guid: 79a1a8f5c3b18ab419863a5ddfdebe86, type: 3}
+    priority: 0
+  - state: 2
     camera: {fileID: 959988043601731130, guid: 7b3668c0e7928404cbcedd2c0d4e5683, type: 3}
     priority: 0

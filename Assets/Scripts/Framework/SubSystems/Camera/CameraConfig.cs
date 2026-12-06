@@ -13,7 +13,6 @@ namespace Framework
     {
         public GameCameraState state;
         public CinemachineCamera camera;
-        public int priority;
     }
     
     [CreateAssetMenu(fileName = "CameraConfig", menuName = "GamePlay/CameraConfig")]

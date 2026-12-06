@@ -76,7 +76,7 @@ MonoBehaviour:
       Curvature: {x: 2, y: 11}
       BarrelClipping: 0.25
       Anamorphism: 0
-  BlendHint: 0
+  BlendHint: 8
 --- !u!114 &1914934310396931011
 MonoBehaviour:
   m_ObjectHideFlags: 0

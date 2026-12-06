@@ -3,6 +3,7 @@
     public enum GameCameraState
     {
         Normal,
+        Lock,
         ShoulderAiming,
     }
 }

@@ -20,6 +20,11 @@
            return Context.AddAbility<CombatBehaviourModule>();
         }
 
+        protected override void InitCharacterCapacity()
+        {
+            Context.AddAbility<LockOnModule>();
+        }
+
         #region 玩家模拟入口
 
         /// <summary>

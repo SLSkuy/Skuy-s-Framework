@@ -94,6 +94,7 @@ namespace Framework
             
             // 交互操作
             if (_playerActions.Interact.IsPressed()) flag |= InputCommandFlag.Interact;
+            if (_playerActions.Lock.IsPressed()) flag |= InputCommandFlag.Lock;
             
             // 战斗操作
             if (_playerActions.PrimaryAttack.IsPressed()) flag |= InputCommandFlag.PrimaryAttack;

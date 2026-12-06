@@ -213,7 +213,8 @@ namespace GamePlay.BattleSystem
             // 本地操控玩家，设置摄像机跟随
             if (isLocal)
             {
-                Global.Get<CameraManager>().SetTarget(character.Context.Get<ViewModule>().Orientation);
+                Transform orientation = character.Context.Get<ViewModule>().Orientation;
+                Global.Get<CameraManager>().SetFollow(orientation);
                 _simulator.Kernel.SetInputSource(identity.PlayerID, Global.Get<LocalInputManager>().Provider);
             }
             else

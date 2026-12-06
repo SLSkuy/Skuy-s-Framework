@@ -17,6 +17,7 @@ namespace GamePlay.BattleSystem
         
         private readonly Dictionary<Guid, NetworkInputProvider> _remoteInputs = new();
         private readonly List<PlayerProcessedSnapshot> _snapshotBuffer = new();
+        private readonly VisualInterpolation _visualInterpolation;
         private BattleServerHandler _serverHandler;
 
         #region 属性
@@ -28,6 +29,7 @@ namespace GamePlay.BattleSystem
         {
             _serverHandler = Global.GetHandler<BattleServerHandler>();
             Kernel = new Simulator();
+            _visualInterpolation = new VisualInterpolation(Kernel);
         }
 
         public bool StartSession()
@@ -86,6 +88,7 @@ namespace GamePlay.BattleSystem
         {
             StopSession();
 
+            _visualInterpolation.Dispose();
             _serverHandler = null;
             
             Kernel.Dispose();
