@@ -9,11 +9,15 @@ namespace Framework
     /// </summary>
     public class CameraManager : SubSystemBase
     {
-        public override int Priority => (int)SubSystemPriority.CameraManager;
         private readonly Dictionary<GameCameraState, CameraEntry> _cameraMap = new();
         private GameCameraState _currentState;
         private Transform _cameraRoot;
         private bool _hasInitializedState;
+
+        #region 属性
+        public override int Priority => (int)SubSystemPriority.CameraManager;
+        public Camera MainCamera => Camera.main;
+        #endregion
         
         public override void Init()
         {

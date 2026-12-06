@@ -31,8 +31,6 @@ namespace GamePlay.BattleSystem
         public float DesiredSpeed;
         /// <summary>已跳跃的次数</summary>
         public int JumpCount;   // TODO: 感觉敌人不需要这个字段，考虑只让玩家拥有这个字段
-        /// <summary>是否处于锁定敌人状态</summary>
-        public bool IsFocus;    // TODO: 考虑移动到状态机
         #endregion
         
         #region 战斗系统
@@ -118,6 +116,7 @@ namespace GamePlay.BattleSystem
             ResetContext();
             
             CurrentTick = 0;
+            JumpCount = 0;
         }
 
         /// <summary>

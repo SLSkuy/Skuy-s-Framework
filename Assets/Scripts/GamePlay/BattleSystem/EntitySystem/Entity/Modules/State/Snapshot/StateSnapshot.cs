@@ -15,7 +15,5 @@ namespace GamePlay.BattleSystem
         public EntityLocomotionState entityState;    // 实体当前状态（待机、死亡等）
         
         public float locomotionSpeed;      // 目标期望移动速度
-
-        public bool isFocus;    // 专注状态
     }
 }

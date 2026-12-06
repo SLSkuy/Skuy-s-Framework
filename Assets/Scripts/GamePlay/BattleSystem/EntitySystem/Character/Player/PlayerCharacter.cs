@@ -1,10 +1,12 @@
-﻿namespace GamePlay.BattleSystem
+namespace GamePlay.BattleSystem
 {
     /// <summary>
     /// 玩家角色，装配玩家角色特有能力与模块，并托管固定Tick模拟
     /// </summary>
     public class PlayerCharacter : EntityCharacter<PlayerSnapshot>
     {
+        private LockOnModule _lockOn;
+
         #region 属性
         private new PlayerContext Context => (PlayerContext)base.Context;
         #endregion
@@ -22,7 +24,7 @@
 
         protected override void InitCharacterCapacity()
         {
-            Context.AddAbility<LockOnModule>();
+            _lockOn = Context.AddAbility<LockOnModule>();
         }
 
         #region 玩家模拟入口
@@ -48,7 +50,9 @@
             MotionResult result = _motion.ResolveMotion(deltaTime);
             
             // 视角旋转
-            if ((result.Policy & ControlPolicy.LockViewRotate) == ControlPolicy.None)
+            if (_lockOn.IsFocus)
+                _lockOn.UpdateView();
+            else if ((result.Policy & ControlPolicy.LockViewRotate) == ControlPolicy.None)
                 _view.Look(Context.AimInput, deltaTime);        
             
             // 模型旋转
@@ -56,7 +60,6 @@
                 _movement.Rotate(Context.MoveInput, _view.Yaw, deltaTime);                
             
             // 角色移动
-            // TODO: 加入Focus锁定模式时，添加不需要旋转的八向移动
             _movement.Move(result.InputThreshold, result.DeltaPos);
             
             // 移动完成之后更新移动模式状态

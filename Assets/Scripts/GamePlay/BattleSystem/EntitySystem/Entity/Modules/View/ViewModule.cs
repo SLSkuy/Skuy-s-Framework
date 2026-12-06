@@ -25,19 +25,6 @@ namespace GamePlay.BattleSystem
         #endregion
 
         /// <summary>
-        /// 绑定后解析默认视角子节点并初始化视角。
-        /// </summary>
-        protected override void OnBound(EntityCharacter target)
-        {
-            Orientation = transform.Find($"{EntityVisualPresentation.VISUAL_CHILD_NAME}/{ORIENTATION_CHILD_NAME}");
-            Vector3 euler = Orientation.rotation.eulerAngles;
-            _yaw = euler.y;
-            _pitch = MathUtils.NormalizePitch(euler.x);
-
-            _config = Config.viewConfig;
-        }
-
-        /// <summary>
         /// 按瞄准增量推进视角，并写入 orientation 的世界旋转
         /// </summary>
         public void Look(Vector2 aimDelta, float deltaTime)
@@ -51,7 +38,7 @@ namespace GamePlay.BattleSystem
             Orientation.rotation = Quaternion.Euler(_pitch, _yaw, 0f);
             // AngularVelocity = MathUtils.CalAngularVelocity(previousRotation, ViewRotation, deltaTime);
         }
-        
+
         #region 快照逻辑
         
         /// <summary>
@@ -94,10 +81,27 @@ namespace GamePlay.BattleSystem
         }
 
         #endregion
+
+        #region 生命周期
+
+        /// <summary>
+        /// 绑定后解析默认视角子节点并初始化视角。
+        /// </summary>
+        protected override void OnBound(EntityCharacter target)
+        {
+            Orientation = transform.Find($"{EntityVisualPresentation.VISUAL_CHILD_NAME}/{ORIENTATION_CHILD_NAME}");
+            Vector3 euler = Orientation.rotation.eulerAngles;
+            _yaw = euler.y;
+            _pitch = MathUtils.NormalizePitch(euler.x);
+
+            _config = Config.viewConfig;
+        }
         
         public override void Reset()
         {
             Restore(Quaternion.identity);
         }
+
+        #endregion
     }
 }

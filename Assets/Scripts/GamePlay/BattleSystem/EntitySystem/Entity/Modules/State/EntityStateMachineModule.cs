@@ -84,7 +84,6 @@ namespace GamePlay.BattleSystem
                 lastMoveInput = Context.MoveInput,
                 lastAimInput = Context.AimInput,
                 locomotionSpeed = Context.DesiredSpeed,
-                isFocus = Context.IsFocus,
             };
         }
 
@@ -97,7 +96,6 @@ namespace GamePlay.BattleSystem
             Context.MoveInput = state.lastMoveInput;
             Context.AimInput = state.lastAimInput;
             Context.DesiredSpeed = state.locomotionSpeed;
-            Context.IsFocus = state.isFocus;
         }
 
         #endregion

@@ -1,17 +1,19 @@
-﻿using Framework;
+using Framework;
 using UnityEngine;
 
 namespace GamePlay.BattleSystem
 {
     /// <summary>
-    /// 锁定视角组件
+    /// 锁定视角组件（玩家特有）
     /// </summary>
     public class LockOnModule : EntityModuleBase
     {
-        private const float SEARCH_RADIUS = 15f;
-        private const float MIN_VIEW_ALIGNMENT = 0.7071068f; // cos(45°)
+        private PlayerIdentity _identity;
         
-        private CameraManager _camera;
+        private const float SEARCH_RADIUS = 15f;
+        private const float MIN_VIEW_ALIGNMENT = 0.5f; // cos(60°)
+        
+        private CameraManager _cameraManager;
         private ViewModule _view;
         
         private Collider[] _overlapResults = new Collider[16];
@@ -21,9 +23,6 @@ namespace GamePlay.BattleSystem
         #region 属性
         public override ModuleType Type => ModuleType.LockOn;
         public bool IsFocus => _lockTarget;
-
-        public float Yaw => _view.Yaw;
-        public float Pitch => _view.Pitch;
         #endregion
         
         public void Lock(EntityCharacter character = null)
@@ -37,6 +36,22 @@ namespace GamePlay.BattleSystem
                 LockTarget(character);
             }
         }
+        
+        /// <summary>
+        /// 更新当前视角朝向
+        /// </summary>
+        public void UpdateView()
+        {
+            if(_identity.IsLocalPlayer)
+                _view.Restore(_cameraManager.MainCamera.transform.rotation);
+            else
+            {
+                // 非本地玩家直接将视野对准
+                Vector3 dir = _lockTargetTransform.position - _view.Orientation.position;
+                Quaternion rotation = Quaternion.LookRotation(dir);
+                _view.Restore(rotation);
+            }
+        }
 
         private void LockTarget(EntityCharacter character)
         {
@@ -46,8 +61,8 @@ namespace GamePlay.BattleSystem
             _lockTarget.Context.Get<AttributeModule>().OnHealthEmpty += OnTargetDestroy;
             _lockTargetTransform = _lockTarget.Context.Get<ViewModule>().Orientation;
             
-            _camera.SetLookAt(GameCameraState.Lock, _lockTargetTransform);
-            _camera.SwitchTo(GameCameraState.Lock);
+            _cameraManager.SetLookAt(GameCameraState.Lock, _lockTargetTransform);
+            _cameraManager.SwitchTo(GameCameraState.Lock);
         }
 
         private void UnlockTarget()
@@ -55,7 +70,7 @@ namespace GamePlay.BattleSystem
             _lockTarget.Context.Get<AttributeModule>().OnHealthEmpty -= OnTargetDestroy;
             _lockTarget = null;
             
-            _camera.SwitchTo(GameCameraState.Normal);
+            _cameraManager.SwitchTo(GameCameraState.Normal);
         }
 
         private EntityCharacter SearchBestTarget()
@@ -112,11 +127,17 @@ namespace GamePlay.BattleSystem
         #endregion
 
         #region 生命周期
-
+        
         protected override void OnBound(EntityCharacter target)
         {
-            _camera = Global.Get<CameraManager>();
+            _identity = GetComponent<PlayerIdentity>();
+            _cameraManager = Global.Get<CameraManager>();
             _view = Context.Get<ViewModule>();
+        }
+        
+        public override void Reset()
+        {
+            if (_lockTarget) UnlockTarget();
         }
 
         #endregion

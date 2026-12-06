@@ -36,10 +36,6 @@ namespace GamePlay.BattleSystem
         protected override void ResetContext()
         {
             Command = default;
-            
-            DesiredSpeed = 0f;
-            JumpCount = 0;
-            IsFocus = false;
         }
 
         #endregion
