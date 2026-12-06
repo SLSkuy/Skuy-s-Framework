@@ -1,10 +1,15 @@
-﻿namespace GamePlay.BattleSystem
+﻿using UnityEngine;
+
+namespace GamePlay.BattleSystem
 {
     /// <summary>
     /// 敌怪角色，装配敌怪角色特有能力与模块，并托管固定Tick模拟
     /// </summary>
     public class EnemyCharacter : EntityCharacter<EnemySnapshot>
     {
+        [SerializeField] 
+        private Transform lockPoint;
+        
         #region 属性
         private new EnemyContext Context => (EnemyContext)base.Context;
         #endregion
@@ -18,6 +23,21 @@
         {
             return Context.AddAbility<BehaviourTreeModule>();
         }
+
+        #region 锁定
+
+        public Transform Lock()
+        {
+            // TODO: 显示被锁定标志
+            return lockPoint;
+        }
+
+        public void Unlock()
+        {
+            // TODO: 解除被锁定标志
+        }
+
+        #endregion
 
         #region 敌怪模拟入口
 

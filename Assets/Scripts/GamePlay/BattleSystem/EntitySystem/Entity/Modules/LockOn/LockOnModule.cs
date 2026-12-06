@@ -17,7 +17,7 @@ namespace GamePlay.BattleSystem
         private ViewModule _view;
         
         private Collider[] _overlapResults = new Collider[16];
-        private EntityCharacter _lockTarget;
+        private EnemyCharacter _lockTarget;
         private Transform _lockTargetTransform;
         
         #region 属性
@@ -25,7 +25,7 @@ namespace GamePlay.BattleSystem
         public bool IsFocus => _lockTarget;
         #endregion
         
-        public void Lock(EntityCharacter character = null)
+        public void Lock(EnemyCharacter character = null)
         {
             if (_lockTarget)
             {
@@ -53,13 +53,13 @@ namespace GamePlay.BattleSystem
             }
         }
 
-        private void LockTarget(EntityCharacter character)
+        private void LockTarget(EnemyCharacter character)
         {
             _lockTarget = character ? character : SearchBestTarget();
             if (!_lockTarget) return;
             
             _lockTarget.Context.Get<AttributeModule>().OnHealthEmpty += OnTargetDestroy;
-            _lockTargetTransform = _lockTarget.Context.Get<ViewModule>().Orientation;
+            _lockTargetTransform = _lockTarget.Lock();
             
             _cameraManager.SetLookAt(GameCameraState.Lock, _lockTargetTransform);
             _cameraManager.SwitchTo(GameCameraState.Lock);
@@ -68,12 +68,13 @@ namespace GamePlay.BattleSystem
         private void UnlockTarget()
         {
             _lockTarget.Context.Get<AttributeModule>().OnHealthEmpty -= OnTargetDestroy;
+            _lockTarget.Unlock();
             _lockTarget = null;
             
             _cameraManager.SwitchTo(GameCameraState.Normal);
         }
 
-        private EntityCharacter SearchBestTarget()
+        private EnemyCharacter SearchBestTarget()
         {
             Vector3 origin = Character.transform.position;
             
@@ -88,7 +89,7 @@ namespace GamePlay.BattleSystem
                 _overlapResults = new Collider[_overlapResults.Length * 2];
             }
 
-            EntityCharacter bestTarget = null;
+            EnemyCharacter bestTarget = null;
             float bestAlignment = MIN_VIEW_ALIGNMENT;
             float bestDistanceSquared = float.PositiveInfinity;
             for (int i = 0; i < hitCount; i++)

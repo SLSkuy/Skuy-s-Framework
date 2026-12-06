@@ -7,8 +7,6 @@ namespace GamePlay.BattleSystem
     /// </summary>
     public class CombatBehaviourModule : BehaviourModule
     {
-        private LockOnModule _lockOn;
-        
         #region 属性
         private new PlayerContext Context => (PlayerContext)base.Context;
         #endregion
@@ -22,7 +20,6 @@ namespace GamePlay.BattleSystem
             if (ResolveCombat()) return;
             if (ResolveSkill()) return;
             if (ResolveJump()) return;
-            ResolveLock();
             
             // 处理移动输入的打断操作
             InputCommandState locomotionState = Context.Command.GetCommandState(InputCommandFlag.Locomotion);
@@ -83,14 +80,6 @@ namespace GamePlay.BattleSystem
             return false;
         }
 
-        private void ResolveLock()
-        {
-            if (Context.Command.IsPressed(InputCommandFlag.Lock))
-            {
-                _lockOn.Lock();
-            }
-        }
-
         #endregion
         
         #region 初始化
@@ -104,12 +93,6 @@ namespace GamePlay.BattleSystem
         #endregion
         
         #region 生命周期
-
-        protected override void OnBound(EntityCharacter target)
-        {
-            _lockOn = Context.Get<LockOnModule>();
-            base.OnBound(target);
-        }
 
         public override void Tick(float deltaTime)
         {
