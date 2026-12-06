@@ -30,6 +30,7 @@ namespace GamePlay.BattleSystem
         protected MovementModule _movement;
         protected ViewModule _view;
         protected AnimationModule _animation;
+        protected TargetLockModule _targetLock;
         protected AbilityModule _ability;
         protected MotionModule _motion;
         protected BehaviourModule _behaviour;
@@ -72,6 +73,7 @@ namespace GamePlay.BattleSystem
             _movement = Context.AddAbility<MovementModule>();                       // 移动能力
             _view = Context.AddAbility<ViewModule>();                               // 视角能力
             _animation = Context.AddAbility<AnimationModule>();                     // 动画能力
+            _targetLock = Context.AddAbility<TargetLockModule>();                    // 目标查询
             _ability = Context.AddAbility<AbilityModule>();                         // 技能释放能力
             _motion = Context.AddAbility<MotionModule>();                           // 移动意图混合器
             _behaviour = InitBehaviour();                                           // 行为控制能力

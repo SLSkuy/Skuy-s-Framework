@@ -26,12 +26,29 @@ MonoBehaviour:
     reason: 6
   castConditions: []
   effects:
+  - rid: 4293589194821861483
   - rid: 4293589194821861481
   - rid: 4293589194821861482
   - rid: 969287767928864892
   references:
     version: 2
     RefIds:
+    - rid: 4293589194821861483
+      type: {class: AttackAssistSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        isActive: 1
+        effectId: 5
+        startTick: 0
+        durationTicks: 10
+        endPolicy: 0
+        targetLayers:
+          serializedVersion: 2
+          m_Bits: 64
+        targetRange: 2
+        targetHalfAngle: 45
+        desiredDistance: 0.8
+        maxStepDistance: 1
+        maxTurnAngle: 45
     - rid: 969287767928864892
       type: {class: WeaponAnchorSweepSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:

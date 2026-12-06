@@ -5,8 +5,6 @@ namespace GamePlay.BattleSystem
     /// </summary>
     public class PlayerCharacter : EntityCharacter<PlayerSnapshot>
     {
-        // private LockOnModule _lockOn;
-
         #region 属性
         private new PlayerContext Context => (PlayerContext)base.Context;
         #endregion
@@ -20,11 +18,6 @@ namespace GamePlay.BattleSystem
         protected override BehaviourModule InitBehaviour()
         {
            return Context.AddAbility<CombatBehaviourModule>();
-        }
-
-        protected override void InitCharacterCapacity()
-        {
-            // _lockOn = Context.AddAbility<LockOnModule>();
         }
 
         #region 玩家模拟入口
@@ -50,9 +43,6 @@ namespace GamePlay.BattleSystem
             MotionResult result = _motion.ResolveMotion(deltaTime);
             
             // 视角旋转
-            // if (_lockOn.IsFocus)
-                // _lockOn.UpdateView();    // TODO: 锁定敌人功能
-            // else if ((result.Policy & ControlPolicy.LockViewRotate) == ControlPolicy.None)
             if ((result.Policy & ControlPolicy.LockViewRotate) == ControlPolicy.None)
                 _view.Look(Context.AimInput, deltaTime);        
             

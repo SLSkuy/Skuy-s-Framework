@@ -28,6 +28,9 @@ namespace GamePlay.BattleSystem
         public ControlPolicy ControlPolicy => _config.controlPolicy;
         public bool IsCasting => State == SkillState.Casting;
 
+        /// <summary>本次攻击的目标。对空释放或释放结束后为空。</summary>
+        public EntityCharacter AttackTarget { get; internal set; }
+
         /// <summary>技能冷却剩余时间</summary>
         public double CooldownRemainTime => Math.Max(0, _nextExecutableTime - Global.CurrentTime);
         /// <summary>技能冷却进度；无冷却技能始终就绪</summary>
@@ -97,6 +100,7 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public void StartCast()
         {
+            AttackTarget = null;
             State = SkillState.Casting;
             _track.Start();
         }
@@ -143,6 +147,7 @@ namespace GamePlay.BattleSystem
         private void OnTrackEnded(SkillEndResult result)
         {
             StopActiveEffects();
+            AttackTarget = null;
             
             // 更新下次可释放技能时间
             State = SkillState.Idle;
@@ -201,6 +206,7 @@ namespace GamePlay.BattleSystem
         {
             StopActiveEffects();
             _track.Reset();
+            AttackTarget = null;
             
             _nextExecutableTime = 0;
             

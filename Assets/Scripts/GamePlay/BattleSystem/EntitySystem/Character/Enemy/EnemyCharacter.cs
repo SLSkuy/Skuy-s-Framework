@@ -1,15 +1,10 @@
-﻿using UnityEngine;
-
-namespace GamePlay.BattleSystem
+﻿namespace GamePlay.BattleSystem
 {
     /// <summary>
     /// 敌怪角色，装配敌怪角色特有能力与模块，并托管固定Tick模拟
     /// </summary>
     public class EnemyCharacter : EntityCharacter<EnemySnapshot>
     {
-        [SerializeField] 
-        private Transform lockPoint;
-        
         #region 属性
         private new EnemyContext Context => (EnemyContext)base.Context;
         #endregion
@@ -23,21 +18,6 @@ namespace GamePlay.BattleSystem
         {
             return Context.AddAbility<BehaviourTreeModule>();
         }
-
-        #region 锁定
-
-        public Transform Lock()
-        {
-            // TODO: 显示被锁定标志
-            return lockPoint;
-        }
-
-        public void Unlock()
-        {
-            // TODO: 解除被锁定标志
-        }
-
-        #endregion
 
         #region 敌怪模拟入口
 
@@ -61,7 +41,6 @@ namespace GamePlay.BattleSystem
                 _movement.Rotate(Context.MoveInput, _view.Yaw, deltaTime);                
             
             // 角色移动
-            // TODO: 加入Focus锁定模式时，添加不需要旋转的八向移动
             _movement.Move(result.InputThreshold, result.DeltaPos);
             
             // 移动完成之后更新移动模式状态
