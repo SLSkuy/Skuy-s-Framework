@@ -9,16 +9,18 @@ namespace GamePlay.BattleSystem
     /// </summary>
     public class EntityStateMachineModule : EntitySnapshotModuleBase<StateSnapshot>
     {
-        private readonly StateMachine<EntityLocomotionState> _stateMachine = new();
+        /// <summary>
+        /// 移动状态有限状态机
+        /// </summary>
+        private readonly StateMachine<EntityLocomotionState> _locomotionFSM = new();
         
         private CharacterController _controller;
 
         #region 属性
-        public override ModuleType Type => ModuleType.StateMachine;
-        public StateMachine<EntityLocomotionState> StateMachine => _stateMachine;
+        public StateMachine<EntityLocomotionState> LocomotionFsm => _locomotionFSM;
         
         /// <summary>速度状态</summary>
-        public EntityLocomotionState LocomotionState => _stateMachine.CurrentState;
+        public EntityLocomotionState LocomotionState => _locomotionFSM.CurrentState;
         /// <summary>移动模式（地面/浮空）</summary>
         public EntityMovementMode MovementMode { get; private set; }
         
@@ -35,7 +37,7 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public void ChangeState(EntityLocomotionState state)
         {
-            _stateMachine.ChangeState(state);
+            _locomotionFSM.ChangeState(state);
         }
         
         /// <summary>
@@ -43,9 +45,9 @@ namespace GamePlay.BattleSystem
         /// </summary>
         protected virtual void RegisterStates()
         {
-            _stateMachine.RegisterState(new EntityIdleState(Context));
-            _stateMachine.RegisterState(new EntityWalkState(Context));
-            _stateMachine.RegisterState(new EntityRunState(Context));
+            _locomotionFSM.RegisterState(new EntityIdleState(Context));
+            _locomotionFSM.RegisterState(new EntityWalkState(Context));
+            _locomotionFSM.RegisterState(new EntityRunState(Context));
         }
 
         /// <summary>在位移结束后更新地面或浮空模式</summary>
@@ -123,12 +125,12 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public override void Tick(float deltaTime)
         {
-            _stateMachine.Update(deltaTime);
+            _locomotionFSM.Update(deltaTime);
         }
                 
         public override void Reset()
         {
-            _stateMachine.Stop();
+            _locomotionFSM.Stop();
         }
 
         #endregion

@@ -13,10 +13,6 @@ namespace GamePlay.BattleSystem
         private Collider[] _overlapResults = new Collider[16];
         private EntityCharacter _lockTarget;
 
-        #region 属性
-        public override ModuleType Type => ModuleType.TargetLock;
-        #endregion
-
         /// <summary>
         /// 优先选取最接近水平参考方向的目标，方向相同时优先选近处目标
         /// </summary>

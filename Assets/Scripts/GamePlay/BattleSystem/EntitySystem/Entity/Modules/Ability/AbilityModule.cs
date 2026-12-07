@@ -28,8 +28,6 @@ namespace GamePlay.BattleSystem
         private SkillInstance _currentSkill;
 
         #region 属性
-        public override ModuleType Type => ModuleType.Ability;
-
         /// <summary> 是否正在释放技能 </summary>
         public bool IsCasting => _currentSkill is { IsCasting : true };
         #endregion

@@ -19,7 +19,6 @@ namespace GamePlay.BattleSystem
         private Vector3 _lastMoveDir;
 
         #region 属性
-        public override ModuleType Type => ModuleType.Movement;
         public Vector3 Position => transform.position;
         public Quaternion Rotation => _mesh ? _mesh.rotation : Quaternion.identity;
         // public Vector3 LinearVelocity { get; private set; }

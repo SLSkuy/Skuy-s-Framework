@@ -19,7 +19,6 @@ namespace GamePlay.BattleSystem
         private uint _deathSkillId;
         
         #region 属性
-        public override ModuleType Type => ModuleType.BehaviourGraph;
         public BehaviourGraph Graph { get; private set; }
         #endregion
 

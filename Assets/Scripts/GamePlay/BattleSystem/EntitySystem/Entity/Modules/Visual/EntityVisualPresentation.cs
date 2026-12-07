@@ -25,10 +25,6 @@ namespace GamePlay.BattleSystem
             public Quaternion OrientationRotation;
         }
 
-        #region 属性
-        public override ModuleType Type => ModuleType.VisualPresentation;
-        #endregion
-
         /// <summary>
         /// 绑定后解析画面节点并与当前权威对齐。
         /// </summary>

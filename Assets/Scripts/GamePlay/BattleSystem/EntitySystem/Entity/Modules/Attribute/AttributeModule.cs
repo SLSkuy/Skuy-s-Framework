@@ -14,8 +14,6 @@ namespace GamePlay.BattleSystem
         private float _def;
         
         #region 属性
-        public override ModuleType Type => ModuleType.Heath;
-
         public bool IsHealthEmpty => _hp == 0;
 
         /// <summary>最大生命值</summary>

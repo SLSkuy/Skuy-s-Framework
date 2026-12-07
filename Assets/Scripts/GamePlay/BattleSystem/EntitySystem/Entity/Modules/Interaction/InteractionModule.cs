@@ -6,10 +6,6 @@ namespace GamePlay.BattleSystem
     {
         private Transform _orientation;
         
-        #region 属性
-        public override ModuleType Type => ModuleType.Interaction;
-        #endregion
-        
         protected override void OnBound(EntityCharacter target)
         {
             // 获取当前视角

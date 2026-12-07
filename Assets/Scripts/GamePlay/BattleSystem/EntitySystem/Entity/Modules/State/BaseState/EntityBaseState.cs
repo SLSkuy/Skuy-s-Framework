@@ -21,7 +21,7 @@ namespace GamePlay.BattleSystem
         protected bool RunRequest => Context.RunRequest;
         #endregion
 
-        protected EntityBaseState(EntityContext context) : base(context.Get<EntityStateMachineModule>().StateMachine)   // 通用基类只看到状态机
+        protected EntityBaseState(EntityContext context) : base(context.Get<EntityStateMachineModule>().LocomotionFsm)   // 通用基类只看到状态机
         {
             Context = context;
             StateMachine = context.Get<EntityStateMachineModule>();

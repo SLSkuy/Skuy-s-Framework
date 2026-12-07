@@ -52,10 +52,6 @@ namespace GamePlay.BattleSystem
         private int _turnHash;
         #endregion
         
-        #region 属性
-        public override ModuleType Type => ModuleType.Animation;
-        #endregion
-
         #region 动画播放管理
 
         /// <summary>

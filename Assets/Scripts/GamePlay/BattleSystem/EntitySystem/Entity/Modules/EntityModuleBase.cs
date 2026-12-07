@@ -11,7 +11,6 @@ namespace GamePlay.BattleSystem
         #region 属性
         /// <summary>组件所属实体</summary>
         public EntityCharacter Character { get; private set; }
-        public abstract ModuleType Type { get; }
         public bool HasTarget => Character;
         public bool IsEnabled { get; private set; } = true;
 

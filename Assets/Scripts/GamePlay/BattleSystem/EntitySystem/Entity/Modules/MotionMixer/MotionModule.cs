@@ -17,10 +17,6 @@ namespace GamePlay.BattleSystem
         
         private float _verticalVelocity;
         
-        #region 属性
-        public override ModuleType Type => ModuleType.Motion;
-        #endregion
-
         /// <summary>
         /// 裁定本 Tick 的运动请求并计算最终位移
         /// </summary>
