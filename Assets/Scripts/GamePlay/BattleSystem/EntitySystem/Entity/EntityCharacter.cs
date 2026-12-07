@@ -49,39 +49,42 @@ namespace GamePlay.BattleSystem
         public event Action Death;
         #endregion
 
+        #region 初始化
+
         /// <summary>
         /// 初始化实体入口。
         /// </summary>
         public void Init(bool isReplica = false)
         {
-            if(!_isInitAbility) InitCapacity(); // 已经初始化
+            // 判断实体是否已经初始化能力组件
+            if (!_isInitAbility)
+            {
+                Context = InitContext();   // 注册实体上下文
+            
+                // 注册所有实体通用能力组件
+                _stateMachine = Context.AddAbility<EntityStateMachineModule>();         // 状态机
+                _visualPresentation = Context.AddAbility<EntityVisualPresentation>();   // 快照插值
+                _attribute = Context.AddAbility<AttributeModule>();                     // 属性
+                _movement = Context.AddAbility<MovementModule>();                       // 移动能力
+                _view = Context.AddAbility<ViewModule>();                               // 视角能力
+                _animation = Context.AddAbility<AnimationModule>();                     // 动画能力
+                _targetLock = Context.AddAbility<TargetLockModule>();                   // 目标查询
+                _ability = Context.AddAbility<AbilityModule>();                         // 技能释放能力
+                _motion = Context.AddAbility<MotionModule>();                           // 移动意图混合器
+                _behaviour = InitBehaviour();                                           // 行为控制能力
+                _behaviour.DeathPresentationFinished += OnDeath;
+            
+                InitCharacterCapacity();                                                // 派生实体特殊能力
+
+                Context.BindAbilities();  // 全部能力登记后统一绑定并初始化，防止组件间依赖导致空引用
+                _isInitAbility = true;
+            } 
+            
             Context.SetReplicaMode(isReplica);  // 设置实体运行模式
 
             // 实体能力注册完毕之后切换到待机状态
             _stateMachine.ChangeState(EntityLocomotionState.IDLE);
             _isInitialized = true;
-        }
-
-        private void InitCapacity()
-        {
-            Context = InitContext();   // 注册实体上下文
-            
-            // 注册所有实体通用能力组件
-            _stateMachine = Context.AddAbility<EntityStateMachineModule>();         // 状态机
-            _visualPresentation = Context.AddAbility<EntityVisualPresentation>();   // 快照插值
-            _attribute = Context.AddAbility<AttributeModule>();                     // 属性
-            _movement = Context.AddAbility<MovementModule>();                       // 移动能力
-            _view = Context.AddAbility<ViewModule>();                               // 视角能力
-            _animation = Context.AddAbility<AnimationModule>();                     // 动画能力
-            _targetLock = Context.AddAbility<TargetLockModule>();                    // 目标查询
-            _ability = Context.AddAbility<AbilityModule>();                         // 技能释放能力
-            _motion = Context.AddAbility<MotionModule>();                           // 移动意图混合器
-            _behaviour = InitBehaviour();                                           // 行为控制能力
-            _behaviour.DeathPresentationFinished += OnDeath;
-            InitCharacterCapacity();                                                // 派生实体特殊能力
-
-            Context.BindAbilities();  // 全部能力登记后统一绑定并初始化，防止组件间依赖导致空引用
-            _isInitAbility = true;
         }
 
         /// <summary>注册实体角色上下文</summary>
@@ -91,6 +94,18 @@ namespace GamePlay.BattleSystem
         /// <summary>注册角色特有实体组件</summary>
         protected virtual void InitCharacterCapacity() { }
 
+        #endregion
+
+        #region 实体行为
+
+        /// <summary>发起一次攻击实体目标行为</summary>
+        public virtual void Attack(EntityCharacter defender) { }
+
+        /// <summary>受到一次攻击</summary>
+        public virtual void Damage(EntityCharacter attacker) { }
+
+        #endregion
+        
         #region 模拟入口
         public abstract void Tick(uint tick, float deltaTime);
         #endregion

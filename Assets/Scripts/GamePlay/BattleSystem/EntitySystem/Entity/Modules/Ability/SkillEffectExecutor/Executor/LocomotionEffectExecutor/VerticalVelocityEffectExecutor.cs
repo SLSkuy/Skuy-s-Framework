@@ -4,9 +4,9 @@
     {
         private readonly MotionModule _motion;
         
-        public VerticalVelocityEffectExecutor(EntityContext context) : base(context)
+        public VerticalVelocityEffectExecutor(EntityCharacter character) : base(character)
         {
-            _motion = context.Get<MotionModule>();
+            _motion = character.Context.Get<MotionModule>();
         }
 
         public override void ExecuteSkillEffect(SkillEffect effect)

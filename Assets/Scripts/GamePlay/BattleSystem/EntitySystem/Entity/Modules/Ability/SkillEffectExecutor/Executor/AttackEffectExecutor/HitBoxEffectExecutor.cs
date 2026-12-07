@@ -23,10 +23,10 @@ namespace GamePlay.BattleSystem
         private Vector3 _hitBoxSize;
         private bool _isAttacking;
 
-        public HitBoxEffectExecutor(EntityContext context) : base(context)
+        public HitBoxEffectExecutor(EntityCharacter character) : base(character)
         {
-            _attribute = context.Get<AttributeModule>();
-            _movement = context.Get<MovementModule>();
+            _attribute = character.Context.Get<AttributeModule>();
+            _movement = character.Context.Get<MovementModule>();
         }
 
         public override void ExecuteSkillEffect(SkillEffect effect)

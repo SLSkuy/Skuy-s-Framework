@@ -24,7 +24,7 @@ namespace GamePlay.BattleSystem
         private Dictionary<Type, ISkillEffectExecutor> _executors;
         
         /// <summary> 实体技能示例，创建时进行注册 </summary>
-        private Dictionary<uint, SkillInstance> _skillInstances = new();
+        private readonly Dictionary<uint, SkillInstance> _skillInstances = new();
         private SkillInstance _currentSkill;
 
         #region 属性
@@ -165,14 +165,14 @@ namespace GamePlay.BattleSystem
         {
             _executors = new Dictionary<Type, ISkillEffectExecutor>
             {
-                { typeof(AnimationSkillEffect), new AnimationEffectExecutor(Context, _simulation.TickRate) },
-                { typeof(MoveSkillEffect), new MoveEffectExecutor(Context) },
-                { typeof(VerticalVelocitySkillEffect), new VerticalVelocityEffectExecutor(Context) },
-                { typeof(AttackAdsorptionSkillEffect), new AttackAdsorptionEffectExecutor(Context) },
-                { typeof(RootMotionSkillEffect), new RootMotionEffectExecutor(Context) },
-                { typeof(HitBoxSkillEffect), new HitBoxEffectExecutor(Context) },
-                { typeof(WeaponCapsuleSkillEffect), new WeaponCapsuleEffectExecutor(Context) },
-                { typeof(WeaponAnchorSweepSkillEffect), new WeaponAnchorSweepEffectExecutor(Context) },
+                { typeof(AnimationSkillEffect), new AnimationEffectExecutor(Character, _simulation.TickRate) },
+                { typeof(MoveSkillEffect), new MoveEffectExecutor(Character) },
+                { typeof(VerticalVelocitySkillEffect), new VerticalVelocityEffectExecutor(Character) },
+                { typeof(AttackAdsorptionSkillEffect), new AttackAdsorptionEffectExecutor(Character) },
+                { typeof(RootMotionSkillEffect), new RootMotionEffectExecutor(Character) },
+                { typeof(HitBoxSkillEffect), new HitBoxEffectExecutor(Character) },
+                { typeof(WeaponCapsuleSkillEffect), new WeaponCapsuleEffectExecutor(Character) },
+                { typeof(WeaponAnchorSweepSkillEffect), new WeaponAnchorSweepEffectExecutor(Character) },
             };
         }
         

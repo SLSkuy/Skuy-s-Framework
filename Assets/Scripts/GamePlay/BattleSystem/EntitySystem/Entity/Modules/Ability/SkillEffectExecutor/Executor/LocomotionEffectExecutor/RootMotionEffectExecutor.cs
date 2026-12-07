@@ -14,9 +14,9 @@ namespace GamePlay.BattleSystem
         private bool _isMoving;
         private bool _ignoreY;
         
-        public RootMotionEffectExecutor(EntityContext context) : base(context)
+        public RootMotionEffectExecutor(EntityCharacter character) : base(character)
         {
-            _motion = context.Get<MotionModule>();
+            _motion = character.Context.Get<MotionModule>();
         }
 
         public override void ExecuteSkillEffect(SkillEffect effect)

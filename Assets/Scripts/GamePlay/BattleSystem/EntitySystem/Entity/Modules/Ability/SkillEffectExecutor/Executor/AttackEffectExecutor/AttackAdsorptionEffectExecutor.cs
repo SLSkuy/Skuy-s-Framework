@@ -11,10 +11,10 @@ namespace GamePlay.BattleSystem
         private float _speed;
         private float _desiredDistance;
         
-        public AttackAdsorptionEffectExecutor(EntityContext context) : base(context)
+        public AttackAdsorptionEffectExecutor(EntityCharacter character) : base(character)
         {
-            _targetLock = context.Get<TargetLockModule>();
-            _motion = context.Get<MotionModule>();
+            _targetLock = character.Context.Get<TargetLockModule>();
+            _motion = character.Context.Get<MotionModule>();
         }
 
         public override void ExecuteSkillEffect(SkillEffect effect)
@@ -38,14 +38,14 @@ namespace GamePlay.BattleSystem
             }
 
             Vector3 target = _target.transform.position;
-            Vector3 origin = _context.Character.transform.position;
+            Vector3 origin = _character.transform.position;
 
             Vector3 offset = target - origin;
             offset.y = 0f;
             float distance = offset.magnitude;
             float yaw = distance > Mathf.Epsilon
                 ? Mathf.Atan2(offset.x, offset.z) * Mathf.Rad2Deg
-                : _context.Get<MovementModule>().Rotation.eulerAngles.y;
+                : _character.Context.Get<MovementModule>().Rotation.eulerAngles.y;
             float gap = Mathf.Max(0f, distance - _desiredDistance);
             var request = new AttackAdsorptionMotionRequest(yaw, gap, _speed * deltaTime);
             _motion.SubmitAttackAdsorptionMotion(request, MotionPriority.Ability);

@@ -34,10 +34,10 @@ namespace GamePlay.BattleSystem
         
         private bool _isAttacking;
 
-        public WeaponCapsuleEffectExecutor(EntityContext context) : base(context)
+        public WeaponCapsuleEffectExecutor(EntityCharacter character) : base(character)
         {
-            _attribute = context.Get<AttributeModule>();
-            WeaponAnchor anchor = context.Anchor;
+            _attribute = character.Context.Get<AttributeModule>();
+            WeaponAnchor anchor = character.Context.Anchor;
             _weaponAnchor = anchor ? anchor.transform : null;
         }
 

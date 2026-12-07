@@ -8,9 +8,9 @@
         private readonly AnimationModule _animation;
         private readonly int _tickRate;
 
-        public AnimationEffectExecutor(EntityContext context, int tickRate) : base(context)
+        public AnimationEffectExecutor(EntityCharacter character, int tickRate) : base(character)
         {
-            _animation = context.Get<AnimationModule>();
+            _animation = character.Context.Get<AnimationModule>();
             _tickRate = tickRate;
         }
 

@@ -2,9 +2,9 @@
 {
     public abstract class BaseSkillEffectExecutor : ISkillEffectExecutor
     {
-        protected readonly EntityContext _context;
+        protected readonly EntityCharacter _character;
 
-        protected BaseSkillEffectExecutor(EntityContext context) { _context = context; }
+        protected BaseSkillEffectExecutor(EntityCharacter character) { _character = character; }
         
         public bool CheckSkillEffectActive(SkillEffect skillEffect) => skillEffect.isActive;
         
@@ -18,6 +18,9 @@
         /// </summary>
         public abstract void StopExecution();
         
+        /// <summary>
+        /// 能力Tick逻辑
+        /// </summary>
         public virtual void Tick(float deltaTime) { }
     }
 }

@@ -11,9 +11,9 @@
         private float _speed;
         private bool _isMoving;
 
-        public MoveEffectExecutor(EntityContext context) : base(context)
+        public MoveEffectExecutor(EntityCharacter character) : base(character)
         {
-            _motion = context.Get<MotionModule>();
+            _motion = character.Context.Get<MotionModule>();
         }
 
         public override void ExecuteSkillEffect(SkillEffect effect)

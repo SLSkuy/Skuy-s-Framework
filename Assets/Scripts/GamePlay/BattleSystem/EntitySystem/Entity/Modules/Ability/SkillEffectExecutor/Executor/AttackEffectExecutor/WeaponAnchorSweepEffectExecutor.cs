@@ -25,10 +25,10 @@ namespace GamePlay.BattleSystem
         private Vector3[] _currentSamplePositions;
         private bool _isAttacking;
 
-        public WeaponAnchorSweepEffectExecutor(EntityContext context) : base(context)
+        public WeaponAnchorSweepEffectExecutor(EntityCharacter character) : base(character)
         {
-            _attribute = context.Get<AttributeModule>();
-            WeaponAnchor anchor = context.Anchor;
+            _attribute = character.Context.Get<AttributeModule>();
+            WeaponAnchor anchor = character.Context.Anchor;
             _weaponAnchor = anchor ? anchor.transform : null;
         }
 
