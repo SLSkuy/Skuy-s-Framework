@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Framework;
@@ -168,6 +168,7 @@ namespace GamePlay.BattleSystem
                 { typeof(AnimationSkillEffect), new AnimationEffectExecutor(Context, _simulation.TickRate) },
                 { typeof(MoveSkillEffect), new MoveEffectExecutor(Context) },
                 { typeof(VerticalVelocitySkillEffect), new VerticalVelocityEffectExecutor(Context) },
+                { typeof(AttackAdsorptionSkillEffect), new AttackAdsorptionEffectExecutor(Context) },
                 { typeof(RootMotionSkillEffect), new RootMotionEffectExecutor(Context) },
                 { typeof(HitBoxSkillEffect), new HitBoxEffectExecutor(Context) },
                 { typeof(WeaponCapsuleSkillEffect), new WeaponCapsuleEffectExecutor(Context) },

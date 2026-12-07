@@ -30,6 +30,7 @@ MonoBehaviour:
   - rid: 4293589194821861488
   - rid: 969287751476445420
   - rid: 969287767928864898
+  - rid: 969287835320057982
   references:
     version: 2
     RefIds:
@@ -55,6 +56,21 @@ MonoBehaviour:
         samplePoints:
         - {x: 0, y: 0, z: 0}
         - {x: 0, y: 0, z: -1}
+    - rid: 969287835320057982
+      type: {class: AttackAdsorptionSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        isActive: 1
+        effectId: 6
+        startTick: 0
+        durationTicks: 10
+        endPolicy: 0
+        targetLayers:
+          serializedVersion: 2
+          m_Bits: 64
+        range: 10
+        halfAngle: 90
+        desiredDistance: 0.8
+        stepSpeed: 10
     - rid: 4293589194821861486
       type: {class: AnimationSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:

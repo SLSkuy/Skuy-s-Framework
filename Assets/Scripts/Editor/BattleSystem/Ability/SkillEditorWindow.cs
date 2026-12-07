@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using GamePlay;
@@ -573,6 +573,7 @@ namespace Editor
             if (type == typeof(AnimationSkillEffect)) return "动画";
             if (type == typeof(WeaponCapsuleSkillEffect)) return "武器胶囊判定";
             if (type == typeof(WeaponAnchorSweepSkillEffect)) return "武器挂点扫掠";
+            if (type == typeof(AttackAdsorptionSkillEffect)) return "攻击吸附";
             if (type == typeof(RootMotionSkillEffect)) return "根运动位移";
             if (type == typeof(VerticalVelocitySkillEffect)) return "垂直瞬时速度";
             return type?.Name ?? "缺失效果";

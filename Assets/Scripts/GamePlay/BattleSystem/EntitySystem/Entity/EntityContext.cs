@@ -12,8 +12,8 @@ namespace GamePlay.BattleSystem
     public class EntityContext : IPoolable
     {
         private readonly Dictionary<Type, EntityModuleBase> _modules = new();
-        private readonly EntityCharacter _character;
         
+        public readonly EntityCharacter Character;
         public readonly EntityConfig Config;
         public uint CurrentTick;
 
@@ -35,7 +35,7 @@ namespace GamePlay.BattleSystem
         
         #region 战斗系统
         /// <summary>武器锚点</summary> TODO: 使用装备模块管理武器装备
-        public WeaponAnchor Anchor => _character.anchor;
+        public WeaponAnchor Anchor => Character.anchor;
         #endregion
 
         #region 属性
@@ -45,7 +45,7 @@ namespace GamePlay.BattleSystem
 
         public EntityContext(EntityCharacter character, EntityConfig config)
         {
-            _character = character;
+            Character = character;
             Config = config;
         }
 
@@ -80,7 +80,7 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public T AddAbility<T>() where T : EntityModuleBase
         {
-            T module = _character.GetOrAddComponent<T>();
+            T module = Character.GetOrAddComponent<T>();
             if (_modules.ContainsKey(typeof(T))) return module;
             _modules.Add(typeof(T), module);
             return module;
@@ -94,7 +94,7 @@ namespace GamePlay.BattleSystem
         {
             foreach (EntityModuleBase module in _modules.Values)
             {
-                module.Bind(_character);
+                module.Bind(Character);
             }
         }
         

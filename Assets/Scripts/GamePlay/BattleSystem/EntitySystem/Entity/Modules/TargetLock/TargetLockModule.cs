@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace GamePlay.BattleSystem
 {
@@ -35,20 +35,23 @@ namespace GamePlay.BattleSystem
                 _overlapResults = new Collider[_overlapResults.Length * 2];
             }
 
-            EnemyCharacter bestTarget = null;
-            float bestAlignment = halfAngle;
+            Vector3 forward = Vector3.ProjectOnPlane(_view.Orientation.forward, Vector3.up).normalized;
+            EntityCharacter bestTarget = null;
+            float bestAlignment = Mathf.Cos(Mathf.Clamp(halfAngle, 0f, 180f) * Mathf.Deg2Rad);
             float bestDistanceSquared = float.PositiveInfinity;
             for (int i = 0; i < hitCount; i++)
             {
                 Collider collider = _overlapResults[i];
                 _overlapResults[i] = null;
                 if (!collider.TryGetComponent(out DamagedBox hurtBox)) continue;
-                if (hurtBox.Owner is not EnemyCharacter target) continue;
+                EntityCharacter target = hurtBox.Owner;
+                if (!target || target == Character) continue;
 
                 // 计算目标位置信息
-                Vector3 targetPosition = target.Context.Get<ViewModule>().Orientation.position;
-                Vector3 direction = targetPosition - _view.Orientation.position;
-                float alignment = Vector3.Dot(_view.Orientation.forward, direction.normalized);
+                Vector3 targetPosition = target.transform.position;
+                Vector3 direction = targetPosition - origin;
+                direction.y = 0f;
+                float alignment = direction.sqrMagnitude > Mathf.Epsilon ? Vector3.Dot(forward, direction.normalized) : 1f;
                 float distanceSquared = (target.transform.position - origin).sqrMagnitude;
                 
                 // 更新最优目标选择

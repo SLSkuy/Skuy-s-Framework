@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace GamePlay.BattleSystem
 {
@@ -21,5 +21,8 @@ namespace GamePlay.BattleSystem
         /// 目标位移变化
         /// </summary>
         public Vector3 DeltaPos;
+
+        /// <summary>本 Tick 指定的模型世界偏航角</summary>
+        public float? TargetYaw;
     }
 }

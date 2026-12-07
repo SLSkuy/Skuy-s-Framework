@@ -44,11 +44,13 @@ namespace GamePlay.BattleSystem
             
             // 视角旋转
             if ((result.Policy & ControlPolicy.LockViewRotate) == ControlPolicy.None)
-                _view.Look(Context.AimInput, deltaTime);        
-            
+                _view.Look(Context.AimInput, deltaTime);
+
             // 模型旋转
-            if ((result.Policy & ControlPolicy.LockMeshRotate) == ControlPolicy.None)
-                _movement.Rotate(Context.MoveInput, _view.Yaw, deltaTime);                
+            if (result.TargetYaw.HasValue)
+                _movement.Rotate(result.TargetYaw.Value);
+            else if ((result.Policy & ControlPolicy.LockMeshRotate) == ControlPolicy.None)
+                _movement.Rotate(Context.MoveInput, _view.Yaw, deltaTime);
             
             // 角色移动
             _movement.Move(result.InputThreshold, result.DeltaPos);
