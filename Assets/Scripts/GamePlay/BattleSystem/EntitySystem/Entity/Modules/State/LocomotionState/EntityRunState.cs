@@ -4,7 +4,7 @@ namespace GamePlay.BattleSystem
 {
     public class EntityRunState : EntityBaseState
     {
-        public override EntityLocomotionState StateKey => EntityLocomotionState.RUN;
+        public override LocomotionState StateKey => LocomotionState.RUN;
 
         public EntityRunState(EntityContext context) : base(context) { }
 
@@ -12,13 +12,13 @@ namespace GamePlay.BattleSystem
 
         public override void Enter()
         {
-            Context.DesiredSpeed = Config.runSpeed;
+            DesiredSpeed = Config.runSpeed;
         }
 
         protected override void CheckStateChange()
         {
             // 停止移动才转换回 IDLE，浮空状态保持之前的移动速度，不再空中进行切换
-            if (LastMoveInput == Vector2.zero && StateMachine.IsGrounded) _stateMachine.ChangeState(EntityLocomotionState.IDLE);
+            if (LastMoveInput == Vector2.zero && StateMachine.IsGrounded) _stateMachine.ChangeState(LocomotionState.IDLE);
         }
 
         #endregion

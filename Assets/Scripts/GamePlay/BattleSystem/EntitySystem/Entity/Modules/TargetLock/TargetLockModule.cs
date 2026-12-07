@@ -53,7 +53,7 @@ namespace GamePlay.BattleSystem
                 // 更新最优目标选择
                 if (distanceSquared > range * range || alignment < bestAlignment) continue;
                 if (Mathf.Approximately(alignment, bestAlignment) && distanceSquared >= bestDistanceSquared) continue;
-                if (target.Context.Get<AttributeModule>().IsHealthEmpty) continue;
+                if (target.Context.Get<AttributeModule>().IsDeath) continue;
 
                 bestTarget = target;
                 bestAlignment = alignment;

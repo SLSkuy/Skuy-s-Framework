@@ -7,7 +7,7 @@ namespace GamePlay.BattleSystem
     /// </summary>
     public class EntityIdleState : EntityBaseState
     {
-        public override EntityLocomotionState StateKey => EntityLocomotionState.IDLE;
+        public override LocomotionState StateKey => LocomotionState.IDLE;
 
         public EntityIdleState(EntityContext context) : base(context) { }
 
@@ -15,7 +15,7 @@ namespace GamePlay.BattleSystem
 
         public override void Enter()
         {
-            Context.DesiredSpeed = 0;
+            DesiredSpeed = 0;
         }
 
         protected override void CheckStateChange()
@@ -24,7 +24,7 @@ namespace GamePlay.BattleSystem
             
             if(CheckRunRequest()) return;
 
-            _stateMachine.ChangeState(EntityLocomotionState.WALK);
+            _stateMachine.ChangeState(LocomotionState.WALK);
         }
 
         #endregion

@@ -7,8 +7,8 @@ namespace GamePlay.BattleSystem
     public class StateTransitionCondition : TransitionConditionBase
     {
         [Tooltip("要求匹配的移动状态。None 表示不限制移动状态。")]
-        public EntityLocomotionState allowedStates;
+        public LocomotionState allowedStates;
         [Tooltip("要求匹配的移动模式。None 表示不限制移动模式。")]
-        public EntityMovementMode allowedMode;
+        public MovementMode allowedMode;
     }
 }

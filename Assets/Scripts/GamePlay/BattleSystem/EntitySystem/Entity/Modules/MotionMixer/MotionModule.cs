@@ -7,7 +7,7 @@ namespace GamePlay.BattleSystem
     /// </summary>
     public class MotionModule : EntityModuleBase
     {
-        private EntityStateMachineModule _stateMachine;
+        private LocomotionStateMachineModule _stateMachine;
         
         private MotionSlot<AttackAdsorptionMotionRequest> _adsorptionMotion;
         private MotionSlot<HorizontalMotionRequest> _horizontalMotion;
@@ -152,7 +152,7 @@ namespace GamePlay.BattleSystem
 
         protected override void OnBound(EntityCharacter target)
         {
-            _stateMachine = Context.Get<EntityStateMachineModule>();
+            _stateMachine = Context.Get<LocomotionStateMachineModule>();
 
             _horizontalMotion = new MotionSlot<HorizontalMotionRequest>();
             _verticalMotion = new MotionSlot<VerticalMotionRequest>();

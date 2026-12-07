@@ -801,7 +801,6 @@ namespace Editor
                         {
                             ControlCommandTransitionCondition => "控制命令",
                             StateTransitionCondition => "实体状态",
-                            JumpCountTransitionCondition => "跳跃次数",
                             _ => condition?.GetType().Name ?? "缺失条件"
                         };
                         if (EditorGUILayout.Foldout(expanded, label, true) != expanded)
@@ -849,7 +848,6 @@ namespace Editor
                         inputState = InputCommandState.Pressed
                     }));
                     menu.AddItem(new GUIContent("实体状态"), false, () => AddCondition(new StateTransitionCondition()));
-                    menu.AddItem(new GUIContent("跳跃次数"), false, () => AddCondition(new JumpCountTransitionCondition()));
                     menu.ShowAsContext();
                 }
 
@@ -888,27 +886,15 @@ namespace Editor
                     case StateTransitionCondition stateCondition:
                     {
                         EditorGUI.BeginChangeCheck();
-                        var allowedState = (EntityLocomotionState)EditorGUILayout.EnumPopup(
+                        var allowedState = (LocomotionState)EditorGUILayout.EnumPopup(
                             new GUIContent("移动状态", "None 表示不限制移动状态。"), stateCondition.allowedStates);
-                        var allowedMode = (EntityMovementMode)EditorGUILayout.EnumPopup(
+                        var allowedMode = (MovementMode)EditorGUILayout.EnumPopup(
                             new GUIContent("移动模式", "None 表示不限制移动模式。"), stateCondition.allowedMode);
                         if (EditorGUI.EndChangeCheck())
                         {
                             Record("编辑实体状态条件");
                             stateCondition.allowedStates = allowedState;
                             stateCondition.allowedMode = allowedMode;
-                        }
-                        break;
-                    }
-                    case JumpCountTransitionCondition jumpCondition:
-                    {
-                        EditorGUI.BeginChangeCheck();
-                        int jumpCount = Mathf.Max(0, EditorGUILayout.IntField(
-                            new GUIContent("已用跳跃次数", "角色已用的跳跃次数必须等于此值。"), jumpCondition.jumpCount));
-                        if (EditorGUI.EndChangeCheck())
-                        {
-                            Record("编辑跳跃次数条件");
-                            jumpCondition.jumpCount = jumpCount;
                         }
                         break;
                     }

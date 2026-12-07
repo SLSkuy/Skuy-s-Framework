@@ -7,7 +7,7 @@ namespace GamePlay.BattleSystem
     {
         private BehaviourConfig _config;
         
-        protected EntityStateMachineModule _stateMachine;
+        protected LocomotionStateMachineModule _stateMachine;
         protected AttributeModule _attribute;
         protected AbilityModule _ability;
         
@@ -170,7 +170,7 @@ namespace GamePlay.BattleSystem
         {
             _config = Config.behaviourConfig;
             
-            _stateMachine = Context.Get<EntityStateMachineModule>();
+            _stateMachine = Context.Get<LocomotionStateMachineModule>();
             _attribute = Context.Get<AttributeModule>();
             _ability = Context.Get<AbilityModule>();
 

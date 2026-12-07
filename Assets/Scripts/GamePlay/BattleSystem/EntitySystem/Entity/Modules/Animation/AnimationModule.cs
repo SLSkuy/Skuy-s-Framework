@@ -15,7 +15,7 @@ namespace GamePlay.BattleSystem
 
         private AnimationConfig _config;
         
-        private EntityStateMachineModule _stateMachine;
+        private LocomotionStateMachineModule _stateMachine;
         private MovementModule _movement;
         private ViewModule _view;
         
@@ -253,7 +253,7 @@ namespace GamePlay.BattleSystem
             _animator.SetFloat(_turnHash, _curTurn);
         }
 
-        private void UpdateStateParam(EntityMovementMode oldMode, EntityMovementMode newMode)
+        private void UpdateStateParam(MovementMode oldMode, MovementMode newMode)
         {
             _animator.SetInteger(_movementModeHash, (int)newMode);
         }
@@ -289,7 +289,7 @@ namespace GamePlay.BattleSystem
             DestroyGraph();
 
             _animator = GetComponent<Animator>();
-            _stateMachine = Context.Get<EntityStateMachineModule>();
+            _stateMachine = Context.Get<LocomotionStateMachineModule>();
             _movement = Context.Get<MovementModule>();
             _view = Context.Get<ViewModule>();
 

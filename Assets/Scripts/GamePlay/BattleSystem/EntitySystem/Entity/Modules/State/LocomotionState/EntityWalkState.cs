@@ -7,7 +7,7 @@ namespace GamePlay.BattleSystem
     /// </summary>
     public class EntityWalkState : EntityBaseState
     {
-        public override EntityLocomotionState StateKey => EntityLocomotionState.WALK;
+        public override LocomotionState StateKey => LocomotionState.WALK;
 
         public EntityWalkState(EntityContext context) : base(context) { }
 
@@ -15,13 +15,13 @@ namespace GamePlay.BattleSystem
 
         public override void Enter()
         {
-            Context.DesiredSpeed = Config.walkSpeed;
+            DesiredSpeed = Config.walkSpeed;
         }
 
         protected override void CheckStateChange()
         {
             // 停止移动 → IDLE；按住 Sprint → SPRINT；toggle 开启 → RUN；否则留 WALK
-            if (LastMoveInput == Vector2.zero) _stateMachine.ChangeState(EntityLocomotionState.IDLE);
+            if (LastMoveInput == Vector2.zero) _stateMachine.ChangeState(LocomotionState.IDLE);
 
             if (CheckRunRequest()) return;
         }

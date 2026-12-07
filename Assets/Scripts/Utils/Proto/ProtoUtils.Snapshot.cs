@@ -20,7 +20,7 @@ namespace Utils
                 LastProcessedInputTick = lastProcessedInputTick,
                 
                 // StateSnapshot
-                EntityState = (uint)state.entityState,
+                EntityState = (uint)state.state,
                 LocomotionSpeed = state.locomotionSpeed,
                 LastMoveInput = state.lastMoveInput.ToProto(),
                 LastAimInput = state.lastAimInput.ToProto(),
@@ -51,7 +51,7 @@ namespace Utils
             {
                 state = new StateSnapshot
                 {
-                    entityState = (EntityLocomotionState)snapshot.EntityState,
+                    state = (LocomotionState)snapshot.EntityState,
                     locomotionSpeed = snapshot.LocomotionSpeed,
                     lastMoveInput = snapshot.LastMoveInput.ToUnity(),
                     lastAimInput = snapshot.LastAimInput.ToUnity(),

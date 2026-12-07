@@ -104,9 +104,6 @@ namespace Editor
                         case StateTransitionCondition stateCondition:
                             EditorGUILayout.LabelField($"实体状态{status}", $"{stateCondition.allowedStates} · {stateCondition.allowedMode}");
                             break;
-                        case JumpCountTransitionCondition jumpCondition:
-                            EditorGUILayout.LabelField($"已用跳跃次数{status}", jumpCondition.jumpCount.ToString());
-                            break;
                         case null:
                             EditorGUILayout.LabelField("缺失条件");
                             break;

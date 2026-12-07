@@ -24,26 +24,38 @@ namespace GamePlay.BattleSystem
         public virtual Vector2 AimInput { get; set; }   // TODO: 敌人追击状态产出控制命令
         #endregion
 
-        #region 移动状态
+        #region 移动意图
+        /// <summary>移动状态</summary>
+        public LocomotionState LocomotionState => Get<LocomotionStateMachineModule>().LocomotionState;
         /// <summary>奔跑状态请求</summary>
         public virtual bool RunRequest { get; set; }    // TODO: 感觉敌人不需要这个字段，考虑只让玩家拥有这个字段
-        /// <summary>期望速度</summary>
-        public float DesiredSpeed;
-        /// <summary>已跳跃的次数</summary>
-        public int JumpCount;   // TODO: 感觉敌人不需要这个字段，考虑只让玩家拥有这个字段
+        /// <summary>期望移动速度</summary>
+        public float DesiredSpeed { get; set; }
+        #endregion
+
+        #region 移动模式
+        /// <summary>移动模式</summary>
+        public MovementMode MovementMode => Get<LocomotionStateMachineModule>().MovementMode;
         #endregion
         
+        #region 生命状态
+        /// <summary>实体生命状态</summary>
+        public bool Alive => Get<AttributeModule>().IsAlive;
+        #endregion
+        
+        // ========== 测试 ==========
         #region 战斗系统
         /// <summary>武器锚点</summary> TODO: 使用装备模块管理武器装备
         public WeaponAnchor Anchor => _character.anchor;
         #endregion
+        // ========== 测试 ==========
 
         #region 属性
         /// <summary> 已登记的实体模块，仅提供遍历入口。 </summary>
         public IEnumerable<EntityModuleBase> Abilities => _modules.Values;
         #endregion
 
-        public EntityContext(EntityCharacter character, EntityConfig config)
+        protected EntityContext(EntityCharacter character, EntityConfig config)
         {
             _character = character;
             Config = config;
@@ -116,7 +128,6 @@ namespace GamePlay.BattleSystem
             ResetContext();
             
             CurrentTick = 0;
-            JumpCount = 0;
         }
 
         /// <summary>

@@ -24,18 +24,14 @@ MonoBehaviour:
   jumpTransitions:
   - targetNodeId: 11
     conditions:
-    - rid: 969287699372179458
     - rid: 969287699372179606
     sourceView: 0
     targetView: 0
   - targetNodeId: 11
     conditions:
-    - rid: 969287699372179602
     - rid: 969287699372179604
     sourceView: 0
-    targetView: 1
-  rollPosition: {x: 203, y: 551}
-  rollTransitions: []
+    targetView: 0
   dodgePosition: {x: 203, y: 692}
   dodgeTransitions:
   - targetNodeId: 6
@@ -51,7 +47,7 @@ MonoBehaviour:
     conditions: []
     sourceView: 0
     targetView: 0
-  deathPosition: {x: 40, y: 940}
+  deathPosition: {x: 203, y: 540}
   deathTransitions: []
   nodes:
   - nodeId: 6
@@ -107,8 +103,7 @@ MonoBehaviour:
   - nodeId: 11
     skillId: 6
     position: {x: 425, y: 834}
-    copies:
-    - {x: 425, y: 930}
+    copies: []
     transitions: []
   - nodeId: 12
     skillId: 7
@@ -119,11 +114,6 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 969287699372179458
-      type: {class: JumpCountTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
-      data:
-        isActive: 1
-        jumpCount: 0
     - rid: 969287699372179556
       type: {class: ControlCommandTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
@@ -154,17 +144,12 @@ MonoBehaviour:
         isActive: 1
         inputFlag: 16
         inputState: 1
-    - rid: 969287699372179602
-      type: {class: JumpCountTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
-      data:
-        isActive: 1
-        jumpCount: 1
     - rid: 969287699372179604
       type: {class: StateTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
         isActive: 1
         allowedStates: 4
-        allowedMode: 2
+        allowedMode: 1
     - rid: 969287699372179606
       type: {class: StateTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:

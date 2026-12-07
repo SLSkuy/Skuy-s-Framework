@@ -3,7 +3,7 @@
     /// <summary>
     /// 当前玩家移动模式
     /// </summary>
-    public enum EntityMovementMode : uint
+    public enum MovementMode : uint
     {
         /// <summary>
         /// 用于状态比对时的空条件匹配

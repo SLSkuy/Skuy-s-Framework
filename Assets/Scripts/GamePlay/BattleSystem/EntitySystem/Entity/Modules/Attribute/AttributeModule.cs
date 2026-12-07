@@ -14,7 +14,8 @@ namespace GamePlay.BattleSystem
         private float _def;
         
         #region 属性
-        public bool IsHealthEmpty => _hp == 0;
+        public bool IsDeath => _hp == 0;
+        public bool IsAlive => _hp > 0;
 
         /// <summary>最大生命值</summary>
         public float MaxHp => Config.attributeConfig.hp;
@@ -43,7 +44,7 @@ namespace GamePlay.BattleSystem
         public void Damage(AttributeModule attacker)
         {
             // 生命值清零实体不再接收伤害
-            if (IsHealthEmpty) return;
+            if (IsDeath) return;
             
             // TODO: 后续考虑添加伤害类型
             DamageResult damageResult = AttributeUtils.CalculateDamageResult(attacker, this);

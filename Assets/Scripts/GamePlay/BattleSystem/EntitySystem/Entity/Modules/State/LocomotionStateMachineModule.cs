@@ -7,37 +7,34 @@ namespace GamePlay.BattleSystem
     /// <summary>
     /// 托管角色状态注册、固定 Tick 更新与状态回滚。
     /// </summary>
-    public class EntityStateMachineModule : EntitySnapshotModuleBase<StateSnapshot>
+    public class LocomotionStateMachineModule : EntitySnapshotModuleBase<StateSnapshot>
     {
-        /// <summary>
-        /// 移动状态有限状态机
-        /// </summary>
-        private readonly StateMachine<EntityLocomotionState> _locomotionFSM = new();
-        
         private CharacterController _controller;
 
-        #region 属性
-        public StateMachine<EntityLocomotionState> LocomotionFsm => _locomotionFSM;
-        
+        #region 移动状态
+        /// <summary>移动状态有限状态机</summary>
+        public StateMachine<LocomotionState> LocomotionFSM { get; } = new();
         /// <summary>速度状态</summary>
-        public EntityLocomotionState LocomotionState => _locomotionFSM.CurrentState;
-        /// <summary>移动模式（地面/浮空）</summary>
-        public EntityMovementMode MovementMode { get; private set; }
+        public LocomotionState LocomotionState => LocomotionFSM.CurrentState;
+        #endregion
         
-        public bool IsGrounded => MovementMode == EntityMovementMode.Grounded;
+        #region 移动模式
+        /// <summary>移动模式（地面/浮空）</summary>
+        public MovementMode MovementMode { get; private set; }
+        public bool IsGrounded => MovementMode == MovementMode.Grounded;
         #endregion
 
         #region 事件
         public event Action OnLand;
-        public event Action<EntityMovementMode, EntityMovementMode> OnMovementModeChanged; 
+        public event Action<MovementMode, MovementMode> OnMovementModeChanged;
         #endregion
         
         /// <summary>
         /// 切换到已注册的角色状态。
         /// </summary>
-        public void ChangeState(EntityLocomotionState state)
+        public void ChangeState(LocomotionState state)
         {
-            _locomotionFSM.ChangeState(state);
+            LocomotionFSM.ChangeState(state);
         }
         
         /// <summary>
@@ -45,9 +42,9 @@ namespace GamePlay.BattleSystem
         /// </summary>
         protected virtual void RegisterStates()
         {
-            _locomotionFSM.RegisterState(new EntityIdleState(Context));
-            _locomotionFSM.RegisterState(new EntityWalkState(Context));
-            _locomotionFSM.RegisterState(new EntityRunState(Context));
+            LocomotionFSM.RegisterState(new EntityIdleState(Context));
+            LocomotionFSM.RegisterState(new EntityWalkState(Context));
+            LocomotionFSM.RegisterState(new EntityRunState(Context));
         }
 
         /// <summary>在位移结束后更新地面或浮空模式</summary>
@@ -55,21 +52,19 @@ namespace GamePlay.BattleSystem
         {
             if (!_controller.isGrounded)
             {
-                if (MovementMode != EntityMovementMode.Airborne)
+                if (MovementMode != MovementMode.Airborne)
                 {
-                    EntityMovementMode oldMode = MovementMode;
-                    MovementMode = EntityMovementMode.Airborne;
-                    Context.JumpCount = Mathf.Max(Context.JumpCount, 1);    // 浮空状态自动减少一次跳跃次数
+                    MovementMode oldMode = MovementMode;
+                    MovementMode = MovementMode.Airborne;
                     OnMovementModeChanged?.Invoke(oldMode, MovementMode);
                 }
             }
             else
             {
-                if (MovementMode != EntityMovementMode.Grounded)
+                if (MovementMode != MovementMode.Grounded)
                 {
-                    EntityMovementMode oldMode = MovementMode;
-                    MovementMode = EntityMovementMode.Grounded;
-                    Context.JumpCount = 0;
+                    MovementMode oldMode = MovementMode;
+                    MovementMode = MovementMode.Grounded;
                     OnLand?.Invoke();
                     OnMovementModeChanged?.Invoke(oldMode, MovementMode);
                 }
@@ -82,7 +77,7 @@ namespace GamePlay.BattleSystem
         {
             return new StateSnapshot
             {
-                entityState = LocomotionState,
+                state = LocomotionState,
                 lastMoveInput = Context.MoveInput,
                 lastAimInput = Context.AimInput,
                 locomotionSpeed = Context.DesiredSpeed,
@@ -92,7 +87,7 @@ namespace GamePlay.BattleSystem
         public override void RestoreSnapshot(in StateSnapshot state)
         {
             // TODO: 提供单独的回滚入口而不是直接切换状态
-            ChangeState(state.entityState);
+            ChangeState(state.state);
             
             // Enter 仅初始化新动作；回滚后覆盖为权威进度，同状态恢复也必须写回
             Context.MoveInput = state.lastMoveInput;
@@ -125,12 +120,12 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public override void Tick(float deltaTime)
         {
-            _locomotionFSM.Update(deltaTime);
+            LocomotionFSM.Update(deltaTime);
         }
                 
         public override void Reset()
         {
-            _locomotionFSM.Stop();
+            LocomotionFSM.Stop();
         }
 
         #endregion

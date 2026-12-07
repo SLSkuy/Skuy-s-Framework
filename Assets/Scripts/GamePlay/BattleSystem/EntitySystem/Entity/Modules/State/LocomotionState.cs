@@ -3,7 +3,7 @@ namespace GamePlay.BattleSystem
     /// <summary>
     /// 实体运动状态状态
     /// </summary>
-    public enum EntityLocomotionState : uint
+    public enum LocomotionState : uint
     {
         /// <summary>
         /// 用于状态比对时的空条件匹配

@@ -6,10 +6,10 @@ namespace GamePlay.BattleSystem
     /// <summary>
     /// 实体最基础状态，持有 EntityContext，提供所有状态共有属性
     /// </summary>
-    public abstract class EntityBaseState : StateBase<EntityLocomotionState>
+    public abstract class EntityBaseState : StateBase<LocomotionState>
     {
         protected readonly EntityContext Context;
-        protected readonly EntityStateMachineModule StateMachine;
+        protected readonly LocomotionStateMachineModule StateMachine;
         protected readonly MotionModule Motion;
 
         #region 基础状态属性
@@ -17,14 +17,14 @@ namespace GamePlay.BattleSystem
         
         protected Vector2 LastMoveInput => Context.MoveInput;
         
-        protected float DesiredSpeed => Context.DesiredSpeed;
+        protected float DesiredSpeed { get => Context.DesiredSpeed; set => Context.DesiredSpeed = value; }
         protected bool RunRequest => Context.RunRequest;
         #endregion
 
-        protected EntityBaseState(EntityContext context) : base(context.Get<EntityStateMachineModule>().LocomotionFsm)   // 通用基类只看到状态机
+        protected EntityBaseState(EntityContext context) : base(context.Get<LocomotionStateMachineModule>().LocomotionFSM)   // 通用基类只看到状态机
         {
             Context = context;
-            StateMachine = context.Get<EntityStateMachineModule>();
+            StateMachine = context.Get<LocomotionStateMachineModule>();
             Motion = context.Get<MotionModule>();
         }
         
@@ -40,7 +40,7 @@ namespace GamePlay.BattleSystem
             // 处于地面状态才能进行RUN状态切换
             if (RunRequest && StateMachine.IsGrounded)
             {
-                StateMachine.ChangeState(EntityLocomotionState.RUN);
+                StateMachine.ChangeState(LocomotionState.RUN);
                 return true;
             }
 

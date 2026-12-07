@@ -24,7 +24,7 @@ namespace GamePlay.BattleSystem
         [Header("武器根节点")] public WeaponAnchor anchor;
         
         // ========== 基础能力组件 ==========
-        protected EntityStateMachineModule _stateMachine;
+        protected LocomotionStateMachineModule _stateMachine;
         protected EntityVisualPresentation _visualPresentation;
         protected AttributeModule _attribute;
         protected MovementModule _movement;
@@ -62,7 +62,7 @@ namespace GamePlay.BattleSystem
                 Context = InitContext();   // 注册实体上下文
             
                 // 注册所有实体通用能力组件
-                _stateMachine = Context.AddAbility<EntityStateMachineModule>();         // 状态机
+                _stateMachine = Context.AddAbility<LocomotionStateMachineModule>();         // 状态机
                 _visualPresentation = Context.AddAbility<EntityVisualPresentation>();   // 快照插值
                 _attribute = Context.AddAbility<AttributeModule>();                     // 属性
                 _movement = Context.AddAbility<MovementModule>();                       // 移动能力
@@ -83,7 +83,7 @@ namespace GamePlay.BattleSystem
             Context.SetReplicaMode(isReplica);  // 设置实体运行模式
 
             // 实体能力注册完毕之后切换到待机状态
-            _stateMachine.ChangeState(EntityLocomotionState.IDLE);
+            _stateMachine.ChangeState(LocomotionState.IDLE);
             _isInitialized = true;
         }
 

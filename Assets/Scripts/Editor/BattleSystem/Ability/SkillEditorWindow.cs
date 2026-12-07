@@ -28,8 +28,8 @@ namespace Editor
             0, 4, 1, 5, 2, 6, 3, 7
         };
 
-        private static readonly string[] LocomotionStateNames = GetConditionOptions(typeof(EntityLocomotionState));
-        private static readonly string[] MovementModeNames = GetConditionOptions(typeof(EntityMovementMode));
+        private static readonly string[] LocomotionStateNames = GetConditionOptions(typeof(LocomotionState));
+        private static readonly string[] MovementModeNames = GetConditionOptions(typeof(MovementMode));
 
         private TimelineAsset _timeline;
         private TimelineClip[] _timelineClips = Array.Empty<TimelineClip>();
@@ -305,7 +305,7 @@ namespace Editor
 
         private static string[] GetConditionOptions(Type enumType)
         {
-            return Enum.GetNames(enumType).Where(name => name != nameof(EntityLocomotionState.None)).ToArray();
+            return Enum.GetNames(enumType).Where(name => name != nameof(LocomotionState.None)).ToArray();
         }
 
         private static void DrawExcludedValues<T>(SerializedProperty values, GUIContent label, string[] options) where T : Enum
@@ -376,10 +376,10 @@ namespace Editor
                         new GUIContent("启用释放条件"));
                     if (condition.managedReferenceValue is StateCastCondition)
                     {
-                        DrawExcludedValues<EntityLocomotionState>(
+                        DrawExcludedValues<LocomotionState>(
                             condition.FindPropertyRelative(nameof(StateCastCondition.exclusiveStates)),
                             new GUIContent("禁止释放的移动状态"), LocomotionStateNames);
-                        DrawExcludedValues<EntityMovementMode>(
+                        DrawExcludedValues<MovementMode>(
                             condition.FindPropertyRelative(nameof(StateCastCondition.exclusiveModes)),
                             new GUIContent("禁止释放的移动模式"), MovementModeNames);
                     }

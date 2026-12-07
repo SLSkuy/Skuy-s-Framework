@@ -2,9 +2,9 @@ namespace GamePlay.BattleSystem
 {
     public sealed class EntityStateTransitionConditionInterpreter : ITransitionConditionInterpreter
     {
-        private readonly EntityStateMachineModule _stateMachine;
+        private readonly LocomotionStateMachineModule _stateMachine;
 
-        public EntityStateTransitionConditionInterpreter(EntityStateMachineModule stateMachine)
+        public EntityStateTransitionConditionInterpreter(LocomotionStateMachineModule stateMachine)
         {
             _stateMachine = stateMachine;
         }
@@ -12,9 +12,9 @@ namespace GamePlay.BattleSystem
         public bool Evaluate(TransitionConditionBase condition)
         {
             StateTransitionCondition stateTransitionCondition = (StateTransitionCondition)condition;
-            return (stateTransitionCondition.allowedStates == EntityLocomotionState.None ||
+            return (stateTransitionCondition.allowedStates == LocomotionState.None ||
                     stateTransitionCondition.allowedStates == _stateMachine.LocomotionState) &&
-                   (stateTransitionCondition.allowedMode == EntityMovementMode.None ||
+                   (stateTransitionCondition.allowedMode == MovementMode.None ||
                     stateTransitionCondition.allowedMode == _stateMachine.MovementMode);
         }
     }

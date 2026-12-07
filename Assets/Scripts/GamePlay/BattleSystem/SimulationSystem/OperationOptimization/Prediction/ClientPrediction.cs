@@ -120,7 +120,7 @@ namespace GamePlay.BattleSystem
         private bool CheckThreshold(in PlayerSnapshot local, in PlayerSnapshot authority)
         {
             // 状态比较
-            if (local.state.entityState != authority.state.entityState) return false;
+            if (local.state.state != authority.state.state) return false;
 
             float positionThreshold = _simulationData.PositionReconcileThreshold;
             Vector3 delta = local.movement.rootPosition - authority.movement.rootPosition;

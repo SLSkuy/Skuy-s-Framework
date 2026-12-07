@@ -57,12 +57,9 @@ namespace GamePlay.BattleSystem
         {
             if (Context.Command.IsPressed(InputCommandFlag.Jump))
             {
-                if (Context.JumpCount >= Config.movementConfig.jumpCount) return false;
-                
                 BehaviourNodeBase node = Graph.GetEntryNode(EntryNodeType.Jump);
                 if (CheckTransitionAndCast(node, SkillInterruptReason.Jump))
                 {
-                    Context.JumpCount++;
                     return true;
                 }
             }
@@ -76,7 +73,6 @@ namespace GamePlay.BattleSystem
         protected override void InitConditionInterpreters()
         {
             _conditionInterpreters[typeof(ControlCommandTransitionCondition)] = new ControlCommandConditionInterpreter(Context);
-            _conditionInterpreters[typeof(JumpCountTransitionCondition)] = new JumpCountTransitionConditionInterpreter(Context);
         }
 
         #endregion

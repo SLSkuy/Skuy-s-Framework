@@ -31,7 +31,7 @@ namespace GamePlay.BattleSystem
         public override void Tick(float deltaTime)
         {
             if (!_target) return;
-            if (_target.Context.Get<AttributeModule>().IsHealthEmpty)
+            if (_target.Context.Get<AttributeModule>().IsDeath)
             {
                 StopExecution();
                 return;
