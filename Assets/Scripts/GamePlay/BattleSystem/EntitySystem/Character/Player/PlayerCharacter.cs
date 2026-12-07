@@ -17,7 +17,7 @@ namespace GamePlay.BattleSystem
 
         protected override BehaviourModule InitBehaviour()
         {
-           return Context.AddAbility<CombatBehaviourModule>();
+           return Context.AddAbility<CombatActionModule>();
         }
 
         #region 玩家模拟入口

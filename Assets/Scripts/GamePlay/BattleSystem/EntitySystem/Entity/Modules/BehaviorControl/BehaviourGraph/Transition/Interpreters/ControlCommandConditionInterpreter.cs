@@ -9,9 +9,9 @@ namespace GamePlay.BattleSystem
     {
         private readonly PlayerContext _playerContext;
         
-        public ControlCommandConditionInterpreter(EntityContext context)
+        public ControlCommandConditionInterpreter(EntityCharacter character)
         {
-            _playerContext = (PlayerContext)context;
+            _playerContext = (PlayerContext)character.Context;
         }
         
         public bool Evaluate(TransitionConditionBase transitionCondition)
