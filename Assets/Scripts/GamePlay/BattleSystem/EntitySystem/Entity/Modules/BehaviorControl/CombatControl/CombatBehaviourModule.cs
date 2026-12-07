@@ -16,7 +16,6 @@ namespace GamePlay.BattleSystem
         private void ResolveCommand()
         {
             if (ResolveDodge()) return;
-            if (ResolveRoll()) return;
             if (ResolveCombat()) return;
             if (ResolveSkill()) return;
             if (ResolveJump()) return;
@@ -38,16 +37,6 @@ namespace GamePlay.BattleSystem
             if (Context.Command.IsPressed(InputCommandFlag.Run))
             {
                 BehaviourNodeBase node = Graph.GetEntryNode(EntryNodeType.Dodge);
-                if (CheckTransitionAndCast(node, SkillInterruptReason.Dodge)) return true;
-            }
-            return false;
-        }
-
-        private bool ResolveRoll()
-        {
-            if (Context.Command.IsPressed(InputCommandFlag.Roll))
-            {
-                BehaviourNodeBase node = Graph.GetEntryNode(EntryNodeType.Roll);
                 if (CheckTransitionAndCast(node, SkillInterruptReason.Dodge)) return true;
             }
             return false;

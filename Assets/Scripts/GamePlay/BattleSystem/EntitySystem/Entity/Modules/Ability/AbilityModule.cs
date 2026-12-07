@@ -172,7 +172,6 @@ namespace GamePlay.BattleSystem
                 { typeof(HitBoxSkillEffect), new HitBoxEffectExecutor(Context) },
                 { typeof(WeaponCapsuleSkillEffect), new WeaponCapsuleEffectExecutor(Context) },
                 { typeof(WeaponAnchorSweepSkillEffect), new WeaponAnchorSweepEffectExecutor(Context) },
-                { typeof(AttackAssistSkillEffect), new AttackAssistEffectExecutor(Context, OnAttackTargetSelected) },
             };
         }
         
@@ -207,12 +206,7 @@ namespace GamePlay.BattleSystem
         {
             _executors[effect.GetType()].StopExecution();
         }
-
-        private void OnAttackTargetSelected(EntityCharacter target)
-        {
-            _currentSkill.AttackTarget = target;
-        }
-
+        
         private void OnSkillInstanceEnded(SkillEndResult result)
         {
             _currentSkill = null;

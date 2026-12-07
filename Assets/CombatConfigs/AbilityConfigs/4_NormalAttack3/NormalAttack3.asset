@@ -10,72 +10,60 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5484dea7bbee44cf9ab77ca28e180fec, type: 3}
-  m_Name: NormalAttack4
+  m_Name: NormalAttack3
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.SkillConfig
-  skillId: 6
-  skillName: NormalAttack4
+  skillId: 4
+  skillName: NormalAttack3
   cooldown: 0
-  durationTicks: 120
+  durationTicks: 100
   controlPolicy: 5
   interruptRules:
-  - startTick: 58
-    endTick: 120
+  - startTick: 26
+    endTick: 100
     reason: 3
-  - startTick: 58
-    endTick: 120
+  - startTick: 26
+    endTick: 100
     reason: 6
   castConditions: []
   effects:
-  - rid: 4293589194821861486
-  - rid: 4293589194821861488
-  - rid: 969287751476445420
-  - rid: 969287767928864898
+  - rid: 4293589194821861485
+  - rid: 4293589194821861487
+  - rid: 969287767928864897
   references:
     version: 2
     RefIds:
-    - rid: 969287751476445420
-      type: {class: HitBoxSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
-      data:
-        isActive: 1
-        effectId: 4
-        startTick: 50
-        durationTicks: 1
-        endPolicy: 0
-        hitBoxPivot: {x: 0, y: 0.25, z: 1}
-        hitBoxRotation: {x: 0, y: 0, z: 0, w: 1}
-        hitBoxSize: {x: 1, y: 0.5, z: 1}
-    - rid: 969287767928864898
+    - rid: 969287767928864897
       type: {class: WeaponAnchorSweepSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
         isActive: 1
-        effectId: 5
-        startTick: 46
-        durationTicks: 4
+        effectId: 4
+        startTick: 14
+        durationTicks: 8
         endPolicy: 0
         samplePoints:
         - {x: 0, y: 0, z: 0}
-        - {x: 0, y: 0, z: -1}
-    - rid: 4293589194821861486
+        - {x: 0, y: 0, z: 1}
+    - rid: 4293589194821861485
       type: {class: AnimationSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
         isActive: 1
         effectId: 1
         startTick: 0
-        durationTicks: 120
+        durationTicks: 100
         endPolicy: 0
         sampleOffset: 0
         blendIn: 0.15
         blendOut: 0.15
-        clip: {fileID: 7400000, guid: 47c7ff7cafc10fe4fa2900a401cf19c5, type: 2}
-    - rid: 4293589194821861488
+        clip: {fileID: 7400000, guid: a45f32dc5fd01764a956243d2616658d, type: 2}
+    - rid: 4293589194821861487
       type: {class: RootMotionSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
         isActive: 0
         effectId: 2
         startTick: 0
-        durationTicks: 120
+        durationTicks: 100
         endPolicy: 0
-        motionData: {fileID: 11400000, guid: 8619aa97dcd919f4ab32bb900114103c, type: 2}
+        motionData: {fileID: 11400000, guid: 3062d8f96f763214a883b54eb8be4a43, type: 2}
         ignoreY: 1
         sampleOffset: 0
         collisionPolicy: 0

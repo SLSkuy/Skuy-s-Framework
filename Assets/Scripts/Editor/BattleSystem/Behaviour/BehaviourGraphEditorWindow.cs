@@ -370,7 +370,6 @@ namespace Editor
                 this.AddManipulator(new RectangleSelector());
                 AddNode(BehaviourConfig.ROOT_NODE_ID, 0, "连招入口", asset.rootPosition);
                 AddNode(BehaviourConfig.JUMP_NODE_ID, 0, "跳跃入口", asset.jumpPosition);
-                AddNode(BehaviourConfig.ROLL_NODE_ID, 0, "翻滚入口", asset.rollPosition);
                 AddNode(BehaviourConfig.DODGE_NODE_ID, 0, "闪避入口", asset.dodgePosition);
                 AddNode(BehaviourConfig.INJURED_NODE_ID, 0, "受伤入口", asset.injuredPosition);
                 AddNode(BehaviourConfig.LAND_NODE_ID, 0, "落地入口", asset.landPosition);
@@ -571,7 +570,6 @@ namespace Editor
             {
                 BehaviourConfig.ROOT_NODE_ID => _config.rootTransitions,
                 BehaviourConfig.JUMP_NODE_ID => _config.jumpTransitions,
-                BehaviourConfig.ROLL_NODE_ID => _config.rollTransitions,
                 BehaviourConfig.DODGE_NODE_ID => _config.dodgeTransitions,
                 BehaviourConfig.INJURED_NODE_ID => _config.injuredTransitions,
                 BehaviourConfig.LAND_NODE_ID => _config.landTransitions,
@@ -623,7 +621,6 @@ namespace Editor
                         var position = node.GetPosition().position;
                         if (node.Id == BehaviourConfig.ROOT_NODE_ID) _config.rootPosition = position;
                         else if (node.Id == BehaviourConfig.JUMP_NODE_ID) _config.jumpPosition = position;
-                        else if (node.Id == BehaviourConfig.ROLL_NODE_ID) _config.rollPosition = position;
                         else if (node.Id == BehaviourConfig.DODGE_NODE_ID) _config.dodgePosition = position;
                         else if (node.Id == BehaviourConfig.INJURED_NODE_ID) _config.injuredPosition = position;
                         else if (node.Id == BehaviourConfig.LAND_NODE_ID) _config.landPosition = position;

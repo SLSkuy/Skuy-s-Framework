@@ -206,7 +206,6 @@ namespace Editor
                     graph.nodes.RemoveAll(node => removedNodes.Contains(node.nodeId));
                     graph.rootTransitions.RemoveAll(TargetWasRemoved);
                     graph.jumpTransitions.RemoveAll(TargetWasRemoved);
-                    graph.rollTransitions.RemoveAll(TargetWasRemoved);
                     graph.dodgeTransitions.RemoveAll(TargetWasRemoved);
                     graph.injuredTransitions.RemoveAll(TargetWasRemoved);
                     graph.landTransitions.RemoveAll(TargetWasRemoved);

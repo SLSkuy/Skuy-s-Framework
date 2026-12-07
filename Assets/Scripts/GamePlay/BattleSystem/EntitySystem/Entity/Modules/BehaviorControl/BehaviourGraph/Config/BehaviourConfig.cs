@@ -21,7 +21,6 @@ namespace GamePlay.BattleSystem
 
         public Vector2 rootPosition = new Vector2(40, 100); public List<TransitionData> rootTransitions = new();
         public Vector2 jumpPosition = new Vector2(40, 240); public List<TransitionData> jumpTransitions = new();
-        public Vector2 rollPosition = new Vector2(40, 380); public List<TransitionData> rollTransitions = new();
         public Vector2 dodgePosition = new Vector2(40, 520); public List<TransitionData> dodgeTransitions = new();
         public Vector2 injuredPosition = new Vector2(40, 660); public List<TransitionData> injuredTransitions = new();
         public Vector2 landPosition = new Vector2(40, 800); public List<TransitionData> landTransitions = new();
@@ -69,7 +68,6 @@ namespace GamePlay.BattleSystem
 
             AddEntryNode(ROOT_NODE_ID, EntryNodeType.Combat, rootTransitions);
             AddEntryNode(JUMP_NODE_ID, EntryNodeType.Jump, jumpTransitions);
-            AddEntryNode(ROLL_NODE_ID, EntryNodeType.Roll, rollTransitions);
             AddEntryNode(DODGE_NODE_ID, EntryNodeType.Dodge, dodgeTransitions);
             AddEntryNode(INJURED_NODE_ID, EntryNodeType.Injured, injuredTransitions);
             AddEntryNode(LAND_NODE_ID, EntryNodeType.Land, landTransitions);

@@ -32,7 +32,6 @@ namespace Editor
             EditorGUILayout.LabelField($"节点与转换（{config.nodes.Count} 个技能节点）", EditorStyles.boldLabel);
             DrawNode(config, BehaviourConfig.ROOT_NODE_ID, "连招入口", config.rootTransitions);
             DrawNode(config, BehaviourConfig.JUMP_NODE_ID, "跳跃入口", config.jumpTransitions);
-            DrawNode(config, BehaviourConfig.ROLL_NODE_ID, "翻滚入口", config.rollTransitions);
             DrawNode(config, BehaviourConfig.DODGE_NODE_ID, "闪避入口", config.dodgeTransitions);
             DrawNode(config, BehaviourConfig.INJURED_NODE_ID, "受伤入口", config.injuredTransitions);
             DrawNode(config, BehaviourConfig.LAND_NODE_ID, "落地入口", config.landTransitions);

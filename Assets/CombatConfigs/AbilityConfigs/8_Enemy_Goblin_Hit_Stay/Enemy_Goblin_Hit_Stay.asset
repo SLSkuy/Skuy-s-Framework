@@ -10,42 +10,35 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5484dea7bbee44cf9ab77ca28e180fec, type: 3}
-  m_Name: Jump
+  m_Name: Enemy_Goblin_Hit_Stay
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.SkillConfig
-  skillId: 7
-  skillName: Jump
+  skillId: 8
+  skillName: Enemy_Goblin_Hit_Stay
   cooldown: 0
-  durationTicks: 40
+  durationTicks: 92
   controlPolicy: 0
   interruptRules:
-  - startTick: 20
-    endTick: 40
-    reason: 2
+  - startTick: 0
+    endTick: 92
+    reason: 4
+  - startTick: 0
+    endTick: 92
+    reason: 7
   castConditions: []
   effects:
-  - rid: 969287699372179456
-  - rid: 969287699372179603
+  - rid: 969287724235227376
   references:
     version: 2
     RefIds:
-    - rid: 969287699372179456
+    - rid: 969287724235227376
       type: {class: AnimationSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
         isActive: 1
         effectId: 1
         startTick: 0
-        durationTicks: 40
+        durationTicks: 92
         endPolicy: 0
         sampleOffset: 0
         blendIn: 0.15
         blendOut: 0.15
-        clip: {fileID: 7400000, guid: d49e48da8060daf4d93de41fca523cfa, type: 2}
-    - rid: 969287699372179603
-      type: {class: VerticalVelocitySkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
-      data:
-        isActive: 1
-        effectId: 2
-        startTick: 0
-        durationTicks: 40
-        endPolicy: 0
-        Speed: 8
+        clip: {fileID: 7400000, guid: 186b05757543310418ce63ab380bf305, type: 2}

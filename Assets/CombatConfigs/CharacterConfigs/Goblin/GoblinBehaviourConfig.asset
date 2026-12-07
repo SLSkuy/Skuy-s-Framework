@@ -36,12 +36,12 @@ MonoBehaviour:
     targetView: 0
   nodes:
   - nodeId: 1
-    skillId: 9
+    skillId: 8
     position: {x: 256, y: 660}
     copies: []
     transitions: []
   - nodeId: 2
-    skillId: 10
+    skillId: 9
     position: {x: 256, y: 940}
     copies: []
     transitions: []

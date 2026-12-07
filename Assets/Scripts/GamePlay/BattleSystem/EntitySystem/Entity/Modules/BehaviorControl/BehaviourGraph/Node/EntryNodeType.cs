@@ -16,12 +16,7 @@
         /// 跳跃入口节点
         /// </summary>
         Jump,
-        
-        /// <summary>
-        /// 翻滚入口节点
-        /// </summary>
-        Roll,
-        
+
         /// <summary>
         /// 受伤入口节点
         /// </summary>

@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: SkillTable
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.SkillTable
   skills:
-  - {fileID: 11400000, guid: 722bd11c2289f1446b424411c22f5eb7, type: 2}
   - {fileID: 11400000, guid: fd3d6a06748339e48b2922da3d6a4f51, type: 2}
   - {fileID: 11400000, guid: 51a30143d882707439f38356efdb848e, type: 2}
   - {fileID: 11400000, guid: 782c5109bdb93454fa909b21a01aba22, type: 2}

@@ -35,12 +35,7 @@ MonoBehaviour:
     sourceView: 0
     targetView: 1
   rollPosition: {x: 203, y: 551}
-  rollTransitions:
-  - targetNodeId: 5
-    conditions:
-    - rid: 4293589172759822536
-    sourceView: 0
-    targetView: 0
+  rollTransitions: []
   dodgePosition: {x: 203, y: 692}
   dodgeTransitions:
   - targetNodeId: 6
@@ -56,19 +51,16 @@ MonoBehaviour:
     conditions: []
     sourceView: 0
     targetView: 0
+  deathPosition: {x: 40, y: 940}
+  deathTransitions: []
   nodes:
-  - nodeId: 5
-    skillId: 1
-    position: {x: 425, y: 551}
-    copies: []
-    transitions: []
   - nodeId: 6
-    skillId: 2
+    skillId: 1
     position: {x: 425, y: 692}
     copies: []
     transitions: []
   - nodeId: 7
-    skillId: 3
+    skillId: 2
     position: {x: 413, y: 393}
     copies:
     - {x: 1472, y: 393}
@@ -80,7 +72,7 @@ MonoBehaviour:
       sourceView: 0
       targetView: 0
   - nodeId: 8
-    skillId: 4
+    skillId: 3
     position: {x: 677, y: 393}
     copies: []
     transitions:
@@ -91,7 +83,7 @@ MonoBehaviour:
       sourceView: 0
       targetView: 0
   - nodeId: 9
-    skillId: 5
+    skillId: 4
     position: {x: 936, y: 393}
     copies: []
     transitions:
@@ -102,7 +94,7 @@ MonoBehaviour:
       sourceView: 0
       targetView: 0
   - nodeId: 10
-    skillId: 6
+    skillId: 5
     position: {x: 1210, y: 393}
     copies: []
     transitions:
@@ -113,13 +105,13 @@ MonoBehaviour:
       sourceView: 0
       targetView: 1
   - nodeId: 11
-    skillId: 7
+    skillId: 6
     position: {x: 425, y: 834}
     copies:
     - {x: 425, y: 930}
     transitions: []
   - nodeId: 12
-    skillId: 8
+    skillId: 7
     position: {x: 425, y: 1142}
     copies: []
     transitions: []
@@ -174,12 +166,6 @@ MonoBehaviour:
         allowedStates: 4
         allowedMode: 2
     - rid: 969287699372179606
-      type: {class: StateTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
-      data:
-        isActive: 1
-        allowedStates: 4
-        allowedMode: 1
-    - rid: 4293589172759822536
       type: {class: StateTransitionCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
         isActive: 1
