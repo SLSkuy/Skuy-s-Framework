@@ -22,7 +22,10 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public Vector3 DeltaPos;
 
-        /// <summary>本 Tick 指定的模型世界偏航角</summary>
-        public float? TargetYaw;
+        /// <summary>水平位移请求优先级</summary>
+        public MotionPriority HorizontalPriority;
+        
+        /// <summary>垂直位移请求优先级</summary>
+        public MotionPriority VerticalPriority;
     }
 }

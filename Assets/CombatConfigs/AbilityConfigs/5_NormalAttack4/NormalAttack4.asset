@@ -64,13 +64,6 @@ MonoBehaviour:
         startTick: 0
         durationTicks: 10
         endPolicy: 0
-        targetLayers:
-          serializedVersion: 2
-          m_Bits: 64
-        range: 10
-        halfAngle: 90
-        desiredDistance: 0.8
-        stepSpeed: 10
     - rid: 4293589194821861486
       type: {class: AnimationSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:

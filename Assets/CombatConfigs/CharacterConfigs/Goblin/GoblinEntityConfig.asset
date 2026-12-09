@@ -34,3 +34,10 @@ MonoBehaviour:
     animSpeedSmoothTime: 0.1
     animTurnSmoothTime: 0.1
   behaviourConfig: {fileID: 11400000, guid: e0ae22a9d8e554f47a42ddc80e097e58, type: 2}
+  targetLayerMask:
+    serializedVersion: 2
+    m_Bits: 128
+  searchRange: 5
+  searchHalfAngle: 90
+  desiredDistance: 0.8
+  stepSpeed: 10

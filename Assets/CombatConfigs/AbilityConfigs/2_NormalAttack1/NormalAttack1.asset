@@ -18,10 +18,10 @@ MonoBehaviour:
   durationTicks: 90
   controlPolicy: 5
   interruptRules:
-  - startTick: 20
+  - startTick: 16
     endTick: 90
     reason: 3
-  - startTick: 20
+  - startTick: 16
     endTick: 90
     reason: 6
   castConditions: []
@@ -52,13 +52,6 @@ MonoBehaviour:
         startTick: 0
         durationTicks: 16
         endPolicy: 0
-        targetLayers:
-          serializedVersion: 2
-          m_Bits: 64
-        range: 10
-        halfAngle: 90
-        desiredDistance: 0.8
-        stepSpeed: 10
     - rid: 4293589194821861481
       type: {class: AnimationSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:

@@ -18,5 +18,12 @@ namespace GamePlay.BattleSystem
 
         [Header("行为图配置")] 
         public BehaviourConfig behaviourConfig;
+
+        // TODO: 创建独立的战斗配置
+        public LayerMask targetLayerMask;
+        public float searchRange = 5f;
+        public float searchHalfAngle = 90f;
+        public float desiredDistance = 0.8f;
+        public float stepSpeed = 10f;
     }
 }

@@ -5,6 +5,8 @@ namespace GamePlay.BattleSystem
     /// </summary>
     public class PlayerCharacter : EntityCharacter<PlayerSnapshot>
     {
+        private TargetLockModule _targetLock;
+        
         #region 属性
         private new PlayerContext Context => (PlayerContext)base.Context;
         #endregion
@@ -18,6 +20,11 @@ namespace GamePlay.BattleSystem
         protected override BehaviourModule InitBehaviour()
         {
            return Context.AddAbility<CombatActionModule>();
+        }
+
+        protected override void InitCharacterCapacity()
+        {
+            _targetLock = Context.AddAbility<TargetLockModule>();
         }
 
         #region 玩家模拟入口
@@ -40,20 +47,25 @@ namespace GamePlay.BattleSystem
             _stateMachine.Tick(deltaTime);
             
             // 获取最终移动目标
-            MotionResult result = _motion.ResolveMotion(deltaTime);
+            MotionResult motion = _motion.ResolveMotion(deltaTime);
+            AdsorptionMotionResult adsorptionMotion = _targetLock.TickAttackAdsorption(motion, deltaTime);
             
             // 视角旋转
-            if ((result.Policy & ControlPolicy.LockViewRotate) == ControlPolicy.None)
+            if ((motion.Policy & ControlPolicy.LockViewRotate) == ControlPolicy.None)
                 _view.Look(Context.AimInput, deltaTime);
 
-            // 模型旋转
-            if (result.TargetYaw.HasValue)
-                _movement.Rotate(result.TargetYaw.Value);
-            else if ((result.Policy & ControlPolicy.LockMeshRotate) == ControlPolicy.None)
-                _movement.Rotate(Context.MoveInput, _view.Yaw, deltaTime);
-            
-            // 角色移动
-            _movement.Move(result.InputThreshold, result.DeltaPos);
+            // 当前需要进行攻击吸附
+            if (adsorptionMotion.IsAdsorption)
+            {
+                _movement.Rotate(adsorptionMotion.TargetYaw);
+                _movement.Move(1f, adsorptionMotion.AdsorptionDeltaPos);    // 攻击吸附默认输入预制为 1
+            }
+            else
+            {
+                if ((motion.Policy & ControlPolicy.LockMeshRotate) == ControlPolicy.None)
+                    _movement.Rotate(Context.MoveInput, _view.Yaw, deltaTime);
+                _movement.Move(motion.InputThreshold, motion.DeltaPos);
+            }
             
             // 移动完成之后更新移动模式状态
             _stateMachine.UpdateMovementMode();

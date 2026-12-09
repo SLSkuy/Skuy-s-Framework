@@ -31,6 +31,8 @@ namespace GamePlay.BattleSystem
         #endregion
         
         #region 事件
+        /// <summary>连招段数重置</summary>
+        public event Action AttackReset;
         /// <summary>死亡动画播放完毕</summary>
         public event Action DeathPresentationFinished;
         #endregion
@@ -181,6 +183,7 @@ namespace GamePlay.BattleSystem
         private void ResetAttackNode()
         {
             _attackNode = Graph.GetEntryNode(EntryNodeType.Combat);
+            AttackReset?.Invoke();
         }
 
         #region 生命周期

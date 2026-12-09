@@ -9,10 +9,8 @@ namespace GamePlay.BattleSystem
     {
         private LocomotionStateMachineModule _stateMachine;
         
-        private MotionSlot<AttackAdsorptionMotionRequest> _adsorptionMotion;
         private MotionSlot<HorizontalMotionRequest> _horizontalMotion;
         private MotionSlot<VerticalMotionRequest> _verticalMotion;
-        private MotionSlot<RotateMotionRequest> _rotateMotion;
         private MotionSlot<ControlPolicyRequest> _controlPolicy;
         
         private float _verticalVelocity;
@@ -30,33 +28,15 @@ namespace GamePlay.BattleSystem
 
             // 记录本Tick的目标位移
             Vector2 deltaPosXZ = ResolveHorizontalMotion(policy);
-            if (_adsorptionMotion.HasValue && _horizontalMotion.Priority <= _adsorptionMotion.Priority &&
-                (!_rotateMotion.HasValue || _rotateMotion.Priority < _adsorptionMotion.Priority))
-            {
-                AttackAdsorptionMotionRequest adsorption = _adsorptionMotion.MotionData;
-                // 将输入幅度计入实际步幅，沿目标朝向比较停距。
-                deltaPosXZ *= inputThreshold;
-                inputThreshold = 1f;
-                if (adsorption.remainingGap > 0f && deltaPosXZ.y < adsorption.remainingGap)
-                {
-                    deltaPosXZ = Vector2.up * Mathf.Min(adsorption.stepDistance, adsorption.remainingGap);
-                }
-                else
-                {
-                    deltaPosXZ.y = Mathf.Min(deltaPosXZ.y, adsorption.remainingGap);
-                }
-
-                SubmitRotateMotion(new RotateMotionRequest { yaw = adsorption.targetYaw }, _adsorptionMotion.Priority);
-            }
-
             float deltaPosY = ResolveVerticalMotion(deltaTime);
             
             MotionResult result = new MotionResult
             {
                 Policy = policy,
-                TargetYaw = _rotateMotion.HasValue ? _rotateMotion.MotionData.yaw : (float?)null,
                 InputThreshold = inputThreshold,
                 DeltaPos = new Vector3(deltaPosXZ.x, deltaPosY, deltaPosXZ.y),
+                HorizontalPriority = _horizontalMotion.Priority,
+                VerticalPriority = _verticalMotion.Priority,
             };
             
             ResetRequests();
@@ -117,16 +97,6 @@ namespace GamePlay.BattleSystem
             return _controlPolicy.Submit(policy, priority);
         }
 
-        public bool SubmitAttackAdsorptionMotion(in AttackAdsorptionMotionRequest motion, MotionPriority priority)
-        {
-            return _adsorptionMotion.Submit(motion, priority);
-        }
-
-        public bool SubmitRotateMotion(in RotateMotionRequest motion, MotionPriority priority)
-        {
-            return _rotateMotion.Submit(motion, priority);
-        }
-
         public bool SubmitHorizontal(in HorizontalMotionRequest motion, MotionPriority priority)
         {
             return _horizontalMotion.Submit(motion, priority);
@@ -141,8 +111,6 @@ namespace GamePlay.BattleSystem
 
         private void ResetRequests()
         {
-            _adsorptionMotion.Reset();
-            _rotateMotion.Reset();
             _horizontalMotion.Reset();
             _verticalMotion.Reset();
             _controlPolicy.Reset();
@@ -156,9 +124,7 @@ namespace GamePlay.BattleSystem
 
             _horizontalMotion = new MotionSlot<HorizontalMotionRequest>();
             _verticalMotion = new MotionSlot<VerticalMotionRequest>();
-            _rotateMotion = new MotionSlot<RotateMotionRequest>();
             _controlPolicy = new MotionSlot<ControlPolicyRequest>();
-            _adsorptionMotion = new MotionSlot<AttackAdsorptionMotionRequest>();
         }
 
         public override void Reset()
