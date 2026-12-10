@@ -294,10 +294,10 @@ namespace Editor
                 blend > 0f ? Mathf.SmoothStep(0f, 1f, targetTime / blend) : 1f;
             if (source != null)
             {
-                float sourceOffset = AbilityUtils.TicksToSeconds(source.sampleOffset, _tickRate);
+                float sourceOffset = source.sampleOffset.TicksToSeconds(_tickRate);
                 _sourcePlayable.SetTime(sourceOffset + Mathf.Max(0f, _time - (float)source.startTick / _tickRate));
             }
-            float targetOffset = AbilityUtils.TicksToSeconds(target.sampleOffset, _tickRate);
+            float targetOffset = target.sampleOffset.TicksToSeconds(_tickRate);
             _targetPlayable.SetTime(targetOffset + Mathf.Clamp(targetTime, 0f, targetDuration));
             _mixer.SetInputWeight(0, 1f - weight);
             _mixer.SetInputWeight(1, weight);

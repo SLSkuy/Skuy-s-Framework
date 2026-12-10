@@ -1112,7 +1112,7 @@ namespace Editor
                 }
                 else if (_model && effect is AnimationSkillEffect animation && animation.clip)
                 {
-                    SamplePose(animation.clip, AbilityUtils.TicksToSeconds(animation.sampleOffset, tickRate) + elapsed);
+                    SamplePose(animation.clip, animation.sampleOffset.TicksToSeconds(tickRate) + elapsed);
                     sampledAnimation = true;
                 }
             }

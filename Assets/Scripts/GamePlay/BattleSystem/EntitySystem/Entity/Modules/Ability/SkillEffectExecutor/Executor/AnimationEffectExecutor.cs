@@ -19,12 +19,12 @@
             if (effect is AnimationSkillEffect animationEffect)
             {
                 // 动画时间转换，动画的播放不采用Tick
-                float duration = AbilityUtils.TicksToSeconds(effect.durationTicks, _tickRate);
+                float duration = effect.durationTicks.TicksToSeconds(_tickRate);
                 
                 _animation.PlayActionAnimation(new EntityAnimationRequest
                 {
                     clip = animationEffect.clip,
-                    sampleOffset = AbilityUtils.TicksToSeconds(animationEffect.sampleOffset, _tickRate),
+                    sampleOffset = animationEffect.sampleOffset.TicksToSeconds(_tickRate),
                     duration = duration,
                     blendIn = animationEffect.blendIn,
                     blendOut = animationEffect.blendOut,

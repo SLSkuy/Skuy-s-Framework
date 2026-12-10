@@ -2,6 +2,7 @@
 using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
+using Utils;
 
 namespace GamePlay.BattleSystem
 {
@@ -266,7 +267,7 @@ namespace GamePlay.BattleSystem
             Vector2 moveInput = Context.MoveInput;
             if (moveInput.sqrMagnitude <= Mathf.Epsilon) return 0f;
 
-            Vector3 inputDirection = Quaternion.Euler(0f, _view.Yaw, 0f) * new Vector3(moveInput.x, 0f, moveInput.y);
+            Vector3 inputDirection = moveInput.RotateVectorY(_view.Yaw).ToWorld();
             Vector3 meshForward = Vector3.ProjectOnPlane(_movement.Rotation * Vector3.forward, Vector3.up);
             float angle = Vector3.SignedAngle(meshForward, inputDirection, Vector3.up);
             return Mathf.Clamp(angle / 180f, -1f, 1f);

@@ -1,0 +1,120 @@
+﻿using System;
+using UnityEngine;
+
+namespace GamePlay.BattleSystem
+{
+    /// <summary>
+    /// 战斗系统工具函数
+    /// </summary>
+    public static class BattleSystemUtils
+    {
+        // ========== Tick轨道 ==========
+        // ========== Tick轨道 ==========
+        // ========== Tick轨道 ==========
+
+        /// <summary>
+        /// 时间转换为Tick
+        /// </summary>
+        public static uint SecondsToTicks(this double seconds, int tickRate)
+        {
+            if (double.IsNaN(seconds) || double.IsInfinity(seconds) || seconds < 0 || tickRate <= 0) 
+                throw new ArgumentOutOfRangeException(nameof(seconds), "时间须有限且非负，频率须为正。");
+            return checked((uint)Math.Round(seconds * tickRate, MidpointRounding.AwayFromZero));
+        }
+
+        /// <summary>
+        /// Tick转换为时间
+        /// </summary>
+        public static float TicksToSeconds(this uint ticks, int tickRate)
+        {
+            if (tickRate <= 0) throw new ArgumentOutOfRangeException(nameof(ticks), "Tick时间需有限且非负，需为正");
+            return (float)ticks / tickRate;
+        }
+
+        /// <summary>
+        /// 范围时间转换为Tick
+        /// </summary>
+        public static uint DurationToTicks(double start, double end, int tickRate)
+        {
+            if(double.IsNaN(start) || double.IsNaN(end) || double.IsInfinity(start) 
+               || double.IsInfinity(end) || end < start) throw new ArgumentOutOfRangeException();
+            uint ticks = checked(end.SecondsToTicks(tickRate) - start.SecondsToTicks(tickRate));
+            if(end -  start > 0 && ticks == 0) throw new ArgumentException("正时长量化后不足一个 Tick");
+            return ticks;
+        }
+        
+        // ========== Tick轨道 ==========
+        // ========== Tick轨道 ==========
+        // ========== Tick轨道 ==========
+        
+        // ========== 伤害结算 ==========
+        // ========== 伤害结算 ==========
+        // ========== 伤害结算 ==========
+        
+        /// <summary>
+        /// 计算伤害结果，只负责计算期望伤害，不负责血量扣除逻辑
+        /// </summary>
+        public static AttackResult CalculateAttackResult(AttributeModule attacker, AttributeModule defender)
+        {
+            return new AttackResult
+            {
+                Attacker = attacker,
+                Defender = defender,
+                damageResult = CalculateDamageResult(attacker, defender),
+                dir = CalculateDamageDir(attacker, defender),
+            };
+        }
+
+        /// <summary>
+        /// 计算单次伤害结果
+        /// </summary>
+        public static DamageResult CalculateDamageResult(AttributeModule attacker, AttributeModule defender)
+        {
+            // TODO: 更新伤害结算公式
+            float desiredDamage = 0;
+            if (attacker.CurrentAtk > defender.CurrentDef && attacker.CurrentAtk != 0f)
+            {
+                // 攻击力大于防御力
+                float percent = (attacker.CurrentAtk - defender.CurrentDef) / attacker.CurrentAtk;
+                percent = Mathf.Clamp(percent, 0f, 0.5f);
+                desiredDamage = attacker.CurrentAtk * (0.5f + percent);
+            }
+            else if (defender.CurrentDef != 0f)
+            {
+                float percent = 1 - (defender.CurrentDef - attacker.CurrentAtk) / defender.CurrentDef;
+                desiredDamage = attacker.CurrentAtk * 0.05f * percent;
+            }
+            
+            bool fatalDamage = false;
+            float appliedDamage = desiredDamage;
+            if (desiredDamage >= defender.CurrentHp)
+            {
+                appliedDamage = defender.CurrentHp;
+                fatalDamage = true;    
+            }
+
+            return new DamageResult
+            {
+                fatalDamage = fatalDamage,
+                appliedDamage = appliedDamage,
+                desiredDamage = desiredDamage,
+            };
+        }
+        
+        /// <summary>
+        /// 计算受击方向
+        /// </summary>
+        public static DamageDir CalculateDamageDir(AttributeModule attacker, AttributeModule defender)
+        {
+            MovementModule defenderMovement = defender.Character.Context.Get<MovementModule>();
+            Vector3 toAttacker = attacker.transform.position - defender.transform.position;
+            Vector3 defenderForward = Vector3.ProjectOnPlane(defenderMovement.Rotation * Vector3.forward, Vector3.up);
+            DamageDir dir = Vector3.Dot(defenderForward, toAttacker) < 0f ? DamageDir.Back : DamageDir.Front;
+            return dir;
+        }
+        
+        // ========== 伤害结算 ==========
+        // ========== 伤害结算 ==========
+        // ========== 伤害结算 ==========
+    }
+}

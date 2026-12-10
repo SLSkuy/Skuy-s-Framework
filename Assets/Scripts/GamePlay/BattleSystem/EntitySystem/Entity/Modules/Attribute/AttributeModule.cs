@@ -20,7 +20,7 @@ namespace GamePlay.BattleSystem
         /// <summary>最大生命值</summary>
         public float MaxHp => Config.attributeConfig.hp;
         public float CurrentHp => _hp;
-        public float HpPercent => _hp / MaxHp;
+        public float HpPercent => _mp / MaxHp;
         
         /// <summary>最大法力值</summary>
         public float MaxMp => Config.attributeConfig.mp;
@@ -36,7 +36,7 @@ namespace GamePlay.BattleSystem
         /// <summary>实体生命值清空</summary>
         public event Action OnHealthEmpty;
         /// <summary>实体受伤</summary>
-        public event Action<DamageResult> OnDamage;
+        public event Action<AttackResult> OnDamage;
         #endregion
 
         #region 生命管理
@@ -47,15 +47,15 @@ namespace GamePlay.BattleSystem
             if (IsDeath) return;
             
             // TODO: 后续考虑添加伤害类型
-            DamageResult damageResult = AttributeUtils.CalculateDamageResult(attacker, this);
+            AttackResult attackResult = BattleSystemUtils.CalculateAttackResult(attacker, this);
             
             // 输出伤害结果
-            Debug.Log(damageResult);
+            Debug.Log(attackResult);
             
-            _hp -= damageResult.appliedDamage;
-            OnDamage?.Invoke(damageResult);
+            _hp -= attackResult.AppliedDamage;
+            OnDamage?.Invoke(attackResult);
 
-            if (damageResult.fatalDamage)
+            if (attackResult.FatalDamage)
             {
                 _hp = 0;
                 OnHealthEmpty?.Invoke();

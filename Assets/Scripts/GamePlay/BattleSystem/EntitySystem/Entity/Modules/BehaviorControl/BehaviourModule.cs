@@ -117,9 +117,9 @@ namespace GamePlay.BattleSystem
         }
 
         /// <summary>受伤事件</summary>
-        protected virtual void OnInjuredEvent(DamageResult result)
+        protected virtual void OnInjuredEvent(AttackResult result)
         {
-            if (result.fatalDamage) return; // 致命伤害动画不做处理，交由死亡动画处理
+            if (result.FatalDamage) return; // 致命伤害动画不做处理，交由死亡动画处理
             
             // TODO: 处理受伤事件
             BehaviourNodeBase node = Graph.GetEntryNode(EntryNodeType.Injured);

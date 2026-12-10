@@ -214,7 +214,7 @@ namespace Editor
         private void DrawClip(int row, AnimationSkillEffect effect, float start, float end, Color color, float scale)
         {
             DrawSpan(RowY(row) + 3f, ROW_HEIGHT - 5f, start, end, scale, color, effect.clip.name, effect.clip.name);
-            float sampleOffset = AbilityUtils.TicksToSeconds(effect.sampleOffset, _tickRate);
+            float sampleOffset = effect.sampleOffset.TicksToSeconds(_tickRate);
             foreach (var animationEvent in effect.clip.events)
             {
                 float marker = start + animationEvent.time - sampleOffset;

@@ -56,7 +56,7 @@ namespace GamePlay.BattleSystem
         {
             if (deltaTime <= 0f) return;
 
-            Vector3 planarDirection = Quaternion.Euler(0f, viewYaw, 0f) * new Vector3(move.x, 0f, move.y);
+            Vector3 planarDirection = move.RotateVectorY(viewYaw).ToWorld();
             if (planarDirection.sqrMagnitude <= Mathf.Epsilon)
             {
                 // AngularVelocity = Vector3.zero;

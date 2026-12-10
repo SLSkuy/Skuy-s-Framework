@@ -38,8 +38,7 @@ namespace Utils
         {
             if (value == null) return Quaternion.identity;
             Quaternion rotation = new(value.X, value.Y, value.Z, value.W);
-            float magnitude = Mathf.Sqrt(rotation.x * rotation.x + rotation.y * rotation.y + rotation.z * rotation.z + rotation.w * rotation.w);
-            return magnitude > Mathf.Epsilon ? new Quaternion(rotation.x / magnitude, rotation.y / magnitude, rotation.z / magnitude, rotation.w / magnitude) : Quaternion.identity;
+            return rotation.SafeNormalize();
         }
     }
 }

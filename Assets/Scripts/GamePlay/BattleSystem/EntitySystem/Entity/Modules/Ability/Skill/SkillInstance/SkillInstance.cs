@@ -34,12 +34,12 @@ namespace GamePlay.BattleSystem
         public float CooldownPercent => _config.cooldown > 0 ? 1 - (float)CooldownRemainTime / _config.cooldown : 1;
 
         /// <summary>技能已用时间</summary>
-        public float SkillElapsedTime => (float)_track.ElapsedTicks / _tickRate;
+        public float SkillElapsedTime => _track.ElapsedTicks.TicksToSeconds(_tickRate);
         /// <summary>技能释放进度百分比</summary>
         public float SkillElapsedPercent => (float)_track.ElapsedTicks / _config.durationTicks;
         
         /// <summary>技能释放剩余时间</summary>
-        public float SkillRemainingTime => (float)_track.RemainingTicks / _tickRate;
+        public float SkillRemainingTime => _track.RemainingTicks.TicksToSeconds(_tickRate);
         /// <summary>技能释放剩余百分比</summary>
         public float SkillRemainingPercent => (float)_track.RemainingTicks / _config.durationTicks;
         #endregion
