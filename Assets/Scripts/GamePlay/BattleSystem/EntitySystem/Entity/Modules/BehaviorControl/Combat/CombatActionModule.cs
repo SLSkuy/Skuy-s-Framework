@@ -41,6 +41,9 @@ namespace GamePlay.BattleSystem
 
         private bool SkillAction()
         {
+            // _dodgeBuffer.Clear();
+            // _attackBuffer.Clear();
+            // _jumpBuffer.Clear();   
             return false;
         }
 
@@ -52,6 +55,8 @@ namespace GamePlay.BattleSystem
                 if (CheckTransitionAndCast(node, SkillInterruptReason.Dodge))
                 {
                     _dodgeBuffer.Clear();
+                    _attackBuffer.Clear();
+                    _jumpBuffer.Clear();
                     ActionState = ActionState.Dodge;
                     return true;
                 }
@@ -64,6 +69,7 @@ namespace GamePlay.BattleSystem
             if (CheckTransitionAndCast(_attackNode, SkillInterruptReason.Replace, out BehaviourNodeBase nextNode))
             {
                 _attackBuffer.Clear();
+                _jumpBuffer.Clear();
                 ActionState = ActionState.Attack;
                 _attackNode = nextNode; // 更新连招节点
                 return true;
@@ -120,14 +126,9 @@ namespace GamePlay.BattleSystem
             uint tick = Context.CurrentTick;
             InputCommandFlag pressed = Context.Command.flagPressed;
             Context.Command.flagPressed = pressed | _attackBuffer.Peek(tick) | _dodgeBuffer.Peek(tick) | _jumpBuffer.Peek(tick);
-            try
-            {
-                ResolveCombatAction();
-            }
-            finally
-            {
-                Context.Command.flagPressed = pressed;
-            }
+            
+            ResolveCombatAction();
+            Context.Command.flagPressed = pressed;
         }
 
         protected override void OnUnbound(EntityCharacter oldTarget)

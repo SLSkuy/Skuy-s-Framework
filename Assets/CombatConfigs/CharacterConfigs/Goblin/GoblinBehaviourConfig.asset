@@ -16,8 +16,6 @@ MonoBehaviour:
   rootTransitions: []
   jumpPosition: {x: 40, y: 240}
   jumpTransitions: []
-  rollPosition: {x: 40, y: 380}
-  rollTransitions: []
   dodgePosition: {x: 40, y: 520}
   dodgeTransitions: []
   injuredPosition: {x: 40, y: 660}
@@ -34,6 +32,8 @@ MonoBehaviour:
     conditions: []
     sourceView: 0
     targetView: 0
+  skillPosition: {x: 40, y: 375}
+  skillTransitions: []
   nodes:
   - nodeId: 1
     skillId: 8
