@@ -6,13 +6,14 @@ This Unity framework uses URP, ECS, HybridCLR, and YooAsset. Runtime C# lives in
 
 Scenes live in `Assets/Scenes`, including `LaunchScene.unity` and development scenes under `Dev`. Prefabs, art, audio, shaders, and configuration have dedicated folders under `Assets`. Keep vendor code in `Assets/ThirdParty` separate from project changes. Dependencies and editor settings live in `Packages` and `ProjectSettings`.
 
-## Coding Style & Naming Conventions
+## Local Project Knowledge Base
 
-When editing `Assets/Scripts/**/*.cs`, read and follow [.agents/rules/coding-style.md](.agents/rules/coding-style.md). Use IDE formatting with the repository's `.editorconfig` settings.
+- When editing `Assets/Scripts/**/*.cs`, read both [C# Coding Style](.agents/rules/coding-style.md) for naming, formatting, and file layout and [Project Conventions](.agents/rules/project-conventions.md) for implementation scope, execution paths, data ownership, lifecycle contracts, and network Handler responsibilities. Use IDE formatting with the repository's `.editorconfig` settings.
+- When adding or changing Unity assets, read [Unity Asset Metadata](.agents/rules/unity-meta.md) for the Editor-generated `.meta` workflow.
 
 ## Development Workflow
 
-Use Unity CLI for Unity Editor operations. Ordinary C# edits follow the coding guide above.
+Use Unity CLI for Unity Editor operations. Ordinary C# edits follow the C# Coding Style and Project Conventions linked above.
 
 Code changes do not require writing or running tests. Do not add test execution or coverage requirements to the development workflow.
 
@@ -20,4 +21,4 @@ Code changes do not require writing or running tests. Do not add test execution 
 
 Recent commits use concise Chinese descriptions of changes, without a mandatory prefix. Keep commits focused and descriptive. PRs should explain behavior changes, link relevant issues, and include screenshots for visual changes.
 
-For asset changes, read and follow [.agents/rules/unity-meta.md](.agents/rules/unity-meta.md). Commit Unity-generated `.meta` files with their assets. Exclude generated caches, local IDE files, `HybridCLRData`, and `Bundles`, following `.gitignore`.
+Commit Unity-generated `.meta` files with their assets. Exclude generated caches, local IDE files, `HybridCLRData`, and `Bundles`, following `.gitignore`.
