@@ -353,6 +353,8 @@ namespace Editor
             if (SkillAssetUtils.DrawIdentity((SkillConfig)skill.targetObject)) skill.Update();
             EditorGUILayout.PropertyField(skill.FindProperty("cooldown"), new GUIContent("冷却"));
             EditorGUILayout.PropertyField(skill.FindProperty("durationTicks"), new GUIContent("持续 Tick"));
+            EditorGUILayout.PropertyField(skill.FindProperty(nameof(SkillConfig.castDirectionSource)),
+                new GUIContent("施法方向来源", "选择沿用当前朝向，或在施法时朝移动输入方向转身。"));
             EditorGUILayout.PropertyField(skill.FindProperty("controlPolicy"),
                 new GUIContent("控制策略", "技能释放期间的控制策略，可组合选择锁定模型旋转和锁定视角旋转。"));
             SerializedProperty conditions = skill.FindProperty("castConditions");

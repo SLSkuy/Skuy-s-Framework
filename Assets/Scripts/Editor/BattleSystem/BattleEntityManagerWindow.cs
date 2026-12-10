@@ -4,7 +4,9 @@ using System.Linq;
 using Framework;
 using UnityEditor;
 using UnityEngine;
+using Utils;
 using BattlePreviewViewport = global::Editor.BattlePreviewViewport;
+using MathUtils = Utils.MathUtils;
 
 namespace GamePlay.BattleSystem.Editor
 {
@@ -125,7 +127,7 @@ namespace GamePlay.BattleSystem.Editor
                     {
                         PlayerCharacter character = localPlayer.Character;
                         float yaw = character.Context.Get<ViewModule>().Yaw;
-                        Vector3 forward = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+                        Vector3 forward = MathUtils.ToVector2(yaw).ToWorld();
                         SpawnEntity(battle, character.transform.position + forward * LOCAL_PLAYER_SPAWN_DISTANCE);
                     }
                 }

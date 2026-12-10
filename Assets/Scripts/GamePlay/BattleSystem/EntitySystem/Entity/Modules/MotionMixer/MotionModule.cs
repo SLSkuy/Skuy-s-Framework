@@ -11,6 +11,7 @@ namespace GamePlay.BattleSystem
         
         private MotionSlot<HorizontalMotionRequest> _horizontalMotion;
         private MotionSlot<VerticalMotionRequest> _verticalMotion;
+        private MotionSlot<RotateMotionRequest> _rotateMotion;
         private MotionSlot<ControlPolicyRequest> _controlPolicy;
         
         private float _verticalVelocity;
@@ -33,6 +34,8 @@ namespace GamePlay.BattleSystem
             MotionResult result = new MotionResult
             {
                 Policy = policy,
+                RotateToMoveInput = _rotateMotion.HasValue,
+                Yaw = _rotateMotion.MotionData.Yaw,
                 InputThreshold = inputThreshold,
                 DeltaPos = new Vector3(deltaPosXZ.x, deltaPosY, deltaPosXZ.y),
                 HorizontalPriority = _horizontalMotion.Priority,
@@ -107,12 +110,18 @@ namespace GamePlay.BattleSystem
             return _verticalMotion.Submit(motion, priority);
         }
 
+        public bool SubmitRotate(in RotateMotionRequest motion, MotionPriority priority)
+        {
+            return _rotateMotion.Submit(motion, priority);
+        }
+
         #endregion
 
         private void ResetRequests()
         {
             _horizontalMotion.Reset();
             _verticalMotion.Reset();
+            _rotateMotion.Reset();
             _controlPolicy.Reset();
         }
 
@@ -124,6 +133,7 @@ namespace GamePlay.BattleSystem
 
             _horizontalMotion = new MotionSlot<HorizontalMotionRequest>();
             _verticalMotion = new MotionSlot<VerticalMotionRequest>();
+            _rotateMotion = new MotionSlot<RotateMotionRequest>();
             _controlPolicy = new MotionSlot<ControlPolicyRequest>();
         }
 

@@ -1,4 +1,5 @@
 using UnityEngine;
+using Utils;
 
 namespace GamePlay.BattleSystem
 {
@@ -92,7 +93,7 @@ namespace GamePlay.BattleSystem
             }
 
             // 使玩家立刻朝向吸附目标
-            if (distance > Mathf.Epsilon) result.TargetYaw = Mathf.Atan2(offset.x, offset.z) * Mathf.Rad2Deg;
+            if (distance > Mathf.Epsilon) result.TargetYaw = offset.ToPlane().ToYaw();
 
             return result;
         }

@@ -37,7 +37,9 @@ namespace GamePlay.BattleSystem
                 _view.Look(Context.AimInput, deltaTime);
             
             // 模型旋转
-            if ((result.Policy & ControlPolicy.LockMeshRotate) == ControlPolicy.None)
+            if (result.RotateToMoveInput)
+                _movement.Rotate(result.Yaw);
+            else if ((result.Policy & ControlPolicy.LockMeshRotate) == ControlPolicy.None)
                 _movement.Rotate(Context.MoveInput, _view.Yaw, deltaTime);
             
             // 角色移动

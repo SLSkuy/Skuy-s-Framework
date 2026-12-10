@@ -62,7 +62,9 @@ namespace GamePlay.BattleSystem
             }
             else
             {
-                if ((motion.Policy & ControlPolicy.LockMeshRotate) == ControlPolicy.None)
+                if (motion.RotateToMoveInput)
+                    _movement.Rotate(motion.Yaw);
+                else if ((motion.Policy & ControlPolicy.LockMeshRotate) == ControlPolicy.None)
                     _movement.Rotate(Context.MoveInput, _view.Yaw, deltaTime);
                 _movement.Move(motion.InputThreshold, motion.DeltaPos);
             }

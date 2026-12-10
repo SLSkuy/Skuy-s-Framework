@@ -44,6 +44,22 @@ namespace Utils
         {
             return new float3(vec.x, y, vec.y);
         }
+
+        /// <summary>
+        /// 将 XZ 平面的方向转换为偏航角（度），Vector2.up 对应 0°。
+        /// </summary>
+        public static float ToYaw(this Vector2 direction)
+        {
+            return Mathf.Atan2(direction.x, direction.y) * Mathf.Rad2Deg;
+        }
+
+        /// <summary>
+        /// 将偏航角（度）转换为 XZ 平面的单位方向，0° 对应 Vector2.up。
+        /// </summary>
+        public static Vector2 ToVector2(float yaw)
+        {
+            return Vector2.up.RotateVectorY(yaw);
+        }
         
         /// <summary>
         /// 在 XZ 平面绕世界 Y 轴旋转，正角方向与 Unity 的 yaw 一致。

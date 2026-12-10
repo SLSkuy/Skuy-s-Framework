@@ -16,6 +16,7 @@ MonoBehaviour:
   skillName: Dodge
   cooldown: 0.25
   durationTicks: 70
+  castDirectionSource: 1
   controlPolicy: 1
   interruptRules:
   - startTick: 22

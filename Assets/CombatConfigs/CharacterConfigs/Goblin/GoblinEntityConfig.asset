@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: GoblinEntityConfig
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.EnemyEntityConfig
   attributeConfig:
-    hp: 1200
+    hp: 5000
     mp: 0
     atk: 500
     def: 240

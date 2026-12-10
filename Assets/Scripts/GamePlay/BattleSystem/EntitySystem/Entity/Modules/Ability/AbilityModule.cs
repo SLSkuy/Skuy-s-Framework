@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Framework;
 using GamePlay.DataProxy;
+using UnityEngine;
+using Utils;
 
 namespace GamePlay.BattleSystem
 {
@@ -15,6 +17,7 @@ namespace GamePlay.BattleSystem
         private readonly AbilityConfigProxy _abilityConfig = Global.GetDataProxy<AbilityConfigProxy>();
         private readonly SimulationDataProxy _simulation = Global.GetDataProxy<SimulationDataProxy>();
 
+        private ViewModule _view;
         private MotionModule _motion;
         
         /// <summary> 条件解释器，按条件配置的实际类型注册 </summary>
@@ -84,7 +87,13 @@ namespace GamePlay.BattleSystem
                 _currentSkill.Interrupt(reason);
             }
 
-            _currentSkill = _skillInstances[skillId];
+            _currentSkill = _skillInstances[skillId];   // TODO: 实现有点丑陋，考虑也配置成技能效果？，只存在 1 Tick
+            Vector2 moveInput = Context.MoveInput;  // 瞬间转向释放方向
+            if (_currentSkill.CastDirectionSource == CastDirectionSource.MoveInput && moveInput != Vector2.zero)
+            {
+                float yaw = _view.Yaw + moveInput.ToYaw();
+                _motion.SubmitRotate(new RotateMotionRequest(yaw), MotionPriority.Ability);
+            }
             _currentSkill.StartCast();
         }
 
@@ -257,6 +266,7 @@ namespace GamePlay.BattleSystem
         
         protected override void OnBound(EntityCharacter target)
         {
+            _view = Context.Get<ViewModule>();
             _motion = Context.Get<MotionModule>();
             
             DisposeSkills();

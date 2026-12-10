@@ -11,6 +11,16 @@ namespace GamePlay.BattleSystem
         /// 控制策略
         /// </summary>
         public ControlPolicy Policy;
+
+        /// <summary>
+        /// 是否立即将模型转向施法时确定的方向
+        /// </summary>
+        public bool RotateToMoveInput;
+
+        /// <summary>
+        /// 目标世界偏航角
+        /// </summary>
+        public float Yaw;
         
         /// <summary>
         /// 输入程度
