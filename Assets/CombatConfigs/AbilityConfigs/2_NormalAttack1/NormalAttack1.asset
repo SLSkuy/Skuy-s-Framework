@@ -15,14 +15,15 @@ MonoBehaviour:
   skillId: 2
   skillName: NormalAttack1
   cooldown: 0
-  durationTicks: 90
+  durationTicks: 95
+  castDirectionSource: 0
   controlPolicy: 5
   interruptRules:
-  - startTick: 16
-    endTick: 90
+  - startTick: 17
+    endTick: 95
     reason: 3
-  - startTick: 16
-    endTick: 90
+  - startTick: 17
+    endTick: 95
     reason: 6
   castConditions: []
   effects:
@@ -39,7 +40,7 @@ MonoBehaviour:
         isActive: 1
         effectId: 4
         startTick: 10
-        durationTicks: 6
+        durationTicks: 7
         endPolicy: 0
         samplePoints:
         - {x: 0, y: 0, z: 0}
@@ -50,7 +51,7 @@ MonoBehaviour:
         isActive: 1
         effectId: 5
         startTick: 0
-        durationTicks: 16
+        durationTicks: 17
         endPolicy: 0
     - rid: 4293589194821861481
       type: {class: AnimationSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
@@ -58,19 +59,19 @@ MonoBehaviour:
         isActive: 1
         effectId: 1
         startTick: 0
-        durationTicks: 90
+        durationTicks: 95
         endPolicy: 0
         sampleOffset: 0
         blendIn: 0.15
         blendOut: 0.15
-        clip: {fileID: 7400000, guid: e9c5dc468b5a4c44590c9d05050b8335, type: 2}
+        clip: {fileID: 7400000, guid: e2c2fbfdc08ad7e4eba9ea0b1c9b43f5, type: 2}
     - rid: 4293589194821861482
       type: {class: RootMotionSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
-        isActive: 0
+        isActive: 1
         effectId: 2
         startTick: 0
-        durationTicks: 90
+        durationTicks: 95
         endPolicy: 0
         motionData: {fileID: 11400000, guid: 3e7749228a2fff74a9010088cf57c2e4, type: 2}
         ignoreY: 1

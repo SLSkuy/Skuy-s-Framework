@@ -15,55 +15,58 @@ MonoBehaviour:
   skillId: 5
   skillName: NormalAttack4
   cooldown: 0
-  durationTicks: 120
+  durationTicks: 108
   castDirectionSource: 0
   controlPolicy: 5
   interruptRules:
-  - startTick: 58
-    endTick: 120
+  - startTick: 34
+    endTick: 108
     reason: 3
-  - startTick: 58
-    endTick: 120
+  - startTick: 34
+    endTick: 108
     reason: 6
+  - startTick: 0
+    endTick: 25
+    reason: 3
   castConditions: []
   effects:
   - rid: 4293589194821861486
   - rid: 4293589194821861488
-  - rid: 969287751476445420
-  - rid: 969287767928864898
-  - rid: 969287835320057982
+  - rid: 969287903700320397
+  - rid: 969287903700320398
+  - rid: 969287903700320399
   references:
     version: 2
     RefIds:
-    - rid: 969287751476445420
-      type: {class: HitBoxSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
-      data:
-        isActive: 1
-        effectId: 4
-        startTick: 50
-        durationTicks: 1
-        endPolicy: 0
-        hitBoxPivot: {x: 0, y: 0.25, z: 1}
-        hitBoxRotation: {x: 0, y: 0, z: 0, w: 1}
-        hitBoxSize: {x: 1, y: 0.5, z: 1}
-    - rid: 969287767928864898
+    - rid: 969287903700320397
       type: {class: WeaponAnchorSweepSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
         isActive: 1
-        effectId: 5
-        startTick: 46
-        durationTicks: 4
+        effectId: 7
+        startTick: 7
+        durationTicks: 13
         endPolicy: 0
         samplePoints:
         - {x: 0, y: 0, z: 0}
-        - {x: 0, y: 0, z: -1}
-    - rid: 969287835320057982
+        - {x: 0, y: 0, z: 1}
+    - rid: 969287903700320398
+      type: {class: WeaponAnchorSweepSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        isActive: 1
+        effectId: 8
+        startTick: 25
+        durationTicks: 9
+        endPolicy: 0
+        samplePoints:
+        - {x: 0, y: 0, z: 0}
+        - {x: 0, y: 0, z: 1}
+    - rid: 969287903700320399
       type: {class: AttackAdsorptionSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
         isActive: 1
-        effectId: 6
+        effectId: 9
         startTick: 0
-        durationTicks: 10
+        durationTicks: 34
         endPolicy: 0
     - rid: 4293589194821861486
       type: {class: AnimationSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
@@ -71,19 +74,19 @@ MonoBehaviour:
         isActive: 1
         effectId: 1
         startTick: 0
-        durationTicks: 120
+        durationTicks: 108
         endPolicy: 0
         sampleOffset: 0
         blendIn: 0.15
         blendOut: 0.15
-        clip: {fileID: 7400000, guid: 47c7ff7cafc10fe4fa2900a401cf19c5, type: 2}
+        clip: {fileID: 7400000, guid: 66837111c4fb0e54db24b16e9194a5ca, type: 2}
     - rid: 4293589194821861488
       type: {class: RootMotionSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
-        isActive: 0
+        isActive: 1
         effectId: 2
         startTick: 0
-        durationTicks: 120
+        durationTicks: 108
         endPolicy: 0
         motionData: {fileID: 11400000, guid: 8619aa97dcd919f4ab32bb900114103c, type: 2}
         ignoreY: 1
