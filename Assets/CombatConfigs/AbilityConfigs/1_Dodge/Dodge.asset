@@ -25,6 +25,9 @@ MonoBehaviour:
   - startTick: 32
     endTick: 70
     reason: 2
+  - startTick: 22
+    endTick: 70
+    reason: 6
   castConditions:
   - rid: 4293589056357400760
   effects:

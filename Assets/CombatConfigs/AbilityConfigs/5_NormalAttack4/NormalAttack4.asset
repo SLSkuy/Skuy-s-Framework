@@ -16,6 +16,7 @@ MonoBehaviour:
   skillName: NormalAttack4
   cooldown: 0
   durationTicks: 120
+  castDirectionSource: 0
   controlPolicy: 5
   interruptRules:
   - startTick: 58

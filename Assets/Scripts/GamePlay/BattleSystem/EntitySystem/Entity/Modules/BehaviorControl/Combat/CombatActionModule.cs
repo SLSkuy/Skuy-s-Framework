@@ -7,6 +7,10 @@ namespace GamePlay.BattleSystem
     /// </summary>
     public class CombatActionModule : BehaviourModule
     {
+        private readonly InputBuffer _attackBuffer = new();
+        private readonly InputBuffer _dodgeBuffer = new();
+        private readonly InputBuffer _jumpBuffer = new();
+
         #region 属性
         private new PlayerContext Context => (PlayerContext)base.Context;
         #endregion
@@ -23,6 +27,18 @@ namespace GamePlay.BattleSystem
             if (LocomotionAction()) return;
         }
 
+        private void BufferCombatInput()
+        {
+            EntityControlCommand command = Context.Command;
+            uint tick = Context.CurrentTick;
+            if (command.IsPressed(InputCommandFlag.Run))
+                _dodgeBuffer.Record(InputCommandFlag.Run, tick);
+            if (command.IsPressed(InputCommandFlag.PrimaryAttack))
+                _attackBuffer.Record(InputCommandFlag.PrimaryAttack, tick);
+            if (command.IsPressed(InputCommandFlag.Jump))
+                _jumpBuffer.Record(InputCommandFlag.Jump, tick);
+        }
+
         private bool SkillAction()
         {
             return false;
@@ -35,6 +51,7 @@ namespace GamePlay.BattleSystem
                 BehaviourNodeBase node = Graph.GetEntryNode(EntryNodeType.Dodge);
                 if (CheckTransitionAndCast(node, SkillInterruptReason.Dodge))
                 {
+                    _dodgeBuffer.Clear();
                     ActionState = ActionState.Dodge;
                     return true;
                 }
@@ -46,6 +63,7 @@ namespace GamePlay.BattleSystem
         {
             if (CheckTransitionAndCast(_attackNode, SkillInterruptReason.Replace, out BehaviourNodeBase nextNode))
             {
+                _attackBuffer.Clear();
                 ActionState = ActionState.Attack;
                 _attackNode = nextNode; // 更新连招节点
                 return true;
@@ -60,6 +78,7 @@ namespace GamePlay.BattleSystem
                 BehaviourNodeBase node = Graph.GetEntryNode(EntryNodeType.Jump);
                 if (CheckTransitionAndCast(node, SkillInterruptReason.Jump))
                 {
+                    _jumpBuffer.Clear();
                     ActionState = ActionState.None;
                     return true;
                 }
@@ -96,7 +115,28 @@ namespace GamePlay.BattleSystem
 
         public override void Tick(float deltaTime)
         {
-            ResolveCombatAction();
+            BufferCombatInput();
+
+            uint tick = Context.CurrentTick;
+            InputCommandFlag pressed = Context.Command.flagPressed;
+            Context.Command.flagPressed = pressed | _attackBuffer.Peek(tick) | _dodgeBuffer.Peek(tick) | _jumpBuffer.Peek(tick);
+            try
+            {
+                ResolveCombatAction();
+            }
+            finally
+            {
+                Context.Command.flagPressed = pressed;
+            }
+        }
+
+        protected override void OnUnbound(EntityCharacter oldTarget)
+        {
+            base.OnUnbound(oldTarget);
+            
+            _attackBuffer.Clear();
+            _dodgeBuffer.Clear();
+            _jumpBuffer.Clear();
         }
 
         #endregion
