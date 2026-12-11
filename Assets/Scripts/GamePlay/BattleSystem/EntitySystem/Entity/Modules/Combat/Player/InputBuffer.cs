@@ -7,7 +7,7 @@ namespace GamePlay.BattleSystem
     /// </summary>
     internal sealed class InputBuffer
     {
-        private const uint VALID_TICKS = 6; // 约100ms缓冲时间
+        private const uint VALID_TICKS = 9; // 约150ms缓冲时间
 
         private InputCommandFlag _command;
         private uint _pressedTick;

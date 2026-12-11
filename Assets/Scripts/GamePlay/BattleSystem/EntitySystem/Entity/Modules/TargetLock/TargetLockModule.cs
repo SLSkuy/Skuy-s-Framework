@@ -46,7 +46,8 @@ namespace GamePlay.BattleSystem
                 else
                 {
                     if (!_softLockTarget)   // 判断是否有软锁定目标
-                        _softLockTarget = SearchBestTarget(Config.targetLayerMask, Config.searchRange, Config.searchHalfAngle);
+                        _softLockTarget = SearchBestTarget(Config.combatConfig.targetLayerMask, 
+                            Config.combatConfig.searchRange, Config.combatConfig.searchHalfAngle);
                     
                     SetAdsorptionTarget(_softLockTarget);
                 }
@@ -73,7 +74,7 @@ namespace GamePlay.BattleSystem
             Vector3 offset = _softLockTarget.transform.position - Character.transform.position;
             offset.y = 0f;
             float distance = offset.magnitude;
-            float remainingGap = Mathf.Max(0f, distance - Mathf.Max(0f, Config.desiredDistance));
+            float remainingGap = Mathf.Max(0f, distance - Mathf.Max(0f, Config.combatConfig.desiredDistance));
 
             result.IsAdsorption = true;
             result.AdsorptionDeltaPos = motion.DeltaPos;
@@ -81,7 +82,7 @@ namespace GamePlay.BattleSystem
             {
                 // 当前间距大于期望间距，且移动距离小于吸附期望距离
                 result.AdsorptionDeltaPos.x = 0f;
-                result.AdsorptionDeltaPos.z = Mathf.Min(Mathf.Max(0f, Config.stepSpeed) * deltaTime, remainingGap);
+                result.AdsorptionDeltaPos.z = Mathf.Min(Mathf.Max(0f, Config.combatConfig.stepSpeed) * deltaTime, remainingGap);
             }
             else
             {
