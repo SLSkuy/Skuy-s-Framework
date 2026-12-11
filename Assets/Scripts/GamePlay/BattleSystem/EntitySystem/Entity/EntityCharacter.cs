@@ -70,7 +70,7 @@ namespace GamePlay.BattleSystem
                 _ability = Context.AddAbility<AbilityModule>();                         // 技能释放能力
                 _motion = Context.AddAbility<MotionModule>();                           // 移动意图混合器
                 _behaviour = InitBehaviour();                                           // 行为控制能力
-                _behaviour.DeathPresentationFinished += OnDeath;
+                Context.Events.DeathAnimationFinished += OnDeath;
             
                 InitCharacterCapacity();                                                // 派生实体特殊能力
 
@@ -175,15 +175,6 @@ namespace GamePlay.BattleSystem
             
             // 重置上下文
             Context.Reset();
-
-            foreach (EntityModuleBase module in Context.Abilities)
-            {
-                if (module == _visualPresentation) continue;
-                module.Reset();
-            }
-
-            // 移动和视角重置后，再采样最终视觉位姿
-            _visualPresentation.Reset();
         }
 
         private void OnDestroy()

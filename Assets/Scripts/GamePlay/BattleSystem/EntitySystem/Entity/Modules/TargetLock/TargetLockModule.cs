@@ -9,7 +9,6 @@ namespace GamePlay.BattleSystem
     public class TargetLockModule : EntityModuleBase
     {
         private ViewModule _view;
-        private BehaviourModule _behaviour;
         
         private Collider[] _overlapResults = new Collider[16];
         
@@ -42,19 +41,17 @@ namespace GamePlay.BattleSystem
                 // 当前没有吸附目标
                 if(_hardLockTarget)
                 {
-                    _adsorptionTarget = _hardLockTarget;
+                    SetAdsorptionTarget(_hardLockTarget);
                 }
                 else
                 {
                     if (!_softLockTarget)   // 判断是否有软锁定目标
                         _softLockTarget = SearchBestTarget(Config.targetLayerMask, Config.searchRange, Config.searchHalfAngle);
                     
-                    _adsorptionTarget = _softLockTarget;
+                    SetAdsorptionTarget(_softLockTarget);
                 }
             }
             
-            // TODO: 考虑优化当前的生命值清空事件订阅方式
-            if(_adsorptionTarget) _adsorptionTarget.Context.Get<AttributeModule>().OnHealthEmpty += OnLockTargetDeath;
             _isAttackAdsorption = true;   
         }
 
@@ -150,6 +147,19 @@ namespace GamePlay.BattleSystem
             return bestTarget;
         }
         
+        /// <summary>
+        /// 设置吸附对象
+        /// </summary>
+        private void SetAdsorptionTarget(EntityCharacter target)
+        {
+            if (_adsorptionTarget) // 解除旧的对象事件
+                _adsorptionTarget.Context.Events.HealthDepleted -= OnLockTargetDeath;
+
+            _adsorptionTarget = target;
+            if (_adsorptionTarget)  // 订阅新的对象事件
+                _adsorptionTarget.Context.Events.HealthDepleted += OnLockTargetDeath;
+        }
+
         #region 事件回调
 
         /// <summary>
@@ -157,12 +167,10 @@ namespace GamePlay.BattleSystem
         /// </summary>
         private void OnLockTargetDeath()
         {
-            if (HasLockTarget) _adsorptionTarget.Context.Get<AttributeModule>().OnHealthEmpty -= OnLockTargetDeath;
-
             // 清空锁定目标，无论该目标来自硬锁定还是软锁定
             _softLockTarget = null;
             _hardLockTarget = null; 
-            _adsorptionTarget = null;
+            SetAdsorptionTarget(null);
         }
 
         /// <summary>
@@ -170,10 +178,8 @@ namespace GamePlay.BattleSystem
         /// </summary>
         private void OnAttackReset()
         {
-            if(HasLockTarget) _adsorptionTarget.Context.Get<AttributeModule>().OnHealthEmpty -= OnLockTargetDeath;
-            
             _softLockTarget = null;
-            _adsorptionTarget = null;
+            SetAdsorptionTarget(null);
         }
 
         #endregion
@@ -183,14 +189,13 @@ namespace GamePlay.BattleSystem
         protected override void OnBound(EntityCharacter target)
         {
             _view = Context.Get<ViewModule>();
-            _behaviour = Context.Get<CombatActionModule>();
-
-            _behaviour.AttackReset += OnAttackReset;
+            
+            Context.Events.AttackReset += OnAttackReset;
         }
 
         protected override void OnUnbound(EntityCharacter oldTarget)
         {
-            _behaviour.AttackReset -= OnAttackReset;
+            oldTarget.Context.Events.AttackReset -= OnAttackReset;
             
             Reset();
         }
@@ -198,7 +203,6 @@ namespace GamePlay.BattleSystem
         public override void Reset()
         {
             OnLockTargetDeath();
-            OnAttackReset();
             StopAttackAdsorption();
         }
 

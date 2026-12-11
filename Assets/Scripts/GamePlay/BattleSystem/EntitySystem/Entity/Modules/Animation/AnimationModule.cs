@@ -16,7 +16,6 @@ namespace GamePlay.BattleSystem
 
         private AnimationConfig _config;
         
-        private LocomotionStateMachineModule _stateMachine;
         private MovementModule _movement;
         private ViewModule _view;
         
@@ -254,7 +253,7 @@ namespace GamePlay.BattleSystem
             _animator.SetFloat(_turnHash, _curTurn);
         }
 
-        private void UpdateStateParam(MovementMode oldMode, MovementMode newMode)
+        private void OnMovementModeChanged(MovementMode oldMode, MovementMode newMode)
         {
             _animator.SetInteger(_movementModeHash, (int)newMode);
         }
@@ -290,7 +289,6 @@ namespace GamePlay.BattleSystem
             DestroyGraph();
 
             _animator = GetComponent<Animator>();
-            _stateMachine = Context.Get<LocomotionStateMachineModule>();
             _movement = Context.Get<MovementModule>();
             _view = Context.Get<ViewModule>();
 
@@ -300,7 +298,7 @@ namespace GamePlay.BattleSystem
             _speedHash = Animator.StringToHash("Speed");
             _turnHash = Animator.StringToHash("Turn");
 
-            _stateMachine.OnMovementModeChanged += UpdateStateParam;
+            Context.Events.MovementModeChanged += OnMovementModeChanged;
 
             // 创建动画输出通道
             _graph = PlayableGraph.Create("EntityAnimationGraph");
@@ -326,6 +324,8 @@ namespace GamePlay.BattleSystem
 
         protected override void OnUnbound(EntityCharacter oldTarget)
         {
+            oldTarget.Context.Events.MovementModeChanged -= OnMovementModeChanged;
+            
             ResetAnimation();
             DestroyGraph();
         }

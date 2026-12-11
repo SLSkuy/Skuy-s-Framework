@@ -35,10 +35,6 @@ namespace GamePlay.BattleSystem
         public bool IsCasting => _currentSkill is { IsCasting : true };
         #endregion
 
-        #region 事件
-        public event Action<SkillEndResult> OnSkillEnded;
-        #endregion
-        
         #region 技能管理
 
         /// <summary>
@@ -218,7 +214,7 @@ namespace GamePlay.BattleSystem
         private void OnSkillInstanceEnded(SkillEndResult result)
         {
             _currentSkill = null;
-            OnSkillEnded?.Invoke(result);
+            Context.Events.RaiseSkillEnded(result);
         }
 
         #endregion
@@ -276,6 +272,7 @@ namespace GamePlay.BattleSystem
 
         protected override void OnUnbound(EntityCharacter oldTarget)
         {
+            // 释放正在施放的技能时仍会发出结束通知，此时 Character 已解绑。
             DisposeSkills();
         }
         

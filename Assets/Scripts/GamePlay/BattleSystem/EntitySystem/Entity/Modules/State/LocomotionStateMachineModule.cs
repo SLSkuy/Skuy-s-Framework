@@ -1,5 +1,4 @@
-﻿using System;
-using Framework;
+﻿using Framework;
 using UnityEngine;
 
 namespace GamePlay.BattleSystem
@@ -24,11 +23,6 @@ namespace GamePlay.BattleSystem
         public bool IsGrounded => MovementMode == MovementMode.Grounded;
         #endregion
 
-        #region 事件
-        public event Action OnLand;
-        public event Action<MovementMode, MovementMode> OnMovementModeChanged;
-        #endregion
-        
         /// <summary>
         /// 切换到已注册的角色状态。
         /// </summary>
@@ -56,7 +50,7 @@ namespace GamePlay.BattleSystem
                 {
                     MovementMode oldMode = MovementMode;
                     MovementMode = MovementMode.Airborne;
-                    OnMovementModeChanged?.Invoke(oldMode, MovementMode);
+                    Context.Events.RaiseMovementModeChanged(oldMode, MovementMode);
                 }
             }
             else
@@ -65,8 +59,8 @@ namespace GamePlay.BattleSystem
                 {
                     MovementMode oldMode = MovementMode;
                     MovementMode = MovementMode.Grounded;
-                    OnLand?.Invoke();
-                    OnMovementModeChanged?.Invoke(oldMode, MovementMode);
+                    Context.Events.RaiseLanded();
+                    Context.Events.RaiseMovementModeChanged(oldMode, MovementMode);
                 }
             }
         }
@@ -107,12 +101,6 @@ namespace GamePlay.BattleSystem
             _controller = target.GetComponent<CharacterController>();
             
             RegisterStates();
-        }
-
-        protected override void OnUnbound(EntityCharacter target)
-        {
-            OnLand = null;
-            OnMovementModeChanged = null;
         }
 
         /// <summary>

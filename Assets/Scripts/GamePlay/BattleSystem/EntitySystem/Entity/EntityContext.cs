@@ -51,8 +51,7 @@ namespace GamePlay.BattleSystem
         // ========== 测试 ==========
 
         #region 属性
-        /// <summary> 已登记的实体模块，仅提供遍历入口。 </summary>
-        public IEnumerable<EntityModuleBase> Abilities => _modules.Values;
+        public EntityEvents Events { get; } = new();
         #endregion
 
         protected EntityContext(EntityCharacter character, EntityConfig config)
@@ -123,18 +122,44 @@ namespace GamePlay.BattleSystem
 
         #region 生命周期
 
-        public void Reset()
+        public virtual void Reset()
         {
-            ResetContext();
-            
             CurrentTick = 0;
+            
+            foreach (EntityModuleBase module in _modules.Values) module.Reset();
         }
 
-        /// <summary>
-        /// 重置上下文
-        /// </summary>
-        protected virtual void ResetContext() { }
-
         #endregion
+
+        /// <summary>
+        /// 由实体模块发布的运行时通知，订阅由各自的绑定生命周期管理。
+        /// </summary>
+        public class EntityEvents
+        {
+            /// <summary>移动状态变化</summary>
+            public event Action<MovementMode, MovementMode> MovementModeChanged;
+            /// <summary>实体落地事件</summary>
+            public event Action Landed;
+            
+            /// <summary>生命值清空事件</summary>
+            public event Action HealthDepleted;
+            /// <summary>实体受伤事件</summary>
+            public event Action<AttackResult> Hurt;
+            /// <summary>死亡表现已完成，或没有可播放的死亡表现</summary>
+            public event Action DeathAnimationFinished;
+            
+            /// <summary>连招重置事件</summary>
+            public event Action AttackReset;
+            /// <summary>动作行为结束事件</summary>
+            public event Action<SkillEndResult> SkillEnded;
+
+            internal void RaiseMovementModeChanged(MovementMode oldMode, MovementMode newMode) => MovementModeChanged?.Invoke(oldMode, newMode);
+            internal void RaiseLanded() => Landed?.Invoke();
+            internal void RaiseHealthDepleted() => HealthDepleted?.Invoke();
+            internal void RaiseHurt(AttackResult result) => Hurt?.Invoke(result);
+            internal void RaiseDeathAnimationFinished() => DeathAnimationFinished?.Invoke();
+            internal void RaiseAttackReset() => AttackReset?.Invoke();
+            internal void RaiseSkillEnded(SkillEndResult result) => SkillEnded?.Invoke(result);
+        }
     }
 }

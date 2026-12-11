@@ -1,5 +1,4 @@
-﻿using System;
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace GamePlay.BattleSystem
 {
@@ -32,13 +31,6 @@ namespace GamePlay.BattleSystem
         public float CurrentDef => _def;
         #endregion
 
-        #region 事件
-        /// <summary>实体生命值清空</summary>
-        public event Action OnHealthEmpty;
-        /// <summary>实体受伤</summary>
-        public event Action<AttackResult> OnDamage;
-        #endregion
-
         #region 生命管理
 
         public void Damage(AttributeModule attacker)
@@ -53,12 +45,12 @@ namespace GamePlay.BattleSystem
             Debug.Log(attackResult);
             
             _hp -= attackResult.AppliedDamage;
-            OnDamage?.Invoke(attackResult);
+            Context.Events.RaiseHurt(attackResult);
 
             if (attackResult.FatalDamage)
             {
                 _hp = 0;
-                OnHealthEmpty?.Invoke();
+                Context.Events.RaiseHealthDepleted();
             }
         }
 

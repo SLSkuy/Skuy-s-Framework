@@ -10,8 +10,6 @@ namespace GamePlay.BattleSystem
     {
         private BehaviourConfig _config;
         
-        protected LocomotionStateMachineModule _stateMachine;
-        protected AttributeModule _attribute;
         protected AbilityModule _ability;
         
         /// <summary> 条件解释器，按条件配置的实际类型注册 </summary>
@@ -30,13 +28,6 @@ namespace GamePlay.BattleSystem
         public ReactionState ReactionState { get; protected set; }
         #endregion
         
-        #region 事件
-        /// <summary>连招段数重置</summary>
-        public event Action AttackReset;
-        /// <summary>死亡动画播放完毕</summary>
-        public event Action DeathPresentationFinished;
-        #endregion
-
         /// <summary>
         /// 检测转换条件和释放条件是否都满足并执行对应节点行为
         /// </summary>
@@ -137,7 +128,7 @@ namespace GamePlay.BattleSystem
             }
 
             // 没有可播放的死亡技能，直接完成死亡表现
-            DeathPresentationFinished?.Invoke();
+            Context.Events.RaiseDeathAnimationFinished();
         }
         
         #endregion
@@ -165,7 +156,7 @@ namespace GamePlay.BattleSystem
             if (result.SkillId == _deathSkillId && result.Code == SkillEndCode.Completed)
             {
                 _deathSkillId = 0;
-                DeathPresentationFinished?.Invoke();
+                Context.Events.RaiseDeathAnimationFinished();
             }
 
             if (result.Code != SkillEndCode.Replaced)
@@ -183,7 +174,7 @@ namespace GamePlay.BattleSystem
         private void ResetAttackNode()
         {
             _attackNode = Graph.GetEntryNode(EntryNodeType.Combat);
-            AttackReset?.Invoke();
+            Context.Events.RaiseAttackReset();
         }
 
         #region 生命周期
@@ -192,14 +183,12 @@ namespace GamePlay.BattleSystem
         {
             _config = Config.behaviourConfig;
             
-            _stateMachine = Context.Get<LocomotionStateMachineModule>();
-            _attribute = Context.Get<AttributeModule>();
             _ability = Context.Get<AbilityModule>();
 
-            _stateMachine.OnLand += OnLandEvent;
-            _attribute.OnDamage += OnInjuredEvent;
-            _attribute.OnHealthEmpty += OnHealthEmptyEvent;
-            _ability.OnSkillEnded += OnSkillEnded;
+            Context.Events.Landed += OnLandEvent;
+            Context.Events.Hurt += OnInjuredEvent;
+            Context.Events.HealthDepleted += OnHealthEmptyEvent;
+            Context.Events.SkillEnded += OnSkillEnded;
             
             InitBehaviourGraph();
             InitCommonConditionInterpreters();
@@ -209,9 +198,12 @@ namespace GamePlay.BattleSystem
 
         protected override void OnUnbound(EntityCharacter oldTarget)
         {
+            oldTarget.Context.Events.Landed -= OnLandEvent;
+            oldTarget.Context.Events.Hurt -= OnInjuredEvent;
+            oldTarget.Context.Events.HealthDepleted -= OnHealthEmptyEvent;
+            oldTarget.Context.Events.SkillEnded -= OnSkillEnded;
+
             DisposeGraph();
-            
-            _ability.OnSkillEnded -= OnSkillEnded;
         }
 
         private void DisposeGraph()

@@ -33,9 +33,11 @@ namespace GamePlay.BattleSystem
 
         #region 生命周期
 
-        protected override void ResetContext()
+        public override void Reset()
         {
             Command = default;
+            
+            base.Reset();
         }
 
         #endregion
