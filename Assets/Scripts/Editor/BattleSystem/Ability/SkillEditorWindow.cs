@@ -4,6 +4,7 @@ using System.Linq;
 using GamePlay;
 using GamePlay.BattleSystem;
 using UnityEditor;
+using UnityEditor.Callbacks;
 using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
@@ -88,6 +89,14 @@ namespace Editor
             window.Show();
         }
 
+        [OnOpenAsset]
+        private static bool OnOpenAsset(EntityId instanceId, int line)
+        {
+            if (EditorUtility.EntityIdToObject(instanceId) is not SkillTable asset) return false;
+            Open(asset);
+            return true;
+        }
+
         public static void Open(SkillConfig skill)
         {
             var window = GetWindow<SkillEditorWindow>("技能编辑器");
@@ -136,10 +145,9 @@ namespace Editor
                 string guid = AssetDatabase.FindAssets("t:SkillTable").FirstOrDefault();
                 if (guid != null) table = AssetDatabase.LoadAssetAtPath<SkillTable>(AssetDatabase.GUIDToAssetPath(guid));
             }
-            BindTable();
             _preview = new BattlePreviewViewport();
             CreateHitRangePreview();
-            RebuildModel();
+            BindTable();
             Undo.undoRedoPerformed += OnUndo;
             EditorApplication.update += OnUpdate;
         }
@@ -165,6 +173,12 @@ namespace Editor
                 ? Mathf.Clamp(selectedSkill, 0, table.skills.Length - 1) : -1;
             _tick = 0;
             _playing = false;
+            GameObject prefab = table ? table.previewPrefab : null;
+            if (modelPrefab != prefab || !_model)
+            {
+                modelPrefab = prefab;
+                RebuildModel();
+            }
         }
 
         private void OnUndo()

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d2f1424c53840b5b5d7332f698a10f9, type: 3}
+  m_Name: MyrtleSkillTable
+  m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.SkillTable
+  skills:
+  - {fileID: 11400000, guid: fd3d6a06748339e48b2922da3d6a4f51, type: 2}
+  - {fileID: 11400000, guid: 51a30143d882707439f38356efdb848e, type: 2}
+  - {fileID: 11400000, guid: 782c5109bdb93454fa909b21a01aba22, type: 2}
+  - {fileID: 11400000, guid: 48499780cbaad1f4f913152e2001d630, type: 2}
+  - {fileID: 11400000, guid: 2796e584f4d8c3e40ae82010637291fd, type: 2}
+  - {fileID: 11400000, guid: 7d2d83614dd72e048972c1ebed736502, type: 2}
+  - {fileID: 11400000, guid: bf16550d91fb1f246a3e6e3338c30d73, type: 2}
+  previewPrefab: {fileID: 6549454998251404434, guid: 51d2ea67f4d34df4780bdc9f632861f9, type: 3}

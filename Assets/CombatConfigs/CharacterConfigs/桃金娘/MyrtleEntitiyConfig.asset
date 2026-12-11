@@ -41,4 +41,5 @@ MonoBehaviour:
     searchHalfAngle: 120
     desiredDistance: 0.8
     stepSpeed: 20
+  skillTable: {fileID: 11400000, guid: d5aa2803e962eba47b5f609fd199b5f3, type: 2}
   behaviourConfig: {fileID: 11400000, guid: c381ba68ebf980e4bbfe10a6cb504b13, type: 2}

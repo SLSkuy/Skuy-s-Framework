@@ -16,7 +16,7 @@ namespace Editor
     public sealed class BehaviourGraphEditorWindow : EditorWindow, ISearchWindowProvider
     {
         [SerializeField] private BehaviourConfig config;
-        [SerializeField] private GameObject previewModel;
+        private GameObject _previewModel;
         private CombatGraphView _graph;
         private BehaviourTransitionPreview _transitionPreview;
         private VisualElement _skills;
@@ -80,6 +80,7 @@ namespace Editor
             _transitionPreview = null;
             _graph = null;
             _chooseSkill = null;
+            _previewModel = config ? config.previewPrefab : null;
             minSize = new Vector2(940, 600);
             rootVisualElement.Clear();
             var toolbar = new Toolbar();
@@ -162,7 +163,7 @@ namespace Editor
                 }
             };
             var preview = new IMGUIContainer(() =>
-                _graph.DrawTransitionPreview(_transitionPreview, ref previewModel, previewPane.contentRect.height))
+                _graph.DrawTransitionPreview(_transitionPreview, ref _previewModel, previewPane.contentRect.height))
             {
                 style = { flexGrow = 1 }
             };
@@ -246,8 +247,6 @@ namespace Editor
 
         private void OnEnable()
         {
-            if (!previewModel)
-                previewModel = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Entity/NetPlayer.prefab");
             if (!config)
             {
                 var guid = AssetDatabase.FindAssets("t:BehaviourConfig").FirstOrDefault();

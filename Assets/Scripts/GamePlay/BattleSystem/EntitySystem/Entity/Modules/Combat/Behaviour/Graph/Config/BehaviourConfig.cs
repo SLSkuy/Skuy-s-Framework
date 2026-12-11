@@ -29,6 +29,11 @@ namespace GamePlay.BattleSystem
         public List<NodeData> nodes = new();
         
         public SkillTable skillTable;
+
+#if UNITY_EDITOR
+        [HideInInspector]
+        public GameObject previewPrefab;
+#endif
         
         [Serializable]
         public sealed class NodeData

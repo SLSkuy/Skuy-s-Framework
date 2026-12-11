@@ -1,40 +1,13 @@
-﻿using System.Collections.Generic;
-using Framework;
-using GamePlay.BattleSystem;
-using YooAsset;
+﻿using Framework;
 
 namespace GamePlay.DataProxy
 {
     /// <summary>
-    /// 技能配置
+    /// 预留给后续按实体加载技能配置资源。
     /// </summary>
     public class AbilityConfigProxy : BaseDataProxy
     {
-        public override string DataPath => "CombatConfig_SkillTable";
+        public override string DataPath => string.Empty;
         public override bool IsNeedSaveToLocal => false;
-        
-        private readonly Dictionary<uint, SkillConfig> _skills = new();
-        private AssetHandle _handle;
-        
-        public bool TryGetSkillConfig(uint skillId, out SkillConfig skillConfig)
-        {
-            return _skills.TryGetValue(skillId, out skillConfig);
-        }
-        
-        public override void Load()
-        {
-            _handle = Global.Load<SkillTable>(DataPath);
-            SkillTable table = _handle.AssetObject as SkillTable;
-            foreach (SkillConfig skill in table.skills)
-            {
-                _skills.Add(skill.skillId, skill);
-            }
-        }
-
-        public override void Destroy()
-        {
-            _skills.Clear();
-            _handle.Dispose();
-        }
     }
 }

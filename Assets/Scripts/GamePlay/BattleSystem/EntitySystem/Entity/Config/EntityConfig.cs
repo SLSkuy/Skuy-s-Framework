@@ -18,6 +18,9 @@ namespace GamePlay.BattleSystem
 
         [Header("战斗属性")]
         public CombatConfig combatConfig = new CombatConfig();
+
+        [Header("能力属性")]
+        public SkillTable skillTable;
         
         [Header("行为图属性")] 
         public BehaviourConfig behaviourConfig;

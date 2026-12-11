@@ -14,7 +14,6 @@ namespace GamePlay.BattleSystem
     /// </summary>
     public class AbilityModule : EntitySnapshotModuleBase<AbilitySnapshot>
     {
-        private readonly AbilityConfigProxy _abilityConfig = Global.GetDataProxy<AbilityConfigProxy>();
         private readonly SimulationDataProxy _simulation = Global.GetDataProxy<SimulationDataProxy>();
 
         private ViewModule _view;
@@ -131,17 +130,26 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public SkillInstance RegisterSkill(uint skillId)
         {
-            if (!_abilityConfig.TryGetSkillConfig(skillId, out SkillConfig skillConfig))
-            {
-                throw new InvalidOperationException($"技能注册表引用了不存在的技能 {skillId}");        
-            }
-                
-            // 指向同一个技能实例，防止错误的数据读取
+            // 同一实体的多个行为节点共用同一个技能实例。
             if (_skillInstances.TryGetValue(skillId, out SkillInstance sharedInstance))
             {
                 return sharedInstance;
             }
-         
+
+            SkillTable table = Config.skillTable;
+            if (!table)
+            {
+                throw new InvalidOperationException($"实体配置 {Config.name} 未设置技能表。");
+            }
+
+            // SKILL顶多估计也就20-30个，顺序查找性能可控，懒得改为字典了
+            // TODO: 考虑接入Proxy查询对应的技能示例
+            SkillConfig skillConfig = Array.Find(table.skills, skill => skill && skill.skillId == skillId);
+            if (!skillConfig)
+            {
+                throw new InvalidOperationException($"实体配置 {Config.name} 的技能表 {table.name} 不包含技能 {skillId}。");
+            }
+
             int tickRate = _simulation.TickRate;
             
             // 记录只有当前技能实例需要的效果执行器，避免多余的技能调度

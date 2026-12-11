@@ -111,6 +111,7 @@ MonoBehaviour:
     copies: []
     transitions: []
   skillTable: {fileID: 11400000, guid: d5aa2803e962eba47b5f609fd199b5f3, type: 2}
+  previewPrefab: {fileID: 6549454998251404434, guid: 51d2ea67f4d34df4780bdc9f632861f9, type: 3}
   references:
     version: 2
     RefIds:
