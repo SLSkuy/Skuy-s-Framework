@@ -182,6 +182,7 @@ namespace GamePlay.BattleSystem
                 { typeof(AttackAdsorptionSkillEffect), new AttackAdsorptionEffectExecutor(Character) },
                 { typeof(RootMotionSkillEffect), new RootMotionEffectExecutor(Character) },
                 { typeof(HitBoxSkillEffect), new HitBoxEffectExecutor(Character) },
+                { typeof(SectorAttackSkillEffect), new SectorAttackEffectExecutor(Character) },
                 { typeof(WeaponCapsuleSkillEffect), new WeaponCapsuleEffectExecutor(Character) },
                 { typeof(WeaponAnchorSweepSkillEffect), new WeaponAnchorSweepEffectExecutor(Character) },
             };
@@ -250,6 +251,7 @@ namespace GamePlay.BattleSystem
             if (_executors == null) return;
 
             ((HitBoxEffectExecutor)_executors[typeof(HitBoxSkillEffect)]).DrawGizmos();
+            ((SectorAttackEffectExecutor)_executors[typeof(SectorAttackSkillEffect)]).DrawGizmos();
             ((WeaponCapsuleEffectExecutor)_executors[typeof(WeaponCapsuleSkillEffect)]).DrawGizmos();
             ((WeaponAnchorSweepEffectExecutor)_executors[typeof(WeaponAnchorSweepSkillEffect)]).DrawGizmos();
         }

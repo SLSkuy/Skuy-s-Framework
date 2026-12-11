@@ -60,11 +60,10 @@ namespace GamePlay.BattleSystem
             // 查询前提交已写入的碰撞体位姿，避免应用的Tick效果还没有应用到物理引擎上
             Physics.SyncTransforms();
 
-            int hitCount = 0;
+            int layerMask = _character.Context.Config.combatConfig.targetLayerMask;
+            int hitCount;
             while (true)
             {
-                // 使用全局定义敌人碰撞盒层级
-                int layerMask = GlobalConst.EnemyLayerMask;
                 hitCount = Physics.OverlapBoxNonAlloc(center, halfExtents, _overlapResults, rotation, 
                     layerMask, QueryTriggerInteraction.Collide);
                 if (hitCount < _overlapResults.Length) break;

@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5484dea7bbee44cf9ab77ca28e180fec, type: 3}
+  m_Name: NormalAttack2
+  m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.SkillConfig
+  skillId: 11
+  skillName: NormalAttack2
+  cooldown: 0
+  durationTicks: 224
+  castDirectionSource: 0
+  controlPolicy: 0
+  interruptRules: []
+  castConditions: []
+  effects:
+  - rid: 969287925739290784
+  - rid: 969287925739290785
+  - rid: 969287925739290791
+  - rid: 969287925739290792
+  references:
+    version: 2
+    RefIds:
+    - rid: 969287925739290784
+      type: {class: AnimationSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        isActive: 1
+        effectId: 1
+        startTick: 0
+        durationTicks: 224
+        endPolicy: 0
+        sampleOffset: 0
+        blendIn: 0.15
+        blendOut: 0.15
+        clip: {fileID: 7400000, guid: b90635358d8c45846ba4b1a152e81712, type: 2}
+    - rid: 969287925739290785
+      type: {class: RootMotionSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        isActive: 1
+        effectId: 2
+        startTick: 0
+        durationTicks: 224
+        endPolicy: 0
+        motionData: {fileID: 11400000, guid: e86d10cce6bfa834daf1fdee3f31256a, type: 2}
+        ignoreY: 1
+        sampleOffset: 0
+        collisionPolicy: 0
+    - rid: 969287925739290791
+      type: {class: SectorAttackSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        isActive: 1
+        effectId: 3
+        startTick: 60
+        durationTicks: 4
+        endPolicy: 0
+        radius: 2
+        angle: 360
+        height: 1.5
+        originOffset: {x: 0, y: 0, z: 0}
+    - rid: 969287925739290792
+      type: {class: SectorAttackSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        isActive: 1
+        effectId: 4
+        startTick: 97
+        durationTicks: 8
+        endPolicy: 0
+        radius: 2.5
+        angle: 210
+        height: 1.5
+        originOffset: {x: 0, y: 0.5, z: 0.5}

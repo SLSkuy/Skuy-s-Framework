@@ -457,6 +457,7 @@ namespace Editor
                             if (child.name == nameof(SkillEffect.isActive))
                                 EditorGUILayout.PropertyField(child, new GUIContent("启用技能效果"));
                             else if (effectValue is HitBoxSkillEffect) DrawHitBoxField(child);
+                            else if (effectValue is SectorAttackSkillEffect) DrawSectorAttackField(child);
                             else if (effectValue is WeaponCapsuleSkillEffect) DrawWeaponCapsuleField(child);
                             else if (effectValue is WeaponAnchorSweepSkillEffect) DrawWeaponAnchorSweepField(child);
                             else if (effectValue is RootMotionSkillEffect && child.name == nameof(RootMotionSkillEffect.motionData))
@@ -517,6 +518,23 @@ namespace Editor
                     EditorGUILayout.PropertyField(field, true);
                     break;
             }
+        }
+
+        private static void DrawSectorAttackField(SerializedProperty field)
+        {
+            GUIContent label = field.name switch
+            {
+                nameof(SkillEffect.startTick) => new GUIContent("起始 Tick"),
+                nameof(SkillEffect.durationTicks) => new GUIContent("持续 Tick"),
+                nameof(SectorAttackSkillEffect.radius) => new GUIContent("半径", "扇形在水平面上的最大检测距离。"),
+                nameof(SectorAttackSkillEffect.angle) => new GUIContent("角度", "以角色前方为中线的总张角，单位为度。"),
+                nameof(SectorAttackSkillEffect.height) => new GUIContent("检测高度", "从扇形起始点向上延伸的高度。"),
+                nameof(SectorAttackSkillEffect.originOffset) =>
+                    new GUIContent("检测起始点", "扇形底面的圆心，相对角色位置和朝向的本地偏移。受击碰撞体中心落在范围内时命中。"),
+                _ => null
+            };
+            if (label == null) EditorGUILayout.PropertyField(field, true);
+            else EditorGUILayout.PropertyField(field, label, true);
         }
 
         private static void DrawWeaponCapsuleField(SerializedProperty field)
@@ -587,6 +605,7 @@ namespace Editor
         private static string GetEffectDisplayName(Type type)
         {
             if (type == typeof(AnimationSkillEffect)) return "动画";
+            if (type == typeof(SectorAttackSkillEffect)) return "扇形范围攻击";
             if (type == typeof(WeaponCapsuleSkillEffect)) return "武器胶囊判定";
             if (type == typeof(WeaponAnchorSweepSkillEffect)) return "武器挂点扫掠";
             if (type == typeof(AttackAdsorptionSkillEffect)) return "攻击吸附";
@@ -1006,7 +1025,7 @@ namespace Editor
                 for (int i = 0; i < index; i++)
                     maxId = Math.Max(maxId, (uint)effects.GetArrayElementAtIndex(i).FindPropertyRelative("effectId").longValue);
                 value.effectId = maxId + 1;
-                value.durationTicks = value is VerticalVelocitySkillEffect
+                value.durationTicks = value is VerticalVelocitySkillEffect or SectorAttackSkillEffect
                     ? 1u
                     : (uint)serialized.FindProperty("durationTicks").longValue;
                 if (value is HitBoxSkillEffect hitBox)
@@ -1055,7 +1074,8 @@ namespace Editor
             foreach (Animator animator in instance.GetComponentsInChildren<Animator>(true))
             {
                 animator.runtimeAnimatorController = null;
-                animator.applyRootMotion = false;
+                // 与烘焙窗口一致，先从骨骼姿势提取根运动，采样后再恢复 Animator 的初始变换。
+                animator.applyRootMotion = true;
                 animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             }
             // 手动采样骨骼时必须更新蒙皮包围盒，不能沿用导入时的静态范围。
@@ -1207,6 +1227,14 @@ namespace Editor
 
                 float elapsedTicks = _tick - effect.startTick;
                 if (elapsedTicks < 0 || elapsedTicks >= effect.durationTicks) continue;
+
+                if (effect is SectorAttackSkillEffect sector)
+                {
+                    Vector3 origin = position + facing * sector.originOffset;
+                    SectorAttackEffectExecutor.DrawWireSector(origin, facing, sector.radius, sector.angle, sector.height,
+                        AddHitRangeLine);
+                    continue;
+                }
 
                 if (effect is WeaponCapsuleSkillEffect capsule && _previewWeaponAnchor)
                 {

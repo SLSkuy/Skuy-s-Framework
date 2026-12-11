@@ -1,6 +1,4 @@
-﻿using UnityEngine;
-
-namespace GamePlay
+﻿namespace GamePlay
 {
     /// <summary>
     /// 全局游戏常量
@@ -15,10 +13,6 @@ namespace GamePlay
         #region 网络联机
         /// <summary>本地玩家连接ID</summary>
         public const uint LOCAL_CONNECTION_ID = 0;
-        #endregion
-
-        #region 碰撞盒伤害检测
-        public static readonly int EnemyLayerMask = LayerMask.GetMask("Enemy");
         #endregion
 
         #region 动画系统
