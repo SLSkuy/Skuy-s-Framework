@@ -12,7 +12,7 @@ namespace GamePlay.BattleSystem
         //// <summary> 动画播放层级 </summary>
         // public int layer;    // TODO: 暂不考虑动画播放层级
         
-        /// <summary> 动画片段起播位置（技能 Tick） </summary>
+        /// <summary> 动画与根运动的起始采样 Tick </summary>
         public uint sampleOffset;
         
         /// <summary> 切入此动作的混合时长（秒） </summary>
@@ -25,5 +25,15 @@ namespace GamePlay.BattleSystem
         
         /// <summary> 动画片段源文件 </summary>
         public AnimationClip clip;
+
+        [Tooltip("启用后使用烘焙数据驱动角色位移")]
+        public bool enableRootMotion;
+
+        public BakedAnimMotionData motionData;
+
+        [Tooltip("只应用 XZ 位移，Y 轴由重力驱动")]
+        public bool ignoreY = true;
+
+        public SkillLocomotionCollisionPolicy collisionPolicy;
     }
 }

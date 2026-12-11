@@ -180,7 +180,6 @@ namespace GamePlay.BattleSystem
                 { typeof(MoveSkillEffect), new MoveEffectExecutor(Character) },
                 { typeof(VerticalVelocitySkillEffect), new VerticalVelocityEffectExecutor(Character) },
                 { typeof(AttackAdsorptionSkillEffect), new AttackAdsorptionEffectExecutor(Character) },
-                { typeof(RootMotionSkillEffect), new RootMotionEffectExecutor(Character) },
                 { typeof(HitBoxSkillEffect), new HitBoxEffectExecutor(Character) },
                 { typeof(SectorAttackSkillEffect), new SectorAttackEffectExecutor(Character) },
                 { typeof(WeaponCapsuleSkillEffect), new WeaponCapsuleEffectExecutor(Character) },

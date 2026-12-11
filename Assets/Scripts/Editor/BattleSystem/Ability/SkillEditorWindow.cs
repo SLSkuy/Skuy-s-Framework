@@ -248,7 +248,7 @@ namespace Editor
                     if (skill) DrawTracks(_serializedSkill);
                 }
             }
-            if (_serializedSkill != null && _serializedSkill.ApplyModifiedProperties()) Repaint();
+            if (_serializedSkill != null && SkillAssetUtils.ApplyEffectProperties(_serializedSkill)) Repaint();
         }
 
         private void DrawSkills()
@@ -460,24 +460,51 @@ namespace Editor
                             else if (effectValue is SectorAttackSkillEffect) DrawSectorAttackField(child);
                             else if (effectValue is WeaponCapsuleSkillEffect) DrawWeaponCapsuleField(child);
                             else if (effectValue is WeaponAnchorSweepSkillEffect) DrawWeaponAnchorSweepField(child);
-                            else if (effectValue is RootMotionSkillEffect && child.name == nameof(RootMotionSkillEffect.motionData))
-                                SkillAssetUtils.DrawLocalAsset(child, new GUIContent("根运动数据",
-                                    "根运动烘焙窗口生成的位移数据。"), typeof(BakedAnimMotionData));
-                            else if (effectValue is RootMotionSkillEffect) DrawRootMotionField(child);
-                            else if (effectValue is AnimationSkillEffect && child.name == nameof(AnimationSkillEffect.clip))
+                            else if (effectValue is AnimationSkillEffect)
                             {
-                                SkillAssetUtils.DrawLocalAsset(child, new GUIContent("动画片段"), typeof(AnimationClip));
-                                var clip = (AnimationClip)child.objectReferenceValue;
-                                using (new EditorGUI.DisabledScope(!clip))
-                                    if (GUILayout.Button("烘焙根运动"))
-                                        AnimationMotionBakerWindow.Open((SkillConfig)skill.targetObject, modelPrefab, clip);
+                                bool useRootMotion = effect.FindPropertyRelative(nameof(AnimationSkillEffect.enableRootMotion)).boolValue;
+                                switch (child.name)
+                                {
+                                    case nameof(AnimationSkillEffect.clip):
+                                        SkillAssetUtils.DrawLocalAsset(child, new GUIContent("动画片段"), typeof(AnimationClip));
+                                        break;
+                                    case nameof(AnimationSkillEffect.enableRootMotion):
+                                        EditorGUILayout.Space();
+                                        Rect rootMotionSeparator = EditorGUILayout.GetControlRect(false, 1);
+                                        EditorGUI.DrawRect(rootMotionSeparator, new Color(0.5f, 0.5f, 0.5f, 0.6f));
+                                        EditorGUILayout.Space();
+                                        DrawAnimationField(child);
+                                        break;
+                                    case nameof(AnimationSkillEffect.motionData):
+                                        if (useRootMotion)
+                                        {
+                                            SkillAssetUtils.DrawLocalAsset(child, new GUIContent("根运动数据"), typeof(BakedAnimMotionData));
+                                            if (!child.objectReferenceValue)
+                                                EditorGUILayout.HelpBox("请为当前动画烘焙或选择根运动数据。", MessageType.Info);
+                                        }
+                                        break;
+                                    case nameof(AnimationSkillEffect.ignoreY):
+                                    case nameof(AnimationSkillEffect.collisionPolicy):
+                                        if (useRootMotion) DrawAnimationField(child);
+                                        break;
+                                    default:
+                                        DrawAnimationField(child);
+                                        break;
+                                }
                             }
-                            else if (effectValue is AnimationSkillEffect) DrawAnimationField(child);
                             else if (effectValue is VerticalVelocitySkillEffect && child.name == nameof(VerticalVelocitySkillEffect.Speed))
                                 EditorGUILayout.PropertyField(child, new GUIContent("垂直速度",
                                     "在起始 Tick 设置一次世界 Y 轴速度，单位为米/秒。正值向上，负值向下，后续由重力处理。"));
                             else EditorGUILayout.PropertyField(child, true);
                             enter = false;
+                        }
+                        if (effectValue is AnimationSkillEffect)
+                        {
+                            var clip = (AnimationClip)effect.FindPropertyRelative(nameof(AnimationSkillEffect.clip)).objectReferenceValue;
+                            using (new EditorGUI.DisabledScope(!clip))
+                                if (GUILayout.Button("烘焙根运动"))
+                                    AnimationMotionBakerWindow.Open((SkillConfig)skill.targetObject, modelPrefab, clip,
+                                        effect.FindPropertyRelative(nameof(SkillEffect.effectId)).uintValue);
                         }
                     }
                 }
@@ -569,29 +596,16 @@ namespace Editor
             else EditorGUILayout.PropertyField(field, label, true);
         }
 
-        private static void DrawRootMotionField(SerializedProperty field)
-        {
-            GUIContent label = field.name switch
-            {
-                nameof(SkillEffect.startTick) => new GUIContent("起始 Tick"),
-                nameof(SkillEffect.durationTicks) => new GUIContent("持续 Tick"),
-                nameof(RootMotionSkillEffect.ignoreY) =>
-                    new GUIContent("忽略 Y 轴根运动", "勾选后只应用动画的 XZ 位移，运行时由重力驱动 Y 轴。取消勾选后使用动画的 XYZ 位移。"),
-                nameof(RootMotionSkillEffect.sampleOffset) =>
-                    new GUIContent("采样偏移（Tick）", "根运动从烘焙数据的这个采样 Tick 开始。"),
-                nameof(RootMotionSkillEffect.collisionPolicy) => new GUIContent("碰撞策略"),
-                _ => null
-            };
-            if (label == null) EditorGUILayout.PropertyField(field, true);
-            else EditorGUILayout.PropertyField(field, label, true);
-        }
-
         private static void DrawAnimationField(SerializedProperty field)
         {
             GUIContent label = field.name switch
             {
                 nameof(AnimationSkillEffect.sampleOffset) =>
-                    new GUIContent("采样偏移（Tick）", "动画片段的起播位置，按技能 Tick 频率换算为秒。"),
+                    new GUIContent("采样偏移（Tick）", "动画和根运动的起始采样位置。"),
+                nameof(AnimationSkillEffect.enableRootMotion) => new GUIContent("启用根运动"),
+                nameof(AnimationSkillEffect.ignoreY) =>
+                    new GUIContent("忽略 Y 轴根运动", "勾选后只应用动画的 XZ 位移，运行时由重力驱动 Y 轴。取消勾选后使用动画的 XYZ 位移。"),
+                nameof(AnimationSkillEffect.collisionPolicy) => new GUIContent("碰撞策略"),
                 nameof(AnimationSkillEffect.blendIn) =>
                     new GUIContent("淡入（秒）", "从移动动画或上一动作切入此动作。设为 0 时立即切换。"),
                 nameof(AnimationSkillEffect.blendOut) =>
@@ -609,7 +623,6 @@ namespace Editor
             if (type == typeof(WeaponCapsuleSkillEffect)) return "武器胶囊判定";
             if (type == typeof(WeaponAnchorSweepSkillEffect)) return "武器挂点扫掠";
             if (type == typeof(AttackAdsorptionSkillEffect)) return "攻击吸附";
-            if (type == typeof(RootMotionSkillEffect)) return "根运动位移";
             if (type == typeof(VerticalVelocitySkillEffect)) return "垂直瞬时速度";
             return type?.Name ?? "缺失效果";
         }
@@ -1138,18 +1151,21 @@ namespace Editor
                 float elapsed = elapsedTicks / tickRate;
                 if (effect is MoveSkillEffect move)
                     position += Vector3.forward * (elapsed * move.speed);
-                else if (effect is RootMotionSkillEffect rootMotion && rootMotion.motionData)
+                else if (effect is AnimationSkillEffect animation)
                 {
-                    BakedAnimMotionData data = rootMotion.motionData;
-                    float sampleTime = (rootMotion.sampleOffset + elapsedTicks) / data.sampleRate;
-                    Vector3 displacement = data.EvaluatePosition(sampleTime) - data.EvaluatePosition(rootMotion.sampleOffset);
-                    if (rootMotion.ignoreY) displacement.y = 0f;
-                    position += displacement;
-                }
-                else if (_model && effect is AnimationSkillEffect animation && animation.clip)
-                {
-                    SamplePose(animation.clip, animation.sampleOffset.TicksToSeconds(tickRate) + elapsed);
-                    sampledAnimation = true;
+                    if (animation.enableRootMotion && animation.motionData)
+                    {
+                        BakedAnimMotionData data = animation.motionData;
+                        float sampleTime = (animation.sampleOffset + elapsedTicks) / data.sampleRate;
+                        Vector3 displacement = data.EvaluatePosition(sampleTime) - data.EvaluatePosition(animation.sampleOffset);
+                        if (animation.ignoreY) displacement.y = 0f;
+                        position += displacement;
+                    }
+                    if (_model && animation.clip)
+                    {
+                        SamplePose(animation.clip, animation.sampleOffset.TicksToSeconds(tickRate) + elapsed);
+                        sampledAnimation = true;
+                    }
                 }
             }
             if (!sampledAnimation) ClearAnimation();

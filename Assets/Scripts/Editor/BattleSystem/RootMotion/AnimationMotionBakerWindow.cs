@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using GamePlay.BattleSystem;
@@ -15,6 +16,7 @@ namespace Editor
         [SerializeField] private GameObject modelPrefab;
         [SerializeField] private AnimationClip clip;
         [SerializeField] private SkillConfig skill;
+        [SerializeField] private long animationEffectId = -1;
         [SerializeField] private BakedAnimMotionData sourceData;
         [SerializeField] private int sampleRate = 60;
         [SerializeField] private bool loopPreview;
@@ -40,14 +42,17 @@ namespace Editor
         [MenuItem("Tools/BattleSystem/根运动烘培编辑器")]
         public static void Open()
         {
-            GetWindow<AnimationMotionBakerWindow>("根运动烘焙").Show();
+            var window = GetWindow<AnimationMotionBakerWindow>("根运动烘焙");
+            window.animationEffectId = -1;
+            window.Show();
         }
 
-        public static void Open(SkillConfig target, GameObject model, AnimationClip animation)
+        public static void Open(SkillConfig target, GameObject model, AnimationClip animation, uint effectId)
         {
             var window = GetWindow<AnimationMotionBakerWindow>("根运动烘焙");
             window.ClearPreview();
             window.skill = target;
+            window.animationEffectId = effectId;
             window.sourceData = null;
             if (model) window.modelPrefab = model;
             window.clip = animation;
@@ -66,7 +71,8 @@ namespace Editor
             string folder = Path.GetDirectoryName(AssetDatabase.GetAssetPath(data)).Replace('\\', '/');
             window.skill = AssetDatabase.FindAssets("t:SkillConfig", new[] { folder })
                 .Select(guid => AssetDatabase.LoadAssetAtPath<SkillConfig>(AssetDatabase.GUIDToAssetPath(guid)))
-                .FirstOrDefault(config => config.effects.OfType<RootMotionSkillEffect>().Any(effect => effect.motionData == data));
+                .FirstOrDefault(config => config.effects.OfType<AnimationSkillEffect>().Any(effect => effect.motionData == data));
+            window.animationEffectId = -1;
             window.Show();
             window.Focus();
         }
@@ -286,10 +292,13 @@ namespace Editor
             EditorGUILayout.LabelField("资源与采样", EditorStyles.boldLabel);
             float previousLabelWidth = EditorGUIUtility.labelWidth;
             EditorGUIUtility.labelWidth = 78f;
-            skill = (SkillConfig)EditorGUILayout.ObjectField("技能配置", skill, typeof(SkillConfig), false);
             EditorGUI.BeginChangeCheck();
+            using (new EditorGUI.DisabledScope(animationEffectId >= 0))
+            {
+                skill = (SkillConfig)EditorGUILayout.ObjectField("技能配置", skill, typeof(SkillConfig), false);
+                clip = (AnimationClip)EditorGUILayout.ObjectField("动画片段", clip, typeof(AnimationClip), false);
+            }
             modelPrefab = (GameObject)EditorGUILayout.ObjectField("角色模型", modelPrefab, typeof(GameObject), false);
-            clip = (AnimationClip)EditorGUILayout.ObjectField("动画片段", clip, typeof(AnimationClip), false);
             sampleRate = EditorGUILayout.IntSlider("采样率 (Hz)", sampleRate, 15, 240);
             EditorGUIUtility.labelWidth = previousLabelWidth;
             if (EditorGUI.EndChangeCheck())
@@ -433,14 +442,16 @@ namespace Editor
                 return "请选择动画片段。";
             if (clip.legacy || clip.length <= 0f)
                 return "请选择时长大于零的非 Legacy 动画。";
+            if (animationEffectId >= 0 && (!skill || FindAnimationEffect() == null))
+                return "技能中的动画效果已更改，请从技能编辑器重新打开烘焙窗口。";
             return null;
         }
 
         private void SavePreview()
         {
-            RootMotionSkillEffect effect = skill ? FindRootMotionEffect() : null;
+            AnimationSkillEffect effect = skill ? FindAnimationEffect() : null;
             BakedAnimMotionData asset = effect?.motionData;
-            if (!asset) asset = sourceData;
+            if (!asset && !skill) asset = sourceData;
 
             string folder = skill ? SkillAssetUtils.GetFolder(skill) : null;
             if (asset && skill && !AssetDatabase.GetAssetPath(asset).StartsWith(folder + "/", StringComparison.Ordinal))
@@ -456,16 +467,26 @@ namespace Editor
                 if (string.IsNullOrEmpty(path)) return;
             }
 
-            // 先确定新增轨道，再保存采样资产。重新烘焙只替换已有轨道的数据。
+            // 从独立烘焙窗口关联技能时，可以为该片段创建动画效果。
             bool addEffect = skill && effect == null;
+            AnimationClip localClip = skill ? effect?.clip : clip;
             if (addEffect)
-                effect = CreateRootMotionEffect();
+            {
+                localClip = (AnimationClip)SkillAssetUtils.LocalizeAsset(clip, skill);
+                if (!localClip) return;
+                uint maxId = skill.effects.Where(item => item != null).Select(item => item.effectId).DefaultIfEmpty().Max();
+                effect = new AnimationSkillEffect
+                {
+                    effectId = checked(maxId + 1),
+                    durationTicks = skill.durationTicks,
+                    clip = localClip
+                };
+            }
 
             const string undoName = "保存根运动数据";
             Undo.IncrementCurrentGroup();
             int undoGroup = Undo.GetCurrentGroup();
             Undo.SetCurrentGroupName(undoName);
-            AnimationClip localClip = skill ? (AnimationClip)SkillAssetUtils.LocalizeAsset(clip, skill) : clip;
             if (asset)
             {
                 Undo.RegisterCompleteObjectUndo(asset, undoName);
@@ -480,12 +501,13 @@ namespace Editor
                 asset = Instantiate(_preview);
                 asset.hideFlags = HideFlags.None;
                 AssetDatabase.CreateAsset(asset, AssetDatabase.GenerateUniqueAssetPath(path));
+                if (!AssetDatabase.Contains(asset)) return;
             }
             asset.sourceClip = localClip;
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssetIfDirty(asset);
 
-            if (skill && (addEffect || effect.motionData != asset))
+            if (skill && (addEffect || effect.motionData != asset || !effect.enableRootMotion))
             {
                 Undo.RegisterCompleteObjectUndo(skill, undoName);
                 if (addEffect)
@@ -494,6 +516,7 @@ namespace Editor
                     skill.effects[^1] = effect;
                 }
                 effect.motionData = asset;
+                effect.enableRootMotion = true;
                 EditorUtility.SetDirty(skill);
                 AssetDatabase.SaveAssetIfDirty(skill);
             }
@@ -504,26 +527,14 @@ namespace Editor
             ShowNotification(new GUIContent(skill ? "运动数据已保存并关联技能" : "运动数据已保存"));
         }
 
-        private RootMotionSkillEffect FindRootMotionEffect()
+        private AnimationSkillEffect FindAnimationEffect()
         {
-            RootMotionSkillEffect[] effects = skill.effects.OfType<RootMotionSkillEffect>().ToArray();
+            IEnumerable<AnimationSkillEffect> effects = skill.effects.OfType<AnimationSkillEffect>()
+                .Where(effect => effect.clip == clip);
+            if (animationEffectId >= 0)
+                return effects.FirstOrDefault(effect => effect.effectId == animationEffectId);
             return effects.FirstOrDefault(effect => sourceData && effect.motionData == sourceData)
-                ?? effects.FirstOrDefault(effect => effect.motionData && effect.motionData.sourceClip == clip)
                 ?? effects.FirstOrDefault();
-        }
-
-        private RootMotionSkillEffect CreateRootMotionEffect()
-        {
-            AnimationSkillEffect animation = skill.effects.OfType<AnimationSkillEffect>()
-                .FirstOrDefault(effect => effect.clip == clip);
-            uint maxId = skill.effects.Where(effect => effect != null).Select(effect => effect.effectId).DefaultIfEmpty().Max();
-            return new RootMotionSkillEffect
-            {
-                isActive = true,
-                effectId = checked(maxId + 1),
-                startTick = animation?.startTick ?? 0,
-                durationTicks = animation?.durationTicks ?? skill.durationTicks
-            };
         }
 
         private void ClearPreview()

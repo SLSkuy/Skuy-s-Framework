@@ -27,7 +27,6 @@ MonoBehaviour:
   castConditions: []
   effects:
   - rid: 969287699372179608
-  - rid: 969287702313697369
   references:
     version: 2
     RefIds:
@@ -43,15 +42,7 @@ MonoBehaviour:
         blendIn: 0.15
         blendOut: 0.15
         clip: {fileID: 7400000, guid: 186bcf0eb613ccc4aa083cbc415e7413, type: 2}
-    - rid: 969287702313697369
-      type: {class: RootMotionSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
-      data:
-        isActive: 1
-        effectId: 2
-        startTick: 0
-        durationTicks: 60
-        endPolicy: 0
+        enableRootMotion: 1
         motionData: {fileID: 11400000, guid: e216ebcb7c920c340a4ba9465687df9c, type: 2}
         ignoreY: 1
-        sampleOffset: 0
         collisionPolicy: 0

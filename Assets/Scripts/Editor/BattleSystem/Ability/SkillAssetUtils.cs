@@ -153,7 +153,84 @@ namespace Editor
             EditorGUI.BeginChangeCheck();
             UnityEngine.Object asset = EditorGUILayout.ObjectField(label, field.objectReferenceValue, assetType, false);
             if (EditorGUI.EndChangeCheck())
-                field.objectReferenceValue = LocalizeAsset(asset, (SkillConfig)field.serializedObject.targetObject);
+                field.objectReferenceValue = asset;
+        }
+
+        public static bool ApplyEffectProperties(SerializedObject serialized)
+        {
+            if (!serialized.hasModifiedProperties) return false;
+
+            var skill = (SkillConfig)serialized.targetObject;
+            var oldClips = new HashSet<AnimationClip>();
+            var oldMotionData = new HashSet<BakedAnimMotionData>();
+            SerializedProperty effects = serialized.FindProperty(nameof(SkillConfig.effects));
+            for (int i = 0; i < effects.arraySize; i++)
+            {
+                SerializedProperty effect = effects.GetArrayElementAtIndex(i);
+                if (effect.managedReferenceValue is not AnimationSkillEffect) continue;
+
+                uint id = effect.FindPropertyRelative(nameof(SkillEffect.effectId)).uintValue;
+                AnimationSkillEffect previous = skill.effects.OfType<AnimationSkillEffect>()
+                    .FirstOrDefault(animation => animation.effectId == id);
+                SerializedProperty clipField = effect.FindPropertyRelative(nameof(AnimationSkillEffect.clip));
+                SerializedProperty motionField = effect.FindPropertyRelative(nameof(AnimationSkillEffect.motionData));
+                var sourceClip = (AnimationClip)clipField.objectReferenceValue;
+                var localClip = (AnimationClip)LocalizeAsset(sourceClip, skill);
+                if (sourceClip && !localClip)
+                {
+                    clipField.objectReferenceValue = previous?.clip;
+                    continue;
+                }
+
+                clipField.objectReferenceValue = localClip;
+                var data = (BakedAnimMotionData)motionField.objectReferenceValue;
+                if (previous != null && previous.clip != localClip)
+                {
+                    if (previous.clip) oldClips.Add(previous.clip);
+                    if (previous.motionData && previous.motionData.sourceClip == previous.clip)
+                        oldMotionData.Add(previous.motionData);
+                    if (data && (!sourceClip || (data.sourceClip != sourceClip && data.sourceClip != localClip)))
+                    {
+                        motionField.objectReferenceValue = null;
+                        effect.FindPropertyRelative(nameof(AnimationSkillEffect.enableRootMotion)).boolValue = false;
+                        continue;
+                    }
+                }
+                motionField.objectReferenceValue = LocalizeAsset(data, skill);
+            }
+
+            if (!serialized.ApplyModifiedProperties()) return false;
+            if (oldClips.Count == 0 && oldMotionData.Count == 0) return true;
+
+            AssetDatabase.SaveAssetIfDirty(skill);
+            // 烘焙数据可以引用旧动画，先回收已失去引用的烘焙数据。
+            bool movedAsset = false;
+            foreach (BakedAnimMotionData data in oldMotionData)
+                movedAsset |= MoveUnusedLocalAssetToTrash(skill, data);
+            foreach (AnimationClip clip in oldClips)
+                movedAsset |= MoveUnusedLocalAssetToTrash(skill, clip);
+            if (movedAsset) Undo.ClearUndo(skill);
+            return true;
+        }
+
+        private static bool MoveUnusedLocalAssetToTrash(SkillConfig skill, UnityEngine.Object asset)
+        {
+            string path = AssetDatabase.GetAssetPath(asset);
+            if (!AssetDatabase.IsMainAsset(asset) ||
+                !string.Equals(Path.GetDirectoryName(path)?.Replace('\\', '/'), GetFolder(skill), StringComparison.Ordinal))
+                return false;
+
+            foreach (string other in AssetDatabase.GetAllAssetPaths())
+            {
+                if (other == path || (!other.StartsWith("Assets/", StringComparison.Ordinal) &&
+                                      !other.StartsWith("Packages/", StringComparison.Ordinal)) ||
+                    AssetDatabase.IsValidFolder(other)) continue;
+                if (AssetDatabase.GetDependencies(other, false).Contains(path)) return false;
+            }
+
+            if (AssetDatabase.MoveAssetToTrash(path)) return true;
+            Debug.LogWarning($"无法将旧技能资源移到回收站：{path}", skill);
+            return false;
         }
 
         public static UnityEngine.Object LocalizeAsset(UnityEngine.Object asset, SkillConfig skill)
@@ -169,7 +246,7 @@ namespace Editor
             string extension = asset is AnimationClip ? ".anim" : ".asset";
             string fileName = string.Join("_", asset.name.Split(Path.GetInvalidFileNameChars())).TrimEnd(' ', '.');
             AssetDatabase.CreateAsset(copy, AssetDatabase.GenerateUniqueAssetPath($"{folder}/{fileName}{extension}"));
-            return copy;
+            return AssetDatabase.Contains(copy) ? copy : null;
         }
 
         private static string GetExpectedFolder(uint id, string name)

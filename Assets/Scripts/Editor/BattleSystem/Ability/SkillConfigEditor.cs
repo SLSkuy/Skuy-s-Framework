@@ -16,31 +16,11 @@ namespace Editor
             EditorGUI.BeginChangeCheck();
             DrawPropertiesExcluding(serializedObject, "m_Script", nameof(SkillConfig.skillId), nameof(SkillConfig.skillName));
             if (EditorGUI.EndChangeCheck())
-            {
-                LocalizeEffects();
-                serializedObject.ApplyModifiedProperties();
-            }
+                SkillAssetUtils.ApplyEffectProperties(serializedObject);
 
             EditorGUILayout.Space();
             if (GUILayout.Button("打开技能编辑器")) SkillEditorWindow.Open(skill);
         }
 
-        private void LocalizeEffects()
-        {
-            var skill = (SkillConfig)target;
-            SerializedProperty effects = serializedObject.FindProperty(nameof(SkillConfig.effects));
-            for (int i = 0; i < effects.arraySize; i++)
-            {
-                SerializedProperty effect = effects.GetArrayElementAtIndex(i);
-                SerializedProperty field = effect.managedReferenceValue switch
-                {
-                    AnimationSkillEffect => effect.FindPropertyRelative(nameof(AnimationSkillEffect.clip)),
-                    RootMotionSkillEffect => effect.FindPropertyRelative(nameof(RootMotionSkillEffect.motionData)),
-                    _ => null
-                };
-                if (field != null)
-                    field.objectReferenceValue = SkillAssetUtils.LocalizeAsset(field.objectReferenceValue, skill);
-            }
-        }
     }
 }
