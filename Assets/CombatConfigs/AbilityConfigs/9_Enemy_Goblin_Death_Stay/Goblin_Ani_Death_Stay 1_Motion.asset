@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0266e45501892cf408baf73f294b9aa5, type: 3}
   m_Name: Goblin_Ani_Death_Stay 1_Motion
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.BakedAnimMotionData
-  sourceClip: {fileID: 7400000, guid: 8a53de9dd92059741ae8938faf41735a, type: 2}
+  sourceClip: {fileID: 7400000, guid: 10ce07bc8523edb48864fcae26912b92, type: 2}
   sourcePrefab: {fileID: 2547078062513330004, guid: 0a8bd5467b99972489501a90e0912955, type: 3}
   duration: 2.1833334
   planarDistance: 2.0466158

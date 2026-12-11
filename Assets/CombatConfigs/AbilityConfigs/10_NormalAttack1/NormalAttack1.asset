@@ -18,7 +18,13 @@ MonoBehaviour:
   durationTicks: 212
   castDirectionSource: 0
   controlPolicy: 0
-  interruptRules: []
+  interruptRules:
+  - startTick: 0
+    endTick: 48
+    reason: 4
+  - startTick: 65
+    endTick: 212
+    reason: 4
   castConditions: []
   effects:
   - rid: 969287925739290782
@@ -42,7 +48,7 @@ MonoBehaviour:
     - rid: 969287925739290783
       type: {class: RootMotionSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
-        isActive: 1
+        isActive: 0
         effectId: 2
         startTick: 0
         durationTicks: 212

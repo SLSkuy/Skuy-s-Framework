@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0266e45501892cf408baf73f294b9aa5, type: 3}
   m_Name: Goblin_Ani_Hit_Stay 1_Motion
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.BakedAnimMotionData
-  sourceClip: {fileID: 7400000, guid: dcfdaaabe91c4b64184c164dd21d0be9, type: 2}
+  sourceClip: {fileID: 7400000, guid: 337806807b21f9446a241bacbfbd08cd, type: 2}
   sourcePrefab: {fileID: 2547078062513330004, guid: 0a8bd5467b99972489501a90e0912955, type: 3}
   duration: 1.5166668
   planarDistance: 0.74310434

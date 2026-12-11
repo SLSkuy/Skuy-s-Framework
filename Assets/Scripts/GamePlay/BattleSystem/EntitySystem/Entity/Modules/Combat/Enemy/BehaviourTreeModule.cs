@@ -14,6 +14,12 @@
             // TODO: 解析行为树，更新Context控制命令，产出行为意图
         }
 
+        public void ResolveAttack()
+        {
+            BehaviourNodeBase node = Graph.GetEntryNode(EntryNodeType.Combat);
+            if (CheckTransitionAndCast(node, SkillInterruptReason.Replace)) ;
+        }
+
         #region 生命周期
 
         public override void Tick(float deltaTime)
