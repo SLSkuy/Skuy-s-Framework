@@ -130,11 +130,9 @@ namespace GamePlay.BattleSystem
             ResolveCombatAction();
             Context.Command.flagPressed = pressed;
         }
-
-        protected override void OnUnbound(EntityCharacter oldTarget)
+        
+        public override void Reset()
         {
-            base.OnUnbound(oldTarget);
-            
             _attackBuffer.Clear();
             _dodgeBuffer.Clear();
             _jumpBuffer.Clear();

@@ -162,7 +162,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001
+    path: GroundMotion/Bip001
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -187,7 +187,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis
+    path: GroundMotion/Bip001/Bip001 Pelvis
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -356,7 +356,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 L Thigh
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 L Thigh
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -516,7 +516,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 L Thigh/Bip001 L Calf
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 L Thigh/Bip001 L Calf
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -685,7 +685,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 L Thigh/Bip001 L Calf/Bip001 L Foot
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 L Thigh/Bip001 L Calf/Bip001 L Foot
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -827,7 +827,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 L Thigh/Bip001 L Calf/Bip001 L Foot/Bip001 L Toe0
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 L Thigh/Bip001 L Calf/Bip001 L Foot/Bip001 L Toe0
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -1005,7 +1005,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 R Thigh
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 R Thigh
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -1174,7 +1174,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 R Thigh/Bip001 R Calf
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 R Thigh/Bip001 R Calf
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -1352,7 +1352,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 R Thigh/Bip001 R Calf/Bip001 R Foot
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 R Thigh/Bip001 R Calf/Bip001 R Foot
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -1530,7 +1530,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 R Thigh/Bip001 R Calf/Bip001 R Foot/Bip001 R Toe0
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 R Thigh/Bip001 R Calf/Bip001 R Foot/Bip001 R Toe0
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -1663,7 +1663,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -1796,7 +1796,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -1920,7 +1920,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -2062,7 +2062,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -2240,7 +2240,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle/Bip001 L UpperArm
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle/Bip001 L UpperArm
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -2391,7 +2391,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle/Bip001 L UpperArm/Bip001 L Forearm
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle/Bip001 L UpperArm/Bip001 L Forearm
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -2578,7 +2578,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle/Bip001 L UpperArm/Bip001 L Forearm/Bip001 L Hand
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle/Bip001 L UpperArm/Bip001 L Forearm/Bip001 L Hand
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -2603,7 +2603,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle/Bip001 L UpperArm/Bip001 L Forearm/Bip001 L Hand/Bip001 L Finger0
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle/Bip001 L UpperArm/Bip001 L Forearm/Bip001 L Hand/Bip001 L Finger0
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -2637,7 +2637,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 Neck
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 Neck
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -2842,7 +2842,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 Neck/Bip001 Head
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 Neck/Bip001 Head
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -2966,7 +2966,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -3144,7 +3144,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle/Bip001 R UpperArm
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle/Bip001 R UpperArm
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -3286,7 +3286,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle/Bip001 R UpperArm/Bip001 R Forearm
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle/Bip001 R UpperArm/Bip001 R Forearm
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -3482,7 +3482,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle/Bip001 R UpperArm/Bip001 R Forearm/Bip001 R Hand
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle/Bip001 R UpperArm/Bip001 R Forearm/Bip001 R Hand
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -3507,7 +3507,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle/Bip001 R UpperArm/Bip001 R Forearm/Bip001 R Hand/Bip001 R Finger0
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle/Bip001 R UpperArm/Bip001 R Forearm/Bip001 R Hand/Bip001 R Finger0
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -3532,7 +3532,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -3935,7 +3935,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone16
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone16
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -4446,7 +4446,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone16/G_bone17
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone16/G_bone17
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -4813,7 +4813,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone18
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone18
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -5252,7 +5252,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone18/G_bone19
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone18/G_bone19
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -5727,7 +5727,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone18/G_bone19/G_bone20
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone18/G_bone19/G_bone20
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -5752,7 +5752,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -6164,7 +6164,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone03
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone03
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -6711,7 +6711,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone03/G_bone04
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone03/G_bone04
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -7060,7 +7060,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone05
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone05
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -7508,7 +7508,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone05/G_bone06
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone05/G_bone06
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -7875,7 +7875,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone07
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone07
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -8395,7 +8395,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone07/G_bone08
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone07/G_bone08
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -8807,7 +8807,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone09
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone09
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -9363,7 +9363,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone09/G_bone10
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone09/G_bone10
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -9388,7 +9388,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -9791,7 +9791,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone11
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone11
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -10284,7 +10284,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone11/G_bone12
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone11/G_bone12
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -10849,7 +10849,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone11/G_bone12/G_bone13
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone11/G_bone12/G_bone13
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -11261,7 +11261,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone14
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone14
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -11835,7 +11835,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone14/G_bone15
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone14/G_bone15
   m_CompressedRotationCurves: []
   m_EulerCurves: []
   m_PositionCurves:
@@ -11844,468 +11844,468 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: {x: -0.05655461, y: 1.1179962, z: -0.13153416}
-        inSlope: {x: 0.79839087, y: 0.3966072, z: 1.1257259}
-        outSlope: {x: 0.79839087, y: 0.3966072, z: 1.1257259}
+        value: {x: -0.05655461, y: 0, z: -0.13153416}
+        inSlope: {x: 0.79839087, y: -0, z: 1.1257259}
+        outSlope: {x: 0.79839087, y: -0, z: 1.1257259}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.033333335
-        value: {x: -0.029937256, y: 1.1312199, z: -0.09401011}
-        inSlope: {x: 0.77116364, y: 0.6078971, z: 1.2510436}
-        outSlope: {x: 0.771164, y: 0.60793734, z: 1.2510417}
+        value: {x: -0.029937256, y: 0, z: -0.09401011}
+        inSlope: {x: 0.77116364, y: -0, z: 1.2510436}
+        outSlope: {x: 0.771164, y: -0, z: 1.2510417}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.05
-        value: {x: -0.01754262, y: 1.144872, z: -0.07107074}
-        inSlope: {x: 0.7562538, y: 1.2713541, z: 1.6756163}
-        outSlope: {x: 0.75625145, y: 1.2713407, z: 1.67561}
+        value: {x: -0.01754262, y: 0, z: -0.07107074}
+        inSlope: {x: 0.7562538, y: -0, z: 1.6756163}
+        outSlope: {x: 0.75625145, y: -0, z: 1.67561}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.06666667
-        value: {x: -0.004728779, y: 1.1735977, z: -0.038156167}
-        inSlope: {x: 0.7414727, y: 1.9344848, z: 2.1001909}
-        outSlope: {x: 0.74147487, y: 1.934474, z: 2.1001976}
+        value: {x: -0.004728779, y: 0, z: -0.038156167}
+        inSlope: {x: 0.7414727, y: -0, z: 2.1001909}
+        outSlope: {x: 0.74147487, y: -0, z: 2.1001976}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.083333336
-        value: {x: 0.0071731806, y: 1.209354, z: -0.0010642707}
-        inSlope: {x: 0.5394802, y: 1.8432959, z: 1.9572368}
-        outSlope: {x: 0.53947794, y: 1.843328, z: 1.9572309}
+        value: {x: 0.0071731806, y: 0, z: -0.0010642707}
+        inSlope: {x: 0.5394802, y: -0, z: 1.9572368}
+        outSlope: {x: 0.53947794, y: -0, z: 1.9572309}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.1
-        value: {x: 0.0132538155, y: 1.2350419, z: 0.027084783}
-        inSlope: {x: 0.12368764, y: 1.1346458, z: 1.3648446}
-        outSlope: {x: 0.12368682, y: 1.1346469, z: 1.3648409}
+        value: {x: 0.0132538155, y: 0, z: 0.027084783}
+        inSlope: {x: 0.12368764, y: -0, z: 1.3648446}
+        outSlope: {x: 0.12368682, y: -0, z: 1.3648409}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.11666667
-        value: {x: 0.011296079, y: 1.2471747, z: 0.044430345}
-        inSlope: {x: -0.25282004, y: 0.558287, z: 0.9002929}
-        outSlope: {x: -0.25281844, y: 0.55827934, z: 0.9002872}
+        value: {x: 0.011296079, y: 0, z: 0.044430345}
+        inSlope: {x: -0.25282004, y: -0, z: 0.9002929}
+        outSlope: {x: -0.25281844, y: -0, z: 0.9002872}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.13333334
-        value: {x: 0.004826501, y: 1.2536503, z: 0.057094425}
-        inSlope: {x: -0.41215822, y: 0.21822643, z: 0.58734596}
-        outSlope: {x: -0.41215968, y: 0.21821533, z: 0.58734757}
+        value: {x: 0.004826501, y: 0, z: 0.057094425}
+        inSlope: {x: -0.41215822, y: -0, z: 0.58734596}
+        outSlope: {x: -0.41215968, y: -0, z: 0.58734757}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.15
-        value: {x: -0.0024425983, y: 1.2544488, z: 0.06400864}
-        inSlope: {x: -0.3490189, y: -0.123234145, z: 0.20922418}
-        outSlope: {x: -0.34902015, y: -0.12331312, z: 0.20922618}
+        value: {x: -0.0024425983, y: 0, z: 0.06400864}
+        inSlope: {x: -0.3490189, y: -0, z: 0.20922418}
+        outSlope: {x: -0.34902015, y: -0, z: 0.20922618}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.16666667
-        value: {x: -0.0068075135, y: 1.249541, z: 0.06406866}
-        inSlope: {x: -0.1567474, y: -0.4209617, z: -0.1843795}
-        outSlope: {x: -0.15674792, y: -0.42091024, z: -0.1843794}
+        value: {x: -0.0068075135, y: 0, z: 0.06406866}
+        inSlope: {x: -0.1567474, y: -0, z: -0.1843795}
+        outSlope: {x: -0.15674792, y: -0, z: -0.1843794}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.18333334
-        value: {x: -0.007667534, y: 1.240417, z: 0.05786267}
-        inSlope: {x: -0.013742931, y: -0.6265633, z: -0.49623838}
-        outSlope: {x: -0.01374332, y: -0.62660515, z: -0.49623463}
+        value: {x: -0.007667534, y: 0, z: 0.05786267}
+        inSlope: {x: -0.013742931, y: -0, z: -0.49623838}
+        outSlope: {x: -0.01374332, y: -0, z: -0.49623463}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.23333333
-        value: {x: -0.004750386, y: 1.19763, z: 0.019450337}
-        inSlope: {x: 0.07260461, y: -1.0720961, z: -0.9031691}
-        outSlope: {x: 0.07260448, y: -1.0720934, z: -0.903167}
+        value: {x: -0.004750386, y: 0, z: 0.019450337}
+        inSlope: {x: 0.07260461, y: -0, z: -0.9031691}
+        outSlope: {x: 0.07260448, y: -0, z: -0.903167}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.25
-        value: {x: -0.0036958903, y: 1.1786126, z: 0.004193425}
-        inSlope: {x: 0.038246788, y: -1.2067658, z: -0.88948375}
-        outSlope: {x: 0.038246773, y: -1.2067933, z: -0.8894795}
+        value: {x: -0.0036958903, y: 0, z: 0.004193425}
+        inSlope: {x: 0.038246788, y: -0, z: -0.88948375}
+        outSlope: {x: 0.038246773, y: -0, z: -0.8894795}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.26666668
-        value: {x: -0.0034754872, y: 1.1574042, z: -0.010199189}
-        inSlope: {x: -0.027615836, y: -1.4428275, z: -0.8667924}
-        outSlope: {x: -0.027615977, y: -1.4428171, z: -0.86679995}
+        value: {x: -0.0034754872, y: 0, z: -0.010199189}
+        inSlope: {x: -0.027615836, y: -0, z: -0.8667924}
+        outSlope: {x: -0.027615977, y: -0, z: -0.86679995}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.28333333
-        value: {x: -0.004616417, y: 1.1305188, z: -0.024699852}
-        inSlope: {x: -0.099960916, y: -1.8073934, z: -0.9082111}
-        outSlope: {x: -0.09996018, y: -1.8073871, z: -0.9082074}
+        value: {x: -0.004616417, y: 0, z: -0.024699852}
+        inSlope: {x: -0.099960916, y: -0, z: -0.9082111}
+        outSlope: {x: -0.09996018, y: -0, z: -0.9082074}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.31666666
-        value: {x: -0.009308726, y: 1.0614986, z: -0.05665095}
-        inSlope: {x: -0.13711497, y: -2.083559, z: -0.9556509}
-        outSlope: {x: -0.13711451, y: -2.0835838, z: -0.95564175}
+        value: {x: -0.009308726, y: 0, z: -0.05665095}
+        inSlope: {x: -0.13711497, y: -0, z: -0.9556509}
+        outSlope: {x: -0.13711451, y: -0, z: -0.95564175}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.35
-        value: {x: -0.012276686, y: 0.9999414, z: -0.086619325}
-        inSlope: {x: 0.0033934703, y: -1.3598672, z: -0.7892246}
-        outSlope: {x: 0.003392745, y: -1.3598458, z: -0.78921914}
+        value: {x: -0.012276686, y: 0, z: -0.086619325}
+        inSlope: {x: 0.0033934703, y: -0, z: -0.7892246}
+        outSlope: {x: 0.003392745, y: -0, z: -0.78921914}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.36666667
-        value: {x: -0.011264916, y: 0.9823764, z: -0.09863533}
-        inSlope: {x: 0.12674339, y: -0.7675294, z: -0.66846025}
-        outSlope: {x: 0.1267439, y: -0.76751095, z: -0.6684625}
+        value: {x: -0.011264916, y: 0, z: -0.09863533}
+        inSlope: {x: 0.12674339, y: -0, z: -0.66846025}
+        outSlope: {x: 0.1267439, y: -0, z: -0.6684625}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.4
-        value: {x: -0.0032229323, y: 0.97167605, z: -0.11849358}
-        inSlope: {x: 0.32097843, y: -0.03575797, z: -0.55340576}
-        outSlope: {x: 0.32098114, y: -0.035742566, z: -0.55341685}
+        value: {x: -0.0032229323, y: 0, z: -0.11849358}
+        inSlope: {x: 0.32097843, y: -0, z: -0.55340576}
+        outSlope: {x: 0.32098114, y: -0, z: -0.55341685}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.41666666
-        value: {x: 0.0026474742, y: 0.9731655, z: -0.12734854}
-        inSlope: {x: 0.36623415, y: 0.17946446, z: -0.5072807}
-        outSlope: {x: 0.36623132, y: 0.17944045, z: -0.5072737}
+        value: {x: 0.0026474742, y: 0, z: -0.12734854}
+        inSlope: {x: 0.36623415, y: -0, z: -0.5072807}
+        outSlope: {x: 0.36623132, y: -0, z: -0.5072737}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.46666667
-        value: {x: 0.020762866, y: 0.99098593, z: -0.1488566}
-        inSlope: {x: 0.2951904, y: 0.40492478, z: -0.3460702}
-        outSlope: {x: 0.29519144, y: 0.40491527, z: -0.34607112}
+        value: {x: 0.020762866, y: 0, z: -0.1488566}
+        inSlope: {x: 0.2951904, y: -0, z: -0.3460702}
+        outSlope: {x: 0.29519144, y: -0, z: -0.34607112}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.5
-        value: {x: 0.027515354, y: 1.0023203, z: -0.15834756}
-        inSlope: {x: 0.104758225, y: 0.25809944, z: -0.2278605}
-        outSlope: {x: 0.10475889, y: 0.2580621, z: -0.22785665}
+        value: {x: 0.027515354, y: 0, z: -0.15834756}
+        inSlope: {x: 0.104758225, y: -0, z: -0.2278605}
+        outSlope: {x: 0.10475889, y: -0, z: -0.22785665}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.53333336
-        value: {x: 0.028978897, y: 1.010135, z: -0.16454448}
-        inSlope: {x: 0.010085694, y: 0.24954079, z: -0.15384713}
-        outSlope: {x: 0.01008625, y: 0.24957167, z: -0.15384972}
+        value: {x: 0.028978897, y: 0, z: -0.16454448}
+        inSlope: {x: 0.010085694, y: -0, z: -0.15384713}
+        outSlope: {x: 0.01008625, y: -0, z: -0.15384972}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.7
-        value: {x: 0.015762456, y: 1.0547124, z: -0.17206027}
-        inSlope: {x: -0.09912298, y: 0.22920626, z: 0.022154214}
-        outSlope: {x: -0.0991233, y: 0.22923045, z: 0.022157319}
+        value: {x: 0.015762456, y: 0, z: -0.17206027}
+        inSlope: {x: -0.09912298, y: -0, z: 0.022154214}
+        outSlope: {x: -0.0991233, y: -0, z: 0.022157319}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.71666664
-        value: {x: 0.0141890645, y: 1.0582783, z: -0.1715328}
-        inSlope: {x: -0.10384351, y: 0.2139376, z: 0.041141417}
-        outSlope: {x: -0.1038423, y: 0.21392696, z: 0.041141905}
+        value: {x: 0.0141890645, y: 0, z: -0.1715328}
+        inSlope: {x: -0.10384351, y: -0, z: 0.041141417}
+        outSlope: {x: -0.1038423, y: -0, z: 0.041141905}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.75
-        value: {x: 0.010412939, y: 1.0651556, z: -0.16942286}
-        inSlope: {x: -0.11800449, y: 0.19106437, z: 0.085459165}
-        outSlope: {x: -0.11800351, y: 0.19103815, z: 0.08545252}
+        value: {x: 0.010412939, y: 0, z: -0.16942286}
+        inSlope: {x: -0.11800449, y: -0, z: 0.085459165}
+        outSlope: {x: -0.11800351, y: -0, z: 0.08545252}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.78333336
-        value: {x: 0.0061647967, y: 1.0712687, z: -0.16604699}
-        inSlope: {x: -0.13216305, y: 0.18339106, z: 0.11709641}
-        outSlope: {x: -0.13216466, y: 0.18337333, z: 0.11709018}
+        value: {x: 0.0061647967, y: 0, z: -0.16604699}
+        inSlope: {x: -0.13216305, y: -0, z: 0.11709641}
+        outSlope: {x: -0.13216466, y: -0, z: 0.11709018}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.8
-        value: {x: 0.0039620474, y: 1.0743253, z: -0.16393708}
-        inSlope: {x: -0.14160483, y: 0.18337333, z: 0.12975192}
-        outSlope: {x: -0.14160536, y: 0.18340875, z: 0.12975426}
+        value: {x: 0.0039620474, y: 0, z: -0.16393708}
+        inSlope: {x: -0.14160483, y: -0, z: 0.12975192}
+        outSlope: {x: -0.14160536, y: -0, z: 0.12975426}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.81666666
-        value: {x: 0.0014446303, y: 1.0773818, z: -0.16172166}
-        inSlope: {x: -0.15104507, y: 0.19103815, z: 0.1392527}
-        outSlope: {x: -0.1510451, y: 0.19104734, z: 0.13925312}
+        value: {x: 0.0014446303, y: 0, z: -0.16172166}
+        inSlope: {x: -0.15104507, y: -0, z: 0.1392527}
+        outSlope: {x: -0.1510451, y: -0, z: 0.13925312}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.8333333
-        value: {x: -0.0010727867, y: 1.0806931, z: -0.15929525}
-        inSlope: {x: -0.1557654, y: 0.19871081, z: 0.14875156}
-        outSlope: {x: -0.15576282, y: 0.19868456, z: 0.14874609}
+        value: {x: -0.0010727867, y: 0, z: -0.15929525}
+        inSlope: {x: -0.1557654, y: -0, z: 0.14875156}
+        outSlope: {x: -0.15576282, y: -0, z: 0.14874609}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.85
-        value: {x: -0.0037475452, y: 1.0840044, z: -0.15676335}
-        inSlope: {x: -0.16992351, y: 0.20631392, z: 0.15824449}
-        outSlope: {x: -0.16992572, y: 0.20629115, z: 0.15824655}
+        value: {x: -0.0037475452, y: 0, z: -0.15676335}
+        inSlope: {x: -0.16992351, y: -0, z: 0.15824449}
+        outSlope: {x: -0.16992572, y: -0, z: 0.15824655}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.8666667
-        value: {x: -0.0067369863, y: 1.0875703, z: -0.15402044}
-        inSlope: {x: -0.17936668, y: 0.22921343, z: 0.16458167}
-        outSlope: {x: -0.17936644, y: 0.22918923, z: 0.16457209}
+        value: {x: -0.0067369863, y: 0, z: -0.15402044}
+        inSlope: {x: -0.17936668, y: -0, z: 0.16458167}
+        outSlope: {x: -0.17936644, y: -0, z: 0.16457209}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.8833333
-        value: {x: -0.00972642, y: 1.0916457, z: -0.15127754}
-        inSlope: {x: -0.18880686, y: 0.24451616, z: 0.16456783}
-        outSlope: {x: -0.18880662, y: 0.24457577, z: 0.16457652}
+        value: {x: -0.00972642, y: 0, z: -0.15127754}
+        inSlope: {x: -0.18880686, y: -0, z: 0.16456783}
+        outSlope: {x: -0.18880662, y: -0, z: 0.16457652}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.95
-        value: {x: -0.024200033, y: 1.1084702, z: -0.1394911}
-        inSlope: {x: -0.240636, y: 0.27670407, z: 0.1984101}
-        outSlope: {x: -0.24063551, y: 0.27667987, z: 0.19839945}
+        value: {x: -0.024200033, y: 0, z: -0.1394911}
+        inSlope: {x: -0.240636, y: -0, z: 0.1984101}
+        outSlope: {x: -0.24063551, y: -0, z: 0.19839945}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 1.0166667
-        value: {x: -0.040643476, y: 1.1274931, z: -0.12516183}
-        inSlope: {x: -0.25266632, y: 0.3113051, z: 0.2535199}
-        outSlope: {x: -0.25266868, y: 0.3112952, z: 0.253518}
+        value: {x: -0.040643476, y: 0, z: -0.12516183}
+        inSlope: {x: -0.25266632, y: -0, z: 0.2535199}
+        outSlope: {x: -0.25266868, y: -0, z: 0.253518}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 1.0833334
-        value: {x: -0.057287443, y: 1.1517043, z: -0.10458645}
-        inSlope: {x: -0.27071494, y: 0.5014948, z: 0.49601525}
-        outSlope: {x: -0.27071393, y: 0.5015207, z: 0.49600908}
+        value: {x: -0.057287443, y: 0, z: -0.10458645}
+        inSlope: {x: -0.27071494, y: -0, z: 0.49601525}
+        outSlope: {x: -0.27071393, y: -0, z: 0.49600908}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 1.1333333
-        value: {x: -0.06871764, y: 1.1834093, z: -0.07666275}
-        inSlope: {x: -0.13235171, y: 0.74361044, z: 0.42987692}
-        outSlope: {x: -0.13234653, y: 0.74364346, z: 0.42987987}
+        value: {x: -0.06871764, y: 0, z: -0.07666275}
+        inSlope: {x: -0.13235171, y: -0, z: 0.42987692}
+        outSlope: {x: -0.13234653, y: -0, z: 0.42987987}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 1.1833333
-        value: {x: -0.07132453, y: 1.2277963, z: -0.060863793}
-        inSlope: {x: 0.012029188, y: 0.8646604, z: 0.28658676}
-        outSlope: {x: 0.012031523, y: 0.86470294, z: 0.2865761}
+        value: {x: -0.07132453, y: 0, z: -0.060863793}
+        inSlope: {x: 0.012029188, y: -0, z: 0.28658676}
+        outSlope: {x: 0.012031523, y: -0, z: 0.2865761}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 1.2333333
-        value: {x: -0.06714117, y: 1.2541659, z: -0.044024467}
-        inSlope: {x: 0.13429458, y: 0.2550192, z: 0.41623703}
-        outSlope: {x: 0.13429166, y: 0.25499535, z: 0.416236}
+        value: {x: -0.06714117, y: 0, z: -0.044024467}
+        inSlope: {x: 0.13429458, y: -0, z: 0.41623703}
+        outSlope: {x: 0.13429166, y: -0, z: 0.416236}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 1.3
-        value: {x: -0.05564619, y: 1.2622362, z: -0.014289126}
-        inSlope: {x: 0.20241077, y: 0.011522776, z: 0.43271628}
-        outSlope: {x: 0.20240511, y: 0.011494431, z: 0.4327033}
+        value: {x: -0.05564619, y: 0, z: -0.014289126}
+        inSlope: {x: 0.20241077, y: -0, z: 0.43271628}
+        outSlope: {x: 0.20240511, y: -0, z: 0.4327033}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 1.3166667
-        value: {x: -0.052147716, y: 1.2620441, z: -0.0071881562}
-        inSlope: {x: 0.20990142, y: -0.028832119, z: 0.39276016}
-        outSlope: {x: 0.2099085, y: -0.02884288, z: 0.3927724}
+        value: {x: -0.052147716, y: 0, z: -0.0071881562}
+        inSlope: {x: 0.20990142, y: -0, z: 0.39276016}
+        outSlope: {x: 0.2099085, y: -0, z: 0.3927724}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 1.3333334
-        value: {x: -0.048649244, y: 1.2612754, z: -0.0011966974}
-        inSlope: {x: 0.21740593, y: -0.063413605, z: 0.33285823}
-        outSlope: {x: 0.21740358, y: -0.063382946, z: 0.33285776}
+        value: {x: -0.048649244, y: 0, z: -0.0011966974}
+        inSlope: {x: 0.21740593, y: -0, z: 0.33285823}
+        outSlope: {x: 0.21740358, y: -0, z: 0.33285776}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 1.35
-        value: {x: -0.04490088, y: 1.2599304, z: 0.0039071143}
-        inSlope: {x: 0.224901, y: -0.0921635, z: 0.2662858}
-        outSlope: {x: 0.22490127, y: -0.09219041, z: 0.26628628}
+        value: {x: -0.04490088, y: 0, z: 0.0039071143}
+        inSlope: {x: 0.224901, y: -0, z: 0.2662858}
+        outSlope: {x: 0.22490127, y: -0, z: 0.26628628}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 1.3666667
-        value: {x: -0.041152515, y: 1.258201, z: 0.007679507}
-        inSlope: {x: 0.23239763, y: -0.14409758, z: 0.1730869}
-        outSlope: {x: 0.23239714, y: -0.14411223, z: 0.17308637}
+        value: {x: -0.041152515, y: 0, z: 0.007679507}
+        inSlope: {x: 0.23239763, y: -0, z: 0.1730869}
+        outSlope: {x: 0.23239714, y: -0, z: 0.17308637}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 1.3833333
-        value: {x: -0.037154257, y: 1.2551266, z: 0.009676665}
-        inSlope: {x: 0.26238468, y: -0.23631218, z: 0.086543545}
-        outSlope: {x: 0.26238498, y: -0.2363963, z: 0.08654339}
+        value: {x: -0.037154257, y: 0, z: 0.009676665}
+        inSlope: {x: 0.26238468, y: -0, z: 0.086543545}
+        outSlope: {x: 0.26238498, y: -0, z: 0.08654339}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 1.4166666
-        value: {x: -0.027158625, y: 1.2443662, z: 0.010342374}
-        inSlope: {x: 0.3148621, y: -0.38050887, z: -0.03994223}
-        outSlope: {x: 0.31486258, y: -0.38044348, z: -0.03994256}
+        value: {x: -0.027158625, y: 0, z: 0.010342374}
+        inSlope: {x: 0.3148621, y: -0, z: -0.03994223}
+        outSlope: {x: 0.31486258, y: -0, z: -0.03994256}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 1.4333333
-        value: {x: -0.021910913, y: 1.2376409, z: 0.009232864}
-        inSlope: {x: 0.3073657, y: -0.40346792, z: -0.07988569}
-        outSlope: {x: 0.30735716, y: -0.40353316, z: -0.07988318}
+        value: {x: -0.021910913, y: 0, z: 0.009232864}
+        inSlope: {x: 0.3073657, y: -0, z: -0.07988569}
+        outSlope: {x: 0.30735716, y: -0, z: -0.07988318}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 1.45
-        value: {x: -0.01691309, y: 1.2309155, z: 0.007679507}
-        inSlope: {x: 0.29986084, y: -0.3919529, z: -0.10651218}
-        outSlope: {x: 0.2998686, y: -0.3920381, z: -0.10651491}
+        value: {x: -0.01691309, y: 0, z: 0.007679507}
+        inSlope: {x: 0.29986084, y: -0, z: -0.10651218}
+        outSlope: {x: 0.2998686, y: -0, z: -0.10651491}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 1.4666667
-        value: {x: -0.011915274, y: 1.2245744, z: 0.005682364}
-        inSlope: {x: 0.27737874, y: -0.35171127, z: -0.10651451}
-        outSlope: {x: 0.277379, y: -0.35166532, z: -0.10651462}
+        value: {x: -0.011915274, y: 0, z: 0.005682364}
+        inSlope: {x: 0.27737874, y: -0, z: -0.10651451}
+        outSlope: {x: 0.277379, y: -0, z: -0.10651462}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 1.4833333
-        value: {x: -0.0076671317, y: 1.2191942, z: 0.0041290224}
-        inSlope: {x: 0.23239927, y: -0.2824898, z: -0.09320028}
-        outSlope: {x: 0.23239833, y: -0.2824595, z: -0.09320012}
+        value: {x: -0.0076671317, y: 0, z: 0.0041290224}
+        inSlope: {x: 0.23239927, y: -0, z: -0.09320028}
+        outSlope: {x: 0.23239833, y: -0, z: -0.09320012}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 1.5
-        value: {x: -0.0041686594, y: 1.215159, z: 0.0025756955}
-        inSlope: {x: 0.10495457, y: -0.12108402, z: -0.046600018}
-        outSlope: {x: 0.104954004, y: -0.12100606, z: -0.0465998}
+        value: {x: -0.0041686594, y: 0, z: 0.0025756955}
+        inSlope: {x: 0.10495457, y: -0, z: -0.046600018}
+        outSlope: {x: 0.104954004, y: -0, z: -0.0465998}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 1.5166667
-        value: {x: -0.0041686594, y: 1.215159, z: 0.0025756955}
-        inSlope: {x: -0.00000016317989, y: 0.000008511352, z: 0.00000003187277}
-        outSlope: {x: -0.00000016317989, y: 0.000008511352, z: 0.00000003187277}
+        value: {x: -0.0041686594, y: 0, z: 0.0025756955}
+        inSlope: {x: -0.00000016317989, y: -0, z: 0.00000003187277}
+        outSlope: {x: -0.00000016317989, y: -0, z: 0.00000003187277}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
@@ -12313,7 +12313,104 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001
+    path: GroundMotion
+  - curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: {x: -0, y: 1.1179962, z: 0}
+        inSlope: {x: -0, y: 0.3966072, z: -0}
+        outSlope: {x: -0, y: 0.3966072, z: -0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
+      - serializedVersion: 3
+        time: 0.06666667
+        value: {x: -0, y: 1.1735977, z: 0}
+        inSlope: {x: -0, y: 1.9344848, z: -0}
+        outSlope: {x: -0, y: 1.934474, z: -0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
+      - serializedVersion: 3
+        time: 0.11666667
+        value: {x: -0, y: 1.2471747, z: 0}
+        inSlope: {x: -0, y: 0.558287, z: -0}
+        outSlope: {x: -0, y: 0.55827934, z: -0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
+      - serializedVersion: 3
+        time: 0.26666668
+        value: {x: -0, y: 1.1574042, z: 0}
+        inSlope: {x: -0, y: -1.4428275, z: -0}
+        outSlope: {x: -0, y: -1.4428171, z: -0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
+      - serializedVersion: 3
+        time: 0.36666667
+        value: {x: -0, y: 0.9823764, z: 0}
+        inSlope: {x: -0, y: -0.7675294, z: -0}
+        outSlope: {x: -0, y: -0.76751095, z: -0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
+      - serializedVersion: 3
+        time: 0.5
+        value: {x: -0, y: 1.0023203, z: 0}
+        inSlope: {x: -0, y: 0.25809944, z: -0}
+        outSlope: {x: -0, y: 0.2580621, z: -0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
+      - serializedVersion: 3
+        time: 0.9166667
+        value: {x: -0, y: 1.0997965, z: 0}
+        inSlope: {x: -0, y: 0.24408102, z: -0}
+        outSlope: {x: -0, y: 0.24417624, z: -0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
+      - serializedVersion: 3
+        time: 1.1666666
+        value: {x: -0, y: 1.2122321, z: 0}
+        inSlope: {x: -0, y: 0.9338175, z: -0}
+        outSlope: {x: -0, y: 0.9338019, z: -0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
+      - serializedVersion: 3
+        time: 1.3833333
+        value: {x: -0, y: 1.2551266, z: 0}
+        inSlope: {x: -0, y: -0.23631218, z: -0}
+        outSlope: {x: -0, y: -0.2363963, z: -0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
+      - serializedVersion: 3
+        time: 1.5166667
+        value: {x: -0, y: 1.215159, z: 0}
+        inSlope: {x: -0, y: 0.000008511352, z: -0}
+        outSlope: {x: -0, y: 0.000008511352, z: -0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
+        outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    path: GroundMotion/Bip001
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -12338,7 +12435,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis
+    path: GroundMotion/Bip001/Bip001 Pelvis
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -12363,7 +12460,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 L Thigh
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 L Thigh
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -12388,7 +12485,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 L Thigh/Bip001 L Calf
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 L Thigh/Bip001 L Calf
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -12413,7 +12510,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 L Thigh/Bip001 L Calf/Bip001 L Foot
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 L Thigh/Bip001 L Calf/Bip001 L Foot
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -12438,7 +12535,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 L Thigh/Bip001 L Calf/Bip001 L Foot/Bip001 L Toe0
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 L Thigh/Bip001 L Calf/Bip001 L Foot/Bip001 L Toe0
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -12463,7 +12560,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 R Thigh
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 R Thigh
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -12488,7 +12585,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 R Thigh/Bip001 R Calf
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 R Thigh/Bip001 R Calf
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -12513,7 +12610,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 R Thigh/Bip001 R Calf/Bip001 R Foot
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 R Thigh/Bip001 R Calf/Bip001 R Foot
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -12538,7 +12635,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 R Thigh/Bip001 R Calf/Bip001 R Foot/Bip001 R Toe0
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 R Thigh/Bip001 R Calf/Bip001 R Foot/Bip001 R Toe0
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -12563,7 +12660,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -12588,7 +12685,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -12613,7 +12710,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -12638,7 +12735,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -12663,7 +12760,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle/Bip001 L UpperArm
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle/Bip001 L UpperArm
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -12688,7 +12785,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle/Bip001 L UpperArm/Bip001 L Forearm
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle/Bip001 L UpperArm/Bip001 L Forearm
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -12713,7 +12810,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle/Bip001 L UpperArm/Bip001 L Forearm/Bip001 L Hand
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle/Bip001 L UpperArm/Bip001 L Forearm/Bip001 L Hand
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -12738,7 +12835,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle/Bip001 L UpperArm/Bip001 L Forearm/Bip001 L Hand/Bip001 L Finger0
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle/Bip001 L UpperArm/Bip001 L Forearm/Bip001 L Hand/Bip001 L Finger0
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -12763,7 +12860,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 Neck
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 Neck
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -12788,7 +12885,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 Neck/Bip001 Head
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 Neck/Bip001 Head
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -12813,7 +12910,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -12838,7 +12935,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle/Bip001 R UpperArm
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle/Bip001 R UpperArm
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -12863,7 +12960,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle/Bip001 R UpperArm/Bip001 R Forearm
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle/Bip001 R UpperArm/Bip001 R Forearm
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -12888,7 +12985,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle/Bip001 R UpperArm/Bip001 R Forearm/Bip001 R Hand
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle/Bip001 R UpperArm/Bip001 R Forearm/Bip001 R Hand
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -12913,7 +13010,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle/Bip001 R UpperArm/Bip001 R Forearm/Bip001 R Hand/Bip001 R Finger0
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle/Bip001 R UpperArm/Bip001 R Forearm/Bip001 R Hand/Bip001 R Finger0
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -12938,7 +13035,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -12963,7 +13060,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone16
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone16
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -12988,7 +13085,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone16/G_bone17
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone16/G_bone17
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -13013,7 +13110,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone18
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone18
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -13038,7 +13135,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone18/G_bone19
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone18/G_bone19
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -13351,7 +13448,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone18/G_bone19/G_bone20
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone18/G_bone19/G_bone20
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -13376,7 +13473,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -13401,7 +13498,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone03
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone03
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -13426,7 +13523,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone03/G_bone04
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone03/G_bone04
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -13451,7 +13548,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone05
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone05
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -13476,7 +13573,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone05/G_bone06
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone05/G_bone06
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -13501,7 +13598,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone07
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone07
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -13526,7 +13623,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone07/G_bone08
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone07/G_bone08
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -13551,7 +13648,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone09
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone09
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -13576,7 +13673,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone09/G_bone10
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone09/G_bone10
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -13601,7 +13698,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -13626,7 +13723,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone11
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone11
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -13651,7 +13748,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone11/G_bone12
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone11/G_bone12
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -13676,7 +13773,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone11/G_bone12/G_bone13
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone11/G_bone12/G_bone13
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -13701,7 +13798,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone14
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone14
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -13726,7 +13823,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone14/G_bone15
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone14/G_bone15
   m_ScaleCurves:
   - curve:
       serializedVersion: 2
@@ -13752,7 +13849,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001
+    path: GroundMotion/Bip001
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -13777,7 +13874,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis
+    path: GroundMotion/Bip001/Bip001 Pelvis
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -13802,7 +13899,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 L Thigh
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 L Thigh
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -13827,7 +13924,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 L Thigh/Bip001 L Calf
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 L Thigh/Bip001 L Calf
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -13852,7 +13949,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 L Thigh/Bip001 L Calf/Bip001 L Foot
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 L Thigh/Bip001 L Calf/Bip001 L Foot
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -13877,7 +13974,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 L Thigh/Bip001 L Calf/Bip001 L Foot/Bip001 L Toe0
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 L Thigh/Bip001 L Calf/Bip001 L Foot/Bip001 L Toe0
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -13902,7 +13999,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 R Thigh
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 R Thigh
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -13927,7 +14024,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 R Thigh/Bip001 R Calf
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 R Thigh/Bip001 R Calf
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -13952,7 +14049,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 R Thigh/Bip001 R Calf/Bip001 R Foot
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 R Thigh/Bip001 R Calf/Bip001 R Foot
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -13977,7 +14074,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 R Thigh/Bip001 R Calf/Bip001 R Foot/Bip001 R Toe0
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 R Thigh/Bip001 R Calf/Bip001 R Foot/Bip001 R Toe0
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14002,7 +14099,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14027,7 +14124,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14052,7 +14149,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14077,7 +14174,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14102,7 +14199,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle/Bip001 L UpperArm
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle/Bip001 L UpperArm
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14127,7 +14224,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle/Bip001 L UpperArm/Bip001 L Forearm
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle/Bip001 L UpperArm/Bip001 L Forearm
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14152,7 +14249,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle/Bip001 L UpperArm/Bip001 L Forearm/Bip001 L Hand
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle/Bip001 L UpperArm/Bip001 L Forearm/Bip001 L Hand
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14177,7 +14274,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle/Bip001 L UpperArm/Bip001 L Forearm/Bip001 L Hand/Bip001 L Finger0
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 L Clavicle/Bip001 L UpperArm/Bip001 L Forearm/Bip001 L Hand/Bip001 L Finger0
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14202,7 +14299,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 Neck
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 Neck
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14227,7 +14324,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 Neck/Bip001 Head
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 Neck/Bip001 Head
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14252,7 +14349,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14277,7 +14374,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle/Bip001 R UpperArm
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle/Bip001 R UpperArm
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14302,7 +14399,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle/Bip001 R UpperArm/Bip001 R Forearm
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle/Bip001 R UpperArm/Bip001 R Forearm
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14327,7 +14424,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle/Bip001 R UpperArm/Bip001 R Forearm/Bip001 R Hand
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle/Bip001 R UpperArm/Bip001 R Forearm/Bip001 R Hand
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14352,7 +14449,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle/Bip001 R UpperArm/Bip001 R Forearm/Bip001 R Hand/Bip001 R Finger0
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/Bip001 R Clavicle/Bip001 R UpperArm/Bip001 R Forearm/Bip001 R Hand/Bip001 R Finger0
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14377,7 +14474,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14402,7 +14499,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone16
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone16
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14427,7 +14524,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone16/G_bone17
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone16/G_bone17
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14452,7 +14549,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone18
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone18
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14477,7 +14574,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone18/G_bone19
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone18/G_bone19
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14502,7 +14599,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone18/G_bone19/G_bone20
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone00/G_bone18/G_bone19/G_bone20
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14527,7 +14624,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14552,7 +14649,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone03
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone03
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14577,7 +14674,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone03/G_bone04
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone03/G_bone04
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14602,7 +14699,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone05
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone05
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14627,7 +14724,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone05/G_bone06
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone05/G_bone06
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14652,7 +14749,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone07
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone07
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14677,7 +14774,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone07/G_bone08
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone07/G_bone08
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14702,7 +14799,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone09
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone09
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14727,7 +14824,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone09/G_bone10
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone01/G_bone09/G_bone10
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14752,7 +14849,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14777,7 +14874,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone11
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone11
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14802,7 +14899,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone11/G_bone12
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone11/G_bone12
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14827,7 +14924,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone11/G_bone12/G_bone13
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone11/G_bone12/G_bone13
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14852,7 +14949,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone14
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone14
   - curve:
       serializedVersion: 2
       m_Curve:
@@ -14877,8 +14974,1760 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone14/G_bone15
-  m_FloatCurves: []
+    path: GroundMotion/Bip001/Bip001 Pelvis/Bip001 Spine/Bip001 Spine1/Bip001 Spine2/G_bone02/G_bone14/G_bone15
+  m_FloatCurves:
+  - serializedVersion: 2
+    curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: -0.05655461
+        inSlope: 0.798391
+        outSlope: 0.798391
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.033333335
+        value: -0.029937256
+        inSlope: 0.7711643
+        outSlope: 0.7711643
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.050000004
+        value: -0.017542616
+        inSlope: 0.7562543
+        outSlope: 0.7562543
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.06666667
+        value: -0.004728779
+        inSlope: 0.7414739
+        outSlope: 0.7414739
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.083333336
+        value: 0.0071731806
+        inSlope: 0.5394778
+        outSlope: 0.5394778
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.10000001
+        value: 0.013253816
+        inSlope: 0.123686805
+        outSlope: 0.123686805
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.116666675
+        value: 0.011296077
+        inSlope: -0.25281948
+        outSlope: -0.25281948
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.13333334
+        value: 0.004826501
+        inSlope: -0.41216028
+        outSlope: -0.41216028
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.15
+        value: -0.0024425983
+        inSlope: -0.34902048
+        outSlope: -0.34902048
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.16666667
+        value: -0.0068075135
+        inSlope: -0.15674809
+        outSlope: -0.15674809
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.18333334
+        value: -0.007667534
+        inSlope: -0.01374319
+        outSlope: -0.01374319
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.23333335
+        value: -0.004750385
+        inSlope: 0.07260472
+        outSlope: 0.07260472
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.26666668
+        value: -0.0034754872
+        inSlope: -0.027615862
+        outSlope: -0.027615862
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.28333336
+        value: -0.00461642
+        inSlope: -0.09996082
+        outSlope: -0.09996082
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.3166667
+        value: -0.009308729
+        inSlope: -0.13711533
+        outSlope: -0.13711533
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.35000002
+        value: -0.012276686
+        inSlope: 0.003393326
+        outSlope: 0.003393326
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.36666667
+        value: -0.011264916
+        inSlope: 0.12674433
+        outSlope: 0.12674433
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.40000004
+        value: -0.0032229228
+        inSlope: 0.3209808
+        outSlope: 0.3209808
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.4166667
+        value: 0.0026474851
+        inSlope: 0.36623448
+        outSlope: 0.36623448
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.4666667
+        value: 0.020762876
+        inSlope: 0.2951907
+        outSlope: 0.2951907
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.5
+        value: 0.027515354
+        inSlope: 0.104759306
+        outSlope: 0.104759306
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.53333336
+        value: 0.028978897
+        inSlope: 0.0100864
+        outSlope: 0.0100864
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.70000005
+        value: 0.01576245
+        inSlope: -0.09912361
+        outSlope: -0.09912361
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.7166667
+        value: 0.014189058
+        inSlope: -0.10384344
+        outSlope: -0.10384344
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.75000006
+        value: 0.010412931
+        inSlope: -0.11800414
+        outSlope: -0.11800414
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.78333336
+        value: 0.0061647967
+        inSlope: -0.13216464
+        outSlope: -0.13216464
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.8000001
+        value: 0.003962039
+        inSlope: -0.14160515
+        outSlope: -0.14160515
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.8166667
+        value: 0.0014446214
+        inSlope: -0.1510452
+        outSlope: -0.1510452
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.8333334
+        value: -0.0010727961
+        inSlope: -0.15576515
+        outSlope: -0.15576515
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.85
+        value: -0.0037475452
+        inSlope: -0.16992587
+        outSlope: -0.16992587
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.86666673
+        value: -0.006736997
+        inSlope: -0.17936644
+        outSlope: -0.17936644
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.8833334
+        value: -0.009726431
+        inSlope: -0.18880661
+        outSlope: -0.18880661
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.95000005
+        value: -0.024200048
+        inSlope: -0.24063578
+        outSlope: -0.24063578
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.0166668
+        value: -0.040643506
+        inSlope: -0.25266778
+        outSlope: -0.25266778
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.0833334
+        value: -0.057287443
+        inSlope: -0.2707154
+        outSlope: -0.2707154
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.1333334
+        value: -0.06871766
+        inSlope: -0.13234955
+        outSlope: -0.13234955
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.3166667
+        value: -0.052147716
+        inSlope: 0.20990786
+        outSlope: 0.20990786
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.4000001
+        value: -0.032406297
+        inSlope: 0.29986948
+        outSlope: 0.29986948
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.4333334
+        value: -0.021910876
+        inSlope: 0.30736524
+        outSlope: 0.30736524
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.45
+        value: -0.01691309
+        inSlope: 0.29986835
+        outSlope: 0.29986835
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.4666667
+        value: -0.011915274
+        inSlope: 0.27737892
+        outSlope: 0.27737892
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.4833335
+        value: -0.0076671042
+        inSlope: 0.23239812
+        outSlope: 0.23239812
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.5000001
+        value: -0.004168647
+        inSlope: 0.10495344
+        outSlope: 0.10495344
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.5166668
+        value: -0.0041686594
+        inSlope: -0.000000754372
+        outSlope: -0.000000754372
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    attribute: MotionT.x
+    path: 
+    classID: 95
+    script: {fileID: 0}
+    flags: 0
+  - serializedVersion: 2
+    curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.5166668
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    attribute: MotionT.y
+    path: 
+    classID: 95
+    script: {fileID: 0}
+    flags: 0
+  - serializedVersion: 2
+    curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: -0.13153416
+        inSlope: 1.1257213
+        outSlope: 1.1257213
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.033333335
+        value: -0.09401011
+        inSlope: 1.251042
+        outSlope: 1.251042
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.050000004
+        value: -0.07107073
+        inSlope: 1.6756182
+        outSlope: 1.6756182
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.06666667
+        value: -0.038156167
+        inSlope: 2.100194
+        outSlope: 2.100194
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.083333336
+        value: -0.0010642707
+        inSlope: 1.9572285
+        outSlope: 1.9572285
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.10000001
+        value: 0.027084792
+        inSlope: 1.3648384
+        outSlope: 1.3648384
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.116666675
+        value: 0.044430353
+        inSlope: 0.90028906
+        outSlope: 0.90028906
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.15
+        value: 0.06400864
+        inSlope: 0.20922707
+        outSlope: 0.20922707
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.23333335
+        value: 0.019450324
+        inSlope: -0.9031706
+        outSlope: -0.9031706
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.25
+        value: 0.004193425
+        inSlope: -0.8894855
+        outSlope: -0.8894855
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.26666668
+        value: -0.010199189
+        inSlope: -0.8667984
+        outSlope: -0.8667984
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.28333336
+        value: -0.02469988
+        inSlope: -0.9082117
+        outSlope: -0.9082117
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.35000002
+        value: -0.08661935
+        inSlope: -0.78922164
+        outSlope: -0.78922164
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.4166667
+        value: -0.12734856
+        inSlope: -0.50728154
+        outSlope: -0.50728154
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.70000005
+        value: -0.17206027
+        inSlope: 0.022154173
+        outSlope: 0.022154173
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.9333334
+        value: -0.14279784
+        inSlope: 0.18585505
+        outSlope: 0.18585505
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.0500001
+        value: -0.116343796
+        inSlope: 0.27556235
+        outSlope: 0.27556235
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.0833334
+        value: -0.10458645
+        inSlope: 0.49601358
+        outSlope: 0.49601358
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.1333334
+        value: -0.0766627
+        inSlope: 0.42987803
+        outSlope: 0.42987803
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.1833334
+        value: -0.06086376
+        inSlope: 0.2865847
+        outSlope: 0.2865847
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.2333333
+        value: -0.044024467
+        inSlope: 0.41623634
+        outSlope: 0.41623634
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.3000001
+        value: -0.014289075
+        inSlope: 0.43271464
+        outSlope: 0.43271464
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.3166667
+        value: -0.0071881562
+        inSlope: 0.39277172
+        outSlope: 0.39277172
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.3333334
+        value: -0.0011966974
+        inSlope: 0.33285844
+        outSlope: 0.33285844
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.35
+        value: 0.0039071143
+        inSlope: 0.2662862
+        outSlope: 0.2662862
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.3666668
+        value: 0.0076795276
+        inSlope: 0.17308618
+        outSlope: 0.17308618
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.3833334
+        value: 0.009676675
+        inSlope: 0.086542815
+        outSlope: 0.086542815
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.4166667
+        value: 0.01034237
+        inSlope: -0.039942965
+        outSlope: -0.039942965
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.4333334
+        value: 0.0092328545
+        inSlope: -0.07988596
+        outSlope: -0.07988596
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.45
+        value: 0.007679507
+        inSlope: -0.10651481
+        outSlope: -0.10651481
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.4666667
+        value: 0.005682364
+        inSlope: -0.10651465
+        outSlope: -0.10651465
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.4833335
+        value: 0.004129011
+        inSlope: -0.09319998
+        outSlope: -0.09319998
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.5000001
+        value: 0.00257569
+        inSlope: -0.046599515
+        outSlope: -0.046599515
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.5166668
+        value: 0.0025756955
+        inSlope: 0.00000033527644
+        outSlope: 0.00000033527644
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    attribute: MotionT.z
+    path: 
+    classID: 95
+    script: {fileID: 0}
+    flags: 0
+  - serializedVersion: 2
+    curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: -0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.5166668
+        value: -0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    attribute: MotionQ.x
+    path: 
+    classID: 95
+    script: {fileID: 0}
+    flags: 0
+  - serializedVersion: 2
+    curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: -0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.5166668
+        value: -0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    attribute: MotionQ.y
+    path: 
+    classID: 95
+    script: {fileID: 0}
+    flags: 0
+  - serializedVersion: 2
+    curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: -0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.5166668
+        value: -0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    attribute: MotionQ.z
+    path: 
+    classID: 95
+    script: {fileID: 0}
+    flags: 0
+  - serializedVersion: 2
+    curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.5166668
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    attribute: MotionQ.w
+    path: 
+    classID: 95
+    script: {fileID: 0}
+    flags: 0
+  - serializedVersion: 2
+    curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: -0.05655461
+        inSlope: 0.798391
+        outSlope: 0.798391
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.033333335
+        value: -0.029937256
+        inSlope: 0.7711643
+        outSlope: 0.7711643
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.050000004
+        value: -0.017542616
+        inSlope: 0.7562543
+        outSlope: 0.7562543
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.06666667
+        value: -0.004728779
+        inSlope: 0.7414739
+        outSlope: 0.7414739
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.083333336
+        value: 0.0071731806
+        inSlope: 0.5394778
+        outSlope: 0.5394778
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.10000001
+        value: 0.013253816
+        inSlope: 0.123686805
+        outSlope: 0.123686805
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.116666675
+        value: 0.011296077
+        inSlope: -0.25281948
+        outSlope: -0.25281948
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.13333334
+        value: 0.004826501
+        inSlope: -0.41216028
+        outSlope: -0.41216028
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.15
+        value: -0.0024425983
+        inSlope: -0.34902048
+        outSlope: -0.34902048
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.16666667
+        value: -0.0068075135
+        inSlope: -0.15674809
+        outSlope: -0.15674809
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.18333334
+        value: -0.007667534
+        inSlope: -0.01374319
+        outSlope: -0.01374319
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.23333335
+        value: -0.004750385
+        inSlope: 0.07260472
+        outSlope: 0.07260472
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.26666668
+        value: -0.0034754872
+        inSlope: -0.027615862
+        outSlope: -0.027615862
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.28333336
+        value: -0.00461642
+        inSlope: -0.09996082
+        outSlope: -0.09996082
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.3166667
+        value: -0.009308729
+        inSlope: -0.13711533
+        outSlope: -0.13711533
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.35000002
+        value: -0.012276686
+        inSlope: 0.003393326
+        outSlope: 0.003393326
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.36666667
+        value: -0.011264916
+        inSlope: 0.12674433
+        outSlope: 0.12674433
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.40000004
+        value: -0.0032229228
+        inSlope: 0.3209808
+        outSlope: 0.3209808
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.4166667
+        value: 0.0026474851
+        inSlope: 0.36623448
+        outSlope: 0.36623448
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.4666667
+        value: 0.020762876
+        inSlope: 0.2951907
+        outSlope: 0.2951907
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.5
+        value: 0.027515354
+        inSlope: 0.104759306
+        outSlope: 0.104759306
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.53333336
+        value: 0.028978897
+        inSlope: 0.0100864
+        outSlope: 0.0100864
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.70000005
+        value: 0.01576245
+        inSlope: -0.09912361
+        outSlope: -0.09912361
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.7166667
+        value: 0.014189058
+        inSlope: -0.10384344
+        outSlope: -0.10384344
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.75000006
+        value: 0.010412931
+        inSlope: -0.11800414
+        outSlope: -0.11800414
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.78333336
+        value: 0.0061647967
+        inSlope: -0.13216464
+        outSlope: -0.13216464
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.8000001
+        value: 0.003962039
+        inSlope: -0.14160515
+        outSlope: -0.14160515
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.8166667
+        value: 0.0014446214
+        inSlope: -0.1510452
+        outSlope: -0.1510452
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.8333334
+        value: -0.0010727961
+        inSlope: -0.15576515
+        outSlope: -0.15576515
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.85
+        value: -0.0037475452
+        inSlope: -0.16992587
+        outSlope: -0.16992587
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.86666673
+        value: -0.006736997
+        inSlope: -0.17936644
+        outSlope: -0.17936644
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.8833334
+        value: -0.009726431
+        inSlope: -0.18880661
+        outSlope: -0.18880661
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.95000005
+        value: -0.024200048
+        inSlope: -0.24063578
+        outSlope: -0.24063578
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.0166668
+        value: -0.040643506
+        inSlope: -0.25266778
+        outSlope: -0.25266778
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.0833334
+        value: -0.057287443
+        inSlope: -0.2707154
+        outSlope: -0.2707154
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.1333334
+        value: -0.06871766
+        inSlope: -0.13234955
+        outSlope: -0.13234955
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.3166667
+        value: -0.052147716
+        inSlope: 0.20990786
+        outSlope: 0.20990786
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.4000001
+        value: -0.032406297
+        inSlope: 0.29986948
+        outSlope: 0.29986948
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.4333334
+        value: -0.021910876
+        inSlope: 0.30736524
+        outSlope: 0.30736524
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.45
+        value: -0.01691309
+        inSlope: 0.29986835
+        outSlope: 0.29986835
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.4666667
+        value: -0.011915274
+        inSlope: 0.27737892
+        outSlope: 0.27737892
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.4833335
+        value: -0.0076671042
+        inSlope: 0.23239812
+        outSlope: 0.23239812
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.5000001
+        value: -0.004168647
+        inSlope: 0.10495344
+        outSlope: 0.10495344
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.5166668
+        value: -0.0041686594
+        inSlope: -0.000000754372
+        outSlope: -0.000000754372
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    attribute: RootT.x
+    path: 
+    classID: 95
+    script: {fileID: 0}
+    flags: 0
+  - serializedVersion: 2
+    curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.5166668
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    attribute: RootT.y
+    path: 
+    classID: 95
+    script: {fileID: 0}
+    flags: 0
+  - serializedVersion: 2
+    curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: -0.13153416
+        inSlope: 1.1257213
+        outSlope: 1.1257213
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.033333335
+        value: -0.09401011
+        inSlope: 1.251042
+        outSlope: 1.251042
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.050000004
+        value: -0.07107073
+        inSlope: 1.6756182
+        outSlope: 1.6756182
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.06666667
+        value: -0.038156167
+        inSlope: 2.100194
+        outSlope: 2.100194
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.083333336
+        value: -0.0010642707
+        inSlope: 1.9572285
+        outSlope: 1.9572285
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.10000001
+        value: 0.027084792
+        inSlope: 1.3648384
+        outSlope: 1.3648384
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.116666675
+        value: 0.044430353
+        inSlope: 0.90028906
+        outSlope: 0.90028906
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.15
+        value: 0.06400864
+        inSlope: 0.20922707
+        outSlope: 0.20922707
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.23333335
+        value: 0.019450324
+        inSlope: -0.9031706
+        outSlope: -0.9031706
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.25
+        value: 0.004193425
+        inSlope: -0.8894855
+        outSlope: -0.8894855
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.26666668
+        value: -0.010199189
+        inSlope: -0.8667984
+        outSlope: -0.8667984
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.28333336
+        value: -0.02469988
+        inSlope: -0.9082117
+        outSlope: -0.9082117
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.35000002
+        value: -0.08661935
+        inSlope: -0.78922164
+        outSlope: -0.78922164
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.4166667
+        value: -0.12734856
+        inSlope: -0.50728154
+        outSlope: -0.50728154
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.70000005
+        value: -0.17206027
+        inSlope: 0.022154173
+        outSlope: 0.022154173
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.9333334
+        value: -0.14279784
+        inSlope: 0.18585505
+        outSlope: 0.18585505
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.0500001
+        value: -0.116343796
+        inSlope: 0.27556235
+        outSlope: 0.27556235
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.0833334
+        value: -0.10458645
+        inSlope: 0.49601358
+        outSlope: 0.49601358
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.1333334
+        value: -0.0766627
+        inSlope: 0.42987803
+        outSlope: 0.42987803
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.1833334
+        value: -0.06086376
+        inSlope: 0.2865847
+        outSlope: 0.2865847
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.2333333
+        value: -0.044024467
+        inSlope: 0.41623634
+        outSlope: 0.41623634
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.3000001
+        value: -0.014289075
+        inSlope: 0.43271464
+        outSlope: 0.43271464
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.3166667
+        value: -0.0071881562
+        inSlope: 0.39277172
+        outSlope: 0.39277172
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.3333334
+        value: -0.0011966974
+        inSlope: 0.33285844
+        outSlope: 0.33285844
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.35
+        value: 0.0039071143
+        inSlope: 0.2662862
+        outSlope: 0.2662862
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.3666668
+        value: 0.0076795276
+        inSlope: 0.17308618
+        outSlope: 0.17308618
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.3833334
+        value: 0.009676675
+        inSlope: 0.086542815
+        outSlope: 0.086542815
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.4166667
+        value: 0.01034237
+        inSlope: -0.039942965
+        outSlope: -0.039942965
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.4333334
+        value: 0.0092328545
+        inSlope: -0.07988596
+        outSlope: -0.07988596
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.45
+        value: 0.007679507
+        inSlope: -0.10651481
+        outSlope: -0.10651481
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.4666667
+        value: 0.005682364
+        inSlope: -0.10651465
+        outSlope: -0.10651465
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.4833335
+        value: 0.004129011
+        inSlope: -0.09319998
+        outSlope: -0.09319998
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.5000001
+        value: 0.00257569
+        inSlope: -0.046599515
+        outSlope: -0.046599515
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.5166668
+        value: 0.0025756955
+        inSlope: 0.00000033527644
+        outSlope: 0.00000033527644
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    attribute: RootT.z
+    path: 
+    classID: 95
+    script: {fileID: 0}
+    flags: 0
+  - serializedVersion: 2
+    curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: -0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.5166668
+        value: -0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    attribute: RootQ.x
+    path: 
+    classID: 95
+    script: {fileID: 0}
+    flags: 0
+  - serializedVersion: 2
+    curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: -0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.5166668
+        value: -0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    attribute: RootQ.y
+    path: 
+    classID: 95
+    script: {fileID: 0}
+    flags: 0
+  - serializedVersion: 2
+    curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: -0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.5166668
+        value: -0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    attribute: RootQ.z
+    path: 
+    classID: 95
+    script: {fileID: 0}
+    flags: 0
+  - serializedVersion: 2
+    curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.5166668
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    attribute: RootQ.w
+    path: 
+    classID: 95
+    script: {fileID: 0}
+    flags: 0
   m_PPtrCurves: []
   m_SampleRate: 60
   m_WrapMode: 0
@@ -14911,5 +16760,5 @@ AnimationClip:
   m_EditorCurves: []
   m_EulerEditorCurves: []
   m_HasGenericRootTransform: 0
-  m_HasMotionFloatCurves: 0
+  m_HasMotionFloatCurves: 1
   m_Events: []
