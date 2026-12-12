@@ -162,7 +162,7 @@ namespace GamePlay.BattleSystem
             // 给粗筛盒的零长度轴保留查询余量，命中仍由三角形决定。
             Vector3 halfExtents = Vector3.Max((max - min) * 0.5f, Vector3.one * 0.00001f);
 
-            int layerMask = _character.Context.Config.combatConfig.targetLayerMask;
+            int layerMask = _character.Context.Config.attackConfig.targetLayerMask;
             int hitCount;
             while (true)
             {

@@ -3,7 +3,7 @@
 namespace GamePlay.BattleSystem
 {
     [CreateAssetMenu(fileName = "EnemyEntityConfig", menuName = "GamePlay/EntityConfig/EnemyEntityConfig")]
-    public class EnemyEntityConfig : EntityConfig
+    public class EnemyEntityConfig : EntityConfigBase<ReactionConfig>
     {
 
     }

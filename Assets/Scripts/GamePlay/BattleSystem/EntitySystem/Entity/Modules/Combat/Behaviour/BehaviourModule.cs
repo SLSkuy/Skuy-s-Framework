@@ -180,7 +180,7 @@ namespace GamePlay.BattleSystem
 
         protected override void OnBound(EntityCharacter target)
         {
-            _config = Config.behaviourConfig;
+            // _config = Config.behaviourConfig;
             
             _ability = Context.Get<AbilityModule>();
 

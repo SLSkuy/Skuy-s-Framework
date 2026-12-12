@@ -17,12 +17,15 @@ namespace GamePlay.BattleSystem
         public AnimationConfig animationConfig = new AnimationConfig();
 
         [Header("战斗属性")]
-        public CombatConfig combatConfig = new CombatConfig();
+        public AttackConfig attackConfig = new AttackConfig();
 
         [Header("能力属性")]
         public SkillTable skillTable;
-        
-        [Header("行为图属性")] 
-        public BehaviourConfig behaviourConfig;
+    }
+
+    public abstract class EntityConfigBase<TReaction> : EntityConfig where TReaction : ReactionConfig, new()
+    {
+        [Header("被动行为属性")]
+        public TReaction reactionConfig = new TReaction();
     }
 }
