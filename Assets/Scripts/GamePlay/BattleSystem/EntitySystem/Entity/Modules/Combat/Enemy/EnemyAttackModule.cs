@@ -3,7 +3,7 @@
     /// <summary>
     /// 敌人行为树控制组件，产出行为意图，交由能力组件播放对应能力
     /// </summary>
-    public class BehaviourTreeModule : BehaviourModule
+    public class EnemyAttackModule : BehaviourModule
     {
         #region 属性
         private new EnemyContext Context => (EnemyContext)base.Context;

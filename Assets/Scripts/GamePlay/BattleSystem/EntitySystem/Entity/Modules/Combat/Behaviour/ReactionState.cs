@@ -16,13 +16,13 @@
         Stay,
         
         /// <summary>
-        /// 击退
+        /// 击退（轻击）
         /// </summary>
         Knockback,
         
         /// <summary>
-        /// 击倒
+        /// 击飞（重击）
         /// </summary>
-        Knockdown,
+        Launched,
     }
 }

@@ -25,7 +25,7 @@ namespace GamePlay.BattleSystem
         /// <summary> 所有技能效果执行器，按配置实际类型注册 </summary>
         private Dictionary<Type, ISkillEffectExecutor> _executors;
         
-        /// <summary> 实体技能示例，创建时进行注册 </summary>
+        /// <summary> 从实体技能表注册的运行时实例 </summary>
         private readonly Dictionary<uint, SkillInstance> _skillInstances = new();
         private SkillInstance _currentSkill;
 
@@ -125,49 +125,49 @@ namespace GamePlay.BattleSystem
             return _currentSkill.TryInterrupt(reason);
         }
 
+        #endregion
+        
         /// <summary>
-        /// 注册技能实例，未注册的技能无法进行释放
+        /// 获取实体技能表中已注册的实例
         /// </summary>
-        public SkillInstance RegisterSkill(uint skillId)
+        public SkillInstance GetSkillInstance(uint skillId)
         {
-            // 同一实体的多个行为节点共用同一个技能实例。
-            if (_skillInstances.TryGetValue(skillId, out SkillInstance sharedInstance))
+            if (_skillInstances.TryGetValue(skillId, out SkillInstance instance))
             {
-                return sharedInstance;
+                return instance;
             }
 
+            throw new InvalidOperationException($"实体配置 {Config.name} 的技能表 {Config.skillTable.name} 不包含技能 {skillId}。");
+        }
+
+        /// <summary>
+        /// 为当前实体注册技能表中的所有技能，每个技能 ID 对应一个运行时实例
+        /// </summary>
+        private void RegisterSkills()
+        {
             SkillTable table = Config.skillTable;
             if (!table)
             {
                 throw new InvalidOperationException($"实体配置 {Config.name} 未设置技能表。");
             }
 
-            // SKILL顶多估计也就20-30个，顺序查找性能可控，懒得改为字典了
-            // TODO: 考虑接入Proxy查询对应的技能示例
-            SkillConfig skillConfig = Array.Find(table.skills, skill => skill && skill.skillId == skillId);
-            if (!skillConfig)
-            {
-                throw new InvalidOperationException($"实体配置 {Config.name} 的技能表 {table.name} 不包含技能 {skillId}。");
-            }
-
             int tickRate = _simulation.TickRate;
-            
-            // 记录只有当前技能实例需要的效果执行器，避免多余的技能调度
-            List<ISkillEffectExecutor> executors = new List<ISkillEffectExecutor>();
-            executors.AddRange(skillConfig.effects.Select(effect => _executors[effect.GetType()]).Distinct());
-                
-            SkillInstance instance = new SkillInstance(skillConfig, executors.ToArray(), tickRate);
-            instance.OnCastCheck += OnCastCheck;
-            instance.OnSkillEffectStart += OnExecuteSkillEffect;
-            instance.OnSkillEffectEnd += OnStopSkillEffect;
-            instance.OnSkillEnded += OnSkillInstanceEnded;
-                
-            // 管理所有技能实例
-            _skillInstances.Add(skillId, instance);
-            return instance;
-        }
+            foreach (SkillConfig skillConfig in table.skills)
+            {
+                // 同一 ID 恰有一个实例，沿用技能表中首个有效配置。
+                if (!skillConfig || _skillInstances.ContainsKey(skillConfig.skillId)) continue;
 
-        #endregion
+                // 只记录当前技能所需的效果执行器。
+                ISkillEffectExecutor[] executors = skillConfig.effects.Select(effect => _executors[effect.GetType()]).Distinct().ToArray();
+                SkillInstance instance = new SkillInstance(skillConfig, executors, tickRate);
+                instance.OnCastCheck += OnCastCheck;
+                instance.OnSkillEffectStart += OnExecuteSkillEffect;
+                instance.OnSkillEffectEnd += OnStopSkillEffect;
+                instance.OnSkillEnded += OnSkillInstanceEnded;
+
+                _skillInstances.Add(skillConfig.skillId, instance);
+            }
+        }
         
         /// <summary>
         /// 初始化所有技能效果执行器
@@ -277,6 +277,7 @@ namespace GamePlay.BattleSystem
             DisposeSkills();
             InitEffectExecutors();
             InitConditionInterpreters();
+            RegisterSkills();
         }
 
         protected override void OnUnbound(EntityCharacter oldTarget)

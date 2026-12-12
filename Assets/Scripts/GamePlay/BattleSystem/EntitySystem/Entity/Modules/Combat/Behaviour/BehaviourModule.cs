@@ -67,8 +67,7 @@ namespace GamePlay.BattleSystem
             Graph = _config.CreateRuntimeGraph();
             foreach (BehaviourAbilityNode node in Graph.nodes)
             {
-                SkillInstance instance = _ability.RegisterSkill(node.SkillId);
-                node.BindSkillInstance(instance);     
+                node.BindSkillInstance(_ability.GetSkillInstance(node.SkillId));
                 node.OnTransitionCheck += OnTransitionCheck;
             }
 

@@ -16,7 +16,7 @@ namespace GamePlay.BattleSystem
 
         protected override BehaviourModule InitBehaviour()
         {
-            return Context.AddAbility<BehaviourTreeModule>();
+            return Context.AddAbility<EnemyAttackModule>();
         }
 
         #region 敌怪模拟入口

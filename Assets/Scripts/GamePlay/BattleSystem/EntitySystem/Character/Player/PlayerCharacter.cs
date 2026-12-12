@@ -19,7 +19,7 @@ namespace GamePlay.BattleSystem
 
         protected override BehaviourModule InitBehaviour()
         {
-           return Context.AddAbility<AttackModule>();
+           return Context.AddAbility<PlayerAttackModule>();
         }
 
         protected override void InitCharacterCapacity()

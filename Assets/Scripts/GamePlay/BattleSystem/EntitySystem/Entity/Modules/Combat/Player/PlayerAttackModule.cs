@@ -5,7 +5,7 @@ namespace GamePlay.BattleSystem
     /// <summary>
     /// 玩家实体战斗主动行为
     /// </summary>
-    public class AttackModule : BehaviourModule
+    public class PlayerAttackModule : BehaviourModule
     {
         private readonly InputBuffer _attackBuffer = new();
         private readonly InputBuffer _dodgeBuffer = new();
