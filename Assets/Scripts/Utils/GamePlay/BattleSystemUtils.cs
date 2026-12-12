@@ -61,7 +61,7 @@ namespace GamePlay.BattleSystem
                 Attacker = attacker,
                 Defender = defender,
                 damageResult = CalculateDamageResult(attacker, defender),
-                dir = CalculateDamageDir(attacker, defender),
+                damageOrientation = CalculateDamageOrientation(attacker, defender),
             };
         }
 
@@ -102,15 +102,25 @@ namespace GamePlay.BattleSystem
         }
         
         /// <summary>
-        /// 计算受击方向
+        /// 计算攻击者相对受击者朝向的水平角度，按每 90 度划分受击方向
         /// </summary>
-        public static DamageDir CalculateDamageDir(AttributeModule attacker, AttributeModule defender)
+        public static DamageOrientation CalculateDamageOrientation(AttributeModule attacker, AttributeModule defender)
         {
             MovementModule defenderMovement = defender.Character.Context.Get<MovementModule>();
             Vector3 toAttacker = attacker.transform.position - defender.transform.position;
             Vector3 defenderForward = Vector3.ProjectOnPlane(defenderMovement.Rotation * Vector3.forward, Vector3.up);
-            DamageDir dir = Vector3.Dot(defenderForward, toAttacker) < 0f ? DamageDir.Back : DamageDir.Front;
-            return dir;
+            Vector3 horizontal = Vector3.ProjectOnPlane(toAttacker, Vector3.up);
+            float angle = Vector3.SignedAngle(defenderForward, horizontal, Vector3.up);
+            float absAngle = Mathf.Abs(angle);
+            DamageDir dir;
+            if (absAngle <= 45f)
+                dir = DamageDir.Front;
+            else if (absAngle >= 135f)
+                dir = DamageDir.Back;
+            else
+                dir = angle < 0f ? DamageDir.Left : DamageDir.Right;
+
+            return new DamageOrientation { dir = dir, angle = angle };
         }
         
         // ========== 伤害结算 ==========

@@ -57,13 +57,13 @@ namespace GamePlay.BattleSystem
             // 当前需要进行攻击吸附
             if (adsorptionMotion.IsAdsorption)
             {
-                _movement.Rotate(adsorptionMotion.TargetYaw);
+                _movement.RotateTo(adsorptionMotion.TargetYaw);
                 _movement.Move(1f, adsorptionMotion.AdsorptionDeltaPos);    // 攻击吸附默认输入预制为 1
             }
             else
             {
                 if (motion.RotateToMoveInput)
-                    _movement.Rotate(motion.Yaw);
+                    _movement.RotateTo(motion.Yaw);
                 else if ((motion.Policy & ControlPolicy.LockMeshRotate) == ControlPolicy.None)
                     _movement.Rotate(Context.MoveInput, _view.Yaw, deltaTime);
                 _movement.Move(motion.InputThreshold, motion.DeltaPos);

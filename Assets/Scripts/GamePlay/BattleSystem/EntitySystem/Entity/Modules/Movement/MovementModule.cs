@@ -77,9 +77,17 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 立刻将模型朝向旋转到目标朝向
         /// </summary>
-        public void Rotate(float viewYaw)
+        public void RotateTo(float viewYaw)
         {
             _mesh.rotation = Quaternion.Euler(0f, viewYaw, 0f);
+        }
+
+        /// <summary>
+        /// 顺时针旋转给定角度
+        /// </summary>
+        public void Rotate(float deltaAngle)
+        {
+            _mesh.Rotate(Vector3.up, deltaAngle);
         }
 
         /// <summary>

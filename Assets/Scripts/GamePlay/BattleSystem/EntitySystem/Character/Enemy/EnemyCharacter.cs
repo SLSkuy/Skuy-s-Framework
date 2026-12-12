@@ -38,7 +38,7 @@ namespace GamePlay.BattleSystem
             
             // 模型旋转
             if (result.RotateToMoveInput)
-                _movement.Rotate(result.Yaw);
+                _movement.RotateTo(result.Yaw);
             else if ((result.Policy & ControlPolicy.LockMeshRotate) == ControlPolicy.None)
                 _movement.Rotate(Context.MoveInput, _view.Yaw, deltaTime);
             
