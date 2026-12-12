@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b608621a3684aef97bebf21173763a3, type: 3}
   m_Name: GoblinEntityConfig
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.EnemyEntityConfig
+  previewPrefab: {fileID: 2547078062513330004, guid: 0a8bd5467b99972489501a90e0912955, type: 3}
   attributeConfig:
     hp: 5000
     mp: 0
@@ -33,7 +34,7 @@ MonoBehaviour:
     animatorController: {fileID: 9100000, guid: d96973fdabc008643962d57e749106c7, type: 2}
     animSpeedSmoothTime: 0.1
     animTurnSmoothTime: 0.1
-  combatConfig:
+  attackConfig:
     targetLayerMask:
       serializedVersion: 2
       m_Bits: 128
@@ -42,4 +43,13 @@ MonoBehaviour:
     desiredDistance: 0.8
     stepSpeed: 10
   skillTable: {fileID: 11400000, guid: 825149bc93726e14cb08dfefa65c5c71, type: 2}
-  behaviourConfig: {fileID: 11400000, guid: e0ae22a9d8e554f47a42ddc80e097e58, type: 2}
+  reactionConfig:
+    death: 0
+    hurtFront: 0
+    hurtBack: 0
+    hurtLeft: 0
+    hurtRight: 0
+    launchFront: 0
+    launchBack: 0
+    launchLeft: 0
+    launchRight: 0

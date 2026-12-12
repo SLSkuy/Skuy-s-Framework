@@ -17,7 +17,9 @@
         public void ResolveAttack()
         {
             BehaviourNodeBase node = Graph.GetEntryNode(EntryNodeType.Combat);
-            if (CheckTransitionAndCast(node, SkillInterruptReason.Replace)) ;
+            if (CheckTransitionAndCast(node, SkillInterruptReason.Replace))
+            {
+            }
         }
 
         #region 生命周期

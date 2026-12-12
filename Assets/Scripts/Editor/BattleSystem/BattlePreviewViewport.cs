@@ -16,6 +16,10 @@ namespace Editor
         private float _viewDistance = 7.5f;
         private int _viewButton;
 
+        #region 属性
+        public float ViewHeight => 2 * _viewDistance * Mathf.Tan(_preview.camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+        #endregion
+
         public BattlePreviewViewport(bool showAxes = true)
         {
             _preview.camera.fieldOfView = 35;
@@ -145,7 +149,7 @@ namespace Editor
                 Quaternion rotation = Quaternion.Euler(_viewAngles.x, _viewAngles.y, 0);
                 if (_viewButton == 2)
                 {
-                    float scale = 2 * _viewDistance * Mathf.Tan(_preview.camera.fieldOfView * Mathf.Deg2Rad * 0.5f) / Mathf.Max(1, rect.height);
+                    float scale = ViewHeight / Mathf.Max(1, rect.height);
                     _viewPivot += rotation * new Vector3(-current.delta.x, current.delta.y, 0) * scale;
                 }
                 else if (_viewButton == 1 && current.alt)

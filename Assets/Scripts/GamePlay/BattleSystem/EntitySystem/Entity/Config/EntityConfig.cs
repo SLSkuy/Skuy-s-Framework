@@ -4,6 +4,10 @@ namespace GamePlay.BattleSystem
 {
     public abstract class EntityConfig : ScriptableObject
     {
+#if UNITY_EDITOR
+        [HideInInspector] public GameObject previewPrefab;
+#endif
+
         [Header("基础实体属性")]
         public AttributeConfig attributeConfig = new AttributeConfig();
         
