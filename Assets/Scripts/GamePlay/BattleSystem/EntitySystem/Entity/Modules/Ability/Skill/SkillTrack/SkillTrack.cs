@@ -111,10 +111,11 @@ namespace GamePlay.BattleSystem
         }
         
         /// <summary>
-        /// 查询当前轨道拍是否处于指定中断窗口，不改变轨道状态
+        /// 查询当前轨道是否允许中断，死亡不受中断窗口限制。
         /// </summary>
         public bool CheckInterrupt(SkillInterruptReason reason)
         {
+            if (reason == SkillInterruptReason.Death) return IsRunning || State == SkillTrackState.Paused;
             if (!IsRunning) return false;
             
             foreach (SkillInterruptRule rule in _config.interruptRules)

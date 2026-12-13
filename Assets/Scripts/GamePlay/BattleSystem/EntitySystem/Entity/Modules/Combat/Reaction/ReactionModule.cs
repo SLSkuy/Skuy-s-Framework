@@ -9,6 +9,7 @@
         
         protected AbilityModule _ability;
         
+        private uint _reactionSkillId;
         private uint _deathSkillId;
 
         #region 属性
@@ -38,6 +39,7 @@
             if (skillId == 0 || !_ability.CheckCast(skillId, SkillInterruptReason.Injured).IsSuccess) return;
 
             _ability.CastSkill(skillId, SkillInterruptReason.Injured);
+            _reactionSkillId = skillId;
             ReactionState = ReactionState.Stay;
         }
 
@@ -60,11 +62,15 @@
 
         private void OnSkillEnded(SkillEndResult result)
         {
-            ReactionState = ReactionState.None;
-            
+            if (result.SkillId == _reactionSkillId && ReactionState is ReactionState.Stay or ReactionState.Knockback)
+            {
+                _reactionSkillId = 0;
+                ReactionState = ReactionState.None;
+                return;
+            }
+
             if (result.SkillId == _deathSkillId)
             {
-                // 无论死亡动画是否正常播放完毕，反正是死了，直接触发事件
                 _deathSkillId = 0;
                 Context.Events.RaiseDeathAnimationFinished();
                 return;
@@ -89,6 +95,7 @@
         public override void Reset()
         {
             ReactionState = ReactionState.None;
+            _reactionSkillId = 0;
             _deathSkillId = 0;
         }
 

@@ -206,6 +206,7 @@ namespace GamePlay.BattleSystem
             if (result.Code != SkillEndCode.Replaced)
             {
                 // 非派生，连招重头开始
+                ActionState = ActionState.None;
                 ResetAttackNode();
             }
         }
@@ -260,6 +261,9 @@ namespace GamePlay.BattleSystem
 
         public override void Reset()
         {
+            ActionState = ActionState.None;
+            _attackNode = _graph.GetEntryNode(EntryNodeType.Combat);
+            
             _attackBuffer.Clear();
             _dodgeBuffer.Clear();
             _jumpBuffer.Clear();
