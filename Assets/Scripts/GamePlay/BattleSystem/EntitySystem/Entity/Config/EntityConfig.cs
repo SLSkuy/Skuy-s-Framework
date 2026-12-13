@@ -25,11 +25,15 @@ namespace GamePlay.BattleSystem
 
         [Header("能力属性")]
         public SkillTable skillTable;
+
+        public abstract ReactionConfig Reaction { get; }
     }
 
     public abstract class EntityConfigBase<TReaction> : EntityConfig where TReaction : ReactionConfig, new()
     {
         [Header("被动行为属性")]
         public TReaction reactionConfig = new TReaction();
+
+        public override ReactionConfig Reaction => reactionConfig;
     }
 }

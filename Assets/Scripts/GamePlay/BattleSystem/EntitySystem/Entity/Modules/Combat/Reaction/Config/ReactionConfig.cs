@@ -9,13 +9,13 @@ namespace GamePlay.BattleSystem
         [Header("死亡动画")] 
         public uint death;
 
-        [Header("受击动画")] 
+        [Header("轻击受击动画")] 
         public uint hurtFront;
         public uint hurtBack;
         public uint hurtLeft;
         public uint hurtRight;
         
-        [Header("击飞动画")]
+        [Header("重击受击动画")]
         public uint launchFront;
         public uint launchBack;
         public uint launchLeft;

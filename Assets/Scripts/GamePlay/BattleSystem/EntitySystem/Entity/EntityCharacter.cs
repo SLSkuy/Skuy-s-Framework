@@ -32,7 +32,7 @@ namespace GamePlay.BattleSystem
         protected AnimationModule _animation;
         protected AbilityModule _ability;
         protected MotionModule _motion;
-        protected BehaviourModule _behaviour;
+        protected ReactionModule _reaction;
         // ========== 基础能力组件 ==========
         
         private bool _isInitialized;
@@ -69,7 +69,7 @@ namespace GamePlay.BattleSystem
                 _animation = Context.AddAbility<AnimationModule>();                     // 动画能力
                 _ability = Context.AddAbility<AbilityModule>();                         // 技能释放能力
                 _motion = Context.AddAbility<MotionModule>();                           // 移动意图混合器
-                _behaviour = InitBehaviour();                                           // 行为控制能力
+                _reaction = InitReaction();                                             // 被动反应
                 Context.Events.DeathAnimationFinished += OnDeath;
             
                 InitCharacterCapacity();                                                // 派生实体特殊能力
@@ -87,8 +87,8 @@ namespace GamePlay.BattleSystem
 
         /// <summary>注册实体角色上下文</summary>
         protected abstract EntityContext InitContext();
-        /// <summary>注册实体特有能力组件</summary>
-        protected abstract BehaviourModule InitBehaviour();
+        /// <summary>注册角色的被动反应组件</summary>
+        protected abstract ReactionModule InitReaction();
         /// <summary>注册角色特有实体组件</summary>
         protected virtual void InitCharacterCapacity() { }
 

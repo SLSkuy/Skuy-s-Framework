@@ -44,11 +44,11 @@ MonoBehaviour:
     stepSpeed: 10
   skillTable: {fileID: 11400000, guid: 825149bc93726e14cb08dfefa65c5c71, type: 2}
   reactionConfig:
-    death: 0
-    hurtFront: 0
-    hurtBack: 0
-    hurtLeft: 0
-    hurtRight: 0
+    death: 9
+    hurtFront: 12
+    hurtBack: 13
+    hurtLeft: 8
+    hurtRight: 8
     launchFront: 0
     launchBack: 0
     launchLeft: 0

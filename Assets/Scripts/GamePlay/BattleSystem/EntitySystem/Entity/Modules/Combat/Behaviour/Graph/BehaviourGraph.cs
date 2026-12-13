@@ -29,10 +29,5 @@ namespace GamePlay.BattleSystem
         {
             return entryNodes.GetValueOrDefault(type);
         }
-        
-        public bool TryGetEntryNode(EntryNodeType type, out BehaviourEntryNode entryNode)
-        {
-            return entryNodes.TryGetValue(type, out entryNode);
-        }
     }
 }

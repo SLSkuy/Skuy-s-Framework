@@ -22,31 +22,7 @@ MonoBehaviour:
   jumpTransitions: []
   dodgePosition: {x: 40, y: 520}
   dodgeTransitions: []
-  injuredPosition: {x: 40, y: 660}
-  injuredTransitions:
-  - targetNodeId: 1
-    conditions: []
-    sourceView: 0
-    targetView: 0
-  landPosition: {x: 40, y: 800}
-  landTransitions: []
-  deathPosition: {x: 40, y: 940}
-  deathTransitions:
-  - targetNodeId: 2
-    conditions: []
-    sourceView: 0
-    targetView: 0
   nodes:
-  - nodeId: 1
-    skillId: 8
-    position: {x: 256, y: 660}
-    copies: []
-    transitions: []
-  - nodeId: 2
-    skillId: 9
-    position: {x: 256, y: 940}
-    copies: []
-    transitions: []
   - nodeId: 3
     skillId: 10
     position: {x: 239, y: 234}

@@ -165,13 +165,14 @@ namespace Editor
             _serializedSkill?.Dispose();
         }
 
-        private void BindTable()
+        private void BindTable(float previewTick = 0f)
         {
             _serializedSkill?.Dispose();
             _serializedSkill = null;
             selectedSkill = table && table.skills != null && table.skills.Length > 0
                 ? Mathf.Clamp(selectedSkill, 0, table.skills.Length - 1) : -1;
-            _tick = 0;
+            _tick = selectedSkill >= 0 && table.skills[selectedSkill]
+                ? Mathf.Min(previewTick, table.skills[selectedSkill].durationTicks) : 0f;
             _playing = false;
             GameObject prefab = table ? table.previewPrefab : null;
             if (modelPrefab != prefab || !_model)
@@ -183,7 +184,7 @@ namespace Editor
 
         private void OnUndo()
         {
-            BindTable();
+            BindTable(_tick);
             Repaint();
         }
 

@@ -1,10 +1,12 @@
-namespace GamePlay.BattleSystem
+﻿namespace GamePlay.BattleSystem
 {
     /// <summary>
     /// 敌怪角色，装配敌怪角色特有能力与模块，并托管固定Tick模拟
     /// </summary>
     public class EnemyCharacter : EntityCharacter<EnemySnapshot>
     {
+        private EnemyAttackModule _attack;
+
         #region 属性
         private new EnemyContext Context => (EnemyContext)base.Context;
         #endregion
@@ -14,9 +16,14 @@ namespace GamePlay.BattleSystem
             return new EnemyContext(this, config);
         }
 
-        protected override BehaviourModule InitBehaviour()
+        protected override ReactionModule InitReaction()
         {
-            return Context.AddAbility<EnemyAttackModule>();
+            return Context.AddAbility<ReactionModule>();
+        }
+
+        protected override void InitCharacterCapacity()
+        {
+            _attack = Context.AddAbility<EnemyAttackModule>();
         }
 
         #region 敌怪模拟入口
@@ -25,7 +32,7 @@ namespace GamePlay.BattleSystem
         {
             Context.CurrentTick = tick;
             
-            _behaviour.Tick(deltaTime);
+            _attack.Tick(deltaTime);
             _ability.Tick(deltaTime);
             _stateMachine.Tick(deltaTime);
             

@@ -39,6 +39,8 @@ namespace Editor
         private bool _playing;
         private double _lastTime;
 
+        private uint SampledTicks => (uint)(_preview.positionX.length - 1);
+
         [MenuItem("Tools/BattleSystem/根运动烘培编辑器")]
         public static void Open()
         {
@@ -318,8 +320,7 @@ namespace Editor
                 return;
             }
 
-            int totalTicks = _preview.positionX.length - 1;
-            DrawInfoRow("总 Tick", totalTicks.ToString());
+            DrawInfoRow("总 Tick", SampledTicks.ToString());
             DrawInfoRow("水平路径长度", $"{_preview.planarDistance:0.###} m");
             DrawInfoRow("平均水平速度", $"{_preview.AveragePlanarSpeed:0.###} m/s");
             float minHeight = _trajectoryBounds.min.y - _startPosition.y;
@@ -478,7 +479,6 @@ namespace Editor
                 effect = new AnimationSkillEffect
                 {
                     effectId = checked(maxId + 1),
-                    durationTicks = skill.durationTicks,
                     clip = localClip
                 };
             }
@@ -507,7 +507,9 @@ namespace Editor
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssetIfDirty(asset);
 
-            if (skill && (addEffect || effect.motionData != asset || !effect.enableRootMotion))
+            uint sampledTicks = SampledTicks;
+            if (skill && (addEffect || effect.motionData != asset || !effect.enableRootMotion ||
+                skill.durationTicks != sampledTicks || effect.durationTicks != sampledTicks))
             {
                 Undo.RegisterCompleteObjectUndo(skill, undoName);
                 if (addEffect)
@@ -517,6 +519,8 @@ namespace Editor
                 }
                 effect.motionData = asset;
                 effect.enableRootMotion = true;
+                skill.durationTicks = sampledTicks;
+                effect.durationTicks = sampledTicks;
                 EditorUtility.SetDirty(skill);
                 AssetDatabase.SaveAssetIfDirty(skill);
             }

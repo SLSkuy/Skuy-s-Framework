@@ -284,9 +284,6 @@ namespace Editor
                     graph.rootTransitions.RemoveAll(TargetWasRemoved);
                     graph.jumpTransitions.RemoveAll(TargetWasRemoved);
                     graph.dodgeTransitions.RemoveAll(TargetWasRemoved);
-                    graph.injuredTransitions.RemoveAll(TargetWasRemoved);
-                    graph.landTransitions.RemoveAll(TargetWasRemoved);
-                    graph.deathTransitions.RemoveAll(TargetWasRemoved);
                     foreach (var node in graph.nodes) node.transitions.RemoveAll(TargetWasRemoved);
                     changed = true;
                 }

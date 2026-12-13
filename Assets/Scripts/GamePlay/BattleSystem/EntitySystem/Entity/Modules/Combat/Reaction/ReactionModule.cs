@@ -1,12 +1,106 @@
 ﻿namespace GamePlay.BattleSystem
 {
     /// <summary>
-    /// 被动反应组件，释放被动行为
+    /// 玩家和敌人共用的受击与死亡反应。
     /// </summary>
     public class ReactionModule : EntityModuleBase
     {
+        private ReactionConfig _config;
+        
+        protected AbilityModule _ability;
+        
+        private uint _deathSkillId;
+
         #region 属性
-        public ReactionState ReactionState { get; set; }
+        /// <summary>当前被动行为状态</summary>
+        public ReactionState ReactionState { get; private set; }
+        #endregion
+
+        #region 被动事件
+
+        /// <summary>
+        /// 受击事件
+        /// </summary>
+        private void OnHurt(AttackResult result)
+        {
+            // 致命伤害交由死亡事件处理。
+            if (result.FatalDamage) return;
+
+            uint skillId = result.damageOrientation.dir switch
+            {
+                DamageDir.Front => _config.hurtFront,
+                DamageDir.Back => _config.hurtBack,
+                DamageDir.Left => _config.hurtLeft,
+                DamageDir.Right => _config.hurtRight,
+                _ => throw new System.ArgumentOutOfRangeException(nameof(result.damageOrientation.dir))
+            };
+
+            if (skillId == 0 || !_ability.CheckCast(skillId, SkillInterruptReason.Injured).IsSuccess) return;
+
+            _ability.CastSkill(skillId, SkillInterruptReason.Injured);
+            ReactionState = ReactionState.Stay;
+        }
+
+        /// <summary>
+        /// 生命清空事件
+        /// </summary>
+        private void OnHealthDepleted()
+        {
+            uint skillId = _config.death;
+            if (skillId == 0 || !_ability.CheckCast(skillId, SkillInterruptReason.Death).IsSuccess)
+            {
+                // 没有可播放的死亡技能，直接完成死亡表现。
+                Context.Events.RaiseDeathAnimationFinished();
+                return;
+            }
+
+            _ability.CastSkill(skillId, SkillInterruptReason.Death);
+            _deathSkillId = skillId;
+        }
+
+        private void OnSkillEnded(SkillEndResult result)
+        {
+            ReactionState = ReactionState.None;
+            
+            if (result.SkillId == _deathSkillId)
+            {
+                // 无论死亡动画是否正常播放完毕，反正是死了，直接触发事件
+                _deathSkillId = 0;
+                Context.Events.RaiseDeathAnimationFinished();
+                return;
+            }
+        }
+
+        #endregion
+
+        #region 生命周期
+
+        protected override void OnBound(EntityCharacter target)
+        {
+            _ability = Context.Get<AbilityModule>();
+            
+            _config = Config.Reaction;
+            
+            Context.Events.Hurt += OnHurt;
+            Context.Events.HealthDepleted += OnHealthDepleted;
+            Context.Events.SkillEnded += OnSkillEnded;
+        }
+
+        public override void Reset()
+        {
+            ReactionState = ReactionState.None;
+            _deathSkillId = 0;
+        }
+
+        protected override void OnUnbound(EntityCharacter oldTarget)
+        {
+            oldTarget.Context.Events.Hurt -= OnHurt;
+            oldTarget.Context.Events.HealthDepleted -= OnHealthDepleted;
+            oldTarget.Context.Events.SkillEnded -= OnSkillEnded;
+            
+            Reset();
+        }
+
         #endregion
     }
 }

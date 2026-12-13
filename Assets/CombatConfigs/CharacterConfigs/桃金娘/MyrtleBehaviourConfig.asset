@@ -39,16 +39,6 @@ MonoBehaviour:
     - rid: 4293589194821861489
     sourceView: 0
     targetView: 0
-  injuredPosition: {x: 203, y: 985}
-  injuredTransitions: []
-  landPosition: {x: 203, y: 1142}
-  landTransitions:
-  - targetNodeId: 12
-    conditions: []
-    sourceView: 0
-    targetView: 0
-  deathPosition: {x: 203, y: 540}
-  deathTransitions: []
   nodes:
   - nodeId: 6
     skillId: 1
@@ -103,11 +93,6 @@ MonoBehaviour:
   - nodeId: 11
     skillId: 6
     position: {x: 425, y: 834}
-    copies: []
-    transitions: []
-  - nodeId: 12
-    skillId: 7
-    position: {x: 425, y: 1142}
     copies: []
     transitions: []
   skillTable: {fileID: 11400000, guid: d5aa2803e962eba47b5f609fd199b5f3, type: 2}

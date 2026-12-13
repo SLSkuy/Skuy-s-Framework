@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using Framework;
@@ -288,16 +288,13 @@ namespace Editor
                     BehaviourConfig.JUMP_NODE_ID => new Color(.17f, .36f, .59f),
                     BehaviourConfig.ROLL_NODE_ID => new Color(.50f, .34f, .13f),
                     BehaviourConfig.DODGE_NODE_ID => new Color(.52f, .24f, .37f),
-                    BehaviourConfig.INJURED_NODE_ID => new Color(.49f, .22f, .20f),
-                    BehaviourConfig.LAND_NODE_ID => new Color(.21f, .36f, .38f),
-                    BehaviourConfig.DEATH_NODE_ID => new Color(.38f, .24f, .25f),
                     _ => view > 0 ? new Color(.48f, .30f, .16f) : new Color(.24f, .28f, .48f)
                 };
-                if (id >= BehaviourConfig.DEATH_NODE_ID)
+                if (id >= BehaviourConfig.JUMP_NODE_ID)
                 {
                     titleContainer.Q<Label>().style.unityFontStyleAndWeight = FontStyle.Bold;
                 }
-                if (id != BehaviourConfig.ROOT_NODE_ID && id < BehaviourConfig.DEATH_NODE_ID)
+                if (id != BehaviourConfig.ROOT_NODE_ID && id < BehaviourConfig.JUMP_NODE_ID)
                 {
                     Input = InstantiatePort(Orientation.Horizontal, Direction.Input, Port.Capacity.Multi, typeof(bool));
                     Input.portName = "进入";
@@ -370,9 +367,6 @@ namespace Editor
                 AddNode(BehaviourConfig.ROOT_NODE_ID, 0, "连招入口", asset.rootPosition);
                 AddNode(BehaviourConfig.JUMP_NODE_ID, 0, "跳跃入口", asset.jumpPosition);
                 AddNode(BehaviourConfig.DODGE_NODE_ID, 0, "闪避入口", asset.dodgePosition);
-                AddNode(BehaviourConfig.INJURED_NODE_ID, 0, "受伤入口", asset.injuredPosition);
-                AddNode(BehaviourConfig.LAND_NODE_ID, 0, "落地入口", asset.landPosition);
-                AddNode(BehaviourConfig.DEATH_NODE_ID, 0, "死亡入口", asset.deathPosition);
                 foreach (var data in asset.nodes)
                 {
                     var skill = asset.skillTable ? asset.skillTable.skills?.FirstOrDefault(s => s != null && s.skillId == data.skillId) : null;
@@ -570,9 +564,6 @@ namespace Editor
                 BehaviourConfig.ROOT_NODE_ID => _config.rootTransitions,
                 BehaviourConfig.JUMP_NODE_ID => _config.jumpTransitions,
                 BehaviourConfig.DODGE_NODE_ID => _config.dodgeTransitions,
-                BehaviourConfig.INJURED_NODE_ID => _config.injuredTransitions,
-                BehaviourConfig.LAND_NODE_ID => _config.landTransitions,
-                BehaviourConfig.DEATH_NODE_ID => _config.deathTransitions,
                 _ => Data(id).transitions
             };
 
@@ -621,9 +612,6 @@ namespace Editor
                         if (node.Id == BehaviourConfig.ROOT_NODE_ID) _config.rootPosition = position;
                         else if (node.Id == BehaviourConfig.JUMP_NODE_ID) _config.jumpPosition = position;
                         else if (node.Id == BehaviourConfig.DODGE_NODE_ID) _config.dodgePosition = position;
-                        else if (node.Id == BehaviourConfig.INJURED_NODE_ID) _config.injuredPosition = position;
-                        else if (node.Id == BehaviourConfig.LAND_NODE_ID) _config.landPosition = position;
-                        else if (node.Id == BehaviourConfig.DEATH_NODE_ID) _config.deathPosition = position;
                         else
                         {
                             var data = Data(node.Id);

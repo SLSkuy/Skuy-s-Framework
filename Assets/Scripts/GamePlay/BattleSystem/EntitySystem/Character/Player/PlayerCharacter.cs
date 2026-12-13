@@ -1,10 +1,11 @@
-namespace GamePlay.BattleSystem
+﻿namespace GamePlay.BattleSystem
 {
     /// <summary>
     /// 玩家角色，装配玩家角色特有能力与模块，并托管固定Tick模拟
     /// </summary>
     public class PlayerCharacter : EntityCharacter<PlayerSnapshot>
     {
+        private PlayerAttackModule _attack;
         private TargetLockModule _targetLock;
         
         #region 属性
@@ -17,13 +18,14 @@ namespace GamePlay.BattleSystem
             return new PlayerContext(this, config);
         }
 
-        protected override BehaviourModule InitBehaviour()
+        protected override ReactionModule InitReaction()
         {
-           return Context.AddAbility<PlayerAttackModule>();
+            return Context.AddAbility<PlayerReactionModule>();
         }
 
         protected override void InitCharacterCapacity()
         {
+            _attack = Context.AddAbility<PlayerAttackModule>();
             _targetLock = Context.AddAbility<TargetLockModule>();
         }
 
@@ -42,7 +44,7 @@ namespace GamePlay.BattleSystem
             Context.CurrentTick = tick;
             
             // 先处理连招与技能效果，再由状态机提交基础移动意图
-            _behaviour.Tick(deltaTime);
+            _attack.Tick(deltaTime);
             _ability.Tick(deltaTime);
             _stateMachine.Tick(deltaTime);
             
