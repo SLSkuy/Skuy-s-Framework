@@ -56,7 +56,7 @@ namespace GamePlay.BattleSystem
             
             Vector3 center = origin + facing * (Vector3.up * (height * 0.5f));
             Vector3 halfExtents = new Vector3(radius, height * 0.5f, radius);
-            int layerMask = _character.Context.Config.attackConfig.targetLayerMask;
+            int layerMask = _character.Context.Config.Attack.targetLayerMask;
             int hitCount;
             while (true)
             {

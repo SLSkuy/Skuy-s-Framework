@@ -79,7 +79,7 @@ namespace GamePlay.BattleSystem
             // 查询前提交已写入的碰撞体位姿，避免应用的Tick效果还没有应用到物理引擎上
             Physics.SyncTransforms();
 
-            int layerMask = _character.Context.Config.attackConfig.targetLayerMask;
+            int layerMask = _character.Context.Config.Attack.targetLayerMask;
             int hitCount;
             while (true)
             {

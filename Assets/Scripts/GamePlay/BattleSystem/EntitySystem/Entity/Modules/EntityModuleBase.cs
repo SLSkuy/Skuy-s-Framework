@@ -1,10 +1,11 @@
+using System;
 using Framework;
 using UnityEngine;
 
 namespace GamePlay.BattleSystem
 {
     /// <summary>
-    /// 实体能力模块基础类，统一处理实体绑定与启用状态。
+    /// 通用实体能力模块基础类，统一处理实体绑定与启用状态
     /// </summary>
     public abstract class EntityModuleBase : MonoBehaviour, IPoolable
     {
@@ -18,7 +19,7 @@ namespace GamePlay.BattleSystem
         /// 实体控制数据上下文
         /// </summary>
         protected EntityContext Context => Character.Context;
-        
+
         /// <summary>
         /// 实体配置
         /// </summary>
@@ -30,6 +31,15 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public void Bind(EntityCharacter target)
         {
+            if (!target)
+                throw new ArgumentNullException(nameof(target));
+
+            if (this is IPlayerModule && target is not PlayerCharacter)
+                throw new ArgumentException($"{GetType().Name} 只能绑定 {nameof(PlayerCharacter)}，实际为 {target.GetType().Name}", nameof(target));
+
+            if (this is IEnemyModule && target is not EnemyCharacter)
+                throw new ArgumentException($"{GetType().Name} 只能绑定 {nameof(EnemyCharacter)}，实际为 {target.GetType().Name}", nameof(target));
+
             Character = target;
             OnBound(target);
         }
@@ -72,5 +82,25 @@ namespace GamePlay.BattleSystem
         protected virtual void OnBound(EntityCharacter target) { }
         protected virtual void OnEnabledChanged(bool isEnabled) { }
         protected virtual void OnUnbound(EntityCharacter oldTarget) { }
+    }
+
+    /// <summary>
+    /// 玩家特有实体组件
+    /// </summary>
+    public abstract class PlayerModuleBase : EntityModuleBase, IPlayerModule
+    {
+        public new PlayerCharacter Character => (PlayerCharacter)base.Character;
+        public new PlayerContext Context => (PlayerContext)base.Context;
+        public new PlayerEntityConfig Config => Context.Config;
+    }
+
+    /// <summary>
+    /// 敌人特有实体组件
+    /// </summary>
+    public abstract class EnemyModuleBase : EntityModuleBase, IEnemyModule
+    {
+        public new EnemyCharacter Character => (EnemyCharacter)base.Character;
+        public new EnemyContext Context => (EnemyContext)base.Context;
+        public new EnemyEntityConfig Config => Context.Config;
     }
 }

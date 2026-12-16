@@ -7,7 +7,7 @@ namespace GamePlay.BattleSystem
     /// <summary>
     /// 解析玩家输入，通过行为图选择主动技能。
     /// </summary>
-    public class PlayerAttackModule : EntityModuleBase, IPlayerModule
+    public class PlayerAttackModule : PlayerModuleBase
     {
         private AbilityModule _ability;
         
@@ -22,10 +22,6 @@ namespace GamePlay.BattleSystem
         private readonly InputBuffer _jumpBuffer = new();
 
         #region 属性
-        public new PlayerCharacter Character => (PlayerCharacter)base.Character;
-        public new PlayerContext Context => (PlayerContext)base.Context;
-        public new PlayerEntityConfig Config => Context.Config;
-        
         /// <summary>当前主动行为状态</summary>
         public ActionState ActionState { get; private set; }
         #endregion

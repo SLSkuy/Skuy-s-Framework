@@ -222,7 +222,7 @@ namespace Editor
                     if (renderer is MeshRenderer or SkinnedMeshRenderer) bounds.Encapsulate(renderer.bounds);
             }
             if (includeSearch && _search)
-                bounds.Encapsulate(new Bounds(Vector3.zero, Vector3.one * config.attackConfig.searchRange * 2));
+                bounds.Encapsulate(new Bounds(Vector3.zero, Vector3.one * config.Attack.searchRange * 2));
             _viewport.Frame(bounds);
         }
 
@@ -283,9 +283,9 @@ namespace Editor
 
             Quaternion facing = _orientation ? Quaternion.Euler(0, _orientation.eulerAngles.y, 0) : Quaternion.identity;
             Vector3 forward = facing * Vector3.forward;
-            float half = Mathf.Clamp(config.attackConfig.searchHalfAngle, 0, 180);
+            float half = Mathf.Clamp(config.Attack.searchHalfAngle, 0, 180);
             UpdateSector(_searchLines, _search, Vector3.zero, forward, facing * Vector3.right,
-                -half, half, config.attackConfig.searchRange, width);
+                -half, half, config.Attack.searchRange, width);
             UpdateSector(_pitchLines, _pitch, _orientation ? _orientation.position : center, forward, Vector3.down,
                 config.viewConfig.minAimPitch, config.viewConfig.maxAimPitch, Mathf.Max(1, movement.height * 0.72f), width);
         }

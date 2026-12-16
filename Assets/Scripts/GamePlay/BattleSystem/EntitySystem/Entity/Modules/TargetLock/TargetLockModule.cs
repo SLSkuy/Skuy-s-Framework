@@ -6,7 +6,7 @@ namespace GamePlay.BattleSystem
     /// <summary>
     /// 管理连招的软锁定目标与攻击吸附
     /// </summary>
-    public class TargetLockModule : EntityModuleBase
+    public class TargetLockModule : PlayerModuleBase
     {
         private ViewModule _view;
         

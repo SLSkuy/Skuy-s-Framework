@@ -20,20 +20,25 @@ namespace GamePlay.BattleSystem
         [Header("动画属性")]
         public AnimationConfig animationConfig = new AnimationConfig();
 
-        [Header("战斗属性")]
-        public AttackConfig attackConfig = new AttackConfig();
-
         [Header("能力属性")]
         public SkillTable skillTable;
 
         public abstract ReactionConfig Reaction { get; }
+
+        public abstract AttackConfig Attack { get; }
     }
 
-    public abstract class EntityConfigBase<TReaction> : EntityConfig where TReaction : ReactionConfig, new()
+    public abstract class EntityConfigBase<TReaction, TAttack> : EntityConfig 
+        where TReaction : ReactionConfig, new()
+        where TAttack : AttackConfig, new()
     {
         [Header("被动行为属性")]
         public TReaction reactionConfig = new TReaction();
 
+        [Header("战斗属性")] 
+        public TAttack attackConfig = new TAttack();
+
         public override ReactionConfig Reaction => reactionConfig;
+        public override AttackConfig Attack => attackConfig;
     }
 }

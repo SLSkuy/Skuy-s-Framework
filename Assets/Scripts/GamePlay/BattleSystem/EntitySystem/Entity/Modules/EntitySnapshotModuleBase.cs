@@ -8,4 +8,16 @@ namespace GamePlay.BattleSystem
         public abstract TState CaptureSnapshot();
         public abstract void RestoreSnapshot(in TState state);
     }
+
+    public abstract class PlayerSnapshotModuleBase<TState> : PlayerModuleBase
+    {
+        public abstract TState CaptureSnapshot();
+        public abstract void RestoreSnapshot(in TState state);
+    }
+    
+    public abstract class EnemySnapshotModuleBase<TState> : EnemyModuleBase
+    {
+        public abstract TState CaptureSnapshot();
+        public abstract void RestoreSnapshot(in TState state);
+    }
 }
