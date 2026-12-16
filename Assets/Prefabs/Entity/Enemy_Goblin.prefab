@@ -377,12 +377,12 @@ MonoBehaviour:
     m_GroupPropertiesData: []
     m_SharedVariableGroupsData: []
   m_AuthoringLayer: {fileID: 4900184578277618230}
-  m_StartWhenEnabled: 1
+  m_StartWhenEnabled: 0
   m_PauseWhenDisabled: 0
-  m_UpdateMode: 0
+  m_UpdateMode: 1
   m_EvaluationType: 0
   m_MaxEvaluationCount: 1
-  m_Subtree: {fileID: 0}
+  m_Subtree: {fileID: 11400000, guid: d9584e05694791d4eb6800f3a1a5b5ec, type: 2}
 --- !u!114 &4900184578277618230
 MonoBehaviour:
   m_ObjectHideFlags: 2
