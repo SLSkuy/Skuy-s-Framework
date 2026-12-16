@@ -12,7 +12,7 @@ namespace Framework
         [SerializeField] private bool fadeOut = false;
 
         private CanvasGroup _canvasGroup;
-        private float _timer;
+        private float _endTime;
         private Action _currentAction;
         private Transform _currentTarget;
 
@@ -47,7 +47,7 @@ namespace Framework
             }
 
             _currentAction = callWhenFinished;
-            _timer = fadeDuration;
+            _endTime = Global.CurrentTime + fadeDuration;
 
             _canvasGroup.alpha = _startValue;
             _shouldAnimate = true;
@@ -57,10 +57,10 @@ namespace Framework
         {
             if (!_shouldAnimate) return;
 
-            if (_timer > 0f)
+            float remaining = _endTime - Global.CurrentTime;
+            if (remaining > 0f)
             {
-                _timer -= Time.deltaTime;
-                _canvasGroup.alpha = Mathf.Lerp(_startValue, _endValue, 1 - (_timer / fadeDuration));
+                _canvasGroup.alpha = Mathf.Lerp(_startValue, _endValue, 1f - remaining / fadeDuration);
             }
             else
             {

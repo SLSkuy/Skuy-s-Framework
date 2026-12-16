@@ -75,13 +75,12 @@ namespace Framework
         {
             if (!_isLoading) return;
 
-            float dt = Time.unscaledDeltaTime;
-            _elapsed += dt;
+            _elapsed += deltaTime;
 
             if (_isHolding)
             {
                 CurrentProgress = 1f;
-                _holdElapsed += dt;
+                _holdElapsed += deltaTime;
                 if (_holdElapsed >= FULL_HOLD_DURATION)
                     CompleteLoading();
                 return;

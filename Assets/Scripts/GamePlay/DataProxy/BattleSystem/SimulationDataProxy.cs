@@ -29,7 +29,7 @@ namespace GamePlay.DataProxy
         public override void Load()
         {
             _handle = Global.Load<SimulationConfig>(DataPath);
-            _config = _handle.AssetObject as  SimulationConfig;
+            _config = _handle.AssetObject as SimulationConfig;
         }
 
         public override void Destroy()

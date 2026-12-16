@@ -14,7 +14,6 @@ namespace GamePlay.BattleSystem
         private AbilityModule _ability;
         private ViewModule _view;
         
-        internal float TickDeltaTime { get; private set; }
         internal Vector3 SpawnPosition { get; private set; }
         
         /// <summary>当前是否开启行为树</summary>
@@ -163,9 +162,6 @@ namespace GamePlay.BattleSystem
         public override void Tick(float deltaTime)
         {
             if (!IsEnabled) return;
-            
-            // TODO: 弄一个全局时间读取处
-            TickDeltaTime = deltaTime;
             
             ResolveBehaviourTree();
         }

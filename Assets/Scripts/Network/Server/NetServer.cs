@@ -286,7 +286,7 @@ namespace Network
 
         private void HandleReliableClientDisconnect(uint transportSessionId)
         {
-            if (_connectionManager.UnBindReliableSession(transportSessionId, out uint clientId, Time.time))
+            if (_connectionManager.UnBindReliableSession(transportSessionId, out uint clientId, Global.CurrentTime))
             {
                 Debug.Log($"[NetServer] Reliable session {transportSessionId} unbound from client {clientId}");
                 if (_connectionManager.TryGetFastSessionId(clientId, out uint fastSessionId))
@@ -304,7 +304,7 @@ namespace Network
 
         private void HandleFastClientDisconnect(uint transportSessionId)
         {
-            if (_connectionManager.UnbindFastSession(transportSessionId, out uint clientId, Time.time))
+            if (_connectionManager.UnbindFastSession(transportSessionId, out uint clientId, Global.CurrentTime))
             {
                 Debug.Log($"[NetServer] Fast session {transportSessionId} unbound from client {clientId}");
                 return;
@@ -510,7 +510,7 @@ namespace Network
         {
             _reliableTransport?.Update(deltaTime);
             _fastTransport?.Update(deltaTime);
-            _connectionManager?.CleanupDisconnectedClients(Time.time, _serverConfig.maxReconnectTime);
+            _connectionManager?.CleanupDisconnectedClients(Global.CurrentTime, _serverConfig.maxReconnectTime);
             UpdateServerPing(deltaTime);
         }
 

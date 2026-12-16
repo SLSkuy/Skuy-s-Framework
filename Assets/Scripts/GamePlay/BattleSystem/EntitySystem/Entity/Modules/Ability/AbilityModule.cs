@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Framework;
-using GamePlay.DataProxy;
 using UnityEngine;
 using Utils;
 
@@ -14,8 +13,6 @@ namespace GamePlay.BattleSystem
     /// </summary>
     public class AbilityModule : EntitySnapshotModuleBase<AbilitySnapshot>
     {
-        private readonly SimulationDataProxy _simulation = Global.GetDataProxy<SimulationDataProxy>();
-
         private ViewModule _view;
         private MotionModule _motion;
         
@@ -151,7 +148,7 @@ namespace GamePlay.BattleSystem
                 throw new InvalidOperationException($"实体配置 {Config.name} 未设置技能表。");
             }
 
-            int tickRate = _simulation.TickRate;
+            int tickRate = Global.Get<BattleManager>().TickRate;
             foreach (SkillConfig skillConfig in table.skills)
             {
                 // 同一 ID 恰有一个实例，沿用技能表中首个有效配置。
@@ -176,7 +173,7 @@ namespace GamePlay.BattleSystem
         {
             _executors = new Dictionary<Type, ISkillEffectExecutor>
             {
-                { typeof(AnimationSkillEffect), new AnimationEffectExecutor(Character, _simulation.TickRate) },
+                { typeof(AnimationSkillEffect), new AnimationEffectExecutor(Character, Global.Get<BattleManager>().TickRate) },
                 { typeof(MoveSkillEffect), new MoveEffectExecutor(Character) },
                 { typeof(VerticalVelocitySkillEffect), new VerticalVelocityEffectExecutor(Character) },
                 { typeof(AttackAdsorptionSkillEffect), new AttackAdsorptionEffectExecutor(Character) },

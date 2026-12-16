@@ -18,7 +18,7 @@ namespace GamePlay.BattleSystem
         private readonly SkillConfig _config;
         private readonly bool[] _activeEffects;
         /// <summary>下一次技能冷却完毕时的时间。</summary>
-        private double _nextExecutableTime;
+        private float _nextExecutableTime;
         /// <summary> Tick频率 </summary>
         private readonly int _tickRate;
 
@@ -30,9 +30,9 @@ namespace GamePlay.BattleSystem
         public bool IsCasting => State == SkillState.Casting;
 
         /// <summary>技能冷却剩余时间</summary>
-        public double CooldownRemainTime => Math.Max(0, _nextExecutableTime - Global.CurrentTime);
+        public float CooldownRemainTime => Math.Max(0f, _nextExecutableTime - Global.CurrentTime);
         /// <summary>技能冷却进度；无冷却技能始终就绪</summary>
-        public float CooldownPercent => _config.cooldown > 0 ? 1 - (float)CooldownRemainTime / _config.cooldown : 1;
+        public float CooldownPercent => _config.cooldown > 0 ? 1 - CooldownRemainTime / _config.cooldown : 1;
 
         /// <summary>技能已用时间</summary>
         public float SkillElapsedTime => _track.ElapsedTicks.TicksToSeconds(_tickRate);

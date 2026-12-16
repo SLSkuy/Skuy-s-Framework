@@ -22,6 +22,7 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public uint WorldTick => _simulationTickSystem?.CurrentTick ?? 0;
         
+        public int TickRate => _simulationTickSystem.TickRate;
         public float TickDeltaTime => _simulationTickSystem?.TickDeltaTime ?? 0;
         public float InterpolationAlpha => _simulationTickSystem?.InterpolationAlpha ?? 0f;
         

@@ -24,7 +24,7 @@ namespace GamePlay.BattleSystem
         public override void OnStart()
         {
             _enemy.StopMove();
-            _nextActionTime = (float)Global.CurrentTime + Random.Range(minDuration, maxDuration);
+            _nextActionTime = Global.CurrentTime + Random.Range(minDuration, maxDuration);
         }
 
         public override TaskStatus OnUpdate()

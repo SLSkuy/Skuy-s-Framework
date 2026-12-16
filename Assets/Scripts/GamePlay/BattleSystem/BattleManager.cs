@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using Framework;
 using GamePlay.DataProxy;
 using GamePlay.Room;
@@ -19,6 +18,13 @@ namespace GamePlay.BattleSystem
         #region 属性
         public override int Priority => (int)GamePlaySystemPriority.BattleManager;
         public bool IsRunning => _simulator?.IsSessionRunning ?? false;
+
+        /// <summary>当前对局Tick</summary>
+        public uint CurrentTick => _simulator.Kernel.WorldTick;
+        /// <summary>Tick率</summary>
+        public int TickRate => _simulator.Kernel.TickRate;
+        /// <summary>单Tick时长</summary>
+        public float TickDeltaTime => _simulator.Kernel.TickDeltaTime;
         #endregion
 
         public void InitBattle()

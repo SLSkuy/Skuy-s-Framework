@@ -17,7 +17,7 @@ namespace Framework
 
         #region 属性
         /// <summary> 当前程序已经运行了的时间 </summary>
-        public static double CurrentTime => GetCurrentTime();
+        public static float CurrentTime => Get<TimeManager>().AppTime;
         #endregion
 
         /// <summary>
@@ -228,18 +228,6 @@ namespace Framework
         {
             Get<SceneLoader>().LoadScene(sceneName);
         }
-
-        #region 时间管理
-
-        /// <summary>
-        /// 获取当前程序已经运行过的时间
-        /// </summary>
-        public static double GetCurrentTime()
-        {
-            return Get<TimeManager>().AppTime;
-        }
-
-        #endregion
 
         #region UI管理
         
