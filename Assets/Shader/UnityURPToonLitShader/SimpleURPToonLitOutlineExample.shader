@@ -183,6 +183,8 @@ Shader "SimpleURPToonLitExample(With Outline)"
 
         [Header(Base Color)]
         [MainTexture]_BaseMap("Base Map", 2D) = "white" {}
+        [ToggleUI]_UseSphereMap("Additive Sphere Map", Float) = 0
+        [NoScaleOffset]_SphereMap("    Sphere Map", 2D) = "black" {}
         [HDR][MainColor]_BaseColor("Base Color", Color) = (1,1,1,1)
 
         [Header(Alpha Clipping)]

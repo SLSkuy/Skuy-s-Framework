@@ -74,7 +74,8 @@ struct Varyings
 ///////////////////////////////////////////////////////////////////////////////////////
 
 // all sampler2D don't need to put inside CBUFFER 
-sampler2D _BaseMap; 
+sampler2D _BaseMap;
+sampler2D _SphereMap;
 sampler2D _EmissionMap;
 sampler2D _OcclusionMap;
 sampler2D _OutlineZOffsetMaskTex;
@@ -89,6 +90,7 @@ CBUFFER_START(UnityPerMaterial)
     // base color
     float4  _BaseMap_ST;
     half4   _BaseColor;
+    half    _UseSphereMap;
 
     // alpha
     half    _Cutoff;
@@ -418,6 +420,14 @@ half4 ShadeFinalColor(Varyings input) : SV_TARGET
  
     // apply all lighting calculation
     half3 color = ShadeAllLights(surfaceData, lightingData);
+
+#ifndef ToonShaderIsOutline
+    if (_UseSphereMap > 0.5)
+    {
+        float2 sphereUV = TransformWorldToViewDir(lightingData.normalWS).xy * 0.5 + 0.5;
+        color += tex2D(_SphereMap, sphereUV).rgb;
+    }
+#endif
 
 #ifdef ToonShaderIsOutline
     color = ConvertSurfaceColorToOutlineColor(color);

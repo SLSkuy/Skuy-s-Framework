@@ -16,7 +16,7 @@ namespace Editor
     public class SkillEditorWindow : EditorWindow
     {
         [SerializeField] private SkillTable table;
-        [SerializeField] private GameObject modelPrefab;
+        private GameObject _modelPrefab;
         [SerializeField] private int selectedSkill = -1;
         [SerializeField] private int tickRate = 60;
         [SerializeField] private bool loopPreview;
@@ -175,9 +175,9 @@ namespace Editor
                 ? Mathf.Min(previewTick, table.skills[selectedSkill].durationTicks) : 0f;
             _playing = false;
             GameObject prefab = table ? table.previewPrefab : null;
-            if (modelPrefab != prefab || !_model)
+            if (_modelPrefab != prefab || !_model)
             {
-                modelPrefab = prefab;
+                _modelPrefab = prefab;
                 RebuildModel();
             }
         }
@@ -212,6 +212,22 @@ namespace Editor
                 EditorGUI.BeginChangeCheck();
                 table = (SkillTable)EditorGUILayout.ObjectField(table, typeof(SkillTable), false, GUILayout.Width(280));
                 if (EditorGUI.EndChangeCheck()) BindTable();
+                if (table)
+                {
+                    GUILayout.Label("预览模型", GUILayout.Width(60));
+                    EditorGUI.BeginChangeCheck();
+                    GameObject prefab = (GameObject)EditorGUILayout.ObjectField(table.previewPrefab,
+                        typeof(GameObject), false, GUILayout.Width(210));
+                    if (EditorGUI.EndChangeCheck())
+                    {
+                        Undo.RecordObject(table, "绑定预览模型");
+                        table.previewPrefab = prefab;
+                        EditorUtility.SetDirty(table);
+                        _modelPrefab = prefab;
+                        RebuildModel();
+                    }
+                    if (GUILayout.Button("居中", EditorStyles.toolbarButton)) FrameModel();
+                }
                 GUILayout.FlexibleSpace();
                 using (new EditorGUI.DisabledScope(!table))
                     if (GUILayout.Button("保存", EditorStyles.toolbarButton))
@@ -239,7 +255,7 @@ namespace Editor
                     {
                         using (new EditorGUILayout.VerticalScope(GUILayout.ExpandWidth(true)))
                         {
-                            if (skill) DrawPreview(skill);
+                            DrawPreview(skill);
                         }
                         using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox, GUILayout.Width(330)))
                         {
@@ -504,7 +520,7 @@ namespace Editor
                             var clip = (AnimationClip)effect.FindPropertyRelative(nameof(AnimationSkillEffect.clip)).objectReferenceValue;
                             using (new EditorGUI.DisabledScope(!clip))
                                 if (GUILayout.Button("烘焙根运动"))
-                                    AnimationMotionBakerWindow.Open((SkillConfig)skill.targetObject, modelPrefab, clip,
+                                    AnimationMotionBakerWindow.Open((SkillConfig)skill.targetObject, _modelPrefab, clip,
                                         effect.FindPropertyRelative(nameof(SkillEffect.effectId)).uintValue);
                         }
                     }
@@ -1074,12 +1090,12 @@ namespace Editor
             _previewActor = null;
             _previewFacing = null;
             _previewWeaponAnchor = null;
-            if (!modelPrefab) return;
+            if (!_modelPrefab) return;
             GameObject holder = new GameObject("Skill Preview");
             holder.SetActive(false);
             _preview.AddSingleGO(holder);
             _model = holder;
-            GameObject instance = Instantiate(modelPrefab, holder.transform);
+            GameObject instance = Instantiate(_modelPrefab, holder.transform);
             _previewActor = instance.transform;
             _previewFacing = _previewActor.Find($"{EntityVisualPresentation.VISUAL_CHILD_NAME}/mesh");
             _animator = instance.GetComponentInChildren<Animator>(true);
@@ -1110,15 +1126,8 @@ namespace Editor
 
         private void DrawPreview(SkillConfig skill)
         {
-            IEnumerable<SkillEffect> activeEffects = (skill.effects ?? Array.Empty<SkillEffect>())
+            IEnumerable<SkillEffect> activeEffects = (skill?.effects ?? Array.Empty<SkillEffect>())
                 .Where(effect => effect != null && effect.isActive);
-            using (new EditorGUILayout.HorizontalScope())
-            {
-                EditorGUI.BeginChangeCheck();
-                modelPrefab = (GameObject)EditorGUILayout.ObjectField("预览模型", modelPrefab, typeof(GameObject), false);
-                if (EditorGUI.EndChangeCheck()) RebuildModel();
-                if (GUILayout.Button("居中", GUILayout.Width(45))) FrameModel();
-            }
             if (!_previewWeaponAnchor && activeEffects.Any(effect => effect is WeaponCapsuleSkillEffect or WeaponAnchorSweepSkillEffect))
                 EditorGUILayout.HelpBox("请选择已在 EntityCharacter 上配置武器挂点的预览 Prefab。", MessageType.Info);
             Rect rect = GUILayoutUtility.GetRect(100, 100, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
