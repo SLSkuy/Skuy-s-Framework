@@ -12,6 +12,7 @@ namespace GamePlay.BattleSystem
     {
         private BehaviorTree _behaviorTree;
         
+        private LocomotionStateMachineModule _stateMachine;
         private AbilityModule _ability;
         private ViewModule _view;
         private MovementModule _movement;
@@ -51,7 +52,20 @@ namespace GamePlay.BattleSystem
             return MathUtils.PlanarDistanceSquared(Character.transform.position, CurrentTarget.transform.position) <= range * range;
         }
 
-        /// <summary>判断当前是否朝向目标</summary>
+        /// <summary>
+        /// 目标是否超出步行追击距离
+        /// </summary>
+        public bool IsTargetBeyondWalkRange()
+        {
+            if(!IsTargetValid()) return false;
+            
+            float range = Config.attackConfig.walkRange;
+            return MathUtils.PlanarDistanceSquared(Character.transform.position, CurrentTarget.transform.position) > range * range;
+        }
+
+        /// <summary>
+        /// 判断当前是否朝向目标
+        /// </summary>
         public bool IsFacingTarget()
         {
             if (!IsTargetValid()) return false;
@@ -64,13 +78,17 @@ namespace GamePlay.BattleSystem
             return Vector2.Angle(forward, direction) <= facingTolerance;
         }
 
-        /// <summary>判断当前是否能够行动</summary>
+        /// <summary>
+        /// 判断当前是否能够行动
+        /// </summary>
         public bool CanMove()
         {
             return true;
         }
 
-        /// <summary>判断当前是否能够执行目标技能</summary>
+        /// <summary>
+        /// 判断当前是否能够执行目标技能
+        /// </summary>
         public bool CanCastAction(uint skillId)
         {
             SkillExecutionCheckResult result = _ability.CheckCast(skillId, SkillInterruptReason.Replace);
@@ -108,12 +126,7 @@ namespace GamePlay.BattleSystem
                 return;
             }
 
-            // TODO: 考虑添加条件节点然后执行对应的切换状态节点？
-            float range = Config.attackConfig.walkRange;
-            Vector3 target = CurrentTarget.transform.position;
-            float distanceSquared = MathUtils.PlanarDistanceSquared(Character.transform.position, target);
-            Context.DesiredGait = distanceSquared > range * range ? EnemyGait.Run : EnemyGait.Walk;
-            MoveToPosition(target);
+            MoveToPosition(CurrentTarget.transform.position);
         }
 
         /// <summary>
@@ -137,9 +150,18 @@ namespace GamePlay.BattleSystem
             return false;
         }
 
+        /// <summary>切换移动状态，待机时停止移动。</summary>
+        public bool SetLocomotionState(LocomotionState state)
+        {
+            if (state == LocomotionState.None) return false;
+            if (state == LocomotionState.IDLE) StopMove();
+
+            _stateMachine.ChangeState(state);
+            return true;
+        }
+
         public void StopMove()
         {
-            Context.DesiredGait = EnemyGait.Walk;
             Context.MoveInput = Vector2.zero;
         }
 
@@ -209,6 +231,7 @@ namespace GamePlay.BattleSystem
         {
             _battle = Global.Get<BattleManager>();
             
+            _stateMachine = Context.Get<LocomotionStateMachineModule>();
             _ability = Context.Get<AbilityModule>();
             _view = Context.Get<ViewModule>();
             _movement = Context.Get<MovementModule>();

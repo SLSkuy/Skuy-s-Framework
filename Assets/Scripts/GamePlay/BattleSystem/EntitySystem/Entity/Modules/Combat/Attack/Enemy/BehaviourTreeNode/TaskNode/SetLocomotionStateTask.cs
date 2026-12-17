@@ -4,10 +4,12 @@ using UnityEngine;
 
 namespace GamePlay.BattleSystem.BehaviourTreeNode
 {
-    /// <summary>设置移动步态，停止时重置，自动追击按距离重新决定步态。</summary>
-    public sealed class SetGaitTask : ActionNode
+    /// <summary>
+    /// 切换移动状态，待机时停止移动
+    /// </summary>
+    public sealed class SetLocomotionStateTask : ActionNode
     {
-        [Tooltip("移动步态")] public EnemyGait gait;
+        [Tooltip("目标移动状态")] public LocomotionState state = LocomotionState.WALK;
 
         private EnemyAttackModule _enemy;
 
@@ -18,8 +20,7 @@ namespace GamePlay.BattleSystem.BehaviourTreeNode
 
         public override TaskStatus OnUpdate()
         {
-            _enemy.Context.DesiredGait = gait;
-            return TaskStatus.Success;
+            return _enemy.SetLocomotionState(state) ? TaskStatus.Success : TaskStatus.Failure;
         }
     }
 }

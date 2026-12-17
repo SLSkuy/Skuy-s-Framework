@@ -19,8 +19,8 @@ MonoBehaviour:
     atk: 500
     def: 240
   movementConfig:
-    walkSpeed: 0.454
-    runSpeed: 8.754
+    walkSpeed: 0.5
+    runSpeed: 4
     jumpCount: 2
     radius: 0.4
     height: 3
@@ -52,3 +52,5 @@ MonoBehaviour:
       m_Bits: 128
     searchRange: 5
     searchHalfAngle: 90
+    walkRange: 4
+    loseTargetRange: 12
