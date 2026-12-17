@@ -18,7 +18,13 @@ MonoBehaviour:
   durationTicks: 224
   castDirectionSource: 0
   controlPolicy: 0
-  interruptRules: []
+  interruptRules:
+  - startTick: 0
+    endTick: 25
+    reason: 5
+  - startTick: 110
+    endTick: 224
+    reason: 5
   castConditions: []
   effects:
   - rid: 969287925739290784

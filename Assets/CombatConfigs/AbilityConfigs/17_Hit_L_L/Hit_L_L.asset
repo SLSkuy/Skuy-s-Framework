@@ -17,7 +17,7 @@ MonoBehaviour:
   cooldown: 0
   durationTicks: 60
   castDirectionSource: 0
-  controlPolicy: 0
+  controlPolicy: 1
   interruptRules:
   - startTick: 0
     endTick: 60

@@ -14,6 +14,7 @@ namespace GamePlay.BattleSystem
         
         private LocomotionStateMachineModule _stateMachine;
         private AbilityModule _ability;
+        private ReactionModule _reaction;
         private ViewModule _view;
         private MovementModule _movement;
         private MotionModule _motion;
@@ -32,6 +33,12 @@ namespace GamePlay.BattleSystem
         #endregion
 
         #region 条件节点
+
+        /// <summary>是否正在执行受击反应</summary>
+        public bool IsInReaction()
+        {
+            return _reaction.ReactionState != ReactionState.None;
+        }
 
         /// <summary>
         /// 判断当前锁定目标是否有效
@@ -84,7 +91,7 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public bool CanMove()
         {
-            return IsEnabled && Context.Alive && _movement.IsEnabled && _stateMachine.IsEnabled;
+            return IsEnabled && Context.Alive && !IsInReaction() && _movement.IsEnabled && _stateMachine.IsEnabled;
         }
 
         /// <summary>
@@ -92,7 +99,7 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public bool CanCastAction(uint skillId)
         {
-            if (!IsEnabled || !Context.Alive) return false;
+            if (!IsEnabled || !Context.Alive || IsInReaction()) return false;
 
             SkillExecutionCheckResult result = _ability.CheckCast(skillId, SkillInterruptReason.Replace);
             return result.IsSuccess;
@@ -263,6 +270,7 @@ namespace GamePlay.BattleSystem
             
             _stateMachine = Context.Get<LocomotionStateMachineModule>();
             _ability = Context.Get<AbilityModule>();
+            _reaction = Context.Get<ReactionModule>();
             _view = Context.Get<ViewModule>();
             _movement = Context.Get<MovementModule>();
             _motion = Context.Get<MotionModule>();
