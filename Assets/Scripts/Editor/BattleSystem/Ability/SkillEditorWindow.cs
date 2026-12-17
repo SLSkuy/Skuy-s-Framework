@@ -554,9 +554,11 @@ namespace Editor
             {
                 nameof(SkillEffect.startTick) => new GUIContent("起始 Tick"),
                 nameof(SkillEffect.durationTicks) => new GUIContent("持续 Tick"),
-                nameof(SectorAttackSkillEffect.radius) => new GUIContent("半径", "扇形在水平面上的最大检测距离。"),
-                nameof(SectorAttackSkillEffect.angle) => new GUIContent("角度", "以角色前方为中线的总张角，单位为度。"),
+                nameof(SectorAttackSkillEffect.radius) => new GUIContent("半径", "扇形在底面上的最大检测距离。"),
+                nameof(SectorAttackSkillEffect.angle) => new GUIContent("角度", "以检测方向为中线的总张角，单位为度。"),
                 nameof(SectorAttackSkillEffect.height) => new GUIContent("检测高度", "从扇形起始点向上延伸的高度。"),
+                nameof(SectorAttackSkillEffect.rotationOffset) =>
+                    new GUIContent("检测旋转偏移", "以检测起始点为旋转中心，相对角色朝向的本地欧拉角（度）。Y 轴正值向右偏转。"),
                 nameof(SectorAttackSkillEffect.originOffset) =>
                     new GUIContent("检测起始点", "扇形底面的圆心，相对角色位置和朝向的本地偏移。受击碰撞体中心落在范围内时命中。"),
                 _ => null
@@ -1248,8 +1250,9 @@ namespace Editor
                 if (effect is SectorAttackSkillEffect sector)
                 {
                     Vector3 origin = position + facing * sector.originOffset;
-                    SectorAttackEffectExecutor.DrawWireSector(origin, facing, sector.radius, sector.angle, sector.height,
-                        AddHitRangeLine);
+                    Quaternion sectorFacing = facing * Quaternion.Euler(sector.rotationOffset);
+                    SectorAttackEffectExecutor.DrawWireSector(origin, sectorFacing, sector.radius, sector.angle,
+                        sector.height, AddHitRangeLine);
                     continue;
                 }
 

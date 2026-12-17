@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.PlayerEntityConfig
   previewPrefab: {fileID: 6549454998251404434, guid: 51d2ea67f4d34df4780bdc9f632861f9, type: 3}
   attributeConfig:
-    hp: 2500
+    hp: 50000
     mp: 100
     atk: 300
     def: 240
@@ -34,6 +34,21 @@ MonoBehaviour:
     animatorController: {fileID: 9100000, guid: a484d3131f968f4408b10ed4b3d075a9, type: 2}
     animSpeedSmoothTime: 0.1
     animTurnSmoothTime: 0.15
+  skillTable: {fileID: 11400000, guid: d5aa2803e962eba47b5f609fd199b5f3, type: 2}
+  reactionConfig:
+    birth: 0
+    death: 0
+    hurtFront: 15
+    hurtBack: 16
+    hurtLeft: 15
+    hurtRight: 15
+    launchFront: 0
+    launchBack: 0
+    launchLeft: 0
+    launchRight: 0
+    lightLand: 7
+    heavyLand: 0
+    launchLand: 0
   attackConfig:
     targetLayerMask:
       serializedVersion: 2
@@ -42,18 +57,4 @@ MonoBehaviour:
     searchHalfAngle: 120
     desiredDistance: 0.8
     stepSpeed: 20
-  skillTable: {fileID: 11400000, guid: d5aa2803e962eba47b5f609fd199b5f3, type: 2}
-  reactionConfig:
-    death: 0
-    hurtFront: 0
-    hurtBack: 0
-    hurtLeft: 0
-    hurtRight: 0
-    launchFront: 0
-    launchBack: 0
-    launchLeft: 0
-    launchRight: 0
-    lightLand: 7
-    heavyLand: 0
-    launchLand: 0
   behaviourConfig: {fileID: 11400000, guid: c381ba68ebf980e4bbfe10a6cb504b13, type: 2}

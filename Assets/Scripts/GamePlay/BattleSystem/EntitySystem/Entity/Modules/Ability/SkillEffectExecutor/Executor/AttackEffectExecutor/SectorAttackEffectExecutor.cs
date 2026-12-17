@@ -40,8 +40,9 @@ namespace GamePlay.BattleSystem
             if(!_isAttacking) return;
             if (_effect == null) return;
 
-            Quaternion facing = _movement.Rotation;
-            Vector3 origin = _movement.Position + facing * _effect.originOffset;
+            Quaternion rotation = _movement.Rotation;
+            Vector3 origin = _movement.Position + rotation * _effect.originOffset;
+            Quaternion facing = rotation * Quaternion.Euler(_effect.rotationOffset);
             float radius = _effect.radius;
             float angle = _effect.angle;
             float height = _effect.height;

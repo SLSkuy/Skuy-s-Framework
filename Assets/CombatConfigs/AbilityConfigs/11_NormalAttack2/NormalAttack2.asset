@@ -24,6 +24,7 @@ MonoBehaviour:
   - rid: 969287925739290784
   - rid: 969287925739290791
   - rid: 969287925739290792
+  - rid: 969288062021664986
   references:
     version: 2
     RefIds:
@@ -55,6 +56,7 @@ MonoBehaviour:
         angle: 360
         height: 1.5
         originOffset: {x: 0, y: 0, z: 0}
+        rotationOffset: {x: 0, y: 0, z: 0}
     - rid: 969287925739290792
       type: {class: SectorAttackSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
@@ -67,3 +69,17 @@ MonoBehaviour:
         angle: 210
         height: 1.5
         originOffset: {x: 0, y: 0.5, z: 0.5}
+        rotationOffset: {x: 0, y: 0, z: 0}
+    - rid: 969288062021664986
+      type: {class: SectorAttackSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        isActive: 1
+        effectId: 5
+        startTick: 91
+        durationTicks: 7
+        endPolicy: 0
+        radius: 2
+        angle: 120
+        height: 2
+        originOffset: {x: 0, y: 0, z: 0}
+        rotationOffset: {x: 0, y: 60, z: 0}
