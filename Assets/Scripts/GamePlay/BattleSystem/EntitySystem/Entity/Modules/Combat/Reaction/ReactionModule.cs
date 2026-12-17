@@ -10,6 +10,7 @@
         protected AbilityModule _ability;
         
         private uint _reactionSkillId;
+        private uint _bornSkillId;
         private uint _deathSkillId;
 
         #region 属性
@@ -18,6 +19,21 @@
         #endregion
 
         #region 被动事件
+
+        // ReSharper disable Unity.PerformanceAnalysis
+        public void OnBirth()
+        {
+            uint skillId = _config.birth;
+            if (skillId == 0 || !_ability.CheckCast(skillId).IsSuccess)
+            {
+                // 没有出生动画，直接分发事件
+                Context.Events.RaiseBornAnimationFinished();
+                return;
+            }
+            
+            _ability.CastSkill(skillId);
+            _bornSkillId = skillId;
+        }
 
         /// <summary>
         /// 受击事件
@@ -66,6 +82,13 @@
             {
                 _reactionSkillId = 0;
                 ReactionState = ReactionState.None;
+                return;
+            }
+
+            if (result.SkillId == _bornSkillId)
+            {
+                _bornSkillId = 0;
+                Context.Events.RaiseBornAnimationFinished();
                 return;
             }
 

@@ -21,7 +21,7 @@ MonoBehaviour:
   interruptRules:
   - startTick: 0
     endTick: 101
-    reason: 4
+    reason: 5
   castConditions: []
   effects:
   - rid: 969287971574644864

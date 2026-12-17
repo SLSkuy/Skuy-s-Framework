@@ -70,5 +70,15 @@
         }
         
         #endregion
+
+        #region 事件回调
+
+        protected override void OnBorn()
+        {
+            // 出生动画播放完毕之后再开始行为树逻辑
+            _attack.StartBehaviourTree();
+        }
+
+        #endregion
     }
 }

@@ -113,6 +113,7 @@ namespace Editor
                 EditorGUILayout.HelpBox("请指定包含技能的技能表。", MessageType.Info);
 
             string[] options = names.ToArray();
+            Skill("birth", "出生");
             Skill("death", "死亡");
             Skill("hurtFront", "正面受击");
             Skill("hurtBack", "背面受击");

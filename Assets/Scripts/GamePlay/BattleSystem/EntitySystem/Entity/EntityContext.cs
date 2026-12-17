@@ -145,6 +145,8 @@ namespace GamePlay.BattleSystem
             public event Action HealthDepleted;
             /// <summary>实体受伤事件</summary>
             public event Action<AttackResult> Hurt;
+            /// <summary>实体生成动画</summary>
+            public event Action BornAnimationFinished;
             /// <summary>死亡表现已完成，或没有可播放的死亡表现</summary>
             public event Action DeathAnimationFinished;
             
@@ -157,6 +159,7 @@ namespace GamePlay.BattleSystem
             internal void RaiseLanded() => Landed?.Invoke();
             internal void RaiseHealthDepleted() => HealthDepleted?.Invoke();
             internal void RaiseHurt(AttackResult result) => Hurt?.Invoke(result);
+            internal void RaiseBornAnimationFinished() => BornAnimationFinished?.Invoke();
             internal void RaiseDeathAnimationFinished() => DeathAnimationFinished?.Invoke();
             internal void RaiseAttackReset() => AttackReset?.Invoke();
             internal void RaiseSkillEnded(SkillEndResult result) => SkillEnded?.Invoke(result);

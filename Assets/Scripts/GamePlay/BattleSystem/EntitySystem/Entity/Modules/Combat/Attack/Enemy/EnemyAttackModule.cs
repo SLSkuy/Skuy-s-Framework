@@ -120,7 +120,7 @@ namespace GamePlay.BattleSystem
             SpawnPosition = Character.transform.position;
         }
 
-        private void StartBehaviourTree()
+        public void StartBehaviourTree()
         {
             if(_started) return;
             
@@ -128,12 +128,12 @@ namespace GamePlay.BattleSystem
             _started = true;
         }
 
-        private void StopBehaviourTree()
+        public void StopBehaviourTree()
         {
             if (!_started) return;
             
-            // TODO: 关闭所有行为树行为
             StopMove();
+            // TODO: 关闭所有行为树行为
             
             _behaviorTree.StopBehavior();
             _started = false;
@@ -156,7 +156,6 @@ namespace GamePlay.BattleSystem
             _view = Context.Get<ViewModule>();
 
             InitBehaviourTree();
-            StartBehaviourTree();
         }
 
         public override void Tick(float deltaTime)

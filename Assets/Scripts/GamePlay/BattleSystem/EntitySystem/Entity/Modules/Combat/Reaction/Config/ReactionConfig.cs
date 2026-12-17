@@ -6,6 +6,9 @@ namespace GamePlay.BattleSystem
     [Serializable]
     public class ReactionConfig
     {
+        [Header("出生动画")] 
+        public uint birth;
+        
         [Header("死亡动画")] 
         public uint death;
 

@@ -16,11 +16,12 @@ MonoBehaviour:
   skillName: Jump
   cooldown: 0
   durationTicks: 40
+  castDirectionSource: 0
   controlPolicy: 0
   interruptRules:
   - startTick: 20
     endTick: 40
-    reason: 2
+    reason: 3
   castConditions: []
   effects:
   - rid: 969287699372179456
@@ -40,6 +41,10 @@ MonoBehaviour:
         blendIn: 0.15
         blendOut: 0.15
         clip: {fileID: 7400000, guid: d49e48da8060daf4d93de41fca523cfa, type: 2}
+        enableRootMotion: 0
+        motionData: {fileID: 0}
+        ignoreY: 1
+        collisionPolicy: 0
     - rid: 969287699372179603
       type: {class: VerticalVelocitySkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:

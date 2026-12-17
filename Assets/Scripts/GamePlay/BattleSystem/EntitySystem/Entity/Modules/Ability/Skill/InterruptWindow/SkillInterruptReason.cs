@@ -6,6 +6,11 @@
     public enum SkillInterruptReason
     {
         /// <summary>
+        /// 不打断
+        /// </summary>
+        None,
+        
+        /// <summary>
         /// 衔接动画
         /// </summary>
         Bridge,

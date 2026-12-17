@@ -6,7 +6,7 @@
     public enum ReactionState
     {
         /// <summary>
-        /// 未受到伤害
+        /// 未受到伤害/无位移效果
         /// </summary>
         None,
         

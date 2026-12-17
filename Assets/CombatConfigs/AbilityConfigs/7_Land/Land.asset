@@ -16,14 +16,15 @@ MonoBehaviour:
   skillName: Land
   cooldown: 0
   durationTicks: 60
+  castDirectionSource: 0
   controlPolicy: 0
   interruptRules:
   - startTick: 10
     endTick: 60
-    reason: 1
+    reason: 2
   - startTick: 10
     endTick: 60
-    reason: 3
+    reason: 4
   castConditions: []
   effects:
   - rid: 969287699372179608

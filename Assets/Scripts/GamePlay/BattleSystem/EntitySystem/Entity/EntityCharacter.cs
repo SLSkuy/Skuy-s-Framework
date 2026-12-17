@@ -61,7 +61,7 @@ namespace GamePlay.BattleSystem
                 Context = InitContext();   // 注册实体上下文
             
                 // 注册所有实体通用能力组件
-                _stateMachine = Context.AddAbility<LocomotionStateMachineModule>();         // 状态机
+                _stateMachine = Context.AddAbility<LocomotionStateMachineModule>();     // 状态机
                 _visualPresentation = Context.AddAbility<EntityVisualPresentation>();   // 快照插值
                 _attribute = Context.AddAbility<AttributeModule>();                     // 属性
                 _movement = Context.AddAbility<MovementModule>();                       // 移动能力
@@ -70,6 +70,7 @@ namespace GamePlay.BattleSystem
                 _ability = Context.AddAbility<AbilityModule>();                         // 技能释放能力
                 _motion = Context.AddAbility<MotionModule>();                           // 移动意图混合器
                 _reaction = InitReaction();                                             // 被动反应
+                Context.Events.BornAnimationFinished += OnBorn;
                 Context.Events.DeathAnimationFinished += OnDeath;
             
                 InitCharacterCapacity();                                                // 派生实体特殊能力
@@ -79,9 +80,10 @@ namespace GamePlay.BattleSystem
             } 
             
             Context.SetReplicaMode(isReplica);  // 设置实体运行模式
-
+            
             // 实体能力注册完毕之后切换到待机状态
             _stateMachine.ChangeState(LocomotionState.IDLE);
+            _reaction.OnBirth();    // 播放出生动画
             _isInitialized = true;
         }
 
@@ -153,6 +155,11 @@ namespace GamePlay.BattleSystem
         #endregion
 
         #region 事件回调
+        
+        protected virtual void OnBorn()
+        {
+            // TODO: 实体出生动画完成，处理AI行为树开始逻辑
+        }
 
         /// <summary>
         /// 实体死亡回收流程

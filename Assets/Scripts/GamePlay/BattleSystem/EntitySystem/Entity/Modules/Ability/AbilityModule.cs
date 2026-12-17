@@ -36,7 +36,7 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 检测单技能是否能够进行释放
         /// </summary>
-        public SkillExecutionCheckResult CheckCast(uint skillId, SkillInterruptReason reason)
+        public SkillExecutionCheckResult CheckCast(uint skillId, SkillInterruptReason reason = SkillInterruptReason.None)
         {
             // 不存在技能配置
             if (!_skillInstances.TryGetValue(skillId, out SkillInstance instance))
@@ -72,7 +72,7 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 强制执行技能
         /// </summary>
-        public void CastSkill(uint skillId, SkillInterruptReason reason)
+        public void CastSkill(uint skillId, SkillInterruptReason reason = SkillInterruptReason.None)
         {
             if (IsCasting)
             {
