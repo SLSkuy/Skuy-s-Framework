@@ -1,4 +1,4 @@
-﻿namespace GamePlay.BattleSystem
+namespace GamePlay.BattleSystem
 {
     /// <summary>
     /// 敌怪角色，装配敌怪角色特有能力与模块，并托管固定Tick模拟
@@ -14,6 +14,11 @@
         protected override EntityContext InitContext()
         {
             return new EnemyContext(this, config);
+        }
+
+        protected override LocomotionStateMachineModule InitLocomotion()
+        {
+            return Context.AddAbility<LocomotionStateMachineModule, EnemyLocomotionStateMachineModule>();
         }
 
         protected override ReactionModule InitReaction()

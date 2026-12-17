@@ -1,4 +1,4 @@
-﻿namespace GamePlay.BattleSystem
+namespace GamePlay.BattleSystem
 {
     /// <summary>
     /// 玩家角色，装配玩家角色特有能力与模块，并托管固定Tick模拟
@@ -16,6 +16,11 @@
         {
             // EntityConfig config = Global.GetDataProxy<EntityConfigProxy>().Config;
             return new PlayerContext(this, config);
+        }
+
+        protected override LocomotionStateMachineModule InitLocomotion()
+        {
+            return Context.AddAbility<LocomotionStateMachineModule, PlayerLocomotionStateMachineModule>();
         }
 
         protected override ReactionModule InitReaction()

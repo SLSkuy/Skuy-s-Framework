@@ -1,4 +1,4 @@
-﻿using Framework;
+using Framework;
 using UnityEngine;
 
 namespace GamePlay.BattleSystem
@@ -26,7 +26,7 @@ namespace GamePlay.BattleSystem
         #endregion
         
         #region 移动状态
-        public override bool RunRequest => Command.IsPressed(InputCommandFlag.Run);
+        public bool RunRequest => Command.IsPressed(InputCommandFlag.Run);
         #endregion
         
         public PlayerContext(PlayerCharacter character, EntityConfig config) : base(character, config) { }

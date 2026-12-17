@@ -18,7 +18,6 @@ namespace GamePlay.BattleSystem
         protected Vector2 LastMoveInput => Context.MoveInput;
         
         protected float DesiredSpeed { get => Context.DesiredSpeed; set => Context.DesiredSpeed = value; }
-        protected bool RunRequest => Context.RunRequest;
         #endregion
 
         protected EntityBaseState(EntityContext context) : base(context.Get<LocomotionStateMachineModule>().LocomotionFSM)   // 通用基类只看到状态机
@@ -33,18 +32,6 @@ namespace GamePlay.BattleSystem
             // 提交移动请求
             Motion.SubmitHorizontal(new HorizontalMotionRequest(DesiredSpeed, deltaTime, LastMoveInput.magnitude), MotionPriority.Locomotion);
             Motion.SubmitControlPolicy(new ControlPolicyRequest(ControlPolicy.None), MotionPriority.Locomotion);
-        }
-        
-        protected bool CheckRunRequest()
-        {
-            // 处于地面状态才能进行RUN状态切换
-            if (RunRequest && StateMachine.IsGrounded)
-            {
-                StateMachine.ChangeState(LocomotionState.RUN);
-                return true;
-            }
-
-            return false;
         }
     }
 }

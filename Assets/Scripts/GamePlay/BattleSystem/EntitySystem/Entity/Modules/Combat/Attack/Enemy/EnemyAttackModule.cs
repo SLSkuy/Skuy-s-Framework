@@ -1,4 +1,4 @@
-﻿using Framework;
+using Framework;
 using Opsive.BehaviorDesigner.Runtime;
 using UnityEngine;
 using Utils;
@@ -47,7 +47,7 @@ namespace GamePlay.BattleSystem
         {
             if (!IsTargetValid()) return false;
 
-            float range = Mathf.Max(Config.loseTargetRange, Config.attackConfig.searchRange);
+            float range = Mathf.Max(Config.attackConfig.loseTargetRange, Config.attackConfig.searchRange);
             return MathUtils.PlanarDistanceSquared(Character.transform.position, CurrentTarget.transform.position) <= range * range;
         }
 
@@ -108,7 +108,12 @@ namespace GamePlay.BattleSystem
                 return;
             }
 
-            MoveToPosition(CurrentTarget.transform.position);
+            // TODO: 考虑添加条件节点然后执行对应的切换状态节点？
+            float range = Config.attackConfig.walkRange;
+            Vector3 target = CurrentTarget.transform.position;
+            float distanceSquared = MathUtils.PlanarDistanceSquared(Character.transform.position, target);
+            Context.DesiredGait = distanceSquared > range * range ? EnemyGait.Run : EnemyGait.Walk;
+            MoveToPosition(target);
         }
 
         /// <summary>
@@ -134,6 +139,7 @@ namespace GamePlay.BattleSystem
 
         public void StopMove()
         {
+            Context.DesiredGait = EnemyGait.Walk;
             Context.MoveInput = Vector2.zero;
         }
 

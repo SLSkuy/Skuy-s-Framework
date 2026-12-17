@@ -1,4 +1,4 @@
-﻿using Framework;
+using Framework;
 using UnityEngine;
 
 namespace GamePlay.BattleSystem
@@ -6,7 +6,7 @@ namespace GamePlay.BattleSystem
     /// <summary>
     /// 托管角色状态注册、固定 Tick 更新与状态回滚。
     /// </summary>
-    public class LocomotionStateMachineModule : EntitySnapshotModuleBase<StateSnapshot>
+    public abstract class LocomotionStateMachineModule : EntitySnapshotModuleBase<StateSnapshot>
     {
         private CharacterController _controller;
 
@@ -32,14 +32,9 @@ namespace GamePlay.BattleSystem
         }
         
         /// <summary>
-        /// 注册默认状态，派生模块可追加或替换角色专属状态。
+        /// 由角色专属模块注册移动状态。
         /// </summary>
-        protected virtual void RegisterStates()
-        {
-            LocomotionFSM.RegisterState(new EntityIdleState(Context));
-            LocomotionFSM.RegisterState(new EntityWalkState(Context));
-            LocomotionFSM.RegisterState(new EntityRunState(Context));
-        }
+        protected abstract void RegisterStates();
 
         /// <summary>在位移结束后更新地面或浮空模式</summary>
         public void UpdateMovementMode()

@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using GamePlay.BattleSystem;
 using UnityEditor;
 using UnityEngine;
@@ -75,6 +75,11 @@ namespace Editor
                 Field("attackConfig.targetLayerMask", "攻击目标层级");
                 Field("attackConfig.searchRange", "目标搜索范围");
                 Field("attackConfig.searchHalfAngle", "目标搜索半角");
+                if (data.targetObject is EnemyEntityConfig)
+                {
+                    Field("attackConfig.walkRange", "近距离步行范围");
+                    Field("attackConfig.loseTargetRange", "脱战距离");
+                }
                 if (player)
                 {
                     Field("attackConfig.desiredDistance", "吸附间隔距离");

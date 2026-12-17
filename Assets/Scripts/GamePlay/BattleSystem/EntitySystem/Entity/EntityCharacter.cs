@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Framework;
 using UnityEngine;
 
@@ -61,7 +61,7 @@ namespace GamePlay.BattleSystem
                 Context = InitContext();   // 注册实体上下文
             
                 // 注册所有实体通用能力组件
-                _stateMachine = Context.AddAbility<LocomotionStateMachineModule>();     // 状态机
+                _stateMachine = InitLocomotion();                                 // 状态机
                 _visualPresentation = Context.AddAbility<EntityVisualPresentation>();   // 快照插值
                 _attribute = Context.AddAbility<AttributeModule>();                     // 属性
                 _movement = Context.AddAbility<MovementModule>();                       // 移动能力
@@ -89,6 +89,8 @@ namespace GamePlay.BattleSystem
 
         /// <summary>注册实体角色上下文</summary>
         protected abstract EntityContext InitContext();
+
+        protected abstract LocomotionStateMachineModule InitLocomotion();
         /// <summary>注册角色的被动反应组件</summary>
         protected abstract ReactionModule InitReaction();
         /// <summary>注册角色特有实体组件</summary>

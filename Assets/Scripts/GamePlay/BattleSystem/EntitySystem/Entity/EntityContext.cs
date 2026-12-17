@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Framework;
 using UnityEngine;
@@ -27,8 +27,6 @@ namespace GamePlay.BattleSystem
         #region 移动意图
         /// <summary>移动状态</summary>
         public LocomotionState LocomotionState => Get<LocomotionStateMachineModule>().LocomotionState;
-        /// <summary>奔跑状态请求</summary>
-        public virtual bool RunRequest { get; set; }    // TODO: 感觉敌人不需要这个字段，考虑只让玩家拥有这个字段
         /// <summary>期望移动速度</summary>
         public float DesiredSpeed { get; set; }
         #endregion
@@ -89,11 +87,15 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 收集并登记实体能力组件，此阶段不绑定或初始化组件。
         /// </summary>
-        public T AddAbility<T>() where T : EntityModuleBase
+        public T AddAbility<T>() where T : EntityModuleBase => AddAbility<T, T>();
+
+        /// <summary>以公共模块类型登记具体组件，生命周期只调度一次。</summary>
+        public TBase AddAbility<TBase, TModule>() where TBase : EntityModuleBase where TModule : TBase
         {
-            T module = _character.GetOrAddComponent<T>();
-            if (_modules.ContainsKey(typeof(T))) return module;
-            _modules.Add(typeof(T), module);
+            if (_modules.TryGetValue(typeof(TBase), out EntityModuleBase existing)) return (TBase)existing;
+
+            TModule module = _character.GetOrAddComponent<TModule>();
+            _modules.Add(typeof(TBase), module);
             return module;
         }
 
