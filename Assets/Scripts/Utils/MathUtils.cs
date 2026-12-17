@@ -141,5 +141,24 @@ namespace Utils
             if (eulerX > 180f) eulerX -= 360f;
             return eulerX;
         }
+        
+        /// <summary>
+        /// 计算距离的平方
+        /// </summary>
+        public static float DistanceSquared(Vector3 origin, Vector3 target)
+        {
+            Vector3 offset = target - origin;
+            return offset.sqrMagnitude;
+        }
+
+        /// <summary>
+        /// 计算 XZ 平面距离的平方
+        /// </summary>
+        public static float PlanarDistanceSquared(Vector3 origin, Vector3 target)
+        {
+            Vector3 offset = target - origin;
+            offset.y = 0f;
+            return offset.sqrMagnitude;
+        }
     }
 }

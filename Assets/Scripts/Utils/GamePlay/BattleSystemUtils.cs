@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
+using Utils;
 
 namespace GamePlay.BattleSystem
 {
@@ -126,5 +128,45 @@ namespace GamePlay.BattleSystem
         // ========== 伤害结算 ==========
         // ========== 伤害结算 ==========
         // ========== 伤害结算 ==========
+        
+        // ========== 目标搜索 ==========
+        // ========== 目标搜索 ==========
+        // ========== 目标搜索 ==========
+        
+        /// <summary>
+        /// 排除自身、已回收及死亡的角色
+        /// </summary>
+        public static bool IsTargetValid(EntityCharacter self, EntityCharacter target)
+        {
+            return target && target != self && target.IsInitialized && !target.Context.Get<AttributeModule>().IsDeath;
+        }
+        
+        /// <summary>
+        /// 在搜索半径内选择最近的有效玩家，等距时优先实体 ID 较小的玩家
+        /// </summary>
+        public static PlayerCharacter FindNearestPlayer(EntityCharacter self, IEnumerable<SimulationPlayer> players, float range)
+        {
+            Vector3 origin = self.transform.position;
+            float bestDistanceSquared = range * range;
+            PlayerCharacter nearest = null;
+            foreach (SimulationPlayer player in players)
+            {
+                if (!IsTargetValid(self, player.Character)) continue;
+
+                float distanceSquared = MathUtils.PlanarDistanceSquared(origin, player.Character.transform.position);
+                if (distanceSquared > bestDistanceSquared) continue;    // 距离更大，跳过
+                
+                if (Mathf.Approximately(distanceSquared, bestDistanceSquared) && nearest != null) continue;
+
+                nearest = player.Character;
+                bestDistanceSquared = distanceSquared;
+            }
+
+            return nearest;
+        }
+        
+        // ========== 目标搜索 ==========
+        // ========== 目标搜索 ==========
+        // ========== 目标搜索 ==========
     }
 }
