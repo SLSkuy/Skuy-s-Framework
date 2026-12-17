@@ -2,12 +2,12 @@ using UnityEngine;
 using Opsive.BehaviorDesigner.Runtime.Tasks;
 using Opsive.BehaviorDesigner.Runtime.Tasks.Actions;
 
-namespace GamePlay.BattleSystem
+namespace GamePlay.BattleSystem.BehaviourTreeNode
 {
     /// <summary>
     /// 敌人随机巡逻任务节点，每次随机计算一个巡逻范围内的落点
     /// </summary>
-    public sealed class EnemyRandomPatrolTask : ActionNode
+    public sealed class RandomPatrolTask : ActionNode
     {
         [Tooltip("巡逻圆心相对出生点的偏移（X、Z）")] public Vector2 offset;
         [Tooltip("巡逻半径")][Min(0f)] public float patrolRadius;

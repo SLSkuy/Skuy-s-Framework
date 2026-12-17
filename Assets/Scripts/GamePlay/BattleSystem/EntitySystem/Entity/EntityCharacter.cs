@@ -83,7 +83,7 @@ namespace GamePlay.BattleSystem
             
             // 实体能力注册完毕之后切换到待机状态
             _stateMachine.ChangeState(LocomotionState.IDLE);
-            _reaction.OnBirth();    // 播放出生动画
+            _reaction.OnBorn();    // 播放出生动画
             _isInitialized = true;
         }
 

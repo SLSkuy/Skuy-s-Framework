@@ -3,12 +3,12 @@ using UnityEngine;
 using Opsive.BehaviorDesigner.Runtime.Tasks;
 using Opsive.BehaviorDesigner.Runtime.Tasks.Actions;
 
-namespace GamePlay.BattleSystem
+namespace GamePlay.BattleSystem.BehaviourTreeNode
 {
     /// <summary>
     /// 每次进入待机时，在配置的秒数区间内随机取一次时长
     /// </summary>
-    public class EnemyIdleTask : ActionNode
+    public class IdleTask : ActionNode
     {
         [Min(0f)] public float minDuration;
         [Min(0f)] public float maxDuration;

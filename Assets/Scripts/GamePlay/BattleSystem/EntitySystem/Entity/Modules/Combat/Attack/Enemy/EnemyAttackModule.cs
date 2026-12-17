@@ -19,7 +19,6 @@ namespace GamePlay.BattleSystem
         
         private BattleManager _battle;
         private PlayerCharacter _target;   // 当前锁定目标
-        private float _searchCooldown;
         
         /// <summary>当前是否开启行为树</summary>
         private bool _started;
@@ -83,29 +82,19 @@ namespace GamePlay.BattleSystem
         #region 执行接口
 
         /// <summary>
-        /// 保留追踪范围内的目标，丢失后按间隔搜索最近玩家
+        /// 搜索最近的有效玩家并更新目标
         /// </summary>
         public void FindTarget()
         {
-            if (_target != null)
-            {
-                if (IsTargetInRange()) return;
-                ClearTarget();
-            }
-
-            if (Global.CurrentTime < _searchCooldown) return;
-
             _target = BattleSystemUtils.FindNearestPlayer(Character, _battle.Players.Values, Config.attackConfig.searchRange);
-            _searchCooldown = Global.CurrentTime + Config.searchInterval;
         }
 
         /// <summary>
-        /// 释放当前目标，允许下次决策立即搜索
+        /// 释放当前目标
         /// </summary>
         public void ClearTarget()
         {
             _target = null;
-            _searchCooldown = 0f;
         }
 
         /// <summary>
@@ -203,7 +192,6 @@ namespace GamePlay.BattleSystem
         {
             if(!_started || !_behaviorTree.IsActive()) return;
             
-            FindTarget();
             _behaviorTree.Tick();
         }
 

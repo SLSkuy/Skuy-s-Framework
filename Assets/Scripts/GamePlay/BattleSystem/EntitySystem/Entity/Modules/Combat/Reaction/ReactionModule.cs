@@ -21,7 +21,7 @@
         #region 被动事件
 
         // ReSharper disable Unity.PerformanceAnalysis
-        public void OnBirth()
+        public void OnBorn()
         {
             uint skillId = _config.birth;
             if (skillId == 0 || !_ability.CheckCast(skillId).IsSuccess)
