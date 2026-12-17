@@ -19,3 +19,6 @@ MonoBehaviour:
   - id: 0
     type: 2
     resName: Enemy_Goblin
+  - id: 1
+    type: 2
+    resName: Enemy_Talulah

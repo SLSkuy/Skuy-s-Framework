@@ -3,7 +3,9 @@ using System.IO;
 using System.Linq;
 using GamePlay.BattleSystem;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
 namespace Editor
@@ -11,11 +13,13 @@ namespace Editor
     internal sealed class CharacterCreator
     {
         private const string CONFIG_ROOT = "Assets/CombatConfigs/CharacterConfigs";
+        private const string ENEMY_CONTROLLER = CONFIG_ROOT + "/@EnemyTemplate/Enemy.controller";
         private const string PREFAB_ROOT = "Assets/Prefabs/Entity";
         private const string PLACEHOLDER = "visual/mesh/替代模型";
 
         private readonly GameObject _model;
         private readonly bool _player;
+        private readonly string _name;
         private readonly string _folder;
         private readonly string _prefabPath;
 
@@ -23,13 +27,14 @@ namespace Editor
         public GameObject Template { get; }
         public EntityConfig Config { get; }
 
-        public CharacterCreator(GameObject model, bool player)
+        public CharacterCreator(GameObject model, bool player, string characterName)
         {
             _model = model;
+            _name = characterName;
             _player = player;
             string type = player ? "Player" : "Enemy";
-            _folder = $"{CONFIG_ROOT}/{model.name}";
-            _prefabPath = $"{PREFAB_ROOT}/{type}_{model.name}.prefab";
+            _folder = $"{CONFIG_ROOT}/{_name}";
+            _prefabPath = $"{PREFAB_ROOT}/{type}_{_name}.prefab";
             Template = AssetDatabase.LoadAssetAtPath<GameObject>($"{PREFAB_ROOT}/@{type}_Template.prefab");
             Config = AssetDatabase.LoadAssetAtPath<EntityConfig>(
                 $"{CONFIG_ROOT}/@{type}Template/{type}EntityConfig.asset");
@@ -51,12 +56,14 @@ namespace Editor
                 ? !Template.GetComponent<PlayerCharacter>() || !Template.GetComponent<PlayerIdentity>() || Config is not PlayerEntityConfig
                 : !Template.GetComponent<EnemyCharacter>() || !Template.GetComponent<EntityIdentity>() || Config is not EnemyEntityConfig)
                 return "角色模板组件或配置模板与角色类型不匹配。";
-            string name = _model.name;
+            if (!_player && !AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(ENEMY_CONTROLLER))
+                return $"缺少敌人动画控制器模板 {ENEMY_CONTROLLER}";
+            string name = _name;
             if (string.IsNullOrWhiteSpace(name) || name.StartsWith("@") || name.StartsWith(".") ||
                 name.EndsWith(".") || name.Trim() != name || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
-                return "模型名称不能用作角色目录，请修改模型名称。";
+                return "请输入有效的角色名称，不能包含路径符号或以 @、点开头。";
             if (Directory.Exists(_folder) || File.Exists(_folder) || File.Exists(_prefabPath))
-                return "同名角色目录或预制体已存在，请更换模型名称。";
+                return "同名角色目录或预制体已存在，请更换角色名称。";
             return null;
         }
 
@@ -65,25 +72,41 @@ namespace Editor
             string error = Validate();
             if (error != null) throw new InvalidOperationException(error);
 
-            GameObject root = PrefabUtility.LoadPrefabContents(AssetDatabase.GetAssetPath(Template));
+            Scene scene = EditorSceneManager.NewPreviewScene();
             string folderGuid = null;
             try
             {
+                GameObject root = (GameObject)PrefabUtility.InstantiatePrefab(Template, scene);
                 root.name = Path.GetFileNameWithoutExtension(_prefabPath);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(root);
                 Transform placeholder = root.transform.Find(PLACEHOLDER);
                 GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(_model, placeholder.parent);
-                instance.transform.SetLocalPositionAndRotation(placeholder.localPosition, placeholder.localRotation);
-                instance.transform.localScale = placeholder.localScale;
-                Object.DestroyImmediate(placeholder.gameObject);
+                instance.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+                instance.transform.localScale = Vector3.one;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(instance.transform);
+                // 变体不能删除继承的节点，隐藏模板占位模型。
+                placeholder.gameObject.SetActive(false);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(placeholder.gameObject);
                 foreach (Animator animator in instance.GetComponentsInChildren<Animator>(true))
+                {
                     animator.enabled = false;
-                root.GetComponent<Animator>().avatar = Avatar;
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(animator);
+                }
+                Animator rootAnimator = root.GetComponent<Animator>();
+                rootAnimator.avatar = Avatar;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(rootAnimator);
 
-                folderGuid = AssetDatabase.CreateFolder(CONFIG_ROOT, _model.name);
+                folderGuid = AssetDatabase.CreateFolder(CONFIG_ROOT, _name);
                 if (string.IsNullOrEmpty(folderGuid) || AssetDatabase.GUIDToAssetPath(folderGuid) != _folder)
                     throw new IOException($"无法创建目录 {_folder}");
 
-                string prefix = $"{_folder}/{_model.name}";
+                foreach (string folder in new[] { "Behaviours", "LocomotionClips" })
+                {
+                    if (string.IsNullOrEmpty(AssetDatabase.CreateFolder(_folder, folder)))
+                        throw new IOException($"无法创建目录 {_folder}/{folder}");
+                }
+
+                string prefix = $"{_folder}/{_name}";
                 SkillTable table = ScriptableObject.CreateInstance<SkillTable>();
                 EntityConfig config = Object.Instantiate(Config);
                 config.skillTable = table;
@@ -95,8 +118,19 @@ namespace Editor
                     AssetDatabase.CreateAsset(behaviour, $"{prefix}BehaviourConfig.asset");
                     player.behaviourConfig = behaviour;
                 }
+                else
+                {
+                    string controllerPath = $"{prefix}.controller";
+                    if (!AssetDatabase.CopyAsset(ENEMY_CONTROLLER, controllerPath))
+                        throw new IOException($"无法复制动画控制器到 {controllerPath}");
+                    RuntimeAnimatorController controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(controllerPath);
+                    if (!controller) throw new IOException($"无法加载动画控制器 {controllerPath}");
+                    config.animationConfig.animatorController = controller;
+                }
                 AssetDatabase.CreateAsset(config, $"{prefix}EntityConfig.asset");
-                root.GetComponent<EntityCharacter>().config = config;
+                EntityCharacter character = root.GetComponent<EntityCharacter>();
+                character.config = config;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(character);
                 GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, _prefabPath);
                 if (!prefab) throw new IOException($"无法保存 {_prefabPath}");
 
@@ -120,7 +154,7 @@ namespace Editor
             }
             finally
             {
-                PrefabUtility.UnloadPrefabContents(root);
+                EditorSceneManager.ClosePreviewScene(scene);
             }
         }
 

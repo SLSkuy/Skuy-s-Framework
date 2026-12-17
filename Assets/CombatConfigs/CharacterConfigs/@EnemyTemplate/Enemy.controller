@@ -9,7 +9,7 @@ AnimatorController:
   m_Name: Enemy
   serializedVersion: 6
   m_AnimatorParameters:
-  - m_Name: Blend
+  - m_Name: Speed
     m_Type: 1
     m_DefaultFloat: 0
     m_DefaultInt: 0

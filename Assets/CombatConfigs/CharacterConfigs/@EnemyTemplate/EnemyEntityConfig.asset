@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b608621a3684aef97bebf21173763a3, type: 3}
   m_Name: EnemyEntityConfig
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.EnemyEntityConfig
-  previewPrefab: {fileID: 0}
+  previewPrefab: {fileID: 9040293573033397627, guid: 440ad11cc46de41499855a1aced4fd7e, type: 3}
   attributeConfig:
     hp: 0
     mp: 0
@@ -31,10 +31,10 @@ MonoBehaviour:
     minAimPitch: -40
     maxAimPitch: 70
   animationConfig:
-    animatorController: {fileID: 0}
+    animatorController: {fileID: 9100000, guid: acbe35a2cc0c98e4a9a38e4a3ab23383, type: 2}
     animSpeedSmoothTime: 0.1
     animTurnSmoothTime: 0.1
-  skillTable: {fileID: 0}
+  skillTable: {fileID: 11400000, guid: b58df65d78a5e0246a531489190186b6, type: 2}
   reactionConfig:
     birth: 0
     death: 0

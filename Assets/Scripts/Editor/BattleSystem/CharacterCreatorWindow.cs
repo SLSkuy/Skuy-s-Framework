@@ -8,12 +8,25 @@ namespace Editor
     {
         [SerializeField] private GameObject model;
         [SerializeField] private int characterType;
+        [SerializeField] private string characterName;
         private CharacterCreator _creator;
+        private UnityEditor.Editor _preview;
 
         [MenuItem("Tools/BattleSystem/角色创建工具")]
         private static void Open()
         {
-            GetWindow<CharacterCreatorWindow>("角色创建工具").minSize = new Vector2(360, 215);
+            GetWindow<CharacterCreatorWindow>("角色创建工具");
+        }
+
+        private void OnEnable()
+        {
+            minSize = new Vector2(360, 400);
+            if (model && characterName == null) characterName = model.name;
+        }
+
+        private void OnDisable()
+        {
+            DestroyImmediate(_preview);
         }
 
         private void OnProjectChange()
@@ -25,6 +38,14 @@ namespace Editor
         {
             EditorGUI.BeginChangeCheck();
             model = (GameObject)EditorGUILayout.ObjectField("角色模型", model, typeof(GameObject), false);
+            if (EditorGUI.EndChangeCheck())
+            {
+                DestroyImmediate(_preview);
+                characterName = model ? model.name : string.Empty;
+                _creator = null;
+                GUI.FocusControl(null);
+            }
+            EditorGUI.BeginChangeCheck();
             characterType = GUILayout.Toolbar(characterType, new[] { "敌人", "玩家" });
             if (EditorGUI.EndChangeCheck()) _creator = null;
             if (!model)
@@ -33,9 +54,15 @@ namespace Editor
                 return;
             }
 
-            CharacterCreator creator = _creator ??= new CharacterCreator(model, characterType == 1);
             EditorGUILayout.Space();
-            EditorGUILayout.LabelField("角色名称", model.name);
+            Rect rect = GUILayoutUtility.GetRect(100, 150, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+            UnityEditor.Editor.CreateCachedEditor(model, null, ref _preview);
+            _preview.OnInteractivePreviewGUI(rect, EditorStyles.helpBox);
+            EditorGUILayout.Space();
+            EditorGUI.BeginChangeCheck();
+            characterName = EditorGUILayout.TextField("角色名称", characterName);
+            if (EditorGUI.EndChangeCheck()) _creator = null;
+            CharacterCreator creator = _creator ??= new CharacterCreator(model, characterType == 1, characterName);
             using (new EditorGUI.DisabledScope(true))
             {
                 EditorGUILayout.ObjectField("Avatar", creator.Avatar, typeof(Avatar), false);
@@ -56,6 +83,7 @@ namespace Editor
                 GameObject prefab = creator.Create();
                 Selection.activeObject = prefab;
                 EditorGUIUtility.PingObject(prefab);
+                DestroyImmediate(_preview);
                 model = null;
                 _creator = null;
                 ShowNotification(new GUIContent($"已创建 {prefab.name}"));
