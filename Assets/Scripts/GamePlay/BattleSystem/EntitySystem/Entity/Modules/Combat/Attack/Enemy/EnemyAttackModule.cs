@@ -92,6 +92,8 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public bool CanCastAction(uint skillId)
         {
+            if (!IsEnabled || !Context.Alive) return false;
+
             SkillExecutionCheckResult result = _ability.CheckCast(skillId, SkillInterruptReason.Replace);
             return result.IsSuccess;
         }
@@ -192,11 +194,14 @@ namespace GamePlay.BattleSystem
         }
 
         /// <summary>
-        /// 执行单个攻击动作
+        /// 尝试提交单个攻击动作，返回是否成功启动技能
         /// </summary>
-        public void CastAction(uint skillId)
+        public bool TryCastAction(uint skillId)
         {
+            if (!CanCastAction(skillId)) return false;
+
             _ability.CastSkill(skillId, SkillInterruptReason.Replace);
+            return true;
         }
 
         #endregion
@@ -211,7 +216,7 @@ namespace GamePlay.BattleSystem
 
         public void StartBehaviourTree()
         {
-            if(_started) return;
+            if (_started || !Context.Alive) return;
             
             _behaviorTree.StartBehavior();
             _started = true;
@@ -238,6 +243,18 @@ namespace GamePlay.BattleSystem
 
         #endregion
 
+        #region 事件回调
+
+        /// <summary>
+        /// 角色生命值清空
+        /// </summary>
+        private void OnHealthDepleted()
+        {
+            StopBehaviourTree();
+        }
+
+        #endregion
+
         #region 生命周期
 
         protected override void OnBound(EntityCharacter target)
@@ -251,6 +268,7 @@ namespace GamePlay.BattleSystem
             _motion = Context.Get<MotionModule>();
 
             InitBehaviourTree();
+            Context.Events.HealthDepleted += OnHealthDepleted;
         }
 
         public override void Tick(float deltaTime)
@@ -267,6 +285,7 @@ namespace GamePlay.BattleSystem
 
         protected override void OnUnbound(EntityCharacter oldTarget)
         {
+            oldTarget.Context.Events.HealthDepleted -= OnHealthDepleted;
             StopBehaviourTree();
         }
         

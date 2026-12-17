@@ -16,8 +16,7 @@ namespace GamePlay.BattleSystem.BehaviourTreeNode
 
         public override TaskStatus OnUpdate()
         {
-            _enemy.CastAction(skillId);
-            return TaskStatus.Success;
+            return _enemy.TryCastAction(skillId) ? TaskStatus.Success : TaskStatus.Failure;
         }
     }
 }
