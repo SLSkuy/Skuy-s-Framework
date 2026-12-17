@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using Opsive.BehaviorDesigner.Runtime.Tasks;
 using Opsive.BehaviorDesigner.Runtime.Tasks.Actions;
 
@@ -11,6 +11,7 @@ namespace GamePlay.BattleSystem.BehaviourTreeNode
     {
         [Tooltip("巡逻圆心相对出生点的偏移（X、Z）")] public Vector2 offset;
         [Tooltip("巡逻半径")][Min(0f)] public float patrolRadius;
+        [Min(0.1f), Tooltip("巡逻停止距离")] public float stoppingDistance = 0.1f;
 
         private EnemyAttackModule _enemy;
         private Vector3 _target;
@@ -28,7 +29,8 @@ namespace GamePlay.BattleSystem.BehaviourTreeNode
 
         public override TaskStatus OnUpdate()
         {
-            return _enemy.MoveToPosition(_target) ? TaskStatus.Success : TaskStatus.Running;
+            if (!_enemy.TryMoveToPosition(_target, stoppingDistance, out bool arrived)) return TaskStatus.Failure;
+            return arrived ? TaskStatus.Success : TaskStatus.Running;
         }
 
         public override void OnEnd()

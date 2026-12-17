@@ -15,7 +15,7 @@ namespace GamePlay.BattleSystem.BehaviourTreeNode
 
         public override TaskStatus OnUpdate()
         {
-            return _enemy.IsTargetInRange() ? TaskStatus.Success : TaskStatus.Failure;
+            return _enemy.IsTargetInTrackingRange() ? TaskStatus.Success : TaskStatus.Failure;
         }
     }
 }

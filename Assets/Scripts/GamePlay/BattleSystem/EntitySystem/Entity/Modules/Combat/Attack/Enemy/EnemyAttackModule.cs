@@ -1,4 +1,4 @@
-using Framework;
+﻿using Framework;
 using Opsive.BehaviorDesigner.Runtime;
 using UnityEngine;
 using Utils;
@@ -44,7 +44,7 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 判断当前目标是否仍在追踪范围内
         /// </summary>
-        public bool IsTargetInRange()
+        public bool IsTargetInTrackingRange()
         {
             if (!IsTargetValid()) return false;
 
@@ -53,13 +53,14 @@ namespace GamePlay.BattleSystem
         }
 
         /// <summary>
-        /// 目标是否超出步行追击距离
+        /// 目标是否超出指定距离，未指定时使用步行追击距离
         /// </summary>
-        public bool IsTargetBeyondWalkRange()
+        public bool IsTargetBeyondDistance(float? distance = null)
         {
-            if(!IsTargetValid()) return false;
-            
-            float range = Config.attackConfig.walkRange;
+            if (!IsTargetValid()) return false;
+
+            // 未指定距离时，使用默认的行走距离
+            float range = distance ?? Config.attackConfig.walkRange;
             return MathUtils.PlanarDistanceSquared(Character.transform.position, CurrentTarget.transform.position) > range * range;
         }
 
@@ -79,11 +80,11 @@ namespace GamePlay.BattleSystem
         }
 
         /// <summary>
-        /// 判断当前是否能够行动
+        /// 判断敌人能否提交基础移动输入，移动锁定由运动模块统一处理
         /// </summary>
         public bool CanMove()
         {
-            return true;
+            return IsEnabled && Context.Alive && _movement.IsEnabled && _stateMachine.IsEnabled;
         }
 
         /// <summary>
@@ -118,45 +119,57 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 追踪目标当前位置，目标失效时停止移动
         /// </summary>
-        public void MoveToTarget()
+        public bool TryMoveToTarget(float stoppingDistance, out bool arrived)
         {
             if (!IsTargetValid())
             {
                 StopMove();
-                return;
+                arrived = false;
+                return false;
             }
 
-            MoveToPosition(CurrentTarget.transform.position);
+            return TryMoveToPosition(CurrentTarget.transform.position, stoppingDistance, out arrived);
         }
 
         /// <summary>
-        /// 将世界方向转成移动模块使用的视角相对输入，到达时返回 true
+        /// 提交视角相对移动输入，返回是否可执行，arrived 表示已进入停止范围
         /// </summary>
-        public bool MoveToPosition(Vector3 position)
+        public bool TryMoveToPosition(Vector3 position, float stoppingDistance, out bool arrived)
         {
-            Vector3 offset = position - Character.transform.position;
-            Vector2 direction = new Vector2(offset.x, offset.z);
-            
-            // 抵达距离预制
-            const float arrivalRadius = 0.1f;
-            if (direction.sqrMagnitude <= arrivalRadius * arrivalRadius)
+            if (!CanMove())
+            {
+                StopMove();
+                arrived = false;
+                return false;
+            }
+
+            Vector2 direction = (position - Character.transform.position).ToPlane();
+            arrived = direction.sqrMagnitude <= stoppingDistance * stoppingDistance;
+            if (arrived)
             {
                 StopMove();
                 return true;
             }
 
+            // 待机时默认步行，保留行为树指定的步态
+            if (_stateMachine.LocomotionState == LocomotionState.IDLE)
+                _stateMachine.ChangeState(LocomotionState.WALK);
+
             // 计算移动方向
             Context.MoveInput = direction.RotateVectorY(-_view.Yaw).normalized;
-            return false;
+            return true;
         }
 
         /// <summary>切换移动状态，待机时停止移动。</summary>
         public bool SetLocomotionState(LocomotionState state)
         {
-            if (state == LocomotionState.None) return false;
+            if (state != LocomotionState.IDLE && state != LocomotionState.WALK && state != LocomotionState.RUN)
+                return false;
+
+            if (state != LocomotionState.IDLE && !CanMove()) return false;
             if (state == LocomotionState.IDLE) StopMove();
 
-            _stateMachine.ChangeState(state);
+            if (_stateMachine.LocomotionState != state) _stateMachine.ChangeState(state);
             return true;
         }
 

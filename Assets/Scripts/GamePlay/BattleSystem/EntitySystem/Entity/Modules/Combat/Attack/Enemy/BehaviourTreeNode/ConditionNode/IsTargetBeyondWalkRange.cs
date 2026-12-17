@@ -1,3 +1,4 @@
+﻿using UnityEngine;
 using Opsive.BehaviorDesigner.Runtime.Tasks;
 using Opsive.BehaviorDesigner.Runtime.Tasks.Conditionals;
 
@@ -8,6 +9,9 @@ namespace GamePlay.BattleSystem.BehaviourTreeNode
     /// </summary>
     public sealed class IsTargetBeyondWalkRange : ConditionalNode
     {
+        [Tooltip("使用自定义距离代替配置中的步行范围")] public bool overrideDistance;
+        [Min(0f)] public float distance;
+
         private EnemyAttackModule _enemy;
 
         public override void OnAwake()
@@ -17,7 +21,8 @@ namespace GamePlay.BattleSystem.BehaviourTreeNode
 
         public override TaskStatus OnUpdate()
         {
-            return _enemy.IsTargetBeyondWalkRange() ? TaskStatus.Success : TaskStatus.Failure;
+            float? range = overrideDistance ? distance : (float?)null;
+            return _enemy.IsTargetBeyondDistance(range) ? TaskStatus.Success : TaskStatus.Failure;
         }
     }
 }

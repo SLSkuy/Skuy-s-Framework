@@ -1,5 +1,4 @@
 ﻿using UnityEngine;
-using Utils;
 using Opsive.BehaviorDesigner.Runtime.Tasks;
 using Opsive.BehaviorDesigner.Runtime.Tasks.Actions;
 
@@ -21,14 +20,8 @@ namespace GamePlay.BattleSystem.BehaviourTreeNode
 
         public override TaskStatus OnUpdate()
         {
-            if (!_enemy.IsTargetValid()) return TaskStatus.Failure;
-
-            float distanceSquared = MathUtils.PlanarDistanceSquared(_enemy.Character.transform.position,
-                _enemy.CurrentTarget.transform.position);
-            if (distanceSquared <= stoppingDistance * stoppingDistance) return TaskStatus.Success;
-
-            _enemy.MoveToTarget();
-            return TaskStatus.Running;
+            if (!_enemy.TryMoveToTarget(stoppingDistance, out bool arrived)) return TaskStatus.Failure;
+            return arrived ? TaskStatus.Success : TaskStatus.Running;
         }
 
         public override void OnEnd()

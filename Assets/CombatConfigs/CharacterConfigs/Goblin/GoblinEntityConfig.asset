@@ -19,7 +19,7 @@ MonoBehaviour:
     atk: 500
     def: 240
   movementConfig:
-    walkSpeed: 0.5
+    walkSpeed: 1
     runSpeed: 4
     jumpCount: 2
     radius: 0.4

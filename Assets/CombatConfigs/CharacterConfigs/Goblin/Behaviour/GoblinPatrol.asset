@@ -149,9 +149,9 @@ MonoBehaviour:
       m_Version: 3.4
     - m_ObjectType: GamePlay.BattleSystem.BehaviourTreeNode.RandomPatrolTask
       m_ValueHashes: 
-      m_LongValueHashes: 5876362df79b58fa30b77c28f48d1b2966cb3cf98c4bd96480f6501333363a662bbce6f7c78b9b95c5155c806338294dl
-      m_ValuePositions: 00000000010000000300000005000000070000000f000000i
-      m_Values: 0113001100ffff00000000000000000000a040y
+      m_LongValueHashes: 5876362df79b58fa30b77c28f48d1b2966cb3cf98c4bd96480f6501333363a662bbce6f7c78b9b95c5155c806338294dd0d49a5ccff72805l
+      m_ValuePositions: 00000000010000000300000005000000070000000f00000013000000i
+      m_Values: 0113001100ffff00000000000000000000a040cdcccc3dy
       m_UnityObjects: []
       m_Version: 3.4
     - m_ObjectType: Opsive.BehaviorDesigner.Runtime.Tasks.Decorators.Repeater
@@ -177,9 +177,9 @@ MonoBehaviour:
       m_Version: 3.4
     - m_ObjectType: GamePlay.BattleSystem.BehaviourTreeNode.IsTargetBeyondWalkRange
       m_ValueHashes: 
-      m_LongValueHashes: 5876362df79b58fa30b77c28f48d1b2966cb3cf98c4bd96480f6501333363a66l
-      m_ValuePositions: 00000000010000000300000005000000i
-      m_Values: 01170016001800y
+      m_LongValueHashes: 5876362df79b58fa30b77c28f48d1b2966cb3cf98c4bd96480f6501333363a6638b1c5d4986a0b8a3c739608b8a11b29l
+      m_ValuePositions: 000000000100000003000000050000000700000008000000i
+      m_Values: 011700160018000000000000y
       m_UnityObjects: []
       m_Version: 3.4
     - m_ObjectType: GamePlay.BattleSystem.BehaviourTreeNode.SetLocomotionStateTask
@@ -207,7 +207,7 @@ MonoBehaviour:
     m_SharedVariableData: []
     m_DisabledEventNodesData: []
     m_DisabledLogicNodesData: []
-    m_UniqueID: -1770460132
+    m_UniqueID: 801651594
     m_LogicNodePropertiesData:
     - m_ObjectType: Opsive.GraphDesigner.Runtime.LogicNodeProperties
       m_ValueHashes: 
