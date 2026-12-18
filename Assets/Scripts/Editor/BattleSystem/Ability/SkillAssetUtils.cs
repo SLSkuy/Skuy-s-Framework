@@ -20,6 +20,26 @@ namespace Editor
 
         public static event Action SkillsChanged;
 
+        public static UnityEditorInternal.ReorderableList CreateSkillList(List<SkillConfig> skills, bool draggable)
+        {
+            return new UnityEditorInternal.ReorderableList(skills, typeof(SkillConfig), draggable, false, false, false)
+            {
+                headerHeight = 0,
+                footerHeight = 0,
+                elementHeight = EditorGUIUtility.singleLineHeight + 4,
+                drawElementCallback = (rect, index, active, focused) =>
+                {
+                    SkillConfig skill = skills[index];
+                    EditorGUI.LabelField(rect, skill ? skill.skillName : "缺少技能配置");
+                    if (index < skills.Count - 1 && Event.current.type == EventType.Repaint)
+                    {
+                        Color divider = EditorGUIUtility.isProSkin ? new Color(1f, 1f, 1f, .14f) : new Color(0f, 0f, 0f, .18f);
+                        EditorGUI.DrawRect(new Rect(rect.x, rect.yMax - 1f, rect.width, 1f), divider);
+                    }
+                }
+            };
+        }
+
         public static IEnumerable<SkillConfig> LoadOwnedSkills(ushort resourceId)
         {
             return LoadAssets<SkillConfig>().Where(skill => EntityIdUtils.GetSkillResourceId(skill.skillId) == resourceId);
@@ -82,16 +102,25 @@ namespace Editor
 
         public static string DeleteSkill(SkillTable table, SkillConfig deletedSkill)
         {
-            string validation = ValidateOwner(table, out EntityResConfig owner) ?? GetDeletionError(deletedSkill);
+            string error = GetDeletionError(deletedSkill);
+            if (error != null) return error;
+
+            SkillConfig[] remaining = table.skills.Where(skill => skill != deletedSkill).ToArray();
+            return ApplySkillOrder(table, remaining, deletedSkill);
+        }
+
+        public static string ApplySkillOrder(SkillTable table, SkillConfig[] updatedSkills, SkillConfig deletedSkill = null)
+        {
+            string validation = ValidateOwner(table, out EntityResConfig owner);
             if (validation != null) return validation;
 
             HashSet<SkillConfig> entries = table.skills.Where(skill => skill).ToHashSet();
             if (LoadAssets<SkillTable>().Any(other => other != table && other.skills.Any(entries.Contains)))
-                return "当前实体的技能被其他技能表引用，无法删除并重新编号。";
+                return "当前实体的技能被其他技能表引用，无法重新编号。";
 
-            string deletedFolder = GetFolder(deletedSkill);
-            SkillConfig[] remaining = entries.Where(skill => skill != deletedSkill).OrderBy(skill => skill.skillId).ToArray();
-            uint deletedId = deletedSkill.skillId;
+            string deletedFolder = deletedSkill ? GetFolder(deletedSkill) : null;
+            SkillConfig[] remaining = updatedSkills.Where(skill => skill).ToArray();
+            uint deletedId = deletedSkill ? deletedSkill.skillId : 0;
             var changedIds = new Dictionary<uint, uint>();
             var moves = new List<(string Source, string Destination)>();
             string trashFolder = deletedFolder;
@@ -125,7 +154,19 @@ namespace Editor
                     return $"行为图「{graph.name}」中存在缺失技能的节点，重排后会指向其他技能。请先处理这些节点。";
             }
 
-            SkillConfig[] updatedSkills = table.skills.Where(skill => skill != deletedSkill).ToArray();
+            // 同名技能互换时先腾出目标目录，回滚时按相反顺序恢复。
+            HashSet<string> destinations = moves.Select(move => move.Destination).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var staging = new List<(string Source, string Destination)>();
+            for (int i = 0; i < moves.Count; i++)
+            {
+                var (source, destination) = moves[i];
+                if (!destinations.Contains(source) || source == deletedFolder) continue;
+                string temp = AssetDatabase.GenerateUniqueAssetPath($"{ROOT}/技能重排_{i}");
+                staging.Add((source, temp));
+                moves[i] = (temp, destination);
+            }
+            moves.InsertRange(0, staging);
+
             int movedCount = 0;
             for (; movedCount < moves.Count; movedCount++)
             {
@@ -134,7 +175,7 @@ namespace Editor
                 if (!string.IsNullOrEmpty(error)) return RollBackMoves(error, moves, movedCount);
             }
 
-            if (!AssetDatabase.MoveAssetToTrash(trashFolder))
+            if (deletedSkill && !AssetDatabase.MoveAssetToTrash(trashFolder))
                 return RollBackMoves($"无法将技能目录移到回收站：{trashFolder}", moves, movedCount);
 
             UpdateReferences(owner.config, changedIds, deletedId);
@@ -205,7 +246,6 @@ namespace Editor
 
         public static bool DrawIdentity(SkillConfig skill)
         {
-            EditorGUILayout.LabelField("技能 ID", skill.skillId.ToString());
             EditorGUI.BeginChangeCheck();
             string name = EditorGUILayout.DelayedTextField("名称", skill.skillName).Trim();
             if (!EditorGUI.EndChangeCheck() || name == skill.skillName)

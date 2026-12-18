@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5484dea7bbee44cf9ab77ca28e180fec, type: 3}
   m_Name: NormalAttack3
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.SkillConfig
-  skillId: 1000000004
+  skillId: 1000000003
   skillName: NormalAttack3
   cooldown: 0
   durationTicks: 105

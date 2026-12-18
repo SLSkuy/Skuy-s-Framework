@@ -10,47 +10,50 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5484dea7bbee44cf9ab77ca28e180fec, type: 3}
-  m_Name: Jump
+  m_Name: Dodge
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.SkillConfig
   skillId: 1000000006
-  skillName: Jump
-  cooldown: 0
-  durationTicks: 40
-  castDirectionSource: 0
-  controlPolicy: 0
+  skillName: Dodge
+  cooldown: 0.25
+  durationTicks: 70
+  castDirectionSource: 1
+  controlPolicy: 1
   interruptRules:
-  - startTick: 20
-    endTick: 40
+  - startTick: 22
+    endTick: 70
+    reason: 2
+  - startTick: 32
+    endTick: 70
     reason: 3
-  castConditions: []
+  - startTick: 22
+    endTick: 70
+    reason: 7
+  castConditions:
+  - rid: 4293589056357400760
   effects:
-  - rid: 969287699372179456
-  - rid: 969287699372179603
+  - rid: 4293589056357400665
   references:
     version: 2
     RefIds:
-    - rid: 969287699372179456
+    - rid: 4293589056357400665
       type: {class: AnimationSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
         isActive: 1
         effectId: 1
         startTick: 0
-        durationTicks: 40
+        durationTicks: 70
         endPolicy: 0
-        sampleOffset: 0
+        sampleOffset: 10
         blendIn: 0.15
         blendOut: 0.15
-        clip: {fileID: 7400000, guid: d49e48da8060daf4d93de41fca523cfa, type: 2}
-        enableRootMotion: 0
-        motionData: {fileID: 0}
+        clip: {fileID: 7400000, guid: d9d5b46802ed0cb498494e2cf7d1417c, type: 2}
+        enableRootMotion: 1
+        motionData: {fileID: 11400000, guid: fe10329704c6198438d34805567473e2, type: 2}
         ignoreY: 1
         collisionPolicy: 0
-    - rid: 969287699372179603
-      type: {class: VerticalVelocitySkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+    - rid: 4293589056357400760
+      type: {class: StateCastCondition, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
       data:
         isActive: 1
-        effectId: 2
-        startTick: 0
-        durationTicks: 40
-        endPolicy: 0
-        Speed: 8
+        exclusiveStates: 
+        exclusiveModes: 02000000u

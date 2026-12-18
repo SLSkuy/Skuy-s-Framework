@@ -113,7 +113,7 @@ namespace Editor
         {
             var skill = config.skillTable ? config.skillTable.skills?.FirstOrDefault(item => item && item.skillId == node.skillId) : null;
             string name = skill ? skill.skillName : "缺失技能";
-            return $"节点 {node.nodeId} · 技能 {node.skillId} {name}";
+            return $"节点 {node.nodeId} · 技能 {name}";
         }
 
         private static string GetViewLabel(int view) => view == 0 ? "主节点" : $"副本 {view}";

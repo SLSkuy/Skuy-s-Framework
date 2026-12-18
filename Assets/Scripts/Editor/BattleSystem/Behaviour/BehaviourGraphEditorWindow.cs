@@ -37,7 +37,7 @@ namespace Editor
             foreach (var skill in (skills ?? Array.Empty<SkillConfig>()).Where(s => s != null)
                          .GroupBy(s => s.skillId).Select(g => g.First()).OrderBy(s => s.skillId))
             {
-                entries.Add(new SearchTreeEntry(new GUIContent($"{skill.skillId}  {skill.skillName}"))
+                entries.Add(new SearchTreeEntry(new GUIContent(skill.skillName))
                     { level = 1, userData = skill.skillId });
             }
             return entries;
@@ -92,6 +92,7 @@ namespace Editor
                 CreateGUI();
             });
             toolbar.Add(assetField);
+            toolbar.Add(new VisualElement { style = { flexGrow = 1 } });
             toolbar.Add(new ToolbarButton(OnCreateAsset) { text = "新建" });
             toolbar.Add(new ToolbarButton(OnSave) { text = "保存" });
             toolbar.Add(new ToolbarButton(() => _graph?.FrameAll()) { text = "显示全部" });
@@ -102,7 +103,7 @@ namespace Editor
                 return;
             }
             var content = new VisualElement { style = { flexDirection = FlexDirection.Row, flexGrow = 1, minHeight = 0 } };
-            var sidebar = new VisualElement { style = { width = 240, flexShrink = 0, paddingLeft = 6, paddingRight = 6 } };
+            var sidebar = new VisualElement { style = { width = 230, flexShrink = 0, paddingLeft = 6, paddingRight = 6, paddingTop = 4 } };
             var tableField = new ObjectField("技能表") { objectType = typeof(SkillTable), value = config.skillTable, allowSceneObjects = false };
             tableField.RegisterValueChangedCallback(evt =>
             {
@@ -119,8 +120,10 @@ namespace Editor
                 EditorUtility.SetDirty(config);
                 RefreshSkills();
             });
-            sidebar.Add(new Label("备选技能") { style = { unityFontStyleAndWeight = FontStyle.Bold } });
-            sidebar.Add(tableField);
+            tableField.style.width = 280;
+            tableField.labelElement.style.minWidth = 0;
+            tableField.labelElement.style.width = 44;
+            toolbar.Insert(1, tableField);
             var search = new ToolbarSearchField
             {
                 value = _search,
@@ -201,14 +204,20 @@ namespace Editor
             var skills = (config.skillTable ? config.skillTable.skills : null) ?? Array.Empty<SkillConfig>();
             var ids = new HashSet<uint>(skills.Where(s => s != null).Select(s => s.skillId));
             var invalid = config.nodes.Where(n => !ids.Contains(n.skillId)).Select(n => n.skillId).Distinct().ToArray();
-            _message.text = !config.skillTable ? "请选择 SkillTable。" : invalid.Length > 0 ? $"表内不存在技能：{string.Join(", ", invalid)}" : "";
+            _message.text = !config.skillTable ? "请选择 SkillTable。" : invalid.Length > 0 ? $"技能表中缺少 {invalid.Length} 个被引用的技能。" : "";
             _message.style.display = _message.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-            foreach (var skill in skills.Where(s => s != null).GroupBy(s => s.skillId).Select(g => g.First()).OrderBy(s => s.skillId))
+            List<SkillConfig> visible = skills.Where(skill => skill)
+                .GroupBy(skill => skill.skillId).Select(group => group.First()).OrderBy(skill => skill.skillId)
+                .Where(skill => skill.skillName.IndexOf(_search, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+            if (visible.Count == 0) return;
+
+            UnityEditorInternal.ReorderableList list = SkillAssetUtils.CreateSkillList(visible, false);
+            list.onMouseUpCallback = selected =>
             {
-                var label = $"{skill.skillId}  {skill.skillName}";
-                if (label.IndexOf(_search, StringComparison.OrdinalIgnoreCase) < 0) continue;
-                _skills.Add(new Button(() => _graph.AddSkill(skill.skillId, _graph.contentViewContainer.WorldToLocal(_graph.worldBound.center))) { text = label, tooltip = "添加技能节点" });
-            }
+                if (selected.index < 0 || Event.current.button != 0) return;
+                _graph.AddSkill(visible[selected.index].skillId, _graph.contentViewContainer.WorldToLocal(_graph.worldBound.center));
+            };
+            _skills.Add(new IMGUIContainer(list.DoLayoutList) { tooltip = "点击添加技能节点" });
         }
 
         private void OnCreateAsset()

@@ -41,12 +41,12 @@ MonoBehaviour:
     targetView: 0
   nodes:
   - nodeId: 6
-    skillId: 1000000001
+    skillId: 1000000006
     position: {x: 425, y: 692}
     copies: []
     transitions: []
   - nodeId: 7
-    skillId: 1000000002
+    skillId: 1000000001
     position: {x: 413, y: 393}
     copies:
     - {x: 1472, y: 393}
@@ -58,7 +58,7 @@ MonoBehaviour:
       sourceView: 0
       targetView: 0
   - nodeId: 8
-    skillId: 1000000003
+    skillId: 1000000002
     position: {x: 677, y: 393}
     copies: []
     transitions:
@@ -69,7 +69,7 @@ MonoBehaviour:
       sourceView: 0
       targetView: 0
   - nodeId: 9
-    skillId: 1000000004
+    skillId: 1000000003
     position: {x: 936, y: 393}
     copies: []
     transitions:
@@ -80,7 +80,7 @@ MonoBehaviour:
       sourceView: 0
       targetView: 0
   - nodeId: 10
-    skillId: 1000000005
+    skillId: 1000000004
     position: {x: 1210, y: 393}
     copies: []
     transitions:
@@ -91,7 +91,7 @@ MonoBehaviour:
       sourceView: 0
       targetView: 1
   - nodeId: 11
-    skillId: 1000000006
+    skillId: 1000000005
     position: {x: 425, y: 834}
     copies: []
     transitions: []

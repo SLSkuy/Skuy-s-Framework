@@ -5,6 +5,7 @@ using GamePlay;
 using GamePlay.BattleSystem;
 using UnityEditor;
 using UnityEditor.Callbacks;
+using UnityEditorInternal;
 using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
@@ -55,6 +56,7 @@ namespace Editor
         private Quaternion[] _rotations;
         private Vector3[] _scales;
         private Vector2 _skillScroll;
+        private ReorderableList _skillList;
         private Vector2 _effectScroll;
         private Vector2 _trackScroll;
         private float _pixelsPerTick = 8;
@@ -285,13 +287,23 @@ namespace Editor
             {
                 _search = EditorGUILayout.TextField(_search, EditorStyles.toolbarSearchField);
                 _skillScroll = EditorGUILayout.BeginScrollView(_skillScroll);
-                for (int i = 0; i < table.skills.Length; i++)
+                if (string.IsNullOrEmpty(_search))
                 {
-                    SkillConfig skill = table.skills[i];
-                    string label = skill ? $"{skill.skillId}  {skill.skillName}" : "缺少技能配置";
-                    if (label.IndexOf(_search, StringComparison.OrdinalIgnoreCase) < 0) continue;
-                    if (GUILayout.Toggle(selectedSkill == i, label, "Button") && selectedSkill != i)
-                    { selectedSkill = i; _tick = 0; _playing = false; }
+                    if (_skillList == null || !((List<SkillConfig>)_skillList.list).SequenceEqual(table.skills))
+                        BuildSkillList();
+                    _skillList.draggable = !EditorApplication.isPlayingOrWillChangePlaymode;
+                    _skillList.index = selectedSkill;
+                    _skillList.DoLayoutList();
+                }
+                else
+                {
+                    for (int i = 0; i < table.skills.Length; i++)
+                    {
+                        SkillConfig skill = table.skills[i];
+                        string label = skill ? skill.skillName : "缺少技能配置";
+                        if (label.IndexOf(_search, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                        if (GUILayout.Toggle(selectedSkill == i, label, "Button")) SelectSkill(i);
+                    }
                 }
                 EditorGUILayout.EndScrollView();
                 if (GUILayout.Button("新建技能"))
@@ -312,6 +324,33 @@ namespace Editor
                 using (new EditorGUI.DisabledScope(selectedSkill < 0 || EditorApplication.isPlayingOrWillChangePlaymode))
                     if (GUILayout.Button("删除技能")) DeleteSelectedSkill();
             }
+        }
+
+        private void BuildSkillList()
+        {
+            List<SkillConfig> skills = table.skills.ToList();
+            _skillList = SkillAssetUtils.CreateSkillList(skills, true);
+            _skillList.onSelectCallback = list => SelectSkill(list.index);
+            _skillList.onReorderCallbackWithDetails = (list, from, to) =>
+            {
+                string error = SkillAssetUtils.ApplySkillOrder(table, skills.ToArray());
+                if (error != null)
+                {
+                    skills.Clear();
+                    skills.AddRange(table.skills);
+                    list.index = from;
+                    EditorUtility.DisplayDialog("技能排序失败", error, "确定");
+                }
+                SelectSkill(list.index);
+            };
+        }
+
+        private void SelectSkill(int index)
+        {
+            if (selectedSkill == index) return;
+            selectedSkill = index;
+            _tick = 0;
+            _playing = false;
         }
 
         private void DeleteSelectedSkill()
