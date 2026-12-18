@@ -221,6 +221,7 @@ GameObject:
   - component: {fileID: 6379118322101256465}
   - component: {fileID: 158471563710150807}
   - component: {fileID: 5505059934611728067}
+  - component: {fileID: 4262937140227575809}
   m_Layer: 0
   m_Name: '@Player_Template'
   m_TagString: Untagged
@@ -305,7 +306,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.PlayerCharacter
   config: {fileID: 0}
-  anchor: {fileID: 0}
 --- !u!114 &5505059934611728067
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -321,6 +321,19 @@ MonoBehaviour:
   entityId: 0
   role: 3
   entityType: 0
+--- !u!114 &4262937140227575809
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7997720669792397727}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6df5a8bbed9f4b79ac301b735e352301, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.EquipmentModule
+  weaponSocket: {fileID: 0}
 --- !u!1 &8603319045157034605
 GameObject:
   m_ObjectHideFlags: 0

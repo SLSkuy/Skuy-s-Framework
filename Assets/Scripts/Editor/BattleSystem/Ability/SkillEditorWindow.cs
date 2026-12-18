@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using GamePlay;
@@ -44,6 +44,7 @@ namespace Editor
         private Transform _previewActor;
         private Transform _previewFacing;
         private Transform _previewWeaponAnchor;
+        private string _weaponWarning;
         private Mesh _hitRangeMesh;
         private readonly List<Vector3> _hitRangeVertices = new();
         private readonly List<int> _hitRangeIndices = new();
@@ -226,6 +227,7 @@ namespace Editor
                         _modelPrefab = prefab;
                         RebuildModel();
                     }
+                    if (GUILayout.Button("刷新模型", EditorStyles.toolbarButton)) RebuildModel();
                     if (GUILayout.Button("居中", EditorStyles.toolbarButton)) FrameModel();
                 }
                 GUILayout.FlexibleSpace();
@@ -1090,6 +1092,7 @@ namespace Editor
             _previewActor = null;
             _previewFacing = null;
             _previewWeaponAnchor = null;
+            _weaponWarning = null;
             if (!_modelPrefab) return;
             GameObject holder = new GameObject("Skill Preview");
             holder.SetActive(false);
@@ -1099,9 +1102,10 @@ namespace Editor
             _previewActor = instance.transform;
             _previewFacing = _previewActor.Find($"{EntityVisualPresentation.VISUAL_CHILD_NAME}/mesh");
             _animator = instance.GetComponentInChildren<Animator>(true);
-            // 预览会移除运行时脚本，先保存武器挂点的 Transform。
-            if (instance.TryGetComponent(out EntityCharacter character) && character.anchor)
-                _previewWeaponAnchor = character.anchor.transform;
+            // 预览移除脚本前挂载武器，保留根节点作为判定坐标系。
+            if (instance.TryGetComponent(out EntityCharacter character) && character.config)
+                _previewWeaponAnchor = WeaponPreviewUtils.Mount(instance, character.config.equipmentConfig.weaponConfig,
+                    out _weaponWarning);
             foreach (MonoBehaviour behaviour in instance.GetComponentsInChildren<MonoBehaviour>(true)) DestroyImmediate(behaviour);
             foreach (Animator animator in instance.GetComponentsInChildren<Animator>(true))
             {
@@ -1128,8 +1132,9 @@ namespace Editor
         {
             IEnumerable<SkillEffect> activeEffects = (skill?.effects ?? Array.Empty<SkillEffect>())
                 .Where(effect => effect != null && effect.isActive);
-            if (!_previewWeaponAnchor && activeEffects.Any(effect => effect is WeaponCapsuleSkillEffect or WeaponAnchorSweepSkillEffect))
-                EditorGUILayout.HelpBox("请选择已在 EntityCharacter 上配置武器挂点的预览 Prefab。", MessageType.Info);
+            if (_weaponWarning != null) EditorGUILayout.HelpBox(_weaponWarning, MessageType.Warning);
+            else if (!_previewWeaponAnchor && activeEffects.Any(effect => effect is WeaponCapsuleSkillEffect or WeaponAnchorSweepSkillEffect))
+                EditorGUILayout.HelpBox("当前技能需要武器判定锚点，请检查预览实体的默认武器、挂载点及武器上的 WeaponAnchor，修改后点击刷新模型。", MessageType.Info);
             Rect rect = GUILayoutUtility.GetRect(100, 100, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
             if (Event.current.type != EventType.Repaint || rect.width <= 0 || rect.height <= 0)
             {

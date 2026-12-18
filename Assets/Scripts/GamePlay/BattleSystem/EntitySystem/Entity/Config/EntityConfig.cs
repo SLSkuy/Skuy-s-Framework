@@ -20,6 +20,9 @@ namespace GamePlay.BattleSystem
         [Header("动画属性")]
         public AnimationConfig animationConfig = new AnimationConfig();
 
+        [Header("装备属性")]
+        public EquipmentConfig equipmentConfig = new EquipmentConfig();
+
         [Header("能力属性")]
         public SkillTable skillTable;
 

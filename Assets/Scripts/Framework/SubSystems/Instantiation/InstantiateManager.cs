@@ -79,6 +79,7 @@ namespace Framework
             return InstantiateAsyncFromLocation(location, group, options);
         }
 
+        // ReSharper disable Unity.PerformanceAnalysis
         /// <summary>
         /// 按资源位置同步生成不进池的实例。
         /// Release 时销毁；切场景 Clear 不会回收。

@@ -13,7 +13,8 @@ namespace GamePlay.BattleSystem
         private Collider[] _overlapResults = new Collider[32];
 
         private readonly AttributeModule _attribute;
-        private readonly Transform _weaponAnchor;
+        private readonly EquipmentModule _equipment;
+        private WeaponAnchor _weaponAnchor;
 
 #if UNITY_EDITOR
         private readonly Queue<(Vector3 Start, Vector3 End, float VisibleUntil)> _gizmoLines = new();
@@ -28,8 +29,7 @@ namespace GamePlay.BattleSystem
         public WeaponAnchorSweepEffectExecutor(EntityCharacter character) : base(character)
         {
             _attribute = character.Context.Get<AttributeModule>();
-            WeaponAnchor anchor = character.Context.Anchor;
-            _weaponAnchor = anchor ? anchor.transform : null;
+            _equipment = character.Context.Get<EquipmentModule>();
         }
 
         public override void ExecuteSkillEffect(SkillEffect effect)
@@ -42,6 +42,7 @@ namespace GamePlay.BattleSystem
 #endif
             _samplePoints = weaponEffect.samplePoints;
             int pointCount = _samplePoints.Length;
+            _weaponAnchor = _equipment.WeaponAnchor;
             _isAttacking = _weaponAnchor && pointCount >= 2;
             if (!_isAttacking) return;
 
@@ -57,6 +58,11 @@ namespace GamePlay.BattleSystem
         public override void Tick(float deltaTime)
         {
             if (!_isAttacking) return;
+            if (!_weaponAnchor || _weaponAnchor != _equipment.WeaponAnchor)
+            {
+                StopExecution();
+                return;
+            }
 
             SampleWorldPositions(_currentSamplePositions);
 #if UNITY_EDITOR
@@ -76,6 +82,7 @@ namespace GamePlay.BattleSystem
         public override void StopExecution()
         {
             _isAttacking = false;
+            _weaponAnchor = null;
             _hits.Clear();
         }
 
@@ -142,7 +149,7 @@ namespace GamePlay.BattleSystem
 
         private void SampleWorldPositions(Vector3[] positions)
         {
-            Matrix4x4 localToWorld = GetSampleMatrix(_weaponAnchor);
+            Matrix4x4 localToWorld = GetSampleMatrix(_weaponAnchor.transform);
             for (int i = 0; i < _samplePoints.Length; i++)
             {
                 positions[i] = localToWorld.MultiplyPoint3x4(_samplePoints[i]);

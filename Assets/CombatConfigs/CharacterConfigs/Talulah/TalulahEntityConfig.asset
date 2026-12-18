@@ -34,6 +34,8 @@ MonoBehaviour:
     animatorController: {fileID: 9100000, guid: 53e6ad4fabea8bd44a6372a538031cd5, type: 2}
     animSpeedSmoothTime: 0.1
     animTurnSmoothTime: 0.1
+  equipmentConfig:
+    weaponConfig: {fileID: 11400000, guid: 55c0a7efff6545a4b86c28edbd2c4352, type: 2}
   skillTable: {fileID: 11400000, guid: 55a6d3c0619f02d40ac0c08844e6f96a, type: 2}
   reactionConfig:
     birth: 0

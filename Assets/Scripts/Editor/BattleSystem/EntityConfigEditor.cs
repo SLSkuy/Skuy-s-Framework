@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using GamePlay.BattleSystem;
 using UnityEditor;
 using UnityEngine;
@@ -38,6 +38,27 @@ namespace Editor
                 Field("attributeConfig.mp", "法力值");
                 Field("attributeConfig.atk", "攻击力");
                 Field("attributeConfig.def", "防御力");
+            }
+
+            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+            {
+                GUILayout.Label("装备配置", EditorStyles.boldLabel);
+                SerializedProperty property = data.FindProperty("equipmentConfig.weaponConfig");
+                EditorGUILayout.PropertyField(property, new GUIContent("默认武器", "留空表示无手持武器"));
+                WeaponConfig weapon = (WeaponConfig)property.objectReferenceValue;
+                if (!weapon || weapon.weaponType == WeaponType.Unarmed)
+                {
+                    EditorGUILayout.LabelField("武器类型", "无手持武器");
+                }
+                else
+                {
+                    EditorGUILayout.LabelField("武器类型", "近战武器");
+                    GameObject prefab = WeaponPreviewUtils.Resolve(weapon.resLocation, out string warning);
+                    EditorGUILayout.LabelField("资源地址", weapon.resLocation);
+                    using (new EditorGUI.DisabledScope(true))
+                        EditorGUILayout.ObjectField("武器模型", prefab, typeof(GameObject), false);
+                    if (warning != null) EditorGUILayout.HelpBox(warning, MessageType.Warning);
+                }
             }
 
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))

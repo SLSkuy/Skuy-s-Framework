@@ -13,7 +13,7 @@ namespace GamePlay.DataProxy
     /// </summary>
     public class EntityResConfigProxy : BaseDataProxy
     {
-        private const string ENTITY_LOCATION_PREFIX = "CombatEntity_";
+        private const string ENTITY_LOCATION_PREFIX = "Combat_";
         
         public override string DataPath => "CombatConfig_EntityTable";
         public override bool IsNeedSaveToLocal => false;

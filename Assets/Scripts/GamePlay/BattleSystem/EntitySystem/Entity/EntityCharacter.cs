@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Framework;
 using UnityEngine;
 
@@ -20,9 +20,6 @@ namespace GamePlay.BattleSystem
     {
         [Header("实体配置")] public EntityConfig config;
         
-        // TODO: 独立的装备管理模块处理武器信息
-        [Header("武器根节点")] public WeaponAnchor anchor;
-        
         // ========== 基础能力组件 ==========
         protected LocomotionStateMachineModule _stateMachine;
         protected EntityVisualPresentation _visualPresentation;
@@ -30,6 +27,7 @@ namespace GamePlay.BattleSystem
         protected MovementModule _movement;
         protected ViewModule _view;
         protected AnimationModule _animation;
+        protected EquipmentModule _equipment;
         protected AbilityModule _ability;
         protected MotionModule _motion;
         protected ReactionModule _reaction;
@@ -67,6 +65,7 @@ namespace GamePlay.BattleSystem
                 _movement = Context.AddAbility<MovementModule>();                       // 移动能力
                 _view = Context.AddAbility<ViewModule>();                               // 视角能力
                 _animation = Context.AddAbility<AnimationModule>();                     // 动画能力
+                _equipment = Context.AddAbility<EquipmentModule>();                     // 装备
                 _ability = Context.AddAbility<AbilityModule>();                         // 技能释放能力
                 _motion = Context.AddAbility<MotionModule>();                           // 移动意图混合器
                 _reaction = InitReaction();                                             // 被动反应

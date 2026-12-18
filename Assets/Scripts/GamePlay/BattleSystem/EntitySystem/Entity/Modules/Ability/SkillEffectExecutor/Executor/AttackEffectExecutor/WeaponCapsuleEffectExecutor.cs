@@ -12,7 +12,8 @@ namespace GamePlay.BattleSystem
         private Collider[] _overlapResults = new Collider[32];
 
         private readonly AttributeModule _attribute;
-        private readonly Transform _weaponAnchor;
+        private readonly EquipmentModule _equipment;
+        private WeaponAnchor _weaponAnchor;
 
 #if UNITY_EDITOR
         private readonly Queue<(Vector3 Start, Vector3 End, Quaternion Rotation, float Radius, float VisibleUntil)>
@@ -37,8 +38,7 @@ namespace GamePlay.BattleSystem
         public WeaponCapsuleEffectExecutor(EntityCharacter character) : base(character)
         {
             _attribute = character.Context.Get<AttributeModule>();
-            WeaponAnchor anchor = character.Context.Anchor;
-            _weaponAnchor = anchor ? anchor.transform : null;
+            _equipment = character.Context.Get<EquipmentModule>();
         }
 
         public override void ExecuteSkillEffect(SkillEffect effect)
@@ -55,6 +55,7 @@ namespace GamePlay.BattleSystem
                 _elapsedTicks = 0;
                 _nextSampleTick = 0;
 
+                _weaponAnchor = _equipment.WeaponAnchor;
                 _isAttacking = _weaponAnchor && _durationTicks > 0;
             }
         }
@@ -62,18 +63,23 @@ namespace GamePlay.BattleSystem
         public override void Tick(float deltaTime)
         {
             if (!_isAttacking || _sampleIndex == _sampleCount) return;
+            if (!_weaponAnchor || _weaponAnchor != _equipment.WeaponAnchor)
+            {
+                StopExecution();
+                return;
+            }
             if (_elapsedTicks++ != _nextSampleTick) return;
 
             // 从窗口首 Tick 开始，将配置的检测次数分布在整个窗口内。
             _sampleIndex++;
             _nextSampleTick = (uint)((ulong)_sampleIndex * _durationTicks / _sampleCount);
 
-            GetCapsuleEndpoints(_weaponAnchor, _height, _radius, out Vector3 start, out Vector3 end);
+            GetCapsuleEndpoints(_weaponAnchor.transform, _height, _radius, out Vector3 start, out Vector3 end);
 
 #if UNITY_EDITOR
             float now = Time.unscaledTime;
             RemoveExpiredGizmos(now);
-            _queryGizmos.Enqueue((start, end, _weaponAnchor.rotation, _radius, now + GlobalConst.GIZMOS_VISIBLE_TIME));
+            _queryGizmos.Enqueue((start, end, _weaponAnchor.transform.rotation, _radius, now + GlobalConst.GIZMOS_VISIBLE_TIME));
 #endif
 
             // 查询前提交已写入的碰撞体位姿，避免应用的Tick效果还没有应用到物理引擎上
@@ -107,6 +113,7 @@ namespace GamePlay.BattleSystem
         public override void StopExecution()
         {
             _isAttacking = false;
+            _weaponAnchor = null;
             _hits.Clear();
         }
 

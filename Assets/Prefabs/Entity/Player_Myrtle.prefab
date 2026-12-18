@@ -77,9 +77,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3959929563734081408}
-  - component: {fileID: 1679613724216630847}
   m_Layer: 0
-  m_Name: WeaponAnchor
+  m_Name: WeaponSocket
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -94,24 +93,12 @@ Transform:
   m_GameObject: {fileID: 1588124750545166221}
   serializedVersion: 2
   m_LocalRotation: {x: -0.5, y: -0.5, z: 0.5, w: 0.5}
-  m_LocalPosition: {x: -0, y: 0.000386, z: 0.000082}
+  m_LocalPosition: {x: -0, y: 0.000601, z: 0.000203}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4750731534455717711}
   m_LocalEulerAnglesHint: {x: 0, y: -90, z: 90}
---- !u!114 &1679613724216630847
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1588124750545166221}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e47b5bf2ac4f4456b05c4613220682d3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.WeaponAnchor
 --- !u!1 &5135943805913189943
 GameObject:
   m_ObjectHideFlags: 0
@@ -156,6 +143,7 @@ GameObject:
   - component: {fileID: 8705368391808782593}
   - component: {fileID: -108282012512766412}
   - component: {fileID: -3892562791115840830}
+  - component: {fileID: 7256134937727859005}
   m_Layer: 0
   m_Name: Player_Myrtle
   m_TagString: Untagged
@@ -240,7 +228,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.PlayerCharacter
   config: {fileID: 11400000, guid: 6c37b614d9ee56345a3bc40986c98344, type: 2}
-  anchor: {fileID: 1679613724216630847}
 --- !u!114 &-3892562791115840830
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -256,6 +243,19 @@ MonoBehaviour:
   entityId: 0
   role: 3
   entityType: 0
+--- !u!114 &7256134937727859005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6549454998251404434}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6df5a8bbed9f4b79ac301b735e352301, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.EquipmentModule
+  weaponSocket: {fileID: 3959929563734081408}
 --- !u!1 &7664246989259656234
 GameObject:
   m_ObjectHideFlags: 0

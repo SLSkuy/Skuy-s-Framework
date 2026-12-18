@@ -254,6 +254,7 @@ GameObject:
   - component: {fileID: -7635196865982037242}
   - component: {fileID: -8173538047161451168}
   - component: {fileID: 5795848371726855435}
+  - component: {fileID: 4697523614671033497}
   m_Layer: 0
   m_Name: '@Enemy_Template'
   m_TagString: Untagged
@@ -338,7 +339,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.EnemyCharacter
   config: {fileID: 0}
-  anchor: {fileID: 0}
 --- !u!114 &5795848371726855435
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -354,3 +354,16 @@ MonoBehaviour:
   entityId: 0
   role: 4
   entityType: 0
+--- !u!114 &4697523614671033497
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9040293573033397627}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6df5a8bbed9f4b79ac301b735e352301, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.EquipmentModule
+  weaponSocket: {fileID: 0}

@@ -3,7 +3,7 @@
 namespace GamePlay.BattleSystem
 {
     /// <summary>
-    /// 武器挂载点
+    /// 武器攻击判定的局部坐标原点
     /// </summary>
     public class WeaponAnchor : MonoBehaviour
     {

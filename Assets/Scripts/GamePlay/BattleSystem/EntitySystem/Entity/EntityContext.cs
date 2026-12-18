@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Framework;
 using UnityEngine;
@@ -41,13 +41,6 @@ namespace GamePlay.BattleSystem
         public bool Alive => Get<AttributeModule>().IsAlive;
         #endregion
         
-        // ========== 测试 ==========
-        #region 战斗系统
-        /// <summary>武器锚点</summary> TODO: 使用装备模块管理武器装备
-        public WeaponAnchor Anchor => _character.anchor;
-        #endregion
-        // ========== 测试 ==========
-
         #region 属性
         public EntityEvents Events { get; } = new();
         #endregion

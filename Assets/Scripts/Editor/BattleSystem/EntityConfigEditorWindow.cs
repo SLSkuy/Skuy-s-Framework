@@ -13,6 +13,9 @@ namespace Editor
         private SerializedObject _data;
         private BattlePreviewViewport _viewport;
         private GameObject _prefab;
+        private WeaponConfig _previewWeapon;
+        private int _weaponRevision;
+        private string _weaponWarning;
         private GameObject _model;
         private Transform _orientation;
         private readonly LineRenderer[] _capsuleLines = new LineRenderer[4];
@@ -57,7 +60,7 @@ namespace Editor
         {
             foreach (UndoPropertyModification change in changes)
             {
-                if (change.currentValue.target != config) continue;
+                if (change.currentValue.target != config && change.currentValue.target != _previewWeapon) continue;
                 Repaint();
                 break;
             }
@@ -73,6 +76,8 @@ namespace Editor
             _viewport?.Dispose();
             _viewport = null;
             _prefab = null;
+            _previewWeapon = null;
+            _weaponWarning = null;
             _model = null;
         }
 
@@ -170,10 +175,15 @@ namespace Editor
 
             GameObject prefab = config.previewPrefab;
             if (!prefab && config.skillTable) prefab = config.skillTable.previewPrefab;
-            if (_prefab != prefab)
+            WeaponConfig weapon = config.equipmentConfig.weaponConfig;
+            int revision = weapon ? EditorUtility.GetDirtyCount(weapon) : 0;
+            if (_prefab != prefab || _previewWeapon != weapon || _weaponRevision != revision)
             {
                 if (_model) DestroyImmediate(_model);
                 _prefab = prefab;
+                _previewWeapon = weapon;
+                _weaponRevision = revision;
+                _weaponWarning = null;
                 _orientation = null;
                 if (prefab)
                 {
@@ -183,6 +193,7 @@ namespace Editor
                     GameObject instance = Instantiate(prefab, _model.transform);
                     instance.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
                     _orientation = instance.transform.Find($"{EntityVisualPresentation.VISUAL_CHILD_NAME}/orientation");
+                    WeaponPreviewUtils.Mount(instance, weapon, out _weaponWarning);
                     foreach (MonoBehaviour script in instance.GetComponentsInChildren<MonoBehaviour>(true))
                         DestroyImmediate(script);
                     foreach (Camera camera in instance.GetComponentsInChildren<Camera>(true))
@@ -207,6 +218,7 @@ namespace Editor
             if (Event.current.type == EventType.Repaint && rect.height > 0)
                 UpdateGuides(rect.height);
             _viewport.Draw(rect, this);
+            if (_weaponWarning != null) EditorGUILayout.HelpBox(_weaponWarning, MessageType.Warning);
             GUILayout.Label(!prefab ? "未指定预览预制体" : config.previewPrefab ? prefab.name : $"技能表预览 · {prefab.name}");
             GUILayout.Label("Alt + 左键旋转    中键平移    滚轮缩放", EditorStyles.miniLabel);
         }
