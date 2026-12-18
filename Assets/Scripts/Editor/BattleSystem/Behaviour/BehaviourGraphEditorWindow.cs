@@ -240,9 +240,10 @@ namespace Editor
             CreateGUI();
         }
 
-        private void OnProjectChanged()
+        private void OnProjectChange()
         {
-            if (config && _skills != null) RefreshSkills();
+            if (!config && _graph != null) CreateGUI();
+            else if (config && _skills != null) RefreshSkills();
         }
 
         private void OnEnable()

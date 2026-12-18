@@ -15,7 +15,6 @@ namespace GamePlay.BattleSystem.Editor
     /// </summary>
     public sealed class BattleEntityManagerWindow : EditorWindow
     {
-        private const string ENTITY_TABLE_PATH = "Assets/CombatConfigs/ResConfigs/EntityTable.asset";
         private const string ENTITY_PREFAB_DIRECTORY = "Assets/Prefabs/Entity";
         private const float LOCAL_PLAYER_SPAWN_DISTANCE = 3f;
 
@@ -37,8 +36,7 @@ namespace GamePlay.BattleSystem.Editor
         private string _previewPath;
         private string _previewError;
 
-        private EntityType _spawnType;
-        private uint _spawnResourceId;
+        private ushort _spawnResourceId;
         private Vector3 _spawnPosition;
         private string _nameFilter = string.Empty;
         private int _typeFilterIndex;
@@ -71,16 +69,16 @@ namespace GamePlay.BattleSystem.Editor
 
         private void DrawSpawnForm(BattleManager battle, bool isRunning)
         {
-            var table = AssetDatabase.LoadAssetAtPath<EntityTable>(ENTITY_TABLE_PATH);
+            EntityTable table = AssetDatabase.LoadAssetAtPath<EntityTable>(EntityTable.ASSET_PATH);
             if (!table)
             {
                 ClearPreview();
-                EditorGUILayout.HelpBox($"找不到实体资源表。{ENTITY_TABLE_PATH}", MessageType.Warning);
+                EditorGUILayout.HelpBox($"找不到实体资源表。{EntityTable.ASSET_PATH}", MessageType.Warning);
                 return;
             }
 
             IReadOnlyList<EntityResConfig> resources = table.entityResConfigs;
-            EntityType[] types = resources.Select(resource => resource.type)
+            EntityType[] types = resources.Select(resource => resource.Type)
                 .Where(type => type != EntityType.None && type != EntityType.Player)
                 .Distinct().OrderBy(type => type).ToArray();
             if (types.Length == 0)
@@ -93,11 +91,11 @@ namespace GamePlay.BattleSystem.Editor
             EntityResConfig selectedResource;
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
             {
-                int typeIndex = Math.Max(0, Array.IndexOf(types, _spawnType));
+                int typeIndex = Math.Max(0, Array.IndexOf(types, EntityIdUtils.GetEntityType(_spawnResourceId)));
                 string[] typeLabels = types.Select(type => type.ToString()).ToArray();
-                _spawnType = types[EditorGUILayout.Popup("实体类型", typeIndex, typeLabels)];
+                EntityType spawnType = types[EditorGUILayout.Popup("实体类型", typeIndex, typeLabels)];
 
-                EntityResConfig[] matchingResources = resources.Where(resource => resource.type == _spawnType)
+                EntityResConfig[] matchingResources = resources.Where(resource => resource.Type == spawnType)
                     .OrderBy(resource => resource.id).ToArray();
                 int resourceIndex = Math.Max(0, Array.FindIndex(matchingResources, resource => resource.id == _spawnResourceId));
                 string[] resourceLabels = matchingResources.Select(resource => $"{resource.id} · {resource.resName}").ToArray();
@@ -220,7 +218,7 @@ namespace GamePlay.BattleSystem.Editor
             _operationError = null;
             try
             {
-                var request = new EntitySpawnRequest(_spawnType, _spawnResourceId, position, Quaternion.identity);
+                EntitySpawnRequest request = new EntitySpawnRequest(_spawnResourceId, position, Quaternion.identity);
                 battle.SpawnEntity(request);
             }
             catch (Exception exception)
@@ -243,10 +241,10 @@ namespace GamePlay.BattleSystem.Editor
             }
 
             bool hasResourceFilter = !string.IsNullOrWhiteSpace(_resourceIdFilter);
-            uint resourceId = 0;
-            if (hasResourceFilter && !uint.TryParse(_resourceIdFilter, out resourceId))
+            ushort resourceId = 0;
+            if (hasResourceFilter && !ushort.TryParse(_resourceIdFilter, out resourceId))
             {
-                EditorGUILayout.HelpBox("资源 ID 请输入无符号整数。", MessageType.Info);
+                EditorGUILayout.HelpBox($"资源 ID 请输入 0 到 {ushort.MaxValue} 之间的整数。", MessageType.Info);
                 return;
             }
 

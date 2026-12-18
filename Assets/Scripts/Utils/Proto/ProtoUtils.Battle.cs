@@ -48,7 +48,7 @@ namespace Utils
             return new Player_Spawn_Notify
             {
                 EntityId = entityId,
-                EntityTypeId = (uint)request.entityType,
+                ResourceId = request.resId,
                 PlayerId = playerId.ToString(),
                 Position = request.position.ToProto(),
                 Rotation = request.rotation.ToProto(),
@@ -58,12 +58,10 @@ namespace Utils
 
         public static EntitySpawnRequest ToCommand(this Player_Spawn_Notify notify)
         {
-            return new EntitySpawnRequest
-            {
-                entityType = (EntityType)notify.EntityTypeId,
-                position = notify.Position.ToUnity(),
-                rotation = notify.Rotation.ToUnity(),
-            };
+            return new EntitySpawnRequest(
+                checked((ushort)notify.ResourceId),
+                notify.Position.ToUnity(),
+                notify.Rotation.ToUnity());
         }
 
         public static Entity_Destroy_Notify ToProto(this EntityDestroyRequest request)

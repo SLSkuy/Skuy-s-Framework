@@ -15,8 +15,8 @@ namespace Editor
             DrawModules(serializedObject);
             serializedObject.ApplyModifiedProperties();
 
-            if (GUILayout.Button("打开实体属性编辑器"))
-                EntityConfigEditorWindow.Open((EntityConfig)target);
+            if (GUILayout.Button("打开实体管理器"))
+                EntityTableEditorWindow.Open((EntityConfig)target);
         }
 
         internal static void DrawModules(SerializedObject data)

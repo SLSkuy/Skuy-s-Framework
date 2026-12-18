@@ -11,31 +11,21 @@ namespace GamePlay.BattleSystem
         private readonly Action<EntityDestroyRequest> _destroyAction;
 
         #region 属性
-#if UNITY_EDITOR
-        /// <summary>模拟角色资源ID，仅在编辑器下有效</summary>
-        public uint ResourceId { get; }
-#endif
-        
+        /// <summary>模拟角色资源ID</summary>
+        public ushort ResourceId { get; }
         public EntityIdentity Identity { get; }
         public EntityCharacter Character { get; }
         #endregion
 
-        public SimulationEntity(EntityIdentity identity, EntityCharacter character, 
+        public SimulationEntity(EntityIdentity identity, EntityCharacter character, ushort resourceId,
             Action<EntityDestroyRequest> destroyAction = null)
         {
             Identity = identity;
             Character = character;
+            ResourceId = resourceId;
             _destroyAction = destroyAction;
             if (_destroyAction != null) Character.Death += OnDeath;
         }
-        
-#if UNITY_EDITOR
-        public SimulationEntity(EntityIdentity identity, EntityCharacter character, 
-            Action<EntityDestroyRequest> destroyAction, uint resourceId) : this(identity, character, destroyAction)
-        {
-            ResourceId = resourceId;
-        }
-#endif
 
         public virtual void Tick(uint tick, float deltaTime)
         {

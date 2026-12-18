@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using Framework;
@@ -76,7 +76,7 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public SimulationEntity SpawnEntity(in EntitySpawnRequest request)
         {
-            if (request.entityType == EntityType.Player)
+            if (request.Type == EntityType.Player)
             {
                 throw new InvalidOperationException("玩家实体使用玩家生成流程，不能使用实体生成流程");
             }
@@ -84,7 +84,7 @@ namespace GamePlay.BattleSystem
             GameObject instance = InstantiateEntity(request);
             if (!instance)
             {
-                throw new InvalidOperationException($"无法实例化 {request.entityType} 资源 {request.resId}。");
+                throw new InvalidOperationException($"无法实例化 {request.Type} 资源 {request.resId}。");
             }
 
             SimulationEntity entity = null;
@@ -97,14 +97,10 @@ namespace GamePlay.BattleSystem
                 }
 
                 // 信息身份数据绑定
-                identity.BindInfo(EntityManager.AllocateId(true), request.entityType, EntityRole.AI);
+                identity.BindInfo(EntityManager.AllocateId(true), request.Type, EntityRole.AI);
                 character.Init();
 
-#if UNITY_EDITOR
-                entity = new SimulationEntity(identity, character, RequestDestroyEntity, request.resId);
-#else
-                entity = new SimulationEntity(identity, character, RequestDestroyEntity);
-#endif
+                entity = new SimulationEntity(identity, character, request.resId, RequestDestroyEntity);
                 if (!EntityManager.Register(entity))
                 {
                     throw new InvalidOperationException($"实体 ID {identity.EntityId} 注册失败。");
@@ -170,7 +166,7 @@ namespace GamePlay.BattleSystem
 
         private GameObject InstantiateEntity(in EntitySpawnRequest request)
         {
-            string location = _spawnConfigData.GetEntityLocation(request.entityType, request.resId);
+            string location = _spawnConfigData.GetEntityLocation(request.resId);
             InstantiateOptions options = new(true, request.position, request.rotation);
             return Global.Instantiate(location, options);
         }
@@ -182,12 +178,8 @@ namespace GamePlay.BattleSystem
         public void OnPlayerJoin(Guid playerId)
         {
             PlayerSnapshot snapshot = _saveData.GetPlayerSnapshot(playerId);
-            EntitySpawnRequest request = new EntitySpawnRequest
-            {
-                entityType = EntityType.Player,
-                position = snapshot.movement.rootPosition,
-                rotation = Quaternion.identity,
-            };
+            EntitySpawnRequest request = new EntitySpawnRequest(_spawnConfigData.DefaultPlayerResourceId,
+                snapshot.movement.rootPosition, Quaternion.identity);
             
             // 主机装配本地或远端玩家
             bool isLocal = playerId == _playerData.UUID;
@@ -236,12 +228,12 @@ namespace GamePlay.BattleSystem
                 }
 
                 // 信息身份数据绑定
-                identity.BindInfo(entityId, request.entityType, role);
+                identity.BindInfo(entityId, request.Type, role);
                 identity.BindPlayerID(playerId);
                 character.Init(identity.IsReplica);
                 character.ApplySnapshotAndVisual(snapshot);
                 
-                SimulationPlayer player = new SimulationPlayer(identity, character); 
+                SimulationPlayer player = new SimulationPlayer(identity, character, request.resId);
                 EntityManager.Register(player);  // 模拟核中注册实体
                 BindPlayerInput(identity, character, isLocal);  // 注册完毕之后设置输入来源
                 return player;
@@ -350,12 +342,8 @@ namespace GamePlay.BattleSystem
                 PlayerIdentity playerIdentity = player.Identity;
                 PlayerCharacter character = player.Character;
                 PlayerSnapshot snapshot = character.CaptureSnapshot();
-                EntitySpawnRequest request = new EntitySpawnRequest
-                {
-                    entityType = EntityType.Player,
-                    position = snapshot.movement.rootPosition,
-                    rotation = Quaternion.identity,
-                };
+                EntitySpawnRequest request = new EntitySpawnRequest(player.ResourceId, snapshot.movement.rootPosition,
+                    Quaternion.identity);
                     
                 _serverHandler.SendPlayerSpawnNotify(playerId, playerIdentity.EntityId, playerIdentity.PlayerID, request, snapshot);
             }

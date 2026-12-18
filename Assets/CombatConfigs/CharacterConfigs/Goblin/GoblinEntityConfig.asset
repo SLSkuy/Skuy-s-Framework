@@ -34,14 +34,16 @@ MonoBehaviour:
     animatorController: {fileID: 9100000, guid: d96973fdabc008643962d57e749106c7, type: 2}
     animSpeedSmoothTime: 0.1
     animTurnSmoothTime: 0.1
+  equipmentConfig:
+    weaponConfig: {fileID: 0}
   skillTable: {fileID: 11400000, guid: 825149bc93726e14cb08dfefa65c5c71, type: 2}
   reactionConfig:
-    birth: 14
-    death: 9
-    hurtFront: 12
-    hurtBack: 13
-    hurtLeft: 8
-    hurtRight: 8
+    birth: 2000000007
+    death: 2000000002
+    hurtFront: 2000000005
+    hurtBack: 2000000006
+    hurtLeft: 2000000001
+    hurtRight: 2000000001
     launchFront: 0
     launchBack: 0
     launchLeft: 0

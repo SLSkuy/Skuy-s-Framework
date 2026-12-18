@@ -56,13 +56,13 @@ namespace NetSync {
             "U3luYy5RdWF0Eg8KB3NraWxsSWQYDiABKA0SEgoKcmVtYWluVGltZRgPIAEo",
             "AiJaCg5Xb3JsZF9TbmFwc2hvdBIUCgxzbmFwc2hvdFRpY2sYASABKA0SMgoQ",
             "UGxheWVyX3NuYXBzaG90cxgCIAMoCzIYLk5ldFN5bmMuUGxheWVyX1NuYXBz",
-            "aG90Ir0BChNQbGF5ZXJfU3Bhd25fTm90aWZ5EhAKCGVudGl0eUlkGAEgASgN",
-            "EhQKDGVudGl0eVR5cGVJZBgCIAEoDRIQCghwbGF5ZXJJZBgDIAEoCRIfCghw",
-            "b3NpdGlvbhgEIAEoCzINLk5ldFN5bmMuVmVjMxIfCghyb3RhdGlvbhgFIAEo",
-            "CzINLk5ldFN5bmMuUXVhdBIqCghzbmFwc2hvdBgGIAEoCzIYLk5ldFN5bmMu",
-            "UGxheWVyX1NuYXBzaG90IikKFUVudGl0eV9EZXN0cm95X05vdGlmeRIQCghl",
-            "bnRpdHlJZBgBIAEoDSIbChlFbnRpdHlfU3Bhd25fU3luY19SZXF1ZXN0YgZw",
-            "cm90bzM="));
+            "aG90IrsBChNQbGF5ZXJfU3Bhd25fTm90aWZ5EhAKCGVudGl0eUlkGAEgASgN",
+            "EhIKCnJlc291cmNlSWQYAiABKA0SEAoIcGxheWVySWQYAyABKAkSHwoIcG9z",
+            "aXRpb24YBCABKAsyDS5OZXRTeW5jLlZlYzMSHwoIcm90YXRpb24YBSABKAsy",
+            "DS5OZXRTeW5jLlF1YXQSKgoIc25hcHNob3QYBiABKAsyGC5OZXRTeW5jLlBs",
+            "YXllcl9TbmFwc2hvdCIpChVFbnRpdHlfRGVzdHJveV9Ob3RpZnkSEAoIZW50",
+            "aXR5SWQYASABKA0iGwoZRW50aXR5X1NwYXduX1N5bmNfUmVxdWVzdGIGcHJv",
+            "dG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -81,7 +81,7 @@ namespace NetSync {
             new pbr::GeneratedClrTypeInfo(typeof(global::NetSync.Input_Command), global::NetSync.Input_Command.Parser, new[]{ "InputTick", "MoveInput", "AimInput", "Flags" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::NetSync.Player_Snapshot), global::NetSync.Player_Snapshot.Parser, new[]{ "PlayerId", "LastProcessedInputTick", "EntityState", "LocomotionSpeed", "LastMoveInput", "LastAimInput", "Position", "Rotation", "LastMoveDirection", "VerticalVelocity", "JumpCount", "IsGrounded", "ViewRotation", "SkillId", "RemainTime" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::NetSync.World_Snapshot), global::NetSync.World_Snapshot.Parser, new[]{ "SnapshotTick", "PlayerSnapshots" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::NetSync.Player_Spawn_Notify), global::NetSync.Player_Spawn_Notify.Parser, new[]{ "EntityId", "EntityTypeId", "PlayerId", "Position", "Rotation", "Snapshot" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::NetSync.Player_Spawn_Notify), global::NetSync.Player_Spawn_Notify.Parser, new[]{ "EntityId", "ResourceId", "PlayerId", "Position", "Rotation", "Snapshot" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::NetSync.Entity_Destroy_Notify), global::NetSync.Entity_Destroy_Notify.Parser, new[]{ "EntityId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::NetSync.Entity_Spawn_Sync_Request), global::NetSync.Entity_Spawn_Sync_Request.Parser, null, null, null, null, null)
           }));
@@ -4163,7 +4163,7 @@ namespace NetSync {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public Player_Spawn_Notify(Player_Spawn_Notify other) : this() {
       entityId_ = other.entityId_;
-      entityTypeId_ = other.entityTypeId_;
+      resourceId_ = other.resourceId_;
       playerId_ = other.playerId_;
       position_ = other.position_ != null ? other.position_.Clone() : null;
       rotation_ = other.rotation_ != null ? other.rotation_.Clone() : null;
@@ -4189,15 +4189,18 @@ namespace NetSync {
       }
     }
 
-    /// <summary>Field number for the "entityTypeId" field.</summary>
-    public const int EntityTypeIdFieldNumber = 2;
-    private uint entityTypeId_;
+    /// <summary>Field number for the "resourceId" field.</summary>
+    public const int ResourceIdFieldNumber = 2;
+    private uint resourceId_;
+    /// <summary>
+    /// 组合实体资源 ID（ushort）
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public uint EntityTypeId {
-      get { return entityTypeId_; }
+    public uint ResourceId {
+      get { return resourceId_; }
       set {
-        entityTypeId_ = value;
+        resourceId_ = value;
       }
     }
 
@@ -4265,7 +4268,7 @@ namespace NetSync {
         return true;
       }
       if (EntityId != other.EntityId) return false;
-      if (EntityTypeId != other.EntityTypeId) return false;
+      if (ResourceId != other.ResourceId) return false;
       if (PlayerId != other.PlayerId) return false;
       if (!object.Equals(Position, other.Position)) return false;
       if (!object.Equals(Rotation, other.Rotation)) return false;
@@ -4278,7 +4281,7 @@ namespace NetSync {
     public override int GetHashCode() {
       int hash = 1;
       if (EntityId != 0) hash ^= EntityId.GetHashCode();
-      if (EntityTypeId != 0) hash ^= EntityTypeId.GetHashCode();
+      if (ResourceId != 0) hash ^= ResourceId.GetHashCode();
       if (PlayerId.Length != 0) hash ^= PlayerId.GetHashCode();
       if (position_ != null) hash ^= Position.GetHashCode();
       if (rotation_ != null) hash ^= Rotation.GetHashCode();
@@ -4305,9 +4308,9 @@ namespace NetSync {
         output.WriteRawTag(8);
         output.WriteUInt32(EntityId);
       }
-      if (EntityTypeId != 0) {
+      if (ResourceId != 0) {
         output.WriteRawTag(16);
-        output.WriteUInt32(EntityTypeId);
+        output.WriteUInt32(ResourceId);
       }
       if (PlayerId.Length != 0) {
         output.WriteRawTag(26);
@@ -4339,9 +4342,9 @@ namespace NetSync {
         output.WriteRawTag(8);
         output.WriteUInt32(EntityId);
       }
-      if (EntityTypeId != 0) {
+      if (ResourceId != 0) {
         output.WriteRawTag(16);
-        output.WriteUInt32(EntityTypeId);
+        output.WriteUInt32(ResourceId);
       }
       if (PlayerId.Length != 0) {
         output.WriteRawTag(26);
@@ -4372,8 +4375,8 @@ namespace NetSync {
       if (EntityId != 0) {
         size += 1 + pb::CodedOutputStream.ComputeUInt32Size(EntityId);
       }
-      if (EntityTypeId != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(EntityTypeId);
+      if (ResourceId != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(ResourceId);
       }
       if (PlayerId.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(PlayerId);
@@ -4402,8 +4405,8 @@ namespace NetSync {
       if (other.EntityId != 0) {
         EntityId = other.EntityId;
       }
-      if (other.EntityTypeId != 0) {
-        EntityTypeId = other.EntityTypeId;
+      if (other.ResourceId != 0) {
+        ResourceId = other.ResourceId;
       }
       if (other.PlayerId.Length != 0) {
         PlayerId = other.PlayerId;
@@ -4446,7 +4449,7 @@ namespace NetSync {
             break;
           }
           case 16: {
-            EntityTypeId = input.ReadUInt32();
+            ResourceId = input.ReadUInt32();
             break;
           }
           case 26: {
@@ -4494,7 +4497,7 @@ namespace NetSync {
             break;
           }
           case 16: {
-            EntityTypeId = input.ReadUInt32();
+            ResourceId = input.ReadUInt32();
             break;
           }
           case 26: {

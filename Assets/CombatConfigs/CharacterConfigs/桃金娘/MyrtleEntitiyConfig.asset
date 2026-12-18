@@ -40,15 +40,15 @@ MonoBehaviour:
   reactionConfig:
     birth: 0
     death: 0
-    hurtFront: 15
-    hurtBack: 16
-    hurtLeft: 15
-    hurtRight: 15
+    hurtFront: 1000000008
+    hurtBack: 1000000009
+    hurtLeft: 1000000008
+    hurtRight: 1000000008
     launchFront: 0
     launchBack: 0
     launchLeft: 0
     launchRight: 0
-    lightLand: 7
+    lightLand: 1000000007
     heavyLand: 0
     launchLand: 0
   attackConfig:

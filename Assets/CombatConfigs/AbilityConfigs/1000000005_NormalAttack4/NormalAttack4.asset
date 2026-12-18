@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5484dea7bbee44cf9ab77ca28e180fec, type: 3}
+  m_Name: NormalAttack4
+  m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.SkillConfig
+  skillId: 1000000005
+  skillName: NormalAttack4
+  cooldown: 0
+  durationTicks: 108
+  castDirectionSource: 0
+  controlPolicy: 5
+  interruptRules:
+  - startTick: 34
+    endTick: 108
+    reason: 4
+  - startTick: 34
+    endTick: 108
+    reason: 7
+  - startTick: 0
+    endTick: 25
+    reason: 4
+  castConditions: []
+  effects:
+  - rid: 4293589194821861486
+  - rid: 969287903700320397
+  - rid: 969287903700320398
+  - rid: 969287903700320399
+  references:
+    version: 2
+    RefIds:
+    - rid: 969287903700320397
+      type: {class: WeaponAnchorSweepSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        isActive: 1
+        effectId: 7
+        startTick: 7
+        durationTicks: 13
+        endPolicy: 0
+        samplePoints:
+        - {x: 0, y: 0, z: 0}
+        - {x: 0, y: 0, z: 1}
+    - rid: 969287903700320398
+      type: {class: WeaponAnchorSweepSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        isActive: 1
+        effectId: 8
+        startTick: 25
+        durationTicks: 9
+        endPolicy: 0
+        samplePoints:
+        - {x: 0, y: 0, z: 0}
+        - {x: 0, y: 0, z: 1}
+    - rid: 969287903700320399
+      type: {class: AttackAdsorptionSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        isActive: 1
+        effectId: 9
+        startTick: 0
+        durationTicks: 34
+        endPolicy: 0
+    - rid: 4293589194821861486
+      type: {class: AnimationSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        isActive: 1
+        effectId: 1
+        startTick: 0
+        durationTicks: 108
+        endPolicy: 0
+        sampleOffset: 0
+        blendIn: 0.15
+        blendOut: 0.15
+        clip: {fileID: 7400000, guid: 66837111c4fb0e54db24b16e9194a5ca, type: 2}
+        enableRootMotion: 1
+        motionData: {fileID: 11400000, guid: 8619aa97dcd919f4ab32bb900114103c, type: 2}
+        ignoreY: 1
+        collisionPolicy: 0

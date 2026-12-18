@@ -17,8 +17,8 @@ namespace GamePlay.BattleSystem
         public EntityControlCommand CurrentTickInput { get; private set; }
         #endregion
 
-        public SimulationPlayer(PlayerIdentity identity, PlayerCharacter character, 
-            Action<EntityDestroyRequest> destroyAction = null) : base(identity, character, destroyAction)
+        public SimulationPlayer(PlayerIdentity identity, PlayerCharacter character, ushort resourceId,
+            Action<EntityDestroyRequest> destroyAction = null) : base(identity, character, resourceId, destroyAction)
         {
             _commandBuilder = new SimulationCommandBuilder();
         }

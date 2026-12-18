@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using GamePlay.BattleSystem;
@@ -12,30 +12,37 @@ namespace Editor
 {
     internal sealed class CharacterCreator
     {
-        private const string CONFIG_ROOT = "Assets/CombatConfigs/CharacterConfigs";
+        internal const string CONFIG_ROOT = "Assets/CombatConfigs/CharacterConfigs";
         private const string TEMPLATE_ROOT = CONFIG_ROOT + "/@EntityTemplate";
         private const string ENTITY_CONTROLLER = TEMPLATE_ROOT + "/Entity.controller";
-        private const string PREFAB_ROOT = "Assets/Prefabs/Entity";
+        internal const string PREFAB_ROOT = "Assets/Prefabs/Entity";
         private const string PLACEHOLDER = "visual/mesh/替代模型";
 
+        private readonly EntityTable _entities;
         private readonly GameObject _model;
-        private readonly bool _player;
+        private readonly EntityType _type;
         private readonly string _name;
         private readonly string _folder;
         private readonly string _prefabPath;
 
+        #region 属性
+        public ushort? ResourceId { get; }
+        public string ResourceName { get; }
         public Avatar Avatar { get; }
         public GameObject Template { get; }
         public EntityConfig Config { get; }
+        #endregion
 
-        public CharacterCreator(GameObject model, bool player, string characterName)
+        public CharacterCreator(EntityTable entities, GameObject model, EntityType type, string characterName)
         {
+            _entities = entities;
             _model = model;
             _name = characterName;
-            _player = player;
-            string type = player ? "Player" : "Enemy";
+            _type = type;
+            ResourceId = EntityAssetUtils.FindAvailableId(entities, type);
+            ResourceName = $"{type}_{_name}";
             _folder = $"{CONFIG_ROOT}/{_name}";
-            _prefabPath = $"{PREFAB_ROOT}/{type}_{_name}.prefab";
+            _prefabPath = $"{PREFAB_ROOT}/{ResourceName}.prefab";
             Template = AssetDatabase.LoadAssetAtPath<GameObject>($"{PREFAB_ROOT}/@{type}_Template.prefab");
             Config = AssetDatabase.LoadAssetAtPath<EntityConfig>(
                 $"{TEMPLATE_ROOT}/{type}EntityConfig.asset");
@@ -53,32 +60,37 @@ namespace Editor
             if (!Avatar) return "未找到有效 Avatar，请检查模型的 Rig 导入设置。";
             if (!Template || !Template.GetComponent<Animator>() || !Template.transform.Find(PLACEHOLDER))
                 return $"角色模板缺失，或缺少根 Animator、{PLACEHOLDER}。";
-            if (_player
+            if (_type == EntityType.Player
                 ? !Template.GetComponent<PlayerCharacter>() || !Template.GetComponent<PlayerIdentity>() || Config is not PlayerEntityConfig
                 : !Template.GetComponent<EnemyCharacter>() || !Template.GetComponent<EntityIdentity>() || Config is not EnemyEntityConfig)
                 return "角色模板组件或配置模板与角色类型不匹配。";
-            if (!_player && !AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(ENTITY_CONTROLLER))
+            if (_type == EntityType.Enemy && !AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(ENTITY_CONTROLLER))
                 return $"缺少动画控制器模板 {ENTITY_CONTROLLER}";
             string name = _name;
             if (string.IsNullOrWhiteSpace(name) || name.StartsWith("@") || name.StartsWith(".") ||
                 name.EndsWith(".") || name.Trim() != name || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
                 return "请输入有效的角色名称，不能包含路径符号或以 @、点开头。";
-            if (Directory.Exists(_folder) || File.Exists(_folder) || File.Exists(_prefabPath))
+            if (!ResourceId.HasValue) return $"{_type} 的实体资源序号已用尽。";
+            if (Directory.Exists(_folder) || File.Exists(_folder) || File.Exists(_prefabPath) ||
+                _entities.entityResConfigs.Any(entry => string.Equals(entry.resName, ResourceName, StringComparison.OrdinalIgnoreCase)))
                 return "同名角色目录或预制体已存在，请更换角色名称。";
             return null;
         }
 
-        public GameObject Create()
+        public EntityResConfig Create()
         {
             string error = Validate();
             if (error != null) throw new InvalidOperationException(error);
+            ushort id = ResourceId.Value;
+            if (_entities.entityResConfigs.Any(entry => entry.id == id) || SkillAssetUtils.LoadOwnedSkills(id).Any())
+                throw new InvalidOperationException($"资源 ID {id} 已被占用，请检查实体表和技能资源。");
 
             Scene scene = EditorSceneManager.NewPreviewScene();
             string folderGuid = null;
             try
             {
                 GameObject root = (GameObject)PrefabUtility.InstantiatePrefab(Template, scene);
-                root.name = Path.GetFileNameWithoutExtension(_prefabPath);
+                root.name = ResourceName;
                 PrefabUtility.RecordPrefabInstancePropertyModifications(root);
                 Transform placeholder = root.transform.Find(PLACEHOLDER);
                 GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(_model, placeholder.parent);
@@ -144,7 +156,9 @@ namespace Editor
                     playerConfig.behaviourConfig.previewPrefab = prefab;
                     SaveConfig(playerConfig.behaviourConfig);
                 }
-                return prefab;
+                EntityResConfig entry = new() { id = id, resName = ResourceName, config = config };
+                EntityAssetUtils.SaveEntries(_entities, _entities.entityResConfigs.Append(entry).ToArray());
+                return entry;
             }
             catch
             {

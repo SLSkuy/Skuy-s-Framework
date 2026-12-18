@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5484dea7bbee44cf9ab77ca28e180fec, type: 3}
+  m_Name: Hit_L_Back
+  m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.SkillConfig
+  skillId: 2000000006
+  skillName: Hit_L_Back
+  cooldown: 0
+  durationTicks: 101
+  castDirectionSource: 0
+  controlPolicy: 0
+  interruptRules:
+  - startTick: 0
+    endTick: 101
+    reason: 5
+  castConditions: []
+  effects:
+  - rid: 969287971574644864
+  references:
+    version: 2
+    RefIds:
+    - rid: 969287971574644864
+      type: {class: AnimationSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      data:
+        isActive: 1
+        effectId: 1
+        startTick: 0
+        durationTicks: 101
+        endPolicy: 0
+        sampleOffset: 0
+        blendIn: 0.15
+        blendOut: 0.15
+        clip: {fileID: 7400000, guid: 65f6daad5dfe19848bf212d0f5bd5002, type: 2}
+        enableRootMotion: 1
+        motionData: {fileID: 11400000, guid: 90b882872032db94083e2238da55afda, type: 2}
+        ignoreY: 1
+        collisionPolicy: 0

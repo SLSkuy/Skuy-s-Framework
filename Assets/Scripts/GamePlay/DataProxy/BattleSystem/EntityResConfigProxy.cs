@@ -1,9 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Text;
+using System.Linq;
 using Framework;
 using GamePlay.BattleSystem;
-using UnityEngine;
 using YooAsset;
 
 namespace GamePlay.DataProxy
@@ -18,36 +17,20 @@ namespace GamePlay.DataProxy
         public override string DataPath => "CombatConfig_EntityTable";
         public override bool IsNeedSaveToLocal => false;
 
-        private readonly StringBuilder _builder = new();
+        private readonly Dictionary<ushort, string> _locations = new();
         private AssetHandle _handle;
-
-        private readonly Dictionary<uint, string> _playerLocations = new();
-        private readonly Dictionary<uint, string> _enemyLocations = new();
 
         #region 属性
         public IReadOnlyList<EntityResConfig> Resources => ((EntityTable)_handle.AssetObject).entityResConfigs;
+        
+        /// <summary>使用表中首个玩家资源作为默认角色</summary>
+        public ushort DefaultPlayerResourceId => Resources.FirstOrDefault(config => config.Type == EntityType.Player)?.id
+            ?? throw new InvalidOperationException("实体资源表中没有玩家资源。");
         #endregion
 
-        public string GetEntityLocation(EntityType type, uint id)
+        public string GetEntityLocation(ushort id)
         {
-            _builder.Clear();
-            _builder.Append(ENTITY_LOCATION_PREFIX);
-            
-            switch (type)
-            {
-                case EntityType.Player:
-                    if(_playerLocations.TryGetValue(id, out var playerLocation)) _builder.Append(playerLocation);
-                    else throw new Exception($"[{GetType().Name}] Unknown entity res id {id}");
-                    break;
-                case EntityType.Enemy:
-                    if(_enemyLocations.TryGetValue(id, out var enemyLocation)) _builder.Append(enemyLocation);
-                    else throw new Exception($"[{GetType().Name}] Unknown entity res id {id}");
-                    break;
-                default:
-                    throw new Exception($"[{GetType().Name}] Unknown entity type {type}");
-            }
-            
-            return _builder.ToString();
+            return _locations[id];
         }
         
         #region 数据管理方法
@@ -57,26 +40,13 @@ namespace GamePlay.DataProxy
             _handle = Global.Load<EntityTable>(DataPath);
             foreach (EntityResConfig config in Resources)
             {
-                switch (config.type)
-                {
-                    case EntityType.Player:
-                        _playerLocations.Add(config.id, config.resName);
-                        break;
-                    case EntityType.Enemy:
-                        _enemyLocations.Add(config.id, config.resName);
-                        break;
-                    default:
-                        Debug.Log($"[{GetType().Name}] Unknown entity type {config.type}");
-                        break;
-                }
+                _locations.Add(config.id, ENTITY_LOCATION_PREFIX + config.resName);
             }
         }
 
         public override void Destroy()
         {
-            _playerLocations.Clear();
-            _enemyLocations.Clear();
-            _builder.Clear();
+            _locations.Clear();
             _handle.Dispose();
         }
 

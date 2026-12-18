@@ -143,8 +143,9 @@ namespace Editor
                     type.GetConstructor(Type.EmptyTypes) != null).OrderBy(type => type.FullName).ToArray();
             if (!table)
             {
-                string guid = AssetDatabase.FindAssets("t:SkillTable").FirstOrDefault();
-                if (guid != null) table = AssetDatabase.LoadAssetAtPath<SkillTable>(AssetDatabase.GUIDToAssetPath(guid));
+                EntityTable entities = AssetDatabase.LoadAssetAtPath<EntityTable>(EntityTable.ASSET_PATH);
+                if (entities)
+                    table = entities.entityResConfigs.FirstOrDefault(entry => entry.config && entry.config.skillTable)?.config.skillTable;
             }
             _preview = new BattlePreviewViewport();
             CreateHitRangePreview();
@@ -176,11 +177,19 @@ namespace Editor
                 ? Mathf.Min(previewTick, table.skills[selectedSkill].durationTicks) : 0f;
             _playing = false;
             GameObject prefab = table ? table.previewPrefab : null;
-            if (_modelPrefab != prefab || !_model)
+            if (!table || _modelPrefab != prefab || !_model)
             {
                 _modelPrefab = prefab;
                 RebuildModel();
             }
+        }
+
+        private void OnProjectChange()
+        {
+            if (table || (_serializedSkill == null && !_model)) return;
+            BindTable();
+            ClearTimeline();
+            Repaint();
         }
 
         private void OnUndo()
@@ -287,7 +296,7 @@ namespace Editor
                 EditorGUILayout.EndScrollView();
                 if (GUILayout.Button("新建技能"))
                 {
-                    SkillConfig skill = SkillAssetUtils.CreateSkill((uint)tickRate);
+                    SkillConfig skill = SkillAssetUtils.CreateSkill(table, (uint)tickRate);
                     if (!skill) return;
                     SkillConfig[] entries = table.skills;
                     selectedSkill = entries.Length;
@@ -311,11 +320,11 @@ namespace Editor
             if (skill)
             {
                 string message = $"将技能「{skill.skillName}」的整个目录移到回收站，包括技能配置、动画和位移资源。" +
-                    "\n同时移除技能表引用及行为图中的对应节点和连线。" +
-                    "\n剩余技能将按原 ID 顺序重新编号。此操作无法通过 Unity 撤销。";
+                    "\n同时移除技能表引用及行为图中的对应节点和连线，清空对应的被动行为和行为树技能引用。" +
+                    "\n仅重排当前实体的技能序号并同步更新引用。此操作无法通过 Unity 撤销。";
                 if (!EditorUtility.DisplayDialog("删除技能", message, "删除", "取消")) return;
 
-                string error = SkillAssetUtils.DeleteSkill(skill);
+                string error = SkillAssetUtils.DeleteSkill(table, skill);
                 if (!string.IsNullOrEmpty(error))
                 {
                     EditorUtility.DisplayDialog("删除技能失败", error, "确定");

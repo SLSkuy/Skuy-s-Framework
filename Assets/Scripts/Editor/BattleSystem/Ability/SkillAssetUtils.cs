@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using GamePlay.BattleSystem;
+using GamePlay.BattleSystem.BehaviourTreeNode;
+using Opsive.BehaviorDesigner.Runtime;
+using Opsive.GraphDesigner.Runtime;
 using UnityEditor;
 using UnityEngine;
 
@@ -17,18 +20,38 @@ namespace Editor
 
         public static event Action SkillsChanged;
 
-        public static SkillConfig CreateSkill(uint durationTicks)
+        public static IEnumerable<SkillConfig> LoadOwnedSkills(ushort resourceId)
         {
+            return LoadAssets<SkillConfig>().Where(skill => EntityIdUtils.GetSkillResourceId(skill.skillId) == resourceId);
+        }
+
+        public static SkillConfig CreateSkill(SkillTable table, uint durationTicks)
+        {
+            string error = ValidateOwner(table, out EntityResConfig owner);
+            if (error != null)
+            {
+                EditorUtility.DisplayDialog("新建技能失败", error, "确定");
+                return null;
+            }
+
+            int index = 1;
+            foreach (SkillConfig skill in LoadOwnedSkills(owner.id))
+                index = Math.Max(index, EntityIdUtils.GetSkillIndex(skill.skillId) + 1);
+            if (index > EntityIdUtils.MAX_SKILL_INDEX)
+            {
+                EditorUtility.DisplayDialog("新建技能失败", $"实体 {owner.resName} 的技能序号已用尽。", "确定");
+                return null;
+            }
+
+            uint id = EntityIdUtils.ComposeSkillId(owner.id, index);
+            if (AssetDatabase.IsValidFolder(GetExpectedFolder(id, DEFAULT_NAME)))
+            {
+                EditorUtility.DisplayDialog("新建技能失败", $"技能 {id} 的目录已存在，请先检查该目录。", "确定");
+                return null;
+            }
+
             if (!AssetDatabase.IsValidFolder(ROOT))
                 AssetDatabase.CreateFolder(COMBAT_CONFIG_ROOT, ABILITY_CONFIG_FOLDER);
-
-            var usedIds = new HashSet<uint>();
-            foreach (SkillConfig skill in LoadAssets<SkillConfig>())
-                usedIds.Add(skill.skillId);
-
-            uint id = 1;
-            while (usedIds.Contains(id) || AssetDatabase.IsValidFolder(GetExpectedFolder(id, DEFAULT_NAME)))
-                id = checked(id + 1);
 
             string folder = AssetDatabase.GUIDToAssetPath(AssetDatabase.CreateFolder(ROOT, $"{id}_{DEFAULT_NAME}"));
             if (string.IsNullOrEmpty(folder))
@@ -46,17 +69,28 @@ namespace Editor
             return config;
         }
 
-        public static string DeleteSkill(SkillConfig deletedSkill)
+        public static string GetDeletionError(SkillConfig skill)
         {
-            string deletedFolder = GetFolder(deletedSkill);
-            if (!AssetDatabase.IsMainAsset(deletedSkill) ||
-                !string.Equals(Path.GetDirectoryName(deletedFolder)?.Replace('\\', '/'), ROOT, StringComparison.Ordinal))
+            string folder = GetFolder(skill);
+            if (!AssetDatabase.IsMainAsset(skill) ||
+                !string.Equals(Path.GetDirectoryName(folder)?.Replace('\\', '/'), ROOT, StringComparison.Ordinal))
                 return $"技能配置必须位于 {ROOT} 下的独立目录。";
-            SkillConfig[] remaining = LoadAssets<SkillConfig>().Where(skill => skill != deletedSkill)
-                .OrderBy(skill => skill.skillId).ToArray();
-            if (remaining.Any(skill => AssetDatabase.GetAssetPath(skill).StartsWith(deletedFolder + "/", StringComparison.OrdinalIgnoreCase)))
+            if (AssetDatabase.FindAssets("t:SkillConfig", new[] { folder }).Length != 1)
                 return "此目录还包含其他技能配置，无法删除整个技能目录。";
+            return null;
+        }
 
+        public static string DeleteSkill(SkillTable table, SkillConfig deletedSkill)
+        {
+            string validation = ValidateOwner(table, out EntityResConfig owner) ?? GetDeletionError(deletedSkill);
+            if (validation != null) return validation;
+
+            HashSet<SkillConfig> entries = table.skills.Where(skill => skill).ToHashSet();
+            if (LoadAssets<SkillTable>().Any(other => other != table && other.skills.Any(entries.Contains)))
+                return "当前实体的技能被其他技能表引用，无法删除并重新编号。";
+
+            string deletedFolder = GetFolder(deletedSkill);
+            SkillConfig[] remaining = entries.Where(skill => skill != deletedSkill).OrderBy(skill => skill.skillId).ToArray();
             uint deletedId = deletedSkill.skillId;
             var changedIds = new Dictionary<uint, uint>();
             var moves = new List<(string Source, string Destination)>();
@@ -65,9 +99,7 @@ namespace Editor
             {
                 SkillConfig skill = remaining[i];
                 uint oldId = skill.skillId;
-                uint newId = (uint)i + 1;
-                if (oldId == deletedId || (i > 0 && remaining[i - 1].skillId == oldId))
-                    return $"技能 ID {oldId} 重复，无法准确更新行为图引用。";
+                uint newId = EntityIdUtils.ComposeSkillId(owner.id, i + 1);
                 if (oldId == newId) continue;
 
                 changedIds.Add(oldId, newId);
@@ -83,19 +115,17 @@ namespace Editor
                 moves.Add((source, destination));
             }
 
-            var tables = LoadAssets<SkillTable>().Where(table => table.skills.Contains(deletedSkill))
-                .ToDictionary(table => table, table => table.skills.Where(skill => skill != deletedSkill).ToArray());
-            var graphs = LoadAssets<BehaviourConfig>().Where(graph => graph.skillTable)
-                .ToDictionary(graph => graph, graph => graph.skillTable.skills.Where(skill => skill)
-                    .Select(skill => skill.skillId).ToHashSet());
-            foreach (var (graph, oldIds) in graphs)
+            HashSet<uint> oldIds = entries.Select(skill => skill.skillId).ToHashSet();
+            HashSet<uint> newIds = changedIds.Values.ToHashSet();
+            if (LoadOwnedSkills(owner.id).Any(skill => !entries.Contains(skill) && newIds.Contains(skill.skillId)))
+                return "重排后的技能 ID 已被表外的技能占用，请先检查技能配置。";
+            foreach (BehaviourConfig graph in LoadAssets<BehaviourConfig>().Where(graph => graph.skillTable == table))
             {
-                var newIds = oldIds.Where(id => id != deletedId)
-                    .Select(id => changedIds.TryGetValue(id, out uint newId) ? newId : id).ToHashSet();
                 if (graph.nodes.Any(node => !oldIds.Contains(node.skillId) && newIds.Contains(node.skillId)))
                     return $"行为图「{graph.name}」中存在缺失技能的节点，重排后会指向其他技能。请先处理这些节点。";
             }
 
+            SkillConfig[] updatedSkills = table.skills.Where(skill => skill != deletedSkill).ToArray();
             int movedCount = 0;
             for (; movedCount < moves.Count; movedCount++)
             {
@@ -107,14 +137,9 @@ namespace Editor
             if (!AssetDatabase.MoveAssetToTrash(trashFolder))
                 return RollBackMoves($"无法将技能目录移到回收站：{trashFolder}", moves, movedCount);
 
-            foreach (var (graph, oldIds) in graphs)
-                UpdateGraph(graph, deletedId, changedIds, oldIds);
-
-            foreach (var (table, skills) in tables)
-            {
-                table.skills = skills;
-                SaveChange(table);
-            }
+            UpdateReferences(owner.config, changedIds, deletedId);
+            table.skills = updatedSkills;
+            SaveChange(table);
 
             foreach (SkillConfig skill in remaining)
             {
@@ -125,6 +150,51 @@ namespace Editor
 
             SkillsChanged?.Invoke();
             return null;
+        }
+
+        /// <summary>
+        /// 同步实体的行为图、被动行为及敌人行为树所引用的技能 ID
+        /// </summary>
+        private static void UpdateReferences(EntityConfig config, Dictionary<uint, uint> changedIds, uint deletedId)
+        {
+            foreach (BehaviourConfig graph in LoadAssets<BehaviourConfig>().Where(graph => graph.skillTable == config.skillTable))
+                UpdateGraph(graph, deletedId, changedIds);
+
+            using SerializedObject data = new(config);
+            foreach (SerializedProperty field in data.FindProperty(nameof(EnemyEntityConfig.reactionConfig)))
+            {
+                if (field.propertyType != SerializedPropertyType.Integer) continue;
+                uint id = Remap(field.uintValue);
+                if (id != field.uintValue) field.uintValue = id;
+            }
+            if (data.ApplyModifiedPropertiesWithoutUndo()) SaveChange(config);
+
+            if (config is not EnemyEntityConfig) return;
+            string folder = Path.GetDirectoryName(AssetDatabase.GetAssetPath(config)).Replace('\\', '/');
+            foreach (Subtree tree in LoadAssets<Subtree>(folder))
+            {
+                tree.Deserialize();
+                if (tree.LogicNodes == null) continue;
+                bool changed = false;
+                foreach (ILogicNode node in tree.LogicNodes)
+                {
+                    if (node is CastActionTask cast) changed |= UpdateSkillId(ref cast.skillId);
+                    if (node is CanCastAction check) changed |= UpdateSkillId(ref check.skillId);
+                }
+                if (!changed) continue;
+                tree.Serialize();
+                SaveChange(tree);
+            }
+
+            uint Remap(uint id) => id == deletedId ? 0 : changedIds.GetValueOrDefault(id, id);
+
+            bool UpdateSkillId(ref uint id)
+            {
+                uint next = Remap(id);
+                if (next == id) return false;
+                id = next;
+                return true;
+            }
         }
 
         public static string GetFolder(SkillConfig skill)
@@ -249,14 +319,38 @@ namespace Editor
             return AssetDatabase.Contains(copy) ? copy : null;
         }
 
+        private static string ValidateOwner(SkillTable table, out EntityResConfig owner)
+        {
+            owner = null;
+            EntityTable entities = AssetDatabase.LoadAssetAtPath<EntityTable>(EntityTable.ASSET_PATH);
+            if (!entities) return $"找不到实体表 {EntityTable.ASSET_PATH}。";
+            foreach (EntityResConfig entry in entities.entityResConfigs)
+            {
+                if (!entry.config || entry.config.skillTable != table) continue;
+                if (owner != null) return "多个实体引用了同一张技能表，请先为每个实体指定独立的技能表。";
+                owner = entry;
+            }
+            if (owner == null) return "请先在实体管理器中为这张技能表绑定实体。";
+
+            HashSet<uint> ids = new();
+            foreach (SkillConfig skill in table.skills)
+            {
+                if (!skill) continue;
+                if (EntityIdUtils.GetSkillResourceId(skill.skillId) != owner.id || EntityIdUtils.GetSkillIndex(skill.skillId) == 0)
+                    return $"技能 {skill.skillName} 的 ID 不属于实体 {owner.resName}，请先检查技能表。";
+                if (!ids.Add(skill.skillId)) return $"技能 ID {skill.skillId} 重复，请先检查技能表。";
+            }
+            return null;
+        }
+
         private static string GetExpectedFolder(uint id, string name)
         {
             return $"{ROOT}/{id}_{name}";
         }
 
-        private static IEnumerable<T> LoadAssets<T>() where T : UnityEngine.Object
+        private static IEnumerable<T> LoadAssets<T>(string root = "Assets") where T : UnityEngine.Object
         {
-            foreach (string guid in AssetDatabase.FindAssets($"t:{typeof(T).Name}", new[] { "Assets" }))
+            foreach (string guid in AssetDatabase.FindAssets($"t:{typeof(T).Name}", new[] { root }))
                 yield return AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guid));
         }
 
@@ -271,11 +365,10 @@ namespace Editor
             return error;
         }
 
-        private static void UpdateGraph(BehaviourConfig graph, uint deletedId,
-            Dictionary<uint, uint> changedIds, HashSet<uint> oldIds)
+        private static void UpdateGraph(BehaviourConfig graph, uint deletedId, Dictionary<uint, uint> changedIds)
         {
             bool changed = false;
-            if (oldIds.Contains(deletedId))
+            if (deletedId != 0)
             {
                 var removedNodes = graph.nodes.Where(node => node.skillId == deletedId).Select(node => node.nodeId).ToHashSet();
                 if (removedNodes.Count > 0)
@@ -292,7 +385,7 @@ namespace Editor
 
             foreach (var node in graph.nodes)
             {
-                if (!oldIds.Contains(node.skillId) || !changedIds.TryGetValue(node.skillId, out uint newId)) continue;
+                if (!changedIds.TryGetValue(node.skillId, out uint newId)) continue;
                 node.skillId = newId;
                 changed = true;
             }

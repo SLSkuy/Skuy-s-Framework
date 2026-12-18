@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: EntityTable
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.EntityTable
   entityResConfigs:
-  - id: 0
-    type: 1
+  - id: 10000
     resName: Player_Myrtle
-  - id: 0
-    type: 2
+    config: {fileID: 11400000, guid: 6c37b614d9ee56345a3bc40986c98344, type: 2}
+  - id: 20000
     resName: Enemy_Goblin
-  - id: 1
-    type: 2
+    config: {fileID: 11400000, guid: 344f4d085ac0d1b4dbcc5d4a3d9db090, type: 2}
+  - id: 20001
     resName: Enemy_Talulah
+    config: {fileID: 11400000, guid: 12fe4edce6a8f814e8b0c5221555cd61, type: 2}

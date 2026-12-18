@@ -172,7 +172,7 @@ MonoBehaviour:
       m_ValueHashes: 
       m_LongValueHashes: 5876362df79b58fa30b77c28f48d1b2966cb3cf98c4bd96480f6501333363a6656641e7cf58d1b29l
       m_ValuePositions: 0000000001000000030000000500000007000000i
-      m_Values: 011600120017000a000000y
+      m_Values: 0116001200170003943577y
       m_UnityObjects: []
       m_Version: 3.4
     - m_ObjectType: Opsive.BehaviorDesigner.Runtime.Tasks.Actions.Time.Wait
@@ -207,7 +207,7 @@ MonoBehaviour:
       m_ValueHashes: 
       m_LongValueHashes: 5876362df79b58fa30b77c28f48d1b2966cb3cf98c4bd96480f6501333363a6656641e7cf58d1b29l
       m_ValuePositions: 0000000001000000030000000500000007000000i
-      m_Values: 011b001200ffff0b000000y
+      m_Values: 011b001200ffff04943577y
       m_UnityObjects: []
       m_Version: 3.4
     - m_ObjectType: Opsive.BehaviorDesigner.Runtime.Tasks.Composites.Sequence
@@ -284,7 +284,7 @@ MonoBehaviour:
     m_SharedVariableData: []
     m_DisabledEventNodesData: []
     m_DisabledLogicNodesData: []
-    m_UniqueID: 875700481
+    m_UniqueID: -1680247776
     m_LogicNodePropertiesData:
     - m_ObjectType: Opsive.GraphDesigner.Runtime.LogicNodeProperties
       m_ValueHashes: 
