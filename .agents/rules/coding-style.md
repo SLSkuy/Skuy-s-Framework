@@ -80,6 +80,35 @@ Keep related fields together. See [Project Conventions](project-conventions.md#f
 6. Methods — public API first, private helpers after; do not region ordinary methods
 7. Lifecycle — `#region 生命周期` (MonoBehaviour)
 
+## XML Documentation Comments
+
+When adding or updating `///` XML documentation comments:
+
+* **Classes and methods:** Write `<summary>`, the description, and `</summary>` on three separate `///` lines.
+* **Properties and member fields:** Write the complete `/// <summary>Description</summary>` on a single line.
+* Do not include the Chinese full stop `。` in XML documentation comments.
+
+```csharp
+/// <summary>
+/// 管理玩家状态
+/// </summary>
+public class PlayerState
+{
+    /// <summary>玩家标识</summary>
+    private int _playerId;
+
+    /// <summary>玩家标识</summary>
+    public int PlayerId => _playerId;
+
+    /// <summary>
+    /// 更新玩家状态
+    /// </summary>
+    public void Tick()
+    {
+    }
+}
+```
+
 ## File Organization
 
 * One primary type per file; file name matches the type.

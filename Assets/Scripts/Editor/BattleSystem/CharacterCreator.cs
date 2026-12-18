@@ -13,7 +13,8 @@ namespace Editor
     internal sealed class CharacterCreator
     {
         private const string CONFIG_ROOT = "Assets/CombatConfigs/CharacterConfigs";
-        private const string ENEMY_CONTROLLER = CONFIG_ROOT + "/@EnemyTemplate/Enemy.controller";
+        private const string TEMPLATE_ROOT = CONFIG_ROOT + "/@EntityTemplate";
+        private const string ENTITY_CONTROLLER = TEMPLATE_ROOT + "/Entity.controller";
         private const string PREFAB_ROOT = "Assets/Prefabs/Entity";
         private const string PLACEHOLDER = "visual/mesh/替代模型";
 
@@ -37,7 +38,7 @@ namespace Editor
             _prefabPath = $"{PREFAB_ROOT}/{type}_{_name}.prefab";
             Template = AssetDatabase.LoadAssetAtPath<GameObject>($"{PREFAB_ROOT}/@{type}_Template.prefab");
             Config = AssetDatabase.LoadAssetAtPath<EntityConfig>(
-                $"{CONFIG_ROOT}/@{type}Template/{type}EntityConfig.asset");
+                $"{TEMPLATE_ROOT}/{type}EntityConfig.asset");
             Avatar = model.GetComponentsInChildren<Animator>(true)
                 .Select(animator => animator.avatar).FirstOrDefault(avatar => avatar && avatar.isValid);
             if (!Avatar)
@@ -56,8 +57,8 @@ namespace Editor
                 ? !Template.GetComponent<PlayerCharacter>() || !Template.GetComponent<PlayerIdentity>() || Config is not PlayerEntityConfig
                 : !Template.GetComponent<EnemyCharacter>() || !Template.GetComponent<EntityIdentity>() || Config is not EnemyEntityConfig)
                 return "角色模板组件或配置模板与角色类型不匹配。";
-            if (!_player && !AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(ENEMY_CONTROLLER))
-                return $"缺少敌人动画控制器模板 {ENEMY_CONTROLLER}";
+            if (!_player && !AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(ENTITY_CONTROLLER))
+                return $"缺少动画控制器模板 {ENTITY_CONTROLLER}";
             string name = _name;
             if (string.IsNullOrWhiteSpace(name) || name.StartsWith("@") || name.StartsWith(".") ||
                 name.EndsWith(".") || name.Trim() != name || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
@@ -121,7 +122,7 @@ namespace Editor
                 else
                 {
                     string controllerPath = $"{prefix}.controller";
-                    if (!AssetDatabase.CopyAsset(ENEMY_CONTROLLER, controllerPath))
+                    if (!AssetDatabase.CopyAsset(ENTITY_CONTROLLER, controllerPath))
                         throw new IOException($"无法复制动画控制器到 {controllerPath}");
                     RuntimeAnimatorController controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(controllerPath);
                     if (!controller) throw new IOException($"无法加载动画控制器 {controllerPath}");
