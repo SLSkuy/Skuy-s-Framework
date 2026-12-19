@@ -1,4 +1,5 @@
 ﻿using System;
+using GamePlay.BattleSystem.GraphTransitions;
 
 namespace GamePlay.BattleSystem
 {
@@ -12,6 +13,6 @@ namespace GamePlay.BattleSystem
         public BehaviourNodeBase targetNode;
 
         /// <summary>单个节点转换所需满足条件</summary>
-        public TransitionConditionBase[] conditions;
+        public ConditionBase[] conditions;
     }
 }

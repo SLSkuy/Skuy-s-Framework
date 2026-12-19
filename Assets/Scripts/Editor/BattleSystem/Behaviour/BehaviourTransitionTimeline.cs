@@ -1,5 +1,6 @@
 using System;
 using GamePlay.BattleSystem;
+using GamePlay.BattleSystem.Abilities;
 using UnityEditor;
 using UnityEngine;
 
@@ -48,7 +49,7 @@ namespace Editor
         }
 
         public bool Draw(Rect rect, ref float time, float duration, Vector2 startRange, float maxBlend, ref float transitionStart,
-            ref float blend, AnimationSkillEffect source, AnimationSkillEffect target, bool hasSource, Action togglePlayback)
+            ref float blend, AnimationEffect source, AnimationEffect target, bool hasSource, Action togglePlayback)
         {
             if (rect.width <= LABEL_WIDTH) return false;
             var plot = new Rect(rect.x + LABEL_WIDTH, rect.y, rect.width - LABEL_WIDTH, HEADER_HEIGHT + 2 * ROW_HEIGHT);
@@ -167,7 +168,7 @@ namespace Editor
         }
 
         private void DrawTracks(Rect rect, Rect plot, float span, float time, float transitionStart, float blend,
-            AnimationSkillEffect source, AnimationSkillEffect target, bool hasSource)
+            AnimationEffect source, AnimationEffect target, bool hasSource)
         {
             EditorGUI.DrawRect(new Rect(rect.x, rect.y, rect.width, plot.height), new Color(.14f, .14f, .14f));
             DrawLabel(rect, 0, "源动画");
@@ -211,7 +212,7 @@ namespace Editor
             GUI.EndGroup();
         }
 
-        private void DrawClip(int row, AnimationSkillEffect effect, float start, float end, Color color, float scale)
+        private void DrawClip(int row, AnimationEffect effect, float start, float end, Color color, float scale)
         {
             DrawSpan(RowY(row) + 3f, ROW_HEIGHT - 5f, start, end, scale, color, effect.clip.name, effect.clip.name);
             float sampleOffset = effect.sampleOffset.TicksToSeconds(_tickRate);

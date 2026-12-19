@@ -35,7 +35,7 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 969287925739290784
-      type: {class: AnimationSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      type: {class: AnimationEffect, ns: GamePlay.BattleSystem.Abilities, asm: Assembly-CSharp}
       data:
         isActive: 1
         effectId: 1
@@ -51,7 +51,7 @@ MonoBehaviour:
         ignoreY: 1
         collisionPolicy: 0
     - rid: 969287925739290791
-      type: {class: SectorAttackSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      type: {class: SectorAttackEffect, ns: GamePlay.BattleSystem.Abilities, asm: Assembly-CSharp}
       data:
         isActive: 1
         effectId: 3
@@ -64,7 +64,7 @@ MonoBehaviour:
         originOffset: {x: 0, y: 0, z: 0}
         rotationOffset: {x: 0, y: 0, z: 0}
     - rid: 969287925739290792
-      type: {class: SectorAttackSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      type: {class: SectorAttackEffect, ns: GamePlay.BattleSystem.Abilities, asm: Assembly-CSharp}
       data:
         isActive: 1
         effectId: 4
@@ -77,7 +77,7 @@ MonoBehaviour:
         originOffset: {x: 0, y: 0.5, z: 0.5}
         rotationOffset: {x: 0, y: 0, z: 0}
     - rid: 969288062021664986
-      type: {class: SectorAttackSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      type: {class: SectorAttackEffect, ns: GamePlay.BattleSystem.Abilities, asm: Assembly-CSharp}
       data:
         isActive: 1
         effectId: 5

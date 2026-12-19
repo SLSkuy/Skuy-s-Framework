@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Framework;
+using GamePlay.BattleSystem.GraphTransitions;
 
 namespace GamePlay.BattleSystem
 {
@@ -12,7 +13,7 @@ namespace GamePlay.BattleSystem
         private AbilityModule _ability;
         
         // 连招处理
-        private Dictionary<Type, ITransitionConditionInterpreter> _conditionInterpreters = new();
+        private Dictionary<Type, ITransitionInterpreter> _conditionInterpreters = new();
         private BehaviourGraph _graph;
         private BehaviourNodeBase _attackNode;
         
@@ -151,9 +152,9 @@ namespace GamePlay.BattleSystem
             return false;
         }
 
-        private bool OnTransitionCheck(TransitionConditionBase[] conditions)
+        private bool OnTransitionCheck(ConditionBase[] conditions)
         {
-            foreach (TransitionConditionBase condition in conditions)
+            foreach (ConditionBase condition in conditions)
             {
                 if (!condition.isActive) continue;
                 if (!_conditionInterpreters[condition.GetType()].Evaluate(condition))
@@ -188,8 +189,8 @@ namespace GamePlay.BattleSystem
         {
             _conditionInterpreters = new()
             {
-                [typeof(StateTransitionCondition)] = new StateTransitionConditionInterpreter(Character),
-                [typeof(ControlCommandTransitionCondition)] = new ControlCommandConditionInterpreter(Character),
+                [typeof(StateCondition)] = new StateInterpreter(Character),
+                [typeof(ControlCommandCondition)] = new ControlCommandInterpreter(Character),
             };
         }
 

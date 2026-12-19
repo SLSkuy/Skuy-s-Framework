@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using GamePlay.BattleSystem;
+using GamePlay.BattleSystem.Abilities;
 using GamePlay.BattleSystem.BehaviourTreeNode;
 using Opsive.BehaviorDesigner.Runtime;
 using Opsive.GraphDesigner.Runtime;
@@ -277,13 +278,13 @@ namespace Editor
             for (int i = 0; i < effects.arraySize; i++)
             {
                 SerializedProperty effect = effects.GetArrayElementAtIndex(i);
-                if (effect.managedReferenceValue is not AnimationSkillEffect) continue;
+                if (effect.managedReferenceValue is not AnimationEffect) continue;
 
                 uint id = effect.FindPropertyRelative(nameof(SkillEffect.effectId)).uintValue;
-                AnimationSkillEffect previous = skill.effects.OfType<AnimationSkillEffect>()
+                AnimationEffect previous = skill.effects.OfType<AnimationEffect>()
                     .FirstOrDefault(animation => animation.effectId == id);
-                SerializedProperty clipField = effect.FindPropertyRelative(nameof(AnimationSkillEffect.clip));
-                SerializedProperty motionField = effect.FindPropertyRelative(nameof(AnimationSkillEffect.motionData));
+                SerializedProperty clipField = effect.FindPropertyRelative(nameof(AnimationEffect.clip));
+                SerializedProperty motionField = effect.FindPropertyRelative(nameof(AnimationEffect.motionData));
                 var sourceClip = (AnimationClip)clipField.objectReferenceValue;
                 var localClip = (AnimationClip)LocalizeAsset(sourceClip, skill);
                 if (sourceClip && !localClip)
@@ -302,7 +303,7 @@ namespace Editor
                     if (data && (!sourceClip || (data.sourceClip != sourceClip && data.sourceClip != localClip)))
                     {
                         motionField.objectReferenceValue = null;
-                        effect.FindPropertyRelative(nameof(AnimationSkillEffect.enableRootMotion)).boolValue = false;
+                        effect.FindPropertyRelative(nameof(AnimationEffect.enableRootMotion)).boolValue = false;
                         continue;
                     }
                 }

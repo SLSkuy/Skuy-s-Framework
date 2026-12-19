@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using GamePlay;
 using GamePlay.BattleSystem;
+using GamePlay.BattleSystem.Abilities;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Animations;
@@ -94,7 +95,7 @@ namespace Editor
                 }
             }
 
-            var targetEffect = target?.effects?.OfType<AnimationSkillEffect>()
+            var targetEffect = target?.effects?.OfType<AnimationEffect>()
                 .Where(IsPreviewable).OrderBy(effect => effect.startTick).FirstOrDefault();
             if (targetEffect == null || hasSource && source == null)
             {
@@ -102,15 +103,15 @@ namespace Editor
                 return;
             }
 
-            AnimationSkillEffect sourceEffect = null;
-            AnimationSkillEffect sourceTimingEffect = null;
+            AnimationEffect sourceEffect = null;
+            AnimationEffect sourceTimingEffect = null;
             float longestBlendOut = GlobalConst.DEFAULT_BLEND_OUT;
             float targetDelay = (float)targetEffect.startTick / _tickRate;
             var startRange = new Vector2(targetDelay, targetDelay);
             float switchTick = 0f;
             if (hasSource)
             {
-                var sourceEffects = source.effects?.OfType<AnimationSkillEffect>().ToArray() ?? Array.Empty<AnimationSkillEffect>();
+                var sourceEffects = source.effects?.OfType<AnimationEffect>().ToArray() ?? Array.Empty<AnimationEffect>();
                 foreach (var effect in sourceEffects)
                     longestBlendOut = Mathf.Max(longestBlendOut, effect.blendOut);
                 var playableEffects = sourceEffects.Where(IsPreviewable).ToArray();
@@ -201,12 +202,12 @@ namespace Editor
             _window.Repaint();
         }
 
-        private static bool IsPreviewable(AnimationSkillEffect effect)
+        private static bool IsPreviewable(AnimationEffect effect)
         {
             return effect.clip && !effect.clip.legacy && effect.durationTicks > 0;
         }
 
-        private static AnimationSkillEffect FindAnimationAtTick(AnimationSkillEffect[] effects, float tick)
+        private static AnimationEffect FindAnimationAtTick(AnimationEffect[] effects, float tick)
         {
             return effects.Where(effect => effect.startTick <= tick)
                 .OrderBy(effect => tick <= (float)effect.startTick + effect.durationTicks)
@@ -270,7 +271,7 @@ namespace Editor
             _targetClip = null;
         }
 
-        private void Sample(AnimationSkillEffect source, AnimationSkillEffect target, float transitionStart,
+        private void Sample(AnimationEffect source, AnimationEffect target, float transitionStart,
             float targetDuration, float blend, bool hasSource)
         {
             if (_sourceClip != source?.clip || _targetClip != target.clip)

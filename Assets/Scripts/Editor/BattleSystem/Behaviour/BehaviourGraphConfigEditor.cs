@@ -2,6 +2,7 @@
 using System.Linq;
 using Framework;
 using GamePlay.BattleSystem;
+using GamePlay.BattleSystem.GraphTransitions;
 using UnityEditor;
 using UnityEngine;
 
@@ -41,14 +42,14 @@ namespace Editor
         {
             if (transition.conditions.Count == 0) return "无条件";
 
-            ControlCommandTransitionCondition command = transition.conditions
-                .OfType<ControlCommandTransitionCondition>().FirstOrDefault(condition => condition.isActive);
+            ControlCommandCondition command = transition.conditions
+                .OfType<ControlCommandCondition>().FirstOrDefault(condition => condition.isActive);
             int activeCount = transition.conditions.Count(condition => condition != null && condition.isActive);
             string count = $"{activeCount}/{transition.conditions.Count} 项条件已启用";
             return command == null ? count : $"{GetCommandLabel(command)} · {count}";
         }
 
-        private static string GetCommandLabel(ControlCommandTransitionCondition condition)
+        private static string GetCommandLabel(ControlCommandCondition condition)
         {
             if (condition.inputFlag == InputCommandFlag.None) return "不限输入";
             return $"{condition.inputFlag} · {(condition.inputState == InputCommandState.None ? "活动" : condition.inputState.ToString())}";
@@ -92,10 +93,10 @@ namespace Editor
                     string status = condition?.isActive == false ? "（已停用）" : string.Empty;
                     switch (condition)
                     {
-                        case ControlCommandTransitionCondition commandCondition:
+                        case ControlCommandCondition commandCondition:
                             EditorGUILayout.LabelField($"控制命令{status}", GetCommandLabel(commandCondition));
                             break;
-                        case StateTransitionCondition stateCondition:
+                        case StateCondition stateCondition:
                             EditorGUILayout.LabelField($"实体状态{status}", $"{stateCondition.allowedStates} · {stateCondition.allowedMode}");
                             break;
                         case null:

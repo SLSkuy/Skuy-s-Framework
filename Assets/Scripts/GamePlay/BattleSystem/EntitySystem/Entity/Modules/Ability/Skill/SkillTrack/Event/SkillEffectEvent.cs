@@ -1,4 +1,4 @@
-﻿namespace GamePlay.BattleSystem
+﻿namespace GamePlay.BattleSystem.Abilities
 {
     /// <summary>
     /// 技能效果事件

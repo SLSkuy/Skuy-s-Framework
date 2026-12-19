@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using GamePlay.BattleSystem.GraphTransitions;
 using UnityEngine;
 
 namespace GamePlay.BattleSystem
@@ -22,7 +23,7 @@ namespace GamePlay.BattleSystem
 
         #region 事件
         /// <summary>行为控制器检测返回条件检测结果</summary>
-        public event Func<TransitionConditionBase[], bool> OnTransitionCheck;
+        public event Func<ConditionBase[], bool> OnTransitionCheck;
         #endregion
         
         public BehaviourNodeBase(uint id)

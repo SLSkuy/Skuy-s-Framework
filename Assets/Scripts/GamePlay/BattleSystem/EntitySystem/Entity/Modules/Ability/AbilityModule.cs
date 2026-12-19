@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Framework;
+using GamePlay.BattleSystem.Abilities;
 using UnityEngine;
 using Utils;
 
@@ -17,7 +18,7 @@ namespace GamePlay.BattleSystem
         private MotionModule _motion;
         
         /// <summary> 条件解释器，按条件配置的实际类型注册 </summary>
-        private Dictionary<Type, ICastConditionInterpreter> _conditionInterpreters;
+        private Dictionary<Type, ICastInterpreter> _conditionInterpreters;
         
         /// <summary> 所有技能效果执行器，按配置实际类型注册 </summary>
         private Dictionary<Type, ISkillEffectExecutor> _executors;
@@ -173,22 +174,22 @@ namespace GamePlay.BattleSystem
         {
             _executors = new Dictionary<Type, ISkillEffectExecutor>
             {
-                { typeof(AnimationSkillEffect), new AnimationEffectExecutor(Character, Global.Get<BattleManager>().TickRate) },
-                { typeof(MoveSkillEffect), new MoveEffectExecutor(Character) },
-                { typeof(VerticalVelocitySkillEffect), new VerticalVelocityEffectExecutor(Character) },
-                { typeof(AttackAdsorptionSkillEffect), new AttackAdsorptionEffectExecutor(Character) },
-                { typeof(HitBoxSkillEffect), new HitBoxEffectExecutor(Character) },
-                { typeof(SectorAttackSkillEffect), new SectorAttackEffectExecutor(Character) },
-                { typeof(WeaponCapsuleSkillEffect), new WeaponCapsuleEffectExecutor(Character) },
-                { typeof(WeaponAnchorSweepSkillEffect), new WeaponAnchorSweepEffectExecutor(Character) },
+                { typeof(AnimationEffect), new AnimationExecutor(Character, Global.Get<BattleManager>().TickRate) },
+                { typeof(MoveEffect), new MoveExecutor(Character) },
+                { typeof(VerticalVelocityEffect), new VerticalVelocityExecutor(Character) },
+                { typeof(AttackAdsorptionEffect), new AttackAdsorptionExecutor(Character) },
+                { typeof(HitBoxEffect), new HitBoxExecutor(Character) },
+                { typeof(SectorAttackEffect), new SectorAttackExecutor(Character) },
+                { typeof(WeaponCapsuleEffect), new WeaponCapsuleExecutor(Character) },
+                { typeof(WeaponAnchorSweepEffect), new WeaponAnchorSweepExecutor(Character) },
             };
         }
         
         private void InitConditionInterpreters()
         {
-            _conditionInterpreters = new Dictionary<Type, ICastConditionInterpreter>
+            _conditionInterpreters = new Dictionary<Type, ICastInterpreter>
             {
-                { typeof(StateCastCondition), new EntityStateCastConditionInterpreter(Context) }
+                { typeof(StateCondition), new EntityStateInterpreter(Context) }
             };
         }
         
@@ -197,7 +198,7 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 检测执行条件
         /// </summary>
-        private bool OnCastCheck(CastConditionBase castCondition)
+        private bool OnCastCheck(ConditionBase castCondition)
         {
             return _conditionInterpreters[castCondition.GetType()].Evaluate(castCondition);
         }
@@ -246,10 +247,10 @@ namespace GamePlay.BattleSystem
         {
             if (_executors == null) return;
 
-            ((HitBoxEffectExecutor)_executors[typeof(HitBoxSkillEffect)]).DrawGizmos();
-            ((SectorAttackEffectExecutor)_executors[typeof(SectorAttackSkillEffect)]).DrawGizmos();
-            ((WeaponCapsuleEffectExecutor)_executors[typeof(WeaponCapsuleSkillEffect)]).DrawGizmos();
-            ((WeaponAnchorSweepEffectExecutor)_executors[typeof(WeaponAnchorSweepSkillEffect)]).DrawGizmos();
+            ((HitBoxExecutor)_executors[typeof(HitBoxEffect)]).DrawGizmos();
+            ((SectorAttackExecutor)_executors[typeof(SectorAttackEffect)]).DrawGizmos();
+            ((WeaponCapsuleExecutor)_executors[typeof(WeaponCapsuleEffect)]).DrawGizmos();
+            ((WeaponAnchorSweepExecutor)_executors[typeof(WeaponAnchorSweepEffect)]).DrawGizmos();
         }
 #endif
 

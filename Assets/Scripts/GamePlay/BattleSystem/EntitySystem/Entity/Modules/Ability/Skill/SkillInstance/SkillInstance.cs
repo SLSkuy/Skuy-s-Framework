@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Framework;
+using GamePlay.BattleSystem.Abilities;
 
 namespace GamePlay.BattleSystem
 {
@@ -47,7 +48,7 @@ namespace GamePlay.BattleSystem
 
         #region 事件
         /// <summary>由所属 AbilityModule 解释条件；多个订阅者必须全部通过</summary>
-        public event Func<CastConditionBase, bool> OnCastCheck;
+        public event Func<ConditionBase, bool> OnCastCheck;
         
         public event Action<SkillEffect> OnSkillEffectStart;
         public event Action<SkillEffect> OnSkillEffectEnd;
@@ -79,7 +80,7 @@ namespace GamePlay.BattleSystem
             if (Global.CurrentTime < _nextExecutableTime) return SkillStateCheckResult.Cooldown;
 
             // 执行条件判断
-            foreach (CastConditionBase condition in _config.castConditions)
+            foreach (ConditionBase condition in _config.castConditions)
             {
                 if (OnCastCheck == null) throw new InvalidOperationException("技能条件检测必须绑定 AbilityModule");
                 if (!OnCastCheck(condition))

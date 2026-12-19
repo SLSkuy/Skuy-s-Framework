@@ -1,5 +1,73 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2125300865899186708
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5860706337406079134}
+  - component: {fileID: 3781815744706643726}
+  - component: {fileID: 4435431421130747045}
+  m_Layer: 6
+  m_Name: Body
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5860706337406079134
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2125300865899186708}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3855315998860493115}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!136 &3781815744706643726
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2125300865899186708}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.2
+  m_Height: 1.7
+  m_Direction: 1
+  m_Center: {x: 0, y: 0.85, z: 0}
+--- !u!114 &4435431421130747045
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2125300865899186708}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9567a3506ab111c4f99ff5444fcec6d4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.DamagedBox
 --- !u!1 &7095624582779626355
 GameObject:
   m_ObjectHideFlags: 0
@@ -178,6 +246,9 @@ PrefabInstance:
     m_RemovedGameObjects:
     - {fileID: 6056752775739377779, guid: 440ad11cc46de41499855a1aced4fd7e, type: 3}
     m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 8212818522960009886, guid: 440ad11cc46de41499855a1aced4fd7e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5860706337406079134}
     - targetCorrespondingSourceObject: {fileID: 6110419445955363138, guid: 440ad11cc46de41499855a1aced4fd7e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1192463390865403678}
@@ -192,6 +263,11 @@ PrefabInstance:
 --- !u!4 &1204024107591359207 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6110419445955363138, guid: 440ad11cc46de41499855a1aced4fd7e, type: 3}
+  m_PrefabInstance: {fileID: 4934009601926519717}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &3855315998860493115 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8212818522960009886, guid: 440ad11cc46de41499855a1aced4fd7e, type: 3}
   m_PrefabInstance: {fileID: 4934009601926519717}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &4110815092886820574 stripped

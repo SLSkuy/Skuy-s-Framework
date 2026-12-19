@@ -26,7 +26,7 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 969287790670381195
-      type: {class: AnimationSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      type: {class: AnimationEffect, ns: GamePlay.BattleSystem.Abilities, asm: Assembly-CSharp}
       data:
         isActive: 1
         effectId: 1

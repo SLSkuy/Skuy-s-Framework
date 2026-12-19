@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using GamePlay.BattleSystem;
+using GamePlay.BattleSystem.Abilities;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Animations;
@@ -73,7 +74,7 @@ namespace Editor
             string folder = Path.GetDirectoryName(AssetDatabase.GetAssetPath(data)).Replace('\\', '/');
             window.skill = AssetDatabase.FindAssets("t:SkillConfig", new[] { folder })
                 .Select(guid => AssetDatabase.LoadAssetAtPath<SkillConfig>(AssetDatabase.GUIDToAssetPath(guid)))
-                .FirstOrDefault(config => config.effects.OfType<AnimationSkillEffect>().Any(effect => effect.motionData == data));
+                .FirstOrDefault(config => config.effects.OfType<AnimationEffect>().Any(effect => effect.motionData == data));
             window.animationEffectId = -1;
             window.Show();
             window.Focus();
@@ -450,7 +451,7 @@ namespace Editor
 
         private void SavePreview()
         {
-            AnimationSkillEffect effect = skill ? FindAnimationEffect() : null;
+            AnimationEffect effect = skill ? FindAnimationEffect() : null;
             BakedAnimMotionData asset = effect?.motionData;
             if (!asset && !skill) asset = sourceData;
 
@@ -476,7 +477,7 @@ namespace Editor
                 localClip = (AnimationClip)SkillAssetUtils.LocalizeAsset(clip, skill);
                 if (!localClip) return;
                 uint maxId = skill.effects.Where(item => item != null).Select(item => item.effectId).DefaultIfEmpty().Max();
-                effect = new AnimationSkillEffect
+                effect = new AnimationEffect
                 {
                     effectId = checked(maxId + 1),
                     clip = localClip
@@ -531,9 +532,9 @@ namespace Editor
             ShowNotification(new GUIContent(skill ? "运动数据已保存并关联技能" : "运动数据已保存"));
         }
 
-        private AnimationSkillEffect FindAnimationEffect()
+        private AnimationEffect FindAnimationEffect()
         {
-            IEnumerable<AnimationSkillEffect> effects = skill.effects.OfType<AnimationSkillEffect>()
+            IEnumerable<AnimationEffect> effects = skill.effects.OfType<AnimationEffect>()
                 .Where(effect => effect.clip == clip);
             if (animationEffectId >= 0)
                 return effects.FirstOrDefault(effect => effect.effectId == animationEffectId);

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using GamePlay.BattleSystem.GraphTransitions;
 using UnityEngine;
 
 namespace GamePlay.BattleSystem
@@ -42,7 +43,7 @@ namespace GamePlay.BattleSystem
         public sealed class TransitionData
         {
             public uint targetNodeId;
-            [SerializeReference] public List<TransitionConditionBase> conditions = new();
+            [SerializeReference] public List<ConditionBase> conditions = new();
             public int sourceView;
             public int targetView;
         }

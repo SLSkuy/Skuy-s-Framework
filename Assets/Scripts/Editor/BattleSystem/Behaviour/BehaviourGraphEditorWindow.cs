@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Framework;
 using GamePlay.BattleSystem;
+using GamePlay.BattleSystem.GraphTransitions;
 using UnityEditor;
 using UnityEditor.Callbacks;
 using UnityEditor.Experimental.GraphView;
@@ -334,7 +335,7 @@ namespace Editor
             private readonly BehaviourConfig _config;
             private readonly Action<Vector2, Action<uint>> _openPicker;
             private readonly Dictionary<(uint, int), CombatNodeView> _views = new();
-            private readonly HashSet<TransitionConditionBase> _collapsedConditions = new();
+            private readonly HashSet<ConditionBase> _collapsedConditions = new();
             private CombatNodeView _pending;
             private CombatNodeView _selected;
             private BehaviourConfig.TransitionData _transition;
@@ -785,7 +786,7 @@ namespace Editor
                 DrawTransitionConditions(transition.conditions);
             }
 
-            private void DrawTransitionConditions(List<TransitionConditionBase> conditions)
+            private void DrawTransitionConditions(List<ConditionBase> conditions)
             {
                 for (int i = 0; i < conditions.Count; i++)
                 {
@@ -796,8 +797,8 @@ namespace Editor
                     {
                         string label = condition switch
                         {
-                            ControlCommandTransitionCondition => "控制命令",
-                            StateTransitionCondition => "实体状态",
+                            ControlCommandCondition => "控制命令",
+                            StateCondition => "实体状态",
                             _ => condition?.GetType().Name ?? "缺失条件"
                         };
                         if (EditorGUILayout.Foldout(expanded, label, true) != expanded)
@@ -839,27 +840,27 @@ namespace Editor
                 if (GUILayout.Button("添加条件"))
                 {
                     var menu = new GenericMenu();
-                    menu.AddItem(new GUIContent("控制命令"), false, () => AddCondition(new ControlCommandTransitionCondition
+                    menu.AddItem(new GUIContent("控制命令"), false, () => AddCondition(new ControlCommandCondition
                     {
                         inputFlag = InputCommandFlag.PrimaryAttack,
                         inputState = InputCommandState.Pressed
                     }));
-                    menu.AddItem(new GUIContent("实体状态"), false, () => AddCondition(new StateTransitionCondition()));
+                    menu.AddItem(new GUIContent("实体状态"), false, () => AddCondition(new StateCondition()));
                     menu.ShowAsContext();
                 }
 
-                void AddCondition(TransitionConditionBase condition)
+                void AddCondition(ConditionBase condition)
                 {
                     Record("添加转换条件");
                     conditions.Add(condition);
                 }
             }
 
-            private void DrawConditionFields(TransitionConditionBase condition)
+            private void DrawConditionFields(ConditionBase condition)
             {
                 switch (condition)
                 {
-                    case ControlCommandTransitionCondition commandCondition:
+                    case ControlCommandCondition commandCondition:
                     {
                         EditorGUI.BeginChangeCheck();
                         var inputFlag = (InputCommandFlag)EditorGUILayout.EnumFlagsField(
@@ -880,7 +881,7 @@ namespace Editor
                         }
                         break;
                     }
-                    case StateTransitionCondition stateCondition:
+                    case StateCondition stateCondition:
                     {
                         EditorGUI.BeginChangeCheck();
                         var allowedState = (LocomotionState)EditorGUILayout.EnumPopup(

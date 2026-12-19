@@ -15,6 +15,23 @@ Before finishing, review the diff against the original path. For each new helper
 
 **Keep changes clean, simple and focused.** Make the smallest complete change that satisfies the task. Reuse existing code where it fits, and avoid unnecessary helpers, unrelated refactors, and formatting churn.
 
+## Entity Module Layout
+
+Under `Assets/Scripts/GamePlay/BattleSystem/EntitySystem/Entity/`, place new modules and derived implementations in `Modules/<Module>/` by default. Keep base classes, interfaces, player and enemy modules, configs, helpers, states and state machines there. Keep behaviour graph nodes in `Modules/Combat/Behaviour/Node/`.
+
+Reserve `Implementations/` for these four categories only. Paths below are relative to that folder.
+
+- **Skill effects** — Keep effects and executors together in `Ability/SkillEffect/<Category>/`. Group each attack effect and executor in a subfolder such as `Attack/HitBoxEffect/`.
+- **Ability cast conditions** — Use sibling `Conditions/` and `Interpreters/` folders under `Ability/CastCondition/`.
+- **Derived behaviour tree nodes** — Place conditions and tasks in `ConditionNode/` and `TaskNode/` under `Combat/BehaviourTreeNode/`.
+- **Behaviour graph transition conditions** — Use sibling `Conditions/` and `Interpreters/` folders under `Combat/BehaviourGraph/Transition/`.
+
+### Entity Type Names and Namespaces
+
+- Use `GamePlay.BattleSystem.Abilities` for skill effects, executors, cast conditions and their interpreters. Use `GamePlay.BattleSystem.GraphTransitions` for behaviour graph transition conditions and their interpreters. Reserve `BehaviourGraph` and `BehaviourGraphTransition` for the existing classes.
+- Shorten only concrete skill effect and executor names to `<Name>Effect` and `<Name>Executor`, for example `AnimationEffect : SkillEffect` and `AnimationExecutor : BaseSkillEffectExecutor`. Keep `SkillEffect`, `BaseSkillEffectExecutor` and `ISkillEffectExecutor` unchanged. Retain `SkillEffect` in related names such as `SkillEffectEndPolicy`, `SkillEffectEvent`, `SkillEffectEventType`, `SkillEffectTimelineClip` and `SkillEffectTimelineTrack`.
+- In both namespaces, derive concrete `<Name>Condition` classes from the local `ConditionBase`. Name concrete interpreters `<Name>Interpreter`. Use `ICastInterpreter` for ability casts and `ITransitionInterpreter` for graph transitions. Both namespaces can define `StateCondition`. Use qualified names or aliases when a file needs both types.
+
 ## Framework Hooks and Regions
 
 * **Framework hooks:** only `_Init()` and `_Destroy()`; do not add other public underscore APIs.

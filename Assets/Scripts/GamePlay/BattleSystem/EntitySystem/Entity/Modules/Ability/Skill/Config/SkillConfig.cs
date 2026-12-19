@@ -1,4 +1,5 @@
 ﻿using System;
+using GamePlay.BattleSystem.Abilities;
 using UnityEngine;
 
 namespace GamePlay.BattleSystem
@@ -33,7 +34,7 @@ namespace GamePlay.BattleSystem
         public SkillInterruptRule[] interruptRules = Array.Empty<SkillInterruptRule>();
         
         /// <summary> 释放条件，必须全部满足；空数组表示无额外条件 </summary>
-        [SerializeReference] public CastConditionBase[] castConditions = Array.Empty<CastConditionBase>();
+        [SerializeReference] public ConditionBase[] castConditions = Array.Empty<ConditionBase>();
 
         /// <summary> 技能效果 </summary>
         [SerializeReference] public SkillEffect[] effects = Array.Empty<SkillEffect>();

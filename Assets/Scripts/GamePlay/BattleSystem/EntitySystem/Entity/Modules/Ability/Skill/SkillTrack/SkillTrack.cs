@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using GamePlay.BattleSystem.Abilities;
 
 namespace GamePlay.BattleSystem
 {

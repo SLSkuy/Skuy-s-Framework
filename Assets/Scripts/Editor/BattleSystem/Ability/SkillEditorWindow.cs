@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using GamePlay;
 using GamePlay.BattleSystem;
+using GamePlay.BattleSystem.Abilities;
 using UnityEditor;
 using UnityEditor.Callbacks;
 using UnityEditorInternal;
@@ -140,7 +141,7 @@ namespace Editor
             _effectTypes = TypeCache.GetTypesDerivedFrom<SkillEffect>()
                 .Where(type => !type.IsAbstract && !type.ContainsGenericParameters && type.IsSerializable &&
                     type.GetConstructor(Type.EmptyTypes) != null).OrderBy(type => type.FullName).ToArray();
-            _conditionTypes = TypeCache.GetTypesDerivedFrom<CastConditionBase>()
+            _conditionTypes = TypeCache.GetTypesDerivedFrom<ConditionBase>()
                 .Where(type => type.IsClass && !type.IsAbstract && !type.ContainsGenericParameters && type.IsSerializable &&
                     type.GetConstructor(Type.EmptyTypes) != null).OrderBy(type => type.FullName).ToArray();
             if (!table)
@@ -455,15 +456,15 @@ namespace Editor
                     }
                     if (!condition.isExpanded || condition.managedReferenceValue == null) continue;
 
-                    EditorGUILayout.PropertyField(condition.FindPropertyRelative(nameof(CastConditionBase.isActive)),
+                    EditorGUILayout.PropertyField(condition.FindPropertyRelative(nameof(ConditionBase.isActive)),
                         new GUIContent("启用释放条件"));
-                    if (condition.managedReferenceValue is StateCastCondition)
+                    if (condition.managedReferenceValue is StateCondition)
                     {
                         DrawExcludedValues<LocomotionState>(
-                            condition.FindPropertyRelative(nameof(StateCastCondition.exclusiveStates)),
+                            condition.FindPropertyRelative(nameof(StateCondition.exclusiveStates)),
                             new GUIContent("禁止释放的移动状态"), LocomotionStateNames);
                         DrawExcludedValues<MovementMode>(
-                            condition.FindPropertyRelative(nameof(StateCastCondition.exclusiveModes)),
+                            condition.FindPropertyRelative(nameof(StateCondition.exclusiveModes)),
                             new GUIContent("禁止释放的移动模式"), MovementModeNames);
                     }
                     else
@@ -473,7 +474,7 @@ namespace Editor
                         bool enter = true;
                         while (child.NextVisible(enter) && !SerializedProperty.EqualContents(child, end))
                         {
-                            if (child.name != nameof(CastConditionBase.isActive))
+                            if (child.name != nameof(ConditionBase.isActive))
                                 EditorGUILayout.PropertyField(child, true);
                             enter = false;
                         }
@@ -523,26 +524,26 @@ namespace Editor
                         {
                             if (child.name == nameof(SkillEffect.isActive))
                                 EditorGUILayout.PropertyField(child, new GUIContent("启用技能效果"));
-                            else if (effectValue is HitBoxSkillEffect) DrawHitBoxField(child);
-                            else if (effectValue is SectorAttackSkillEffect) DrawSectorAttackField(child);
-                            else if (effectValue is WeaponCapsuleSkillEffect) DrawWeaponCapsuleField(child);
-                            else if (effectValue is WeaponAnchorSweepSkillEffect) DrawWeaponAnchorSweepField(child);
-                            else if (effectValue is AnimationSkillEffect)
+                            else if (effectValue is HitBoxEffect) DrawHitBoxField(child);
+                            else if (effectValue is SectorAttackEffect) DrawSectorAttackField(child);
+                            else if (effectValue is WeaponCapsuleEffect) DrawWeaponCapsuleField(child);
+                            else if (effectValue is WeaponAnchorSweepEffect) DrawWeaponAnchorSweepField(child);
+                            else if (effectValue is AnimationEffect)
                             {
-                                bool useRootMotion = effect.FindPropertyRelative(nameof(AnimationSkillEffect.enableRootMotion)).boolValue;
+                                bool useRootMotion = effect.FindPropertyRelative(nameof(AnimationEffect.enableRootMotion)).boolValue;
                                 switch (child.name)
                                 {
-                                    case nameof(AnimationSkillEffect.clip):
+                                    case nameof(AnimationEffect.clip):
                                         SkillAssetUtils.DrawLocalAsset(child, new GUIContent("动画片段"), typeof(AnimationClip));
                                         break;
-                                    case nameof(AnimationSkillEffect.enableRootMotion):
+                                    case nameof(AnimationEffect.enableRootMotion):
                                         EditorGUILayout.Space();
                                         Rect rootMotionSeparator = EditorGUILayout.GetControlRect(false, 1);
                                         EditorGUI.DrawRect(rootMotionSeparator, new Color(0.5f, 0.5f, 0.5f, 0.6f));
                                         EditorGUILayout.Space();
                                         DrawAnimationField(child);
                                         break;
-                                    case nameof(AnimationSkillEffect.motionData):
+                                    case nameof(AnimationEffect.motionData):
                                         if (useRootMotion)
                                         {
                                             SkillAssetUtils.DrawLocalAsset(child, new GUIContent("根运动数据"), typeof(BakedAnimMotionData));
@@ -550,8 +551,8 @@ namespace Editor
                                                 EditorGUILayout.HelpBox("请为当前动画烘焙或选择根运动数据。", MessageType.Info);
                                         }
                                         break;
-                                    case nameof(AnimationSkillEffect.ignoreY):
-                                    case nameof(AnimationSkillEffect.collisionPolicy):
+                                    case nameof(AnimationEffect.ignoreY):
+                                    case nameof(AnimationEffect.collisionPolicy):
                                         if (useRootMotion) DrawAnimationField(child);
                                         break;
                                     default:
@@ -559,15 +560,15 @@ namespace Editor
                                         break;
                                 }
                             }
-                            else if (effectValue is VerticalVelocitySkillEffect && child.name == nameof(VerticalVelocitySkillEffect.Speed))
+                            else if (effectValue is VerticalVelocityEffect && child.name == nameof(VerticalVelocityEffect.Speed))
                                 EditorGUILayout.PropertyField(child, new GUIContent("垂直速度",
                                     "在起始 Tick 设置一次世界 Y 轴速度，单位为米/秒。正值向上，负值向下，后续由重力处理。"));
                             else EditorGUILayout.PropertyField(child, true);
                             enter = false;
                         }
-                        if (effectValue is AnimationSkillEffect)
+                        if (effectValue is AnimationEffect)
                         {
-                            var clip = (AnimationClip)effect.FindPropertyRelative(nameof(AnimationSkillEffect.clip)).objectReferenceValue;
+                            var clip = (AnimationClip)effect.FindPropertyRelative(nameof(AnimationEffect.clip)).objectReferenceValue;
                             using (new EditorGUI.DisabledScope(!clip))
                                 if (GUILayout.Button("烘焙根运动"))
                                     AnimationMotionBakerWindow.Open((SkillConfig)skill.targetObject, _modelPrefab, clip,
@@ -592,10 +593,10 @@ namespace Editor
         {
             switch (field.name)
             {
-                case nameof(HitBoxSkillEffect.hitBoxPivot):
+                case nameof(HitBoxEffect.hitBoxPivot):
                     EditorGUILayout.PropertyField(field, new GUIContent("中心偏移", "相对角色朝向的本地坐标。"));
                     break;
-                case nameof(HitBoxSkillEffect.hitBoxRotation):
+                case nameof(HitBoxEffect.hitBoxRotation):
                     Rect rect = EditorGUILayout.GetControlRect();
                     GUIContent label = new GUIContent("本地旋转", "相对角色朝向的欧拉角，单位为度。");
                     using (var property = new EditorGUI.PropertyScope(rect, label, field))
@@ -605,7 +606,7 @@ namespace Editor
                         if (EditorGUI.EndChangeCheck()) field.quaternionValue = Quaternion.Euler(angles);
                     }
                     break;
-                case nameof(HitBoxSkillEffect.hitBoxSize):
+                case nameof(HitBoxEffect.hitBoxSize):
                     EditorGUILayout.PropertyField(field, new GUIContent("盒尺寸", "盒子在各轴上的完整尺寸。"));
                     break;
                 default:
@@ -620,12 +621,12 @@ namespace Editor
             {
                 nameof(SkillEffect.startTick) => new GUIContent("起始 Tick"),
                 nameof(SkillEffect.durationTicks) => new GUIContent("持续 Tick"),
-                nameof(SectorAttackSkillEffect.radius) => new GUIContent("半径", "扇形在底面上的最大检测距离。"),
-                nameof(SectorAttackSkillEffect.angle) => new GUIContent("角度", "以检测方向为中线的总张角，单位为度。"),
-                nameof(SectorAttackSkillEffect.height) => new GUIContent("检测高度", "从扇形起始点向上延伸的高度。"),
-                nameof(SectorAttackSkillEffect.rotationOffset) =>
+                nameof(SectorAttackEffect.radius) => new GUIContent("半径", "扇形在底面上的最大检测距离。"),
+                nameof(SectorAttackEffect.angle) => new GUIContent("角度", "以检测方向为中线的总张角，单位为度。"),
+                nameof(SectorAttackEffect.height) => new GUIContent("检测高度", "从扇形起始点向上延伸的高度。"),
+                nameof(SectorAttackEffect.rotationOffset) =>
                     new GUIContent("检测旋转偏移", "以检测起始点为旋转中心，相对角色朝向的本地欧拉角（度）。Y 轴正值向右偏转。"),
-                nameof(SectorAttackSkillEffect.originOffset) =>
+                nameof(SectorAttackEffect.originOffset) =>
                     new GUIContent("检测起始点", "扇形底面的圆心，相对角色位置和朝向的本地偏移。受击碰撞体中心落在范围内时命中。"),
                 _ => null
             };
@@ -639,11 +640,11 @@ namespace Editor
             {
                 nameof(SkillEffect.startTick) => new GUIContent("起始 Tick"),
                 nameof(SkillEffect.durationTicks) => new GUIContent("持续 Tick"),
-                nameof(WeaponCapsuleSkillEffect.weaponHeight) =>
+                nameof(WeaponCapsuleEffect.weaponHeight) =>
                     new GUIContent("胶囊总长", "沿武器挂点局部 +Z 方向延伸，包含两端半球。实际总长至少为两倍半径。"),
-                nameof(WeaponCapsuleSkillEffect.weaponRadius) =>
+                nameof(WeaponCapsuleEffect.weaponRadius) =>
                     new GUIContent("胶囊半径", "武器胶囊查询使用的世界空间半径。"),
-                nameof(WeaponCapsuleSkillEffect.hitRate) =>
+                nameof(WeaponCapsuleEffect.hitRate) =>
                     new GUIContent("检测次数", "从窗口首 Tick 开始分布检测。次数最多为窗口 Tick 数的一半，单 Tick 窗口检测一次。"),
                 _ => null
             };
@@ -657,7 +658,7 @@ namespace Editor
             {
                 nameof(SkillEffect.startTick) => new GUIContent("起始 Tick"),
                 nameof(SkillEffect.durationTicks) => new GUIContent("持续 Tick"),
-                nameof(WeaponAnchorSweepSkillEffect.samplePoints) =>
+                nameof(WeaponAnchorSweepEffect.samplePoints) =>
                     new GUIContent("采样点", "以武器挂点为原点和朝向的偏移，单位为米。沿武器依次排列，至少配置两个点。"),
                 _ => null
             };
@@ -669,15 +670,15 @@ namespace Editor
         {
             GUIContent label = field.name switch
             {
-                nameof(AnimationSkillEffect.sampleOffset) =>
+                nameof(AnimationEffect.sampleOffset) =>
                     new GUIContent("采样偏移（Tick）", "动画和根运动的起始采样位置。"),
-                nameof(AnimationSkillEffect.enableRootMotion) => new GUIContent("启用根运动"),
-                nameof(AnimationSkillEffect.ignoreY) =>
+                nameof(AnimationEffect.enableRootMotion) => new GUIContent("启用根运动"),
+                nameof(AnimationEffect.ignoreY) =>
                     new GUIContent("忽略 Y 轴根运动", "勾选后只应用动画的 XZ 位移，运行时由重力驱动 Y 轴。取消勾选后使用动画的 XYZ 位移。"),
-                nameof(AnimationSkillEffect.collisionPolicy) => new GUIContent("碰撞策略"),
-                nameof(AnimationSkillEffect.blendIn) =>
+                nameof(AnimationEffect.collisionPolicy) => new GUIContent("碰撞策略"),
+                nameof(AnimationEffect.blendIn) =>
                     new GUIContent("淡入（秒）", "从移动动画或上一动作切入此动作。设为 0 时立即切换。"),
-                nameof(AnimationSkillEffect.blendOut) =>
+                nameof(AnimationEffect.blendOut) =>
                     new GUIContent("淡出（秒）", "此动作结束或被打断后过渡回移动动画。设为 0 时立即切换。"),
                 _ => null
             };
@@ -687,12 +688,12 @@ namespace Editor
 
         private static string GetEffectDisplayName(Type type)
         {
-            if (type == typeof(AnimationSkillEffect)) return "动画";
-            if (type == typeof(SectorAttackSkillEffect)) return "扇形范围攻击";
-            if (type == typeof(WeaponCapsuleSkillEffect)) return "武器胶囊判定";
-            if (type == typeof(WeaponAnchorSweepSkillEffect)) return "武器挂点扫掠";
-            if (type == typeof(AttackAdsorptionSkillEffect)) return "攻击吸附";
-            if (type == typeof(VerticalVelocitySkillEffect)) return "垂直瞬时速度";
+            if (type == typeof(AnimationEffect)) return "动画";
+            if (type == typeof(SectorAttackEffect)) return "扇形范围攻击";
+            if (type == typeof(WeaponCapsuleEffect)) return "武器胶囊判定";
+            if (type == typeof(WeaponAnchorSweepEffect)) return "武器挂点扫掠";
+            if (type == typeof(AttackAdsorptionEffect)) return "攻击吸附";
+            if (type == typeof(VerticalVelocityEffect)) return "垂直瞬时速度";
             return type?.Name ?? "缺失效果";
         }
 
@@ -869,10 +870,10 @@ namespace Editor
                         ? $"中断窗口 {i - effects.arraySize + 1} · {(SkillInterruptReason)entry.FindPropertyRelative("reason").enumValueIndex}"
                         : _timelineClips[i].displayName;
                     string tooltip = label;
-                    if (!isInterrupt && entry.managedReferenceValue is AnimationSkillEffect)
+                    if (!isInterrupt && entry.managedReferenceValue is AnimationEffect)
                     {
-                        float blendIn = entry.FindPropertyRelative(nameof(AnimationSkillEffect.blendIn)).floatValue;
-                        float blendOut = entry.FindPropertyRelative(nameof(AnimationSkillEffect.blendOut)).floatValue;
+                        float blendIn = entry.FindPropertyRelative(nameof(AnimationEffect.blendIn)).floatValue;
+                        float blendOut = entry.FindPropertyRelative(nameof(AnimationEffect.blendOut)).floatValue;
                         tooltip = $"{label}\n淡入 {blendIn} 秒\n淡出 {blendOut} 秒";
                     }
                     float y = canvas.y + 28 + i * 38;
@@ -1107,22 +1108,22 @@ namespace Editor
                 for (int i = 0; i < index; i++)
                     maxId = Math.Max(maxId, (uint)effects.GetArrayElementAtIndex(i).FindPropertyRelative("effectId").longValue);
                 value.effectId = maxId + 1;
-                value.durationTicks = value is VerticalVelocitySkillEffect or SectorAttackSkillEffect
+                value.durationTicks = value is VerticalVelocityEffect or SectorAttackEffect
                     ? 1u
                     : (uint)serialized.FindProperty("durationTicks").longValue;
-                if (value is HitBoxSkillEffect hitBox)
+                if (value is HitBoxEffect hitBox)
                 {
                     hitBox.durationTicks = 1;
                     hitBox.hitBoxPivot = new Vector3(0f, 1f, 1f);
                     hitBox.hitBoxSize = Vector3.one;
                 }
-                else if (value is WeaponCapsuleSkillEffect capsule)
+                else if (value is WeaponCapsuleEffect capsule)
                 {
                     capsule.durationTicks = 1;
                     capsule.weaponHeight = 1f;
                     capsule.weaponRadius = 0.1f;
                 }
-                else if (value is WeaponAnchorSweepSkillEffect sweep)
+                else if (value is WeaponAnchorSweepEffect sweep)
                 {
                     sweep.samplePoints = new[] { Vector3.zero, Vector3.forward };
                 }
@@ -1181,7 +1182,7 @@ namespace Editor
             IEnumerable<SkillEffect> activeEffects = (skill?.effects ?? Array.Empty<SkillEffect>())
                 .Where(effect => effect != null && effect.isActive);
             if (_weaponWarning != null) EditorGUILayout.HelpBox(_weaponWarning, MessageType.Warning);
-            else if (!_previewWeaponAnchor && activeEffects.Any(effect => effect is WeaponCapsuleSkillEffect or WeaponAnchorSweepSkillEffect))
+            else if (!_previewWeaponAnchor && activeEffects.Any(effect => effect is WeaponCapsuleEffect or WeaponAnchorSweepEffect))
                 EditorGUILayout.HelpBox("当前技能需要武器判定锚点，请检查预览实体的默认武器、挂载点及武器上的 WeaponAnchor，修改后点击刷新模型。", MessageType.Info);
             Rect rect = GUILayoutUtility.GetRect(100, 100, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
             if (Event.current.type != EventType.Repaint || rect.width <= 0 || rect.height <= 0)
@@ -1214,9 +1215,9 @@ namespace Editor
                 if (elapsedTicks < 0f) continue;
                 elapsedTicks = Mathf.Min(elapsedTicks, effect.durationTicks);
                 float elapsed = elapsedTicks / tickRate;
-                if (effect is MoveSkillEffect move)
+                if (effect is MoveEffect move)
                     position += Vector3.forward * (elapsed * move.speed);
-                else if (effect is AnimationSkillEffect animation)
+                else if (effect is AnimationEffect animation)
                 {
                     if (animation.enableRootMotion && animation.motionData)
                     {
@@ -1255,7 +1256,7 @@ namespace Editor
             float height = 0f;
             float speed = 0f;
             float startTick = 0f;
-            foreach (VerticalVelocitySkillEffect effect in activeEffects.OfType<VerticalVelocitySkillEffect>()
+            foreach (VerticalVelocityEffect effect in activeEffects.OfType<VerticalVelocityEffect>()
                          .Where(effect => effect.startTick <= tick)
                          .GroupBy(effect => effect.startTick).OrderBy(group => group.Key).Select(group => group.First()))
             {
@@ -1299,7 +1300,7 @@ namespace Editor
             _sweepPreviewPoints.Clear();
             foreach (SkillEffect effect in activeEffects)
             {
-                if (effect is WeaponAnchorSweepSkillEffect sweep)
+                if (effect is WeaponAnchorSweepEffect sweep)
                 {
                     if (_previewWeaponAnchor && IsSweepPreviewActive(sweep, _tick))
                         AddSweepPreview(sweep);
@@ -1309,25 +1310,25 @@ namespace Editor
                 float elapsedTicks = _tick - effect.startTick;
                 if (elapsedTicks < 0 || elapsedTicks >= effect.durationTicks) continue;
 
-                if (effect is SectorAttackSkillEffect sector)
+                if (effect is SectorAttackEffect sector)
                 {
                     Vector3 origin = position + facing * sector.originOffset;
                     Quaternion sectorFacing = facing * Quaternion.Euler(sector.rotationOffset);
-                    SectorAttackEffectExecutor.DrawWireSector(origin, sectorFacing, sector.radius, sector.angle,
+                    SectorAttackExecutor.DrawWireSector(origin, sectorFacing, sector.radius, sector.angle,
                         sector.height, AddHitRangeLine);
                     continue;
                 }
 
-                if (effect is WeaponCapsuleSkillEffect capsule && _previewWeaponAnchor)
+                if (effect is WeaponCapsuleEffect capsule && _previewWeaponAnchor)
                 {
-                    WeaponCapsuleEffectExecutor.GetCapsuleEndpoints(_previewWeaponAnchor, capsule.weaponHeight,
+                    WeaponCapsuleExecutor.GetCapsuleEndpoints(_previewWeaponAnchor, capsule.weaponHeight,
                         capsule.weaponRadius, out Vector3 start, out Vector3 end);
-                    WeaponCapsuleEffectExecutor.DrawWireCapsule(start, end, _previewWeaponAnchor.rotation,
+                    WeaponCapsuleExecutor.DrawWireCapsule(start, end, _previewWeaponAnchor.rotation,
                         capsule.weaponRadius, AddHitRangeLine);
                     continue;
                 }
 
-                if (effect is not HitBoxSkillEffect hitBox) continue;
+                if (effect is not HitBoxEffect hitBox) continue;
 
                 Vector3 center = position + facing * hitBox.hitBoxPivot;
                 Quaternion rotation = facing * hitBox.hitBoxRotation;
@@ -1349,15 +1350,15 @@ namespace Editor
             _hitRangeMesh.SetIndices(_hitRangeIndices, MeshTopology.Lines, 0);
         }
 
-        private static bool IsSweepPreviewActive(WeaponAnchorSweepSkillEffect sweep, float tick)
+        private static bool IsSweepPreviewActive(WeaponAnchorSweepEffect sweep, float tick)
         {
             float elapsedTicks = tick - sweep.startTick;
             return sweep.durationTicks > 0 && elapsedTicks >= 0f && elapsedTicks <= sweep.durationTicks;
         }
 
-        private void AddSweepPreview(WeaponAnchorSweepSkillEffect sweep)
+        private void AddSweepPreview(WeaponAnchorSweepEffect sweep)
         {
-            Matrix4x4 anchorPose = WeaponAnchorSweepEffectExecutor.GetSampleMatrix(_previewWeaponAnchor);
+            Matrix4x4 anchorPose = WeaponAnchorSweepExecutor.GetSampleMatrix(_previewWeaponAnchor);
             Vector3 neighbor = default;
             for (int i = 0; i < sweep.samplePoints.Length; i++)
             {

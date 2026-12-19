@@ -38,7 +38,7 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 969287903700320397
-      type: {class: WeaponAnchorSweepSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      type: {class: WeaponAnchorSweepEffect, ns: GamePlay.BattleSystem.Abilities, asm: Assembly-CSharp}
       data:
         isActive: 1
         effectId: 7
@@ -49,7 +49,7 @@ MonoBehaviour:
         - {x: 0, y: 0, z: 0}
         - {x: 0, y: 0, z: 1}
     - rid: 969287903700320398
-      type: {class: WeaponAnchorSweepSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      type: {class: WeaponAnchorSweepEffect, ns: GamePlay.BattleSystem.Abilities, asm: Assembly-CSharp}
       data:
         isActive: 1
         effectId: 8
@@ -60,7 +60,7 @@ MonoBehaviour:
         - {x: 0, y: 0, z: 0}
         - {x: 0, y: 0, z: 1}
     - rid: 969287903700320399
-      type: {class: AttackAdsorptionSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      type: {class: AttackAdsorptionEffect, ns: GamePlay.BattleSystem.Abilities, asm: Assembly-CSharp}
       data:
         isActive: 1
         effectId: 9
@@ -68,7 +68,7 @@ MonoBehaviour:
         durationTicks: 34
         endPolicy: 0
     - rid: 4293589194821861486
-      type: {class: AnimationSkillEffect, ns: GamePlay.BattleSystem, asm: Assembly-CSharp}
+      type: {class: AnimationEffect, ns: GamePlay.BattleSystem.Abilities, asm: Assembly-CSharp}
       data:
         isActive: 1
         effectId: 1
