@@ -24,7 +24,7 @@ namespace GamePlay.BattleSystem
         public EquipmentConfig equipmentConfig = new EquipmentConfig();
 
         [Header("能力属性")]
-        public SkillTable skillTable;
+        public ActionTable actionTable;
 
         public abstract ReactionConfig Reaction { get; }
 

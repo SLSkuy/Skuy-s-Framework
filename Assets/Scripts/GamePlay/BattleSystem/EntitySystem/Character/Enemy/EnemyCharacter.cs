@@ -38,7 +38,7 @@ namespace GamePlay.BattleSystem
             Context.CurrentTick = tick;
             
             _attack.Tick(deltaTime);
-            _ability.Tick(deltaTime);
+            _action.Tick(deltaTime);
             _stateMachine.Tick(deltaTime);
             
             // 获取最终移动目标

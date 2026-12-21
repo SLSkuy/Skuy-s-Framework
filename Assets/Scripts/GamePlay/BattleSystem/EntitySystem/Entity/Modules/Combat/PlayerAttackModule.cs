@@ -1,4 +1,4 @@
-using Framework;
+﻿using Framework;
 
 namespace GamePlay.BattleSystem
 {
@@ -39,8 +39,9 @@ namespace GamePlay.BattleSystem
         {
             if (command == InputCommandFlag.None) return false; // 没有控制输入，不应用缓存
             
-            if (_combo.TryAttack(command, out bool waitForWindow)) return false;
-            if (!waitForWindow) // 连招派生失败，清空缓冲
+            ComboAttackResult result = _combo.TryAttack(command);
+            if (result.IsSuccess) return false;
+            if (!result.WaitForWindow) // 连招派生失败，清空缓冲
             {
                 _attackBuffer.Clear();
                 return false;
@@ -53,7 +54,7 @@ namespace GamePlay.BattleSystem
         {
             if (skillId == 0) return false;
 
-            return _skill.TryCast(new SkillCastRequest(skillId, direction: Character.transform.forward));
+            return _skill.TryCastSkill(new SkillCastRequest(skillId, direction: Character.transform.forward));
         }
 
         private bool TryJump()
@@ -61,7 +62,7 @@ namespace GamePlay.BattleSystem
             // TODO: 地面条件判断放到ActionCondition中判断 
             if (Config.jumpAction == 0 || Context.MovementMode != MovementMode.Grounded) return false;
             
-            return _action.TryStart(new ActionRequest(Config.jumpAction,
+            return _action.TryCastAction(new ActionRequest(Config.jumpAction,
                 ActionType.Jump, ActionInterruptReason.Jump));
         }
 
@@ -71,7 +72,7 @@ namespace GamePlay.BattleSystem
             if (Config.dodgeAction == 0 || Context.MovementMode != MovementMode.Grounded) return false;
 
             // TODO: 闪避改为技能释放
-            return _action.TryStart(new ActionRequest(Config.dodgeAction,
+            return _action.TryCastAction(new ActionRequest(Config.dodgeAction,
                 ActionType.Dodge, ActionInterruptReason.Dodge));
         }
 

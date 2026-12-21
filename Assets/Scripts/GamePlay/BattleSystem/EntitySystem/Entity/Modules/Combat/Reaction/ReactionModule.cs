@@ -1,4 +1,4 @@
-﻿namespace GamePlay.BattleSystem
+namespace GamePlay.BattleSystem
 {
     /// <summary>
     /// 玩家和敌人共用的受击与死亡反应。
@@ -7,32 +7,23 @@
     {
         private ReactionConfig _config;
         
-        protected AbilityModule _ability;
-        
-        private uint _reactionSkillId;
-        private uint _bornSkillId;
-        private uint _deathSkillId;
+        protected ActionModule Action;
 
         #region 属性
         /// <summary>当前被动行为状态</summary>
         public ReactionState ReactionState { get; private set; }
         #endregion
 
-        #region 被动事件
-
-        // ReSharper disable Unity.PerformanceAnalysis
         public void OnBorn()
         {
-            uint skillId = _config.birth;
-            if (skillId == 0 || !_ability.CheckCast(skillId).IsSuccess)
+            if (_config.birth == 0)
             {
-                // 没有出生动画，直接分发事件
                 Context.Events.RaiseBornAnimationFinished();
                 return;
             }
-            
-            _ability.CastSkill(skillId);
-            _bornSkillId = skillId;
+
+            ActionRequest request = new(_config.birth, ActionType.Birth, ActionInterruptReason.None);
+            if (!Action.TryCastAction(request)) Context.Events.RaiseBornAnimationFinished();
         }
 
         /// <summary>
@@ -43,7 +34,7 @@
             // 致命伤害交由死亡事件处理。
             if (result.FatalDamage) return;
 
-            uint skillId = result.damageOrientation.dir switch
+            uint actionId = result.damageOrientation.dir switch
             {
                 DamageDir.Front => _config.hurtFront,
                 DamageDir.Back => _config.hurtBack,
@@ -52,81 +43,67 @@
                 _ => throw new System.ArgumentOutOfRangeException(nameof(result.damageOrientation.dir))
             };
 
-            if (skillId == 0 || !_ability.CheckCast(skillId, SkillInterruptReason.Injured).IsSuccess) return;
+            if (actionId == 0) return;
 
-            _ability.CastSkill(skillId, SkillInterruptReason.Injured);
-            _reactionSkillId = skillId;
-            ReactionState = ReactionState.Stay;
+            Action.TryCastAction(new ActionRequest(actionId, ActionType.Hurt, ActionInterruptReason.Hurt));
+        }
+
+        private void OnHealthDepleted()
+        {
+            Action.RequestDeath(_config.death);
+        }
+
+        private void OnActionStarted(ActionContext action)
+        {
+            if (action.Type == ActionType.Hurt) ReactionState = ReactionState.Stay;
         }
 
         /// <summary>
-        /// 生命清空事件
+        /// 主动行为结束
         /// </summary>
-        private void OnHealthDepleted()
+        private void OnActionEnded(ActionEndResult result)
         {
-            uint skillId = _config.death;
-            if (skillId == 0 || !_ability.CheckCast(skillId, SkillInterruptReason.Death).IsSuccess)
-            {
-                // 没有可播放的死亡技能，直接完成死亡表现。
-                Context.Events.RaiseDeathAnimationFinished();
-                return;
-            }
+            if (result.Code == ActionEndCode.Reset) return;
 
-            _ability.CastSkill(skillId, SkillInterruptReason.Death);
-            _deathSkillId = skillId;
-        }
-
-        private void OnSkillEnded(SkillEndResult result)
-        {
-            if (result.SkillId == _reactionSkillId && ReactionState is ReactionState.Stay or ReactionState.Knockback)
+            switch (result.Type)
             {
-                _reactionSkillId = 0;
-                ReactionState = ReactionState.None;
-                return;
-            }
-
-            if (result.SkillId == _bornSkillId)
-            {
-                _bornSkillId = 0;
-                Context.Events.RaiseBornAnimationFinished();
-                return;
-            }
-
-            if (result.SkillId == _deathSkillId)
-            {
-                _deathSkillId = 0;
-                Context.Events.RaiseDeathAnimationFinished();
-                return;
+                case ActionType.Hurt:
+                    ReactionState = ReactionState.None;
+                    break;
+                case ActionType.Birth:
+                    if (Context.Alive) Context.Events.RaiseBornAnimationFinished();
+                    break;
+                case ActionType.Death:
+                    Context.Events.RaiseDeathAnimationFinished();
+                    break;
             }
         }
-
-        #endregion
 
         #region 生命周期
 
         protected override void OnBound(EntityCharacter target)
         {
-            _ability = Context.Get<AbilityModule>();
+            Action = Context.Get<ActionModule>();
             
             _config = Config.Reaction;
             
             Context.Events.Hurt += OnHurt;
             Context.Events.HealthDepleted += OnHealthDepleted;
-            Context.Events.SkillEnded += OnSkillEnded;
+            Action.ActionStarted += OnActionStarted;
+            Action.ActionEnded += OnActionEnded;
         }
 
         public override void Reset()
         {
             ReactionState = ReactionState.None;
-            _reactionSkillId = 0;
-            _deathSkillId = 0;
         }
 
         protected override void OnUnbound(EntityCharacter oldTarget)
         {
             oldTarget.Context.Events.Hurt -= OnHurt;
             oldTarget.Context.Events.HealthDepleted -= OnHealthDepleted;
-            oldTarget.Context.Events.SkillEnded -= OnSkillEnded;
+            Action.ActionStarted -= OnActionStarted;
+            Action.ActionEnded -= OnActionEnded;
             
             Reset();
         }

@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using Utils;
 
 namespace GamePlay.BattleSystem
@@ -32,33 +32,29 @@ namespace GamePlay.BattleSystem
         #region 攻击吸附管理
 
         /// <summary>
-        /// 开启攻击吸附
+        /// 启动前查询候选，查询本身不改变软锁定
         /// </summary>
-        public void StartAttackAdsorption()
+        public EntityCharacter SelectTarget()
         {
-            if (!_adsorptionTarget)
-            {
-                // 当前没有吸附目标
-                if(_hardLockTarget)
-                {
-                    SetAdsorptionTarget(_hardLockTarget);
-                }
-                else
-                {
-                    if (!_softLockTarget)   // 判断是否有软锁定目标
-                        _softLockTarget = SearchBestTarget(Config.attackConfig.targetLayerMask, 
-                            Config.attackConfig.searchRange, Config.attackConfig.searchHalfAngle);
-                    
-                    SetAdsorptionTarget(_softLockTarget);
-                }
-            }
-            
-            _isAttackAdsorption = true;   
+            if (BattleSystemUtils.IsTargetValid(Character, _hardLockTarget)) return _hardLockTarget;
+            if (BattleSystemUtils.IsTargetValid(Character, _softLockTarget)) return _softLockTarget;
+
+            return SearchBestTarget(Config.attackConfig.targetLayerMask, Config.attackConfig.searchRange,
+                Config.attackConfig.searchHalfAngle);
+        }
+
+        public void StartAttackAdsorption(EntityCharacter target)
+        {
+            if (!BattleSystemUtils.IsTargetValid(Character, target)) return;
+
+            SetAdsorptionTarget(target);
+            _isAttackAdsorption = true;
         }
 
         public void StopAttackAdsorption()
         {
-            _isAttackAdsorption = false;   
+            _isAttackAdsorption = false;
+            SetAdsorptionTarget(null);
         }
         
         /// <summary>
@@ -71,7 +67,7 @@ namespace GamePlay.BattleSystem
             if (!_isAttackAdsorption || !HasLockTarget || motion.HorizontalPriority > MotionPriority.Ability) return result;
             
             // 计算水平位置差距
-            Vector3 offset = _softLockTarget.transform.position - Character.transform.position;
+            Vector3 offset = _adsorptionTarget.transform.position - Character.transform.position;
             offset.y = 0f;
             float distance = offset.magnitude;
             float remainingGap = Mathf.Max(0f, distance - Mathf.Max(0f, Config.attackConfig.desiredDistance));
@@ -175,6 +171,14 @@ namespace GamePlay.BattleSystem
         }
 
         /// <summary>
+        /// 连招开始时锁定本段已经确认的目标
+        /// </summary>
+        private void OnActionStarted(ActionContext action)
+        {
+            if (action.Type == ActionType.Attack) _softLockTarget = action.Target;
+        }
+
+        /// <summary>
         /// 连招重置，清空软锁定目标，保持硬锁定目标
         /// </summary>
         private void OnAttackReset()
@@ -191,11 +195,13 @@ namespace GamePlay.BattleSystem
         {
             _view = Context.Get<ViewModule>();
             
+            Context.Get<ActionModule>().ActionStarted += OnActionStarted;
             Context.Events.AttackReset += OnAttackReset;
         }
 
         protected override void OnUnbound(EntityCharacter oldTarget)
         {
+            oldTarget.Context.Get<ActionModule>().ActionStarted -= OnActionStarted;
             oldTarget.Context.Events.AttackReset -= OnAttackReset;
             
             Reset();

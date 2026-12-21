@@ -1,10 +1,11 @@
-namespace GamePlay.BattleSystem
+﻿namespace GamePlay.BattleSystem
 {
     /// <summary>
     /// 玩家角色，装配玩家角色特有能力与模块，并托管固定Tick模拟
     /// </summary>
     public class PlayerCharacter : EntityCharacter<PlayerSnapshot>
     {
+        private PlayerComboModule _combo;
         private PlayerAttackModule _attack;
         private TargetLockModule _targetLock;
         
@@ -30,6 +31,7 @@ namespace GamePlay.BattleSystem
 
         protected override void InitCharacterCapacity()
         {
+            _combo = Context.AddAbility<PlayerComboModule>();
             _attack = Context.AddAbility<PlayerAttackModule>();
             _targetLock = Context.AddAbility<TargetLockModule>();
         }
@@ -50,7 +52,7 @@ namespace GamePlay.BattleSystem
             
             // 先处理连招与技能效果，再由状态机提交基础移动意图
             _attack.Tick(deltaTime);
-            _ability.Tick(deltaTime);
+            _action.Tick(deltaTime);
             _stateMachine.Tick(deltaTime);
             
             // 获取最终移动目标

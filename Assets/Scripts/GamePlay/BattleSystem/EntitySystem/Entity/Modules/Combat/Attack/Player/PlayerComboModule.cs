@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Framework;
 using GamePlay.BattleSystem.Combo;
@@ -39,10 +39,8 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 尝试进行普通攻击
         /// </summary>
-        public bool TryAttack(InputCommandFlag input, out bool waitForWindow)
+        public ComboAttackResult TryAttack(InputCommandFlag input)
         {
-            waitForWindow = false;
-
             // 只把缓存的攻击按键合入本次转换检查，不改写共享命令
             EntityControlCommand command = Context.Command;
             command.flagPressed &= ~(InputCommandFlag.PrimaryAttack | InputCommandFlag.SpecialAttack);
@@ -51,21 +49,21 @@ namespace GamePlay.BattleSystem
             ComboNode source = (ComboNode)CurrentNode ?? _graph.Entry;
 
             TransitionCheckResult transition = source.CheckTransition(command, _interpreters);
-            if (!transition.IsSuccess) return false;    // 不满足连招派生条件，直接返回
+            if (!transition.IsSuccess)
+                return new ComboAttackResult(ComboAttackCode.TransitionFailed, transition);
             
+            // 检测派生释放条件是否满足
             ComboActionNode next = (ComboActionNode)transition.Target;
-            if (!_action.CheckCast(next.ActionId, ActionType.Attack, ActionInterruptReason.Combo, out bool conditionFailed))
-            {
-                waitForWindow = !conditionFailed;   // 当前窗口不允许派生
-                return false;
-            }
+            ActionCheckResult actionResult = _action.CheckCastAction(next.ActionId, ActionType.Attack, ActionInterruptReason.Combo);
+            if (!actionResult.IsSuccess) return new ComboAttackResult(ComboAttackCode.ActionCheckFailed, transition, actionResult);
             
             // 释放派生攻击
             _nextNode = next;
             ActionRequest request = new(next.ActionId, ActionType.Attack, ActionInterruptReason.Combo, _targetLock.SelectTarget());
-            bool started = _action.TryStart(request);
+            bool started = _action.TryCastAction(request);
             _nextNode = null;   // 通过Action回调，触发 OnActionEnded 进行节点清理，然后通过 OnActionStarted 设置新的节点
-            return started;
+            return new ComboAttackResult(started ? ComboAttackCode.Success : ComboAttackCode.StartFailed,
+                transition, actionResult);
         }
 
         #region 初始化

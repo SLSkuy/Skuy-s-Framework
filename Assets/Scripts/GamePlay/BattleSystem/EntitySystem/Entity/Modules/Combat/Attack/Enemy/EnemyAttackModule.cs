@@ -13,7 +13,7 @@ namespace GamePlay.BattleSystem
         private BehaviorTree _behaviorTree;
         
         private LocomotionStateMachineModule _stateMachine;
-        private AbilityModule _ability;
+        private SkillModule _skill;
         private ReactionModule _reaction;
         private ViewModule _view;
         private MovementModule _movement;
@@ -101,8 +101,16 @@ namespace GamePlay.BattleSystem
         {
             if (!IsEnabled || !Context.Alive || IsInReaction()) return false;
 
-            SkillExecutionCheckResult result = _ability.CheckCast(skillId, SkillInterruptReason.Replace);
-            return result.IsSuccess;
+            return _skill.CheckCastSkill(CreateCastRequest(skillId)).IsSuccess;
+        }
+        
+        private SkillCastRequest CreateCastRequest(uint skillId)
+        {
+            if (!IsTargetValid()) return new SkillCastRequest(skillId, reason: ActionInterruptReason.Combo);
+
+            Vector3 position = CurrentTarget.transform.position;
+            Vector3 direction = position - Character.transform.position;
+            return new SkillCastRequest(skillId, CurrentTarget, position, direction, ActionInterruptReason.Combo);
         }
 
         #endregion
@@ -205,10 +213,9 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public bool TryCastAction(uint skillId)
         {
-            if (!CanCastAction(skillId)) return false;
+            if (!IsEnabled || !Context.Alive || IsInReaction()) return false;
 
-            _ability.CastSkill(skillId, SkillInterruptReason.Replace);
-            return true;
+            return _skill.TryCastSkill(CreateCastRequest(skillId));
         }
 
         #endregion
@@ -269,7 +276,7 @@ namespace GamePlay.BattleSystem
             _battle = Global.Get<BattleManager>();
             
             _stateMachine = Context.Get<LocomotionStateMachineModule>();
-            _ability = Context.Get<AbilityModule>();
+            _skill = Context.Get<SkillModule>();
             _reaction = Context.Get<ReactionModule>();
             _view = Context.Get<ViewModule>();
             _movement = Context.Get<MovementModule>();

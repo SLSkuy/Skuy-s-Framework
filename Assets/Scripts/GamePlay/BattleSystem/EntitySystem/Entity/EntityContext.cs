@@ -147,8 +147,6 @@ namespace GamePlay.BattleSystem
             
             /// <summary>连招重置事件</summary>
             public event Action AttackReset;
-            /// <summary>动作行为结束事件</summary>
-            public event Action<SkillEndResult> SkillEnded;
 
             internal void RaiseMovementModeChanged(MovementMode oldMode, MovementMode newMode) => MovementModeChanged?.Invoke(oldMode, newMode);
             internal void RaiseLanded() => Landed?.Invoke();
@@ -157,7 +155,6 @@ namespace GamePlay.BattleSystem
             internal void RaiseBornAnimationFinished() => BornAnimationFinished?.Invoke();
             internal void RaiseDeathAnimationFinished() => DeathAnimationFinished?.Invoke();
             internal void RaiseAttackReset() => AttackReset?.Invoke();
-            internal void RaiseSkillEnded(SkillEndResult result) => SkillEnded?.Invoke(result);
         }
     }
 }

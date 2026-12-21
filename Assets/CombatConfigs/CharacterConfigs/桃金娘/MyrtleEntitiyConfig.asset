@@ -59,4 +59,7 @@ MonoBehaviour:
     searchHalfAngle: 120
     desiredDistance: 0.8
     stepSpeed: 20
+  jumpAction: 1000000005
+  dodgeAction: 1000000006
+  dodgeCooldown: 0.25
   behaviourConfig: {fileID: 11400000, guid: c381ba68ebf980e4bbfe10a6cb504b13, type: 2}

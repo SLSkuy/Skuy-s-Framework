@@ -29,6 +29,11 @@ namespace GamePlay.BattleSystem
             {
                 if (action) yield return action;
             }
+
+            foreach (SkillConfig skill in skills)
+            {
+                if (skill) yield return skill;
+            }
         }
     }
 }

@@ -16,10 +16,10 @@
         private void OnLanded()
         {
             // TODO: 落地传入落地时信息，判断落地动画分支
-            uint skillId = Config.reactionConfig.lightLand;
-            if (skillId == 0 || !_ability.CheckCast(skillId, SkillInterruptReason.Bridge).IsSuccess) return;
+            uint actionId = Config.reactionConfig.lightLand;
+            if (actionId == 0) return;
 
-            _ability.CastSkill(skillId, SkillInterruptReason.Bridge);
+            Action.TryCastAction(new ActionRequest(actionId, ActionType.Landing, ActionInterruptReason.Bridge));
         }
 
         #endregion

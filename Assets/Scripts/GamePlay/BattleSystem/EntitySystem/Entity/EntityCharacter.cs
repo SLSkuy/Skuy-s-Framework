@@ -28,7 +28,8 @@ namespace GamePlay.BattleSystem
         protected ViewModule _view;
         protected AnimationModule _animation;
         protected EquipmentModule _equipment;
-        protected AbilityModule _ability;
+        protected SkillModule _skill;
+        protected ActionModule _action;
         protected MotionModule _motion;
         protected ReactionModule _reaction;
         // ========== 基础能力组件 ==========
@@ -66,7 +67,8 @@ namespace GamePlay.BattleSystem
                 _view = Context.AddAbility<ViewModule>();                               // 视角能力
                 _animation = Context.AddAbility<AnimationModule>();                     // 动画能力
                 _equipment = Context.AddAbility<EquipmentModule>();                     // 装备
-                _ability = Context.AddAbility<AbilityModule>();                         // 技能释放能力
+                _action = Context.AddAbility<ActionModule>();                           // 独占动作
+                _skill = Context.AddAbility<SkillModule>();                         // 技能释放能力
                 _motion = Context.AddAbility<MotionModule>();                           // 移动意图混合器
                 _reaction = InitReaction();                                             // 被动反应
                 Context.Events.BornAnimationFinished += OnBorn;

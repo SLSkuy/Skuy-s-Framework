@@ -5,9 +5,7 @@
     /// </summary>
     public enum SkillTargetType
     {
-        None,
         Self,
-        OptionalEnemy,
         Enemy,
         Position,
         Direction
