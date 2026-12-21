@@ -1,7 +1,7 @@
 ﻿namespace GamePlay.BattleSystem
 {
     /// <summary>
-    /// 技能结束结果，技能技能结束的原因等信息
+    /// 技能结束结果，记录本次执行编号和结束原因
     /// </summary>
     public readonly struct SkillEndResult
     {
@@ -11,15 +11,20 @@
         /// </summary>
         public uint SkillId { get; }
         
-        /// <summary>
-        /// 结束原因
-        /// </summary>
+        // public uint ExecutionId { get; }
+        
+        /// <summary>结束原因</summary>
         public SkillEndCode Code { get; }
+        
+        /// <summary>如果为中断结束，记录中断原因</summary>
+        public ActionInterruptReason Reason { get; }
         #endregion
 
-        public SkillEndResult(uint skillId, SkillEndCode code)
+        public SkillEndResult(uint skillId, SkillEndCode code, ActionInterruptReason reason)
         {
             SkillId = skillId;
+            // ExecutionId = executionId;
+            Reason = reason;
             Code = code;
         }
     }

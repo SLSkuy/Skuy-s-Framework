@@ -14,10 +14,5 @@
         /// 释放中
         /// </summary>
         Casting,
-        
-        /// <summary>
-        /// 锁定中
-        /// </summary>
-        Locked,
     }
 }

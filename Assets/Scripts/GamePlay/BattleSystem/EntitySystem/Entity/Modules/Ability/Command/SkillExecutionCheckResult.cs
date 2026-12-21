@@ -35,9 +35,6 @@
                 case SkillStateCheckResult.Casting:
                     Code = SkillExecutionCheckCode.Casting;
                     break;
-                case SkillStateCheckResult.SkillLocked:
-                    Code = SkillExecutionCheckCode.SkillLocked;
-                    break;
                 case SkillStateCheckResult.Cooldown:
                     Code = SkillExecutionCheckCode.Cooldown;
                     break;

@@ -12,6 +12,40 @@ namespace Utils
         
         public static bool IsFinite(Quaternion value) => float.IsFinite(value.x) && float.IsFinite(value.y) 
             && float.IsFinite(value.z) && float.IsFinite(value.w) && value.x * value.x + value.y * value.y + value.z * value.z + value.w * value.w > 0.000001f;
+
+        public static uint Max(uint a, uint b)
+        {
+            return a > b ? a : b;   // 神了 Mathf.Max 不支持 uint
+        }
+
+        public static uint Min(uint a, uint b)
+        {
+            return a < b ? a : b;
+        }
+
+        public static uint Max(params uint[] values)
+        {
+            uint best = uint.MinValue;
+            foreach (uint value in values) if (value > best) best = value;
+            return best;
+        }
+
+        public static uint Min(params uint[] values)
+        {
+            uint best = uint.MaxValue;
+            foreach (uint value in values) if (value < best) best = value;
+            return best;
+        }
+
+        // 封装一手，免得使用 uint MAX/MIN 的时候又要换个类
+        public static int Max(int a, int b) => Mathf.Max(a, b);
+        public static int Min(int a, int b) => Mathf.Min(a, b);
+        public static float Max(float a, float b) => Mathf.Max(a, b);
+        public static float Min(float a, float b) => Mathf.Min(a, b);
+        public static int Max(params int[] values) => Mathf.Max(values);
+        public static int Min(params int[] values) => Mathf.Min(values);
+        public static float Max(params float[] values) => Mathf.Max(values);
+        public static float Min(params float[] values) => Mathf.Min(values);
         
         /// <summary>
         /// 转换三维向量倒平面上，忽略Y轴

@@ -21,11 +21,6 @@
         Casting,
         
         /// <summary>
-        /// 技能未解锁
-        /// </summary>
-        SkillLocked,
-        
-        /// <summary>
         /// 技能冷却中
         /// </summary>
         Cooldown,

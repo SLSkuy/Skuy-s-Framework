@@ -7,31 +7,21 @@ namespace GamePlay.BattleSystem.GraphTransitions
     /// </summary>
     public class ControlCommandInterpreter : ITransitionInterpreter
     {
-        private readonly PlayerContext _playerContext;
-        
-        public ControlCommandInterpreter(EntityCharacter character)
+        public bool Evaluate(ConditionBase transitionCondition, in EntityControlCommand command)
         {
-            _playerContext = (PlayerContext)character.Context;
-        }
-        
-        public bool Evaluate(ConditionBase transitionCondition)
-        {
-            // 当前角色不为玩家
-            if (_playerContext == null) return false;
-            
             ControlCommandCondition condition = (ControlCommandCondition)transitionCondition;
             if (condition.inputFlag == InputCommandFlag.None) return true;
 
             switch (condition.inputState)
             {
                 case InputCommandState.None:
-                    return _playerContext.Command.IsActive(condition.inputFlag);
+                    return command.IsActive(condition.inputFlag);
                 case InputCommandState.Pressed:
-                    return _playerContext.Command.IsPressed(condition.inputFlag);
+                    return command.IsPressed(condition.inputFlag);
                 case InputCommandState.Held:
-                    return _playerContext.Command.IsHeld(condition.inputFlag);
+                    return command.IsHeld(condition.inputFlag);
                 case InputCommandState.Released:
-                    return _playerContext.Command.IsReleased(condition.inputFlag);
+                    return command.IsReleased(condition.inputFlag);
                 default:
                     return false;
             }

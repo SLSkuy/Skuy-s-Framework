@@ -19,12 +19,12 @@ namespace GamePlay.BattleSystem
         /// <summary>最大生命值</summary>
         public float MaxHp => Config.attributeConfig.hp;
         public float CurrentHp => _hp;
-        public float HpPercent => _mp / MaxHp;
+        public float HpPercent => _hp / MaxHp;
         
         /// <summary>最大法力值</summary>
         public float MaxMp => Config.attributeConfig.mp;
         public float CurrentMp => _mp;
-        public float MpPercent => _hp / MaxMp;
+        public float MpPercent => _mp / MaxMp;
         
         public float CurrentAtk => _atk;
         
@@ -44,14 +44,10 @@ namespace GamePlay.BattleSystem
             // 输出伤害结果
             Debug.Log(attackResult);
             
-            _hp -= attackResult.AppliedDamage;
+            _hp = attackResult.FatalDamage ? 0f : _hp - attackResult.AppliedDamage;
             Context.Events.RaiseHurt(attackResult);
 
-            if (attackResult.FatalDamage)
-            {
-                _hp = 0;
-                Context.Events.RaiseHealthDepleted();
-            }
+            if (attackResult.FatalDamage) Context.Events.RaiseHealthDepleted();
         }
 
         public void Heal(float heal)

@@ -29,11 +29,6 @@
         /// 不存在对应技能
         /// </summary>
         SkillNotFound,
-        
-        /// <summary>
-        /// 技能未解锁
-        /// </summary>
-        SkillLocked,
 
         /// <summary>
         /// 技能冷却中
@@ -48,6 +43,7 @@
         /// <summary>
         /// 当前技能不处于允许替换的窗口
         /// </summary>
-        ReplaceNotAllowed
+        ReplaceNotAllowed,
+        InvalidTarget
     }
 }

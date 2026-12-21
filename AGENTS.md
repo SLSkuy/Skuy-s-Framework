@@ -11,6 +11,13 @@ Scenes live in `Assets/Scenes`, including `LaunchScene.unity` and development sc
 - When editing `Assets/Scripts/**/*.cs`, read both [C# Coding Style](.agents/rules/coding-style.md) for naming, formatting, and file layout and [Project Conventions](.agents/rules/project-conventions.md) for implementation scope, execution paths, data ownership, lifecycle contracts, and network Handler responsibilities. Use IDE formatting with the repository's `.editorconfig` settings.
 - When adding or changing Unity assets, read [Unity Asset Metadata](.agents/rules/unity-meta.md) for the Editor-generated `.meta` workflow.
 
+## Project Documentation
+
+- Save project documents in the Feishu project library at `汐涵的游戏开发部 → ArkNoNights`. Read project documents from this library unless a local document is explicitly specified.
+- Under `方案设计文档` in the project library, create one child document per feature for its design and implementation.
+- For minor revisions, update the current document in place. Before a major revision, copy the current document's full contents into a new child document under it to preserve the previous version. Then update the current document in place.
+- Name each archived copy with the document title and the version number it preserves, for example `背包系统 v1.0`. If the document has no version number, start with `v1.0` and increment the version number for each subsequent archive.
+
 ## Development Workflow
 
 Use Unity CLI for Unity Editor operations. Ordinary C# edits follow the C# Coding Style and Project Conventions linked above.

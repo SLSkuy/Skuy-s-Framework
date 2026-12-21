@@ -1,4 +1,4 @@
-namespace GamePlay.BattleSystem.GraphTransitions
+﻿namespace GamePlay.BattleSystem.GraphTransitions
 {
     /// <summary>
     /// 实体状态转换条件解释器
@@ -12,7 +12,7 @@ namespace GamePlay.BattleSystem.GraphTransitions
             _stateMachine = character.Context.Get<LocomotionStateMachineModule>();
         }
 
-        public bool Evaluate(ConditionBase condition)
+        public bool Evaluate(ConditionBase condition, in EntityControlCommand command)
         {
             StateCondition stateTransitionCondition = (StateCondition)condition;
             return (stateTransitionCondition.allowedStates == LocomotionState.None ||

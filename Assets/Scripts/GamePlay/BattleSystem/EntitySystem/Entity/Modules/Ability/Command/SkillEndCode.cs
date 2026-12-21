@@ -1,6 +1,8 @@
 ﻿namespace GamePlay.BattleSystem
 {
-    /// <summary>技能结束原因；成功派生不会清除连招进度。</summary>
+    /// <summary>
+    /// 技能结束原因
+    /// </summary>
     public enum SkillEndCode
     {
         /// <summary>
@@ -12,11 +14,6 @@
         /// 技能释放完毕
         /// </summary>
         Completed,
-        
-        /// <summary>
-        /// 技能派生中断
-        /// </summary>
-        Replaced,
         
         /// <summary>
         /// 技能中断
