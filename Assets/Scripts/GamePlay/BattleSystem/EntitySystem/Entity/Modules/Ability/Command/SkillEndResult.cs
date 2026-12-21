@@ -11,7 +11,7 @@
         /// </summary>
         public uint SkillId { get; }
         
-        // public uint ExecutionId { get; }
+        public uint ExecutionId { get; }
         
         /// <summary>结束原因</summary>
         public SkillEndCode Code { get; }
@@ -20,10 +20,10 @@
         public ActionInterruptReason Reason { get; }
         #endregion
 
-        public SkillEndResult(uint skillId, SkillEndCode code, ActionInterruptReason reason)
+        public SkillEndResult(uint skillId, uint executionId, SkillEndCode code, ActionInterruptReason reason)
         {
             SkillId = skillId;
-            // ExecutionId = executionId;
+            ExecutionId = executionId;
             Reason = reason;
             Code = code;
         }

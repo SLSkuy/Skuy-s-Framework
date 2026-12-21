@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using GamePlay.BattleSystem.ActionEffects;
 using UnityEngine;
 
@@ -18,9 +18,6 @@ namespace GamePlay.BattleSystem
 
         /// <summary> 持续时间 </summary>
         public uint durationTicks;
-
-        /// <summary> 施法方向来源 </summary>
-        public CastDirectionSource castDirectionSource;
 
         /// <summary> 控制命令响应策略 </summary>
         public ControlPolicy controlPolicy;

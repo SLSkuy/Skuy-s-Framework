@@ -2,35 +2,30 @@
 using System.Linq;
 using Framework;
 using GamePlay.BattleSystem;
-using GamePlay.BattleSystem.GraphTransitions;
+using GamePlay.BattleSystem.Combo;
 using UnityEditor;
 using UnityEngine;
 
 namespace Editor
 {
-    /// <summary>只读查看行为图节点及转换，并打开行为编辑器。</summary>
-    [CustomEditor(typeof(BehaviourConfig))]
+    /// <summary>只读查看连招图节点及转换，并打开连招编辑器。</summary>
+    [CustomEditor(typeof(ComboConfig))]
     public sealed class BehaviourGraphConfigEditor : UnityEditor.Editor
     {
         private readonly HashSet<uint> _expandedNodes = new()
         {
-            BehaviourConfig.ROOT_NODE_ID,
-            BehaviourConfig.JUMP_NODE_ID,
-            BehaviourConfig.ROLL_NODE_ID,
-            BehaviourConfig.DODGE_NODE_ID,
+            ComboConfig.ROOT_NODE_ID,
         };
 
         public override void OnInspectorGUI()
         {
-            var config = (BehaviourConfig)target;
+            var config = (ComboConfig)target;
             using (new EditorGUI.DisabledScope(true))
                 EditorGUILayout.ObjectField("技能表", config.skillTable, typeof(SkillTable), false);
 
             EditorGUILayout.Space();
             EditorGUILayout.LabelField($"节点与转换（{config.nodes.Count} 个技能节点）", EditorStyles.boldLabel);
-            DrawNode(config, BehaviourConfig.ROOT_NODE_ID, "连招入口", config.rootTransitions);
-            DrawNode(config, BehaviourConfig.JUMP_NODE_ID, "跳跃入口", config.jumpTransitions);
-            DrawNode(config, BehaviourConfig.DODGE_NODE_ID, "闪避入口", config.dodgeTransitions);
+            DrawNode(config, ComboConfig.ROOT_NODE_ID, "连招入口", config.rootTransitions);
             foreach (var node in config.nodes)
                 DrawNode(config, node.nodeId, GetNodeLabel(config, node), node.transitions);
 
@@ -38,7 +33,7 @@ namespace Editor
             if (GUILayout.Button("打开行为编辑器")) BehaviourGraphEditorWindow.Open(config);
         }
 
-        internal static string GetTransitionSummary(BehaviourConfig.TransitionData transition)
+        internal static string GetTransitionSummary(ComboConfig.TransitionData transition)
         {
             if (transition.conditions.Count == 0) return "无条件";
 
@@ -55,7 +50,7 @@ namespace Editor
             return $"{condition.inputFlag} · {(condition.inputState == InputCommandState.None ? "活动" : condition.inputState.ToString())}";
         }
 
-        private void DrawNode(BehaviourConfig config, uint id, string label, List<BehaviourConfig.TransitionData> transitions)
+        private void DrawNode(ComboConfig config, uint id, string label, List<ComboConfig.TransitionData> transitions)
         {
             string summary = $"{label}（{transitions.Count} 条转换）";
             if (transitions.Count == 0)
@@ -79,7 +74,7 @@ namespace Editor
             }
         }
 
-        private static void DrawTransition(BehaviourConfig config, BehaviourConfig.TransitionData transition, int priority)
+        private static void DrawTransition(ComboConfig config, ComboConfig.TransitionData transition, int priority)
         {
             var target = config.nodes.Find(node => node.nodeId == transition.targetNodeId);
             string label = target != null ? GetNodeLabel(config, target) : $"缺失节点 {transition.targetNodeId}";
@@ -110,7 +105,7 @@ namespace Editor
             }
         }
 
-        private static string GetNodeLabel(BehaviourConfig config, BehaviourConfig.NodeData node)
+        private static string GetNodeLabel(ComboConfig config, ComboConfig.NodeData node)
         {
             var skill = config.skillTable ? config.skillTable.skills?.FirstOrDefault(item => item && item.skillId == node.skillId) : null;
             string name = skill ? skill.skillName : "缺失技能";

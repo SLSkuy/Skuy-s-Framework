@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace GamePlay.BattleSystem.GraphTransitions
+namespace GamePlay.BattleSystem.Combo
 {
     /// <summary>
     /// 单个行为图转换条件

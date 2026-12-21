@@ -1,4 +1,4 @@
-﻿namespace GamePlay.BattleSystem
+﻿namespace GamePlay.BattleSystem.Combo
 {
     public enum TransitionCheckCode
     {

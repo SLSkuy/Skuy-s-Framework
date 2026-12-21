@@ -1,4 +1,4 @@
-﻿namespace GamePlay.BattleSystem.GraphTransitions
+﻿namespace GamePlay.BattleSystem.Combo
 {
     /// <summary>
     /// 实体状态转换条件解释器

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Framework;
 using GamePlay.BattleSystem;
-using GamePlay.BattleSystem.GraphTransitions;
+using GamePlay.BattleSystem.Combo;
 using UnityEditor;
 using UnityEditor.Callbacks;
 using UnityEditor.Experimental.GraphView;
@@ -16,7 +16,7 @@ namespace Editor
     /// <summary>编辑行为图中的入口、技能节点及转换。</summary>
     public sealed class BehaviourGraphEditorWindow : EditorWindow, ISearchWindowProvider
     {
-        [SerializeField] private BehaviourConfig config;
+        [SerializeField] private ComboConfig config;
         private GameObject _previewModel;
         private CombatGraphView _graph;
         private BehaviourTransitionPreview _transitionPreview;
@@ -59,7 +59,7 @@ namespace Editor
             window._graph?.schedule.Execute(() => window._graph?.FrameAll());
         }
 
-        public static void Open(BehaviourConfig asset)
+        public static void Open(ComboConfig asset)
         {
             var window = GetWindow<BehaviourGraphEditorWindow>("行为编辑器");
             window.config = asset;
@@ -70,7 +70,7 @@ namespace Editor
         [OnOpenAsset]
         private static bool OnOpenAsset(EntityId instanceId, int line)
         {
-            if (EditorUtility.EntityIdToObject(instanceId) is not BehaviourConfig asset) return false;
+            if (EditorUtility.EntityIdToObject(instanceId) is not ComboConfig asset) return false;
             Open(asset);
             return true;
         }
@@ -85,11 +85,11 @@ namespace Editor
             minSize = new Vector2(940, 600);
             rootVisualElement.Clear();
             var toolbar = new Toolbar();
-            var assetField = new ObjectField { objectType = typeof(BehaviourConfig), value = config, allowSceneObjects = false };
+            var assetField = new ObjectField { objectType = typeof(ComboConfig), value = config, allowSceneObjects = false };
             assetField.style.width = 260;
             assetField.RegisterValueChangedCallback(evt =>
             {
-                config = (BehaviourConfig)evt.newValue;
+                config = (ComboConfig)evt.newValue;
                 CreateGUI();
             });
             toolbar.Add(assetField);
@@ -225,7 +225,7 @@ namespace Editor
         {
             var path = EditorUtility.SaveFilePanelInProject("新建行为图配置", "BehaviourGraphConfig", "asset", "选择保存位置");
             if (string.IsNullOrEmpty(path)) return;
-            config = CreateInstance<BehaviourConfig>();
+            config = CreateInstance<ComboConfig>();
             AssetDatabase.CreateAsset(config, path);
             Selection.activeObject = config;
             CreateGUI();
@@ -261,7 +261,7 @@ namespace Editor
             if (!config)
             {
                 var guid = AssetDatabase.FindAssets("t:BehaviourConfig").FirstOrDefault();
-                if (guid != null) config = AssetDatabase.LoadAssetAtPath<BehaviourConfig>(AssetDatabase.GUIDToAssetPath(guid));
+                if (guid != null) config = AssetDatabase.LoadAssetAtPath<ComboConfig>(AssetDatabase.GUIDToAssetPath(guid));
             }
             Undo.undoRedoPerformed += OnUndoRedo;
             SkillAssetUtils.SkillsChanged += CreateGUI;
@@ -295,17 +295,10 @@ namespace Editor
                 capabilities &= ~(Capabilities.Copiable | Capabilities.Deletable | Capabilities.Collapsible);
                 titleContainer.style.backgroundColor = id switch
                 {
-                    BehaviourConfig.ROOT_NODE_ID => new Color(.15f, .42f, .28f),
-                    BehaviourConfig.JUMP_NODE_ID => new Color(.17f, .36f, .59f),
-                    BehaviourConfig.ROLL_NODE_ID => new Color(.50f, .34f, .13f),
-                    BehaviourConfig.DODGE_NODE_ID => new Color(.52f, .24f, .37f),
+                    ComboConfig.ROOT_NODE_ID => new Color(.15f, .42f, .28f),
                     _ => view > 0 ? new Color(.48f, .30f, .16f) : new Color(.24f, .28f, .48f)
                 };
-                if (id >= BehaviourConfig.JUMP_NODE_ID)
-                {
-                    titleContainer.Q<Label>().style.unityFontStyleAndWeight = FontStyle.Bold;
-                }
-                if (id != BehaviourConfig.ROOT_NODE_ID && id < BehaviourConfig.JUMP_NODE_ID)
+                if (id != ComboConfig.ROOT_NODE_ID)
                 {
                     Input = InstantiatePort(Orientation.Horizontal, Direction.Input, Port.Capacity.Multi, typeof(bool));
                     Input.portName = "进入";
@@ -332,13 +325,13 @@ namespace Editor
 
         private sealed class CombatGraphView : GraphView, IEdgeConnectorListener
         {
-            private readonly BehaviourConfig _config;
+            private readonly ComboConfig _config;
             private readonly Action<Vector2, Action<uint>> _openPicker;
             private readonly Dictionary<(uint, int), CombatNodeView> _views = new();
             private readonly HashSet<ConditionBase> _collapsedConditions = new();
             private CombatNodeView _pending;
             private CombatNodeView _selected;
-            private BehaviourConfig.TransitionData _transition;
+            private ComboConfig.TransitionData _transition;
             private uint _source;
             private int _pressedRow;
             private Vector2 _pressPosition;
@@ -347,7 +340,7 @@ namespace Editor
             public Button DeleteButton { get; }
             public event Action<bool> TransitionSelected;
 
-            public CombatGraphView(BehaviourConfig asset, Action<Vector2, Action<uint>> openPicker)
+            public CombatGraphView(ComboConfig asset, Action<Vector2, Action<uint>> openPicker)
             {
                 _config = asset;
                 _openPicker = openPicker;
@@ -375,9 +368,7 @@ namespace Editor
                 this.AddManipulator(new ContentDragger());
                 this.AddManipulator(new SelectionDragger());
                 this.AddManipulator(new RectangleSelector());
-                AddNode(BehaviourConfig.ROOT_NODE_ID, 0, "连招入口", asset.rootPosition);
-                AddNode(BehaviourConfig.JUMP_NODE_ID, 0, "跳跃入口", asset.jumpPosition);
-                AddNode(BehaviourConfig.DODGE_NODE_ID, 0, "闪避入口", asset.dodgePosition);
+                AddNode(ComboConfig.ROOT_NODE_ID, 0, "连招入口", asset.rootPosition);
                 foreach (var data in asset.nodes)
                 {
                     var skill = asset.skillTable ? asset.skillTable.skills?.FirstOrDefault(s => s != null && s.skillId == data.skillId) : null;
@@ -453,7 +444,7 @@ namespace Editor
                     evt.StopImmediatePropagation();
                 }
                 else if (edge != null)
-                    Inspect(((CombatNodeView)edge.output.node).Id, (BehaviourConfig.TransitionData)edge.userData);
+                    Inspect(((CombatNodeView)edge.output.node).Id, (ComboConfig.TransitionData)edge.userData);
                 else
                 {
                     _selected = node;
@@ -521,9 +512,9 @@ namespace Editor
             {
                 Record("添加技能节点");
                 uint id = _config.nodes.Count == 0 ? 1 : checked(_config.nodes.Max(n => n.nodeId) + 1);
-                var skill = _config.skillTable.skills.First(s => s != null && s.skillId == skillId);
-                _config.nodes.Add(new BehaviourConfig.NodeData { nodeId = id, skillId = skillId, position = position });
-                AddNode(id, 0, skill.skillName, position);
+                ActionConfig skill = _config.actionTable.GetActions().First(s => s.actionId == skillId);
+                _config.nodes.Add(new ComboConfig.NodeData { nodeId = id, skillId = skillId, position = position });
+                AddNode(id, 0, skill.actionName, position);
                 _selected = _views[(id, 0)];
                 if (source != null) DrawEdge(source.Id, CreateTransition(source, _selected));
                 SelectTransition(null);
@@ -568,13 +559,11 @@ namespace Editor
                 AddElement(node);
             }
 
-            private BehaviourConfig.NodeData Data(uint id) => _config.nodes.First(n => n.nodeId == id);
+            private ComboConfig.NodeData Data(uint id) => _config.nodes.First(n => n.nodeId == id);
 
-            private List<BehaviourConfig.TransitionData> Transitions(uint id) => id switch
+            private List<ComboConfig.TransitionData> Transitions(uint id) => id switch
             {
-                BehaviourConfig.ROOT_NODE_ID => _config.rootTransitions,
-                BehaviourConfig.JUMP_NODE_ID => _config.jumpTransitions,
-                BehaviourConfig.DODGE_NODE_ID => _config.dodgeTransitions,
+                ComboConfig.ROOT_NODE_ID => _config.rootTransitions,
                 _ => Data(id).transitions
             };
 
@@ -584,9 +573,9 @@ namespace Editor
                 EditorUtility.SetDirty(_config);
             }
 
-            private BehaviourConfig.TransitionData CreateTransition(CombatNodeView source, CombatNodeView target)
+            private ComboConfig.TransitionData CreateTransition(CombatNodeView source, CombatNodeView target)
             {
-                var transition = new BehaviourConfig.TransitionData
+                var transition = new ComboConfig.TransitionData
                 {
                     targetNodeId = target.Id,
                     sourceView = source.View,
@@ -596,7 +585,7 @@ namespace Editor
                 return transition;
             }
 
-            private void DrawEdge(uint source, BehaviourConfig.TransitionData transition)
+            private void DrawEdge(uint source, ComboConfig.TransitionData transition)
             {
                 var edge = _views[(source, transition.sourceView)].Output.ConnectTo(_views[(transition.targetNodeId, transition.targetView)].Input);
                 edge.userData = transition;
@@ -612,7 +601,7 @@ namespace Editor
                 if (change.elementsToRemove != null)
                     foreach (var edge in change.elementsToRemove.OfType<Edge>())
                     {
-                        Transitions(((CombatNodeView)edge.output.node).Id).Remove((BehaviourConfig.TransitionData)edge.userData);
+                        Transitions(((CombatNodeView)edge.output.node).Id).Remove((ComboConfig.TransitionData)edge.userData);
                         if (edge.userData == _transition) SelectTransition(null);
                     }
                 if (change.movedElements != null)
@@ -620,9 +609,7 @@ namespace Editor
                     foreach (var node in change.movedElements.OfType<CombatNodeView>())
                     {
                         var position = node.GetPosition().position;
-                        if (node.Id == BehaviourConfig.ROOT_NODE_ID) _config.rootPosition = position;
-                        else if (node.Id == BehaviourConfig.JUMP_NODE_ID) _config.jumpPosition = position;
-                        else if (node.Id == BehaviourConfig.DODGE_NODE_ID) _config.dodgePosition = position;
+                        if (node.Id == ComboConfig.ROOT_NODE_ID) _config.rootPosition = position;
                         else
                         {
                             var data = Data(node.Id);
@@ -634,7 +621,7 @@ namespace Editor
                 return change;
             }
 
-            private void SelectTransition(BehaviourConfig.TransitionData transition)
+            private void SelectTransition(ComboConfig.TransitionData transition)
             {
                 if (_transition == transition) return;
                 _transition = transition;
@@ -642,7 +629,7 @@ namespace Editor
                 TransitionSelected?.Invoke(transition != null);
             }
 
-            private void Inspect(uint source, BehaviourConfig.TransitionData transition)
+            private void Inspect(uint source, ComboConfig.TransitionData transition)
             {
                 _source = source;
                 SelectTransition(transition);
@@ -666,7 +653,7 @@ namespace Editor
                 GUILayout.Space(4);
             }
 
-            private string Preview(uint source, BehaviourConfig.TransitionData transition)
+            private string Preview(uint source, ComboConfig.TransitionData transition)
             {
                 var from = _views[(source, transition.sourceView)];
                 var to = _views[(transition.targetNodeId, transition.targetView)];
@@ -755,7 +742,17 @@ namespace Editor
                     }
                     DrawDivider();
                     GUILayout.Label(_selected.title);
-                    if (_selected.Input != null) GUILayout.Label($"状态 ID   {_selected.Id}");
+                    if (_selected.Input != null)
+                    {
+                        ComboConfig.NodeData node = Data(_selected.Id);
+                        GUILayout.Label($"节点 ID   {node.nodeId}");
+                        bool finisher = EditorGUILayout.Toggle("终结段", node.isFinisher);
+                        if (node.isFinisher != finisher)
+                        {
+                            Record("更改终结段");
+                            node.isFinisher = finisher;
+                        }
+                    }
                     DrawDivider();
                     DrawConnections(_selected.Id);
                     return;

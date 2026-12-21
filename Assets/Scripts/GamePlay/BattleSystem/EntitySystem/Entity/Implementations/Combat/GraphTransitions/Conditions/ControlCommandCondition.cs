@@ -2,7 +2,7 @@
 using Framework;
 using UnityEngine;
 
-namespace GamePlay.BattleSystem.GraphTransitions
+namespace GamePlay.BattleSystem.Combo
 {
     /// <summary>
     /// 控制命令条件

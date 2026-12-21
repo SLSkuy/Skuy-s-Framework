@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -15,7 +15,9 @@ namespace GamePlay.BattleSystem
         public GameObject previewPrefab;
 #endif
 
+        [Header("技能表")]
         public SkillConfig[] skills = Array.Empty<SkillConfig>();
+        [Header("动作表")]
         public ActionConfig[] actions = Array.Empty<ActionConfig>();
 
         /// <summary>
@@ -26,11 +28,6 @@ namespace GamePlay.BattleSystem
             foreach (ActionConfig action in actions)
             {
                 if (action) yield return action;
-            }
-
-            foreach (SkillConfig skill in skills)
-            {
-                if (skill) yield return skill;
             }
         }
     }

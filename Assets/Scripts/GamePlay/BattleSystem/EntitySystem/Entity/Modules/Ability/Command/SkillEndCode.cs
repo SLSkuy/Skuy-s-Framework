@@ -23,6 +23,9 @@
         /// <summary>
         /// 技能重置
         /// </summary>
-        Reset
+        Reset,
+
+        /// <summary>被后续动作替换</summary>
+        Replaced
     }
 }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using GamePlay.BattleSystem.ActionEffects;
 
@@ -50,10 +50,9 @@ namespace GamePlay.BattleSystem
 
         public void Stop()
         {
-            // 重置上下文
-            Context = default;
             for (int i = 0; i < _activeEffects.Length; i++) if (_activeEffects[i]) StopEffect(i);
             _track.Reset();
+            Context = default;
         }
         
         #region 技能效果处理

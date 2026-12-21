@@ -1,6 +1,6 @@
 ﻿using Framework;
 
-namespace GamePlay.BattleSystem.GraphTransitions
+namespace GamePlay.BattleSystem.Combo
 {
     /// <summary>
     /// 控制命令条件解释类，判断当前输入命令条件是否匹配

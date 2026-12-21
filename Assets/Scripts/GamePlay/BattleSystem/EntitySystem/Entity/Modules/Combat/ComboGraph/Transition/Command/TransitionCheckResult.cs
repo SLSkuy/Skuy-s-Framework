@@ -1,4 +1,4 @@
-﻿namespace GamePlay.BattleSystem
+﻿namespace GamePlay.BattleSystem.Combo
 {
     /// <summary>
     /// 连招转换条件检测结果
@@ -7,12 +7,12 @@
     {
         #region 属性
         public TransitionCheckCode Code { get; }
-        public BehaviourNodeBase Target { get; }
+        public ComboNode Target { get; }
         
         public bool IsSuccess => Code == TransitionCheckCode.Success;
         #endregion
 
-        public TransitionCheckResult(TransitionCheckCode code, BehaviourNodeBase target = null)
+        public TransitionCheckResult(TransitionCheckCode code, ComboNode target = null)
         {
             Code = code;
             Target = target;
