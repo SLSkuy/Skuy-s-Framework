@@ -294,6 +294,8 @@ namespace Editor
                 {
                     if (node is CastActionTask cast) changed |= Remap(ref cast.skillId);
                     if (node is CanCastAction check) changed |= Remap(ref check.skillId);
+                    if (node is CastSkillTask castSkill) changed |= Remap(ref castSkill.skillId);
+                    if (node is CanCastSkill checkSkill) changed |= Remap(ref checkSkill.skillId);
                 }
                 if (!changed) continue;
                 tree.Serialize();
