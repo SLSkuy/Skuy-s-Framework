@@ -19,13 +19,16 @@ namespace Utils.DataStruct
         public float End => end;
         public float Min => start;
         public float Max => end;
-        public bool IncludeStart => !excludeStart;
-        public bool IncludeEnd => !excludeEnd;
-        public bool IsEmpty => !IsValid || (Mathf.Approximately(start, end) && (excludeStart || excludeEnd)) || First > Last;
+        
+        public float Center => (float)(((double)start + end) * 0.5);
         private float First => excludeStart ? Next(start) : start;
         private float Last => excludeEnd ? -Next(-end) : end;
+        
+        public bool IncludeStart => !excludeStart;
+        public bool IncludeEnd => !excludeEnd;
+        
+        public bool IsEmpty => !IsValid || (Mathf.Approximately(start, end) && (excludeStart || excludeEnd)) || First > Last;
         public bool IsValid => start <= end;
-        public float Center => (float)(((double)start + end) * 0.5);
         public bool IsPoint => !IsEmpty && (Mathf.Approximately(First, Last) || Mathf.Approximately(First, Last));
 
         /// <summary>两端点的距离，单点区间长度为零</summary>
@@ -39,15 +42,15 @@ namespace Utils.DataStruct
         };
         #endregion
 
-        public Interval(float start, float end)
+        public Interval(float start, float end, bool excludeStart = true, bool excludeEnd = true)
         {
             if (!(start <= end))
                 throw new ArgumentException("区间起点必须小于或等于终点");
 
             this.start = start;
             this.end = end;
-            excludeStart = false;
-            excludeEnd = false;
+            this.excludeStart = false;
+            this.excludeEnd = false;
         }
 
         /// <summary>

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using GamePlay.BattleSystem;
@@ -817,7 +817,9 @@ namespace Editor
                 EntityIdUtils.GetSkillIndex(_action.actionId) == 0)
                 Text(_issues, "角色 ID 后应为类型位（动作 1、技能 2）和四位序号 0001–9999。", "sd-warning");
 
-            bool Invalid(IntervalUInt range) => range.Start >= range.End || range.End > _action.durationTicks;
+            IntervalUInt actionRange = new(0, _action.durationTicks);
+            actionRange.SetBounds(true, false);
+            bool Invalid(IntervalUInt range) => range.IsEmpty || !actionRange.Contains(range);
             void Report(Page page, int index, string message)
             {
                 if (_page != Page.Overview && (page != _page || index != Index)) return;
@@ -838,7 +840,7 @@ namespace Editor
                 if (effect.effectId == 0 || !ids.Add(effect.effectId))
                     Report(Page.Effects, i, $"片段 {i + 1} 的 ID 为零或重复");
                 if (!effect.isActive) continue;
-                if (effect.IsInstant ? effect.effectInterval.Start >= _action.durationTicks : Invalid(effect.effectInterval))
+                if (effect.IsInstant ? !actionRange.Contains(effect.effectInterval.Start) : Invalid(effect.effectInterval))
                     Report(Page.Effects, i, $"效果 #{effect.effectId} 为空或越界");
                 if (effect is AnimationEffect animation && animation.enableRootMotion && !animation.motionData)
                     Report(Page.Effects, i, $"动画 #{effect.effectId} 需要烘焙或选择根运动数据");

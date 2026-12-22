@@ -3,14 +3,14 @@
 namespace GamePlay.BattleSystem
 {
     /// <summary>
-    /// 十进制资源 ID 为一位类型和四位序号，技能 ID 在五位资源 ID 后拼接五位技能序号
+    /// 行为 ID 由五位实体资源 ID、一位类型（1 动作、2 技能）和四位独立序号组成
     /// </summary>
     public static class EntityIdUtils
     {
         private const int INDEX_BASE = 10_000;
         private const uint SKILL_BASE = 100_000u;
         public const int MAX_INDEX = INDEX_BASE - 1;
-        public const int MAX_SKILL_INDEX = 99_999;
+        public const int MAX_SKILL_INDEX = INDEX_BASE - 1;
 
         /// <summary>
         /// 转换得到实体资源ID
@@ -35,25 +35,29 @@ namespace GamePlay.BattleSystem
         public static int GetIndex(ushort resourceId) => resourceId % INDEX_BASE;
 
         /// <summary>
-        /// 转换得到技能ID
+        /// 根据动作类型生成行为 ID
         /// </summary>
-        public static uint ComposeSkillId(ushort resourceId, int index)
+        public static uint ComposeActionId(ushort resourceId, int index, bool isSkill)
         {
             if (resourceId < INDEX_BASE || (uint)GetEntityType(resourceId) > (uint)EntityType.NPC)
                 throw new ArgumentOutOfRangeException(nameof(resourceId));
             if (index < 1 || index > MAX_SKILL_INDEX)
                 throw new ArgumentOutOfRangeException(nameof(index));
-            return resourceId * SKILL_BASE + (uint)index;
+            return resourceId * SKILL_BASE + (isSkill ? 2u : 1u) * INDEX_BASE + (uint)index;
         }
 
+        public static uint ComposeSkillId(ushort resourceId, int index) => ComposeActionId(resourceId, index, true);
+
+        public static bool MatchesActionType(uint id, bool isSkill) => id % SKILL_BASE / INDEX_BASE == (isSkill ? 2u : 1u);
+
         /// <summary>
-        /// 获取技能ID
+        /// 获取行为所属的实体资源 ID
         /// </summary>
         public static ushort GetSkillResourceId(uint skillId) => (ushort)(skillId / SKILL_BASE);
 
         /// <summary>
         /// 获取技能索引
         /// </summary>
-        public static int GetSkillIndex(uint skillId) => (int)(skillId % SKILL_BASE);
+        public static int GetSkillIndex(uint skillId) => (int)(skillId % INDEX_BASE);
     }
 }

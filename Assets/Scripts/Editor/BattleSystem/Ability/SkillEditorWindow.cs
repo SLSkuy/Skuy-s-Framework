@@ -490,7 +490,7 @@ namespace Editor
                     }
                     if (_model && animation.clip)
                     {
-                        long priority = tick < animation.effectInterval.End
+                        long priority = animation.effectInterval.Contains((uint)tick)
                             ? (long)uint.MaxValue + animation.effectInterval.Start
                             : animation.effectInterval.End;
                         if (priority < posePriority) continue;
@@ -565,17 +565,15 @@ namespace Editor
             _hitRangeVertices.Clear();
             _hitRangeIndices.Clear();
             _sweepPreviewPoints.Clear();
+            uint tick = (uint)_tick;
             foreach (ActionEffect effect in activeEffects)
             {
+                if (!effect.effectInterval.Contains(tick)) continue;
                 if (effect is WeaponAnchorSweepEffect sweep)
                 {
-                    if (_previewWeaponAnchor && IsSweepPreviewActive(sweep, _tick))
-                        AddSweepPreview(sweep);
+                    if (_previewWeaponAnchor) AddSweepPreview(sweep);
                     continue;
                 }
-
-                float elapsedTicks = _tick - effect.effectInterval.Start;
-                if (elapsedTicks < 0 || elapsedTicks >= effect.effectInterval.Length) continue;
 
                 if (effect is SectorAttackEffect sector)
                 {
@@ -615,12 +613,6 @@ namespace Editor
             _hitRangeMesh.Clear();
             _hitRangeMesh.SetVertices(_hitRangeVertices);
             _hitRangeMesh.SetIndices(_hitRangeIndices, MeshTopology.Lines, 0);
-        }
-
-        private static bool IsSweepPreviewActive(WeaponAnchorSweepEffect sweep, float tick)
-        {
-            float elapsedTicks = tick - sweep.effectInterval.Start;
-            return sweep.effectInterval.Length > 0 && elapsedTicks >= 0f && elapsedTicks < sweep.effectInterval.Length;
         }
 
         private void AddSweepPreview(WeaponAnchorSweepEffect sweep)

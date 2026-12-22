@@ -32,10 +32,16 @@ Reserve `Implementations/` for these four categories only. Paths below are relat
 - Shorten only concrete skill effect and executor names to `<Name>Effect` and `<Name>Executor`, for example `AnimationEffect : SkillEffect` and `AnimationExecutor : BaseSkillEffectExecutor`. Keep `SkillEffect`, `BaseSkillEffectExecutor` and `ISkillEffectExecutor` unchanged. Retain `SkillEffect` in related names such as `SkillEffectEndPolicy`, `SkillEffectEvent`, `SkillEffectEventType`, `SkillEffectTimelineClip` and `SkillEffectTimelineTrack`.
 - In both namespaces, derive concrete `<Name>Condition` classes from the local `ConditionBase`. Name concrete interpreters `<Name>Interpreter`. Use `ICastInterpreter` for ability casts and `ITransitionInterpreter` for graph transitions. Both namespaces can define `StateCondition`. Use qualified names or aliases when a file needs both types.
 
+## Skill Tick Intervals
+
+* Skill effect windows and action interrupt windows use nonempty half-open `IntervalUInt` ranges `[Start, End)`. Include the start tick and exclude the end tick. Set `SetBounds(true, false)` when creating or rewriting these ranges. Instant effects trigger once at `Start`.
+* Use `Contains` for tick or range membership, `Intersects` for overlap, `IsEmpty` for emptiness, and `Length` for duration. Read endpoints directly for event scheduling, offsets, ordering, and display.
+
 ## Framework Hooks and Regions
 
 * **Framework hooks:** only `_Init()` and `_Destroy()`; do not add other public underscore APIs.
-* New code may use only `#region 属性`, `#region 事件`, `#region 生命周期`, `#region 子系统生命周期`, `#region 客户端消息处理`, `#region 服务端消息处理`. Handler files may also use `#region 消息绑定`, `#region 发送消息`, `#region 接收消息`. Generated UI screen scripts may also use `#region UI回调` for their control callbacks.
+* New code may use only `#region 属性`, `#region 事件`, `#region 生命周期`, `#region 子系统生命周期`, `#region 客户端消息处理`, `#region 服务端消息处理`, `#region DEBUG`. Handler files may also use `#region 消息绑定`, `#region 发送消息`, `#region 接收消息`. Generated UI screen scripts may also use `#region UI回调` for their control callbacks.
+* Place Gizmos-only fields, recording helpers, and drawing callbacks at the end of the class inside `#region DEBUG`. Keep editor-only members guarded by `#if UNITY_EDITOR` and record queries at their original call sites.
 
 ### Handler Naming and Layout
 
