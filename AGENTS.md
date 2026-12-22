@@ -18,6 +18,10 @@ Scenes live in `Assets/Scenes`, including `LaunchScene.unity` and development sc
 - For minor revisions, update the current document in place. Before a major revision, copy the current document's full contents into a new child document under it to preserve the previous version. Then update the current document in place.
 - Name each archived copy with the document title and the version number it preserves, for example `背包系统 v1.0`. If the document has no version number, start with `v1.0` and increment the version number for each subsequent archive.
 
+## Feishu CLI Guidelines
+
+- Use the bot identity (`--as bot`) when accessing, managing, or deleting documents in the Feishu knowledge base.
+
 ## Development Workflow
 
 Use Unity CLI for Unity Editor operations. Ordinary C# edits follow the C# Coding Style and Project Conventions linked above.
