@@ -815,7 +815,7 @@ namespace Editor
                 Text(_issues, "动作 ID 和持续 Tick 必须大于零。", "sd-warning");
             if (!EntityIdUtils.MatchesActionType(_action.actionId, _action is SkillConfig) ||
                 EntityIdUtils.GetSkillIndex(_action.actionId) == 0)
-                Text(_issues, "角色 ID 后应为类型位（动作 1、技能 2）和四位序号 0001–9999。", "sd-warning");
+                Text(_issues, "角色 ID 后应为类型位（动作 1、技能 2）和三位序号 001–999。", "sd-warning");
 
             IntervalUInt actionRange = new(0, _action.durationTicks);
             actionRange.SetBounds(true, false);

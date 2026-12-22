@@ -172,7 +172,7 @@ MonoBehaviour:
       m_ValueHashes: 
       m_LongValueHashes: 5876362df79b58fa30b77c28f48d1b2966cb3cf98c4bd96480f6501333363a6656641e7cf58d1b29l
       m_ValuePositions: 0000000001000000030000000500000007000000i
-      m_Values: 0116001200170013bb3577y
+      m_Values: 01160012001700eb303101y
       m_UnityObjects: []
       m_Version: 3.4
     - m_ObjectType: Opsive.BehaviorDesigner.Runtime.Tasks.Actions.Time.Wait
@@ -207,7 +207,7 @@ MonoBehaviour:
       m_ValueHashes: 
       m_LongValueHashes: 5876362df79b58fa30b77c28f48d1b2966cb3cf98c4bd96480f6501333363a6656641e7cf58d1b29l
       m_ValuePositions: 0000000001000000030000000500000007000000i
-      m_Values: 011b001200ffff14bb3577y
+      m_Values: 011b001200ffffec303101y
       m_UnityObjects: []
       m_Version: 3.4
     - m_ObjectType: Opsive.BehaviorDesigner.Runtime.Tasks.Composites.Sequence

@@ -3,12 +3,12 @@
 namespace GamePlay.BattleSystem
 {
     /// <summary>
-    /// 行为 ID 由五位实体资源 ID、一位类型（1 动作、2 技能）和四位独立序号组成
+    /// 行为 ID 由四位实体资源 ID、一位类型（1 动作、2 技能）和三位独立序号组成
     /// </summary>
     public static class EntityIdUtils
     {
-        private const int INDEX_BASE = 10_000;
-        private const uint SKILL_BASE = 100_000u;
+        private const int INDEX_BASE = 1_000;
+        private const uint SKILL_BASE = 10_000u;
         public const int MAX_INDEX = INDEX_BASE - 1;
         public const int MAX_SKILL_INDEX = INDEX_BASE - 1;
 
