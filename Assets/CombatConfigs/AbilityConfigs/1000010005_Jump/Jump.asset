@@ -26,7 +26,8 @@ MonoBehaviour:
   effects:
   - rid: 969287699372179456
   - rid: 969287699372179603
-  castConditions: []
+  castConditions:
+  - rid: 969288174837694626
   references:
     version: 2
     RefIds:
@@ -61,3 +62,9 @@ MonoBehaviour:
           excludeEnd: 1
         endPolicy: 0
         Speed: 8
+    - rid: 969288174837694626
+      type: {class: StateCondition, ns: GamePlay.BattleSystem.ActionEffects, asm: Assembly-CSharp}
+      data:
+        isActive: 1
+        exclusiveStates: 
+        exclusiveModes: 02000000u

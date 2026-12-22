@@ -16,7 +16,6 @@ namespace GamePlay.BattleSystem
 
         private AnimationConfig _config;
         
-        private MovementModule _movement;
         private ViewModule _view;
         
         private Animator _animator;
@@ -267,7 +266,7 @@ namespace GamePlay.BattleSystem
             if (moveInput.sqrMagnitude <= Mathf.Epsilon) return 0f;
 
             Vector3 inputDirection = moveInput.RotateVectorY(_view.Yaw).ToWorld();
-            Vector3 meshForward = Vector3.ProjectOnPlane(_movement.Rotation * Vector3.forward, Vector3.up);
+            Vector3 meshForward = Vector3.ProjectOnPlane(Character.Forward, Vector3.up);
             float angle = Vector3.SignedAngle(meshForward, inputDirection, Vector3.up);
             return Mathf.Clamp(angle / 180f, -1f, 1f);
         }
@@ -289,7 +288,6 @@ namespace GamePlay.BattleSystem
             DestroyGraph();
 
             _animator = GetComponent<Animator>();
-            _movement = Context.Get<MovementModule>();
             _view = Context.Get<ViewModule>();
 
             _config = Config.animationConfig;

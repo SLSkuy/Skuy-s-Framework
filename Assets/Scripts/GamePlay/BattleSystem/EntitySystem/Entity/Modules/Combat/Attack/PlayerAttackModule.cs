@@ -1,4 +1,6 @@
 ﻿using Framework;
+using UnityEngine;
+using Utils;
 
 namespace GamePlay.BattleSystem
 {
@@ -54,13 +56,12 @@ namespace GamePlay.BattleSystem
         {
             if (skillId == 0) return false;
 
-            return _skill.TryCastSkill(new SkillCastRequest(skillId, direction: Character.transform.forward));
+            return _skill.TryCastSkill(new SkillCastRequest(skillId, direction: Character.Forward));
         }
 
         private bool TryJump()
         {
-            // TODO: 地面条件判断放到ActionCondition中判断 
-            if (Config.jumpAction == 0 || Context.MovementMode != MovementMode.Grounded) return false;
+            if (Config.jumpAction == 0) return false;
             
             return _action.TryCastAction(new ActionRequest(Config.jumpAction,
                 ActionType.Jump, ActionInterruptReason.Jump));
@@ -68,12 +69,18 @@ namespace GamePlay.BattleSystem
 
         private bool TryDodge()
         {
-            // TODO: 地面条件判断放到ActionCondition中判断
-            if (Config.dodgeAction == 0 || Context.MovementMode != MovementMode.Grounded) return false;
+            if (Config.dodgeAction == 0) return false;
+
+            // 根据输入方向进行闪避
+            Vector3? dir = null;
+            if (Context.MoveInput != Vector2.zero)
+            {
+                dir = Context.MoveInput.RotateVectorY(Character.Yaw).ToWorld();
+            }
 
             // TODO: 闪避改为技能释放
             return _action.TryCastAction(new ActionRequest(Config.dodgeAction,
-                ActionType.Dodge, ActionInterruptReason.Dodge));
+                ActionType.Dodge, ActionInterruptReason.Dodge, direction: dir));
         }
 
         #endregion

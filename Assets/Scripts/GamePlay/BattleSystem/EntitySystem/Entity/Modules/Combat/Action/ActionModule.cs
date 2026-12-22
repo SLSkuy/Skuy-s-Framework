@@ -48,6 +48,7 @@ namespace GamePlay.BattleSystem
         public event Action<ActionEndResult> ActionEnded;
         #endregion
 
+        // ReSharper disable Unity.PerformanceAnalysis
         /// <summary>
         /// 检测是否能够执行主动行为
         /// </summary>
@@ -165,7 +166,7 @@ namespace GamePlay.BattleSystem
         private Vector3 ResolveDirection(in ActionRequest request)
         {
             if (request.Direction is not { } direction || direction.ToPlane() == Vector2.zero)
-                return Character.transform.forward;
+                return Character.Forward;
 
             float yaw = direction.ToPlane().ToYaw();
             _motion.SubmitRotate(new RotateMotionRequest(yaw), MotionPriority.Ability);

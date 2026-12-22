@@ -83,7 +83,7 @@ namespace GamePlay.BattleSystem
             Vector2 direction = (CurrentTarget.transform.position - Character.transform.position).ToPlane();
             if (direction.sqrMagnitude <= Mathf.Epsilon) return true;
 
-            Vector2 forward = (_movement.Rotation * Vector3.forward).ToPlane();
+            Vector2 forward = Character.Forward.ToPlane();
             return Vector2.Angle(forward, direction) <= facingTolerance;
         }
 
@@ -229,8 +229,7 @@ namespace GamePlay.BattleSystem
         {
             if (!IsEnabled || !Context.Alive || IsInReaction()) return false;
 
-            return _action.TryCastAction(new ActionRequest(actionId, ActionType.Attack, ActionInterruptReason.Combo,
-                IsTargetValid() ? CurrentTarget : null));
+            return _action.TryCastAction(new ActionRequest(actionId, ActionType.Attack, ActionInterruptReason.Combo));
         }
 
         /// <summary>

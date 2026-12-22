@@ -40,6 +40,11 @@ namespace GamePlay.BattleSystem
         #region 属性
         public EntityContext Context { get; private set; }
         public bool IsInitialized => _isInitialized;
+
+        /// <summary>视角偏转角</summary>
+        public float Yaw => _view.Yaw;
+        /// <summary>角色模型在世界空间中的前方向量</summary>
+        public Vector3 Forward => _movement.Rotation * Vector3.forward;
         #endregion
 
         #region 事件
