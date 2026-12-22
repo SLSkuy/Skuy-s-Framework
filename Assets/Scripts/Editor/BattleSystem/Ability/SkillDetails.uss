@@ -1,0 +1,299 @@
+.skill-details {
+    background-color: var(--unity-colors-window-background);
+    color: var(--unity-colors-default-text);
+    font-size: 12px;
+    flex-grow: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+.skill-details .sd-heading,
+.skill-details .sd-tabs,
+.skill-details .sd-filter,
+.skill-details .sd-controls,
+.skill-details .sd-time,
+.skill-details .sd-row,
+.skill-details .sd-link {
+    flex-direction: row;
+    align-items: center;
+}
+
+.skill-details .sd-heading {
+    flex-shrink: 0;
+    height: 42px;
+    background-color: var(--unity-colors-inspector_titlebar-background);
+    padding: 0 12px;
+}
+
+.skill-details .sd-title,
+.skill-details .sd-grow {
+    flex-grow: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    -unity-text-align: middle-left;
+    margin: 0 6px 0 0;
+}
+
+.skill-details .sd-title {
+    -unity-font-style: bold;
+    font-size: 14px;
+}
+
+.skill-details .sd-kind {
+    color: var(--unity-colors-highlight-text-inactive);
+    background-color: var(--unity-colors-highlight-background);
+    padding: 2px 6px;
+    border-radius: 3px;
+    margin: 0 8px 0 0;
+    flex-shrink: 0;
+}
+
+.skill-details .sd-muted,
+.skill-details .sd-hint {
+    color: var(--unity-colors-label-text);
+    flex-shrink: 0;
+    margin: 0;
+}
+
+.skill-details .sd-hint {
+    white-space: normal;
+    margin: 8px 2px;
+}
+
+.skill-details .sd-tabs {
+    height: 34px;
+    flex-shrink: 0;
+    background-color: var(--unity-colors-window-secondary-background);
+}
+
+.skill-details .sd-tabs > Button,
+.skill-details .sd-row,
+.skill-details .sd-link {
+    background-color: transparent;
+    color: var(--unity-colors-label-text);
+    margin: 0;
+    border-width: 0;
+    border-radius: 0;
+}
+
+.skill-details .sd-tabs > Button {
+    height: 34px;
+    flex-basis: 0;
+    flex-grow: 1;
+    border-bottom-width: 2px;
+    border-bottom-color: transparent;
+}
+
+.skill-details .sd-tabs > Button:hover,
+.skill-details .sd-row:hover,
+.skill-details .sd-link:hover {
+    background-color: var(--unity-colors-inspector_titlebar-background-hover);
+    color: var(--unity-colors-default-text);
+}
+
+.skill-details .sd-tabs > Button.sd-active {
+    background-color: var(--unity-colors-window-background);
+    border-bottom-color: var(--unity-colors-input_field-border-focus);
+    color: var(--unity-colors-default-text);
+    -unity-font-style: bold;
+}
+
+.skill-details .sd-browser {
+    background-color: var(--unity-colors-window-secondary-background);
+    padding: 6px 10px 8px;
+    flex-shrink: 0;
+}
+
+.skill-details .sd-filter {
+    min-height: 30px;
+    margin-bottom: 4px;
+}
+
+.skill-details .sd-filter > ToolbarSearchField {
+    width: auto;
+    min-width: 0;
+    flex-grow: 1;
+    margin: 0 6px 0 0;
+}
+
+.skill-details .sd-rows {
+    flex-grow: 0;
+    min-height: 0;
+}
+
+.skill-details .sd-policy {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.skill-details .sd-policy > Toggle {
+    margin: 0 10px 3px 0;
+    color: var(--unity-colors-default-text);
+}
+
+.skill-details .sd-row,
+.skill-details .sd-link {
+    height: 28px;
+    flex-shrink: 0;
+    padding: 0 8px;
+    color: var(--unity-colors-default-text);
+    border-radius: 3px;
+    border-left-width: 3px;
+    border-left-color: transparent;
+    margin-top: 1px;
+}
+
+.skill-details .sd-row {
+    border-width: 1px 1px 1px 3px;
+    border-color: var(--unity-colors-default-border);
+    background-color: var(--unity-colors-inspector_titlebar-background);
+}
+
+.skill-details .sd-row.sd-active {
+    background-color: var(--unity-colors-highlight-background);
+    border-left-color: var(--unity-colors-input_field-border-focus);
+    color: var(--unity-colors-highlight-text-inactive);
+}
+
+.skill-details .sd-row.sd-active .sd-muted {
+    color: var(--unity-colors-highlight-text-inactive);
+}
+
+.skill-details .sd-link {
+    padding-left: 0;
+    margin: 0;
+    color: var(--unity-colors-label-text);
+}
+
+.skill-details .sd-link-name {
+    color: var(--unity-colors-default-text);
+    min-width: 46px;
+}
+
+.skill-details .sd-body {
+    flex-basis: 0;
+    flex-grow: 1;
+    min-height: 0;
+    padding: 0 8px 12px;
+}
+
+.skill-details.sd-inspector .sd-body {
+    flex-basis: auto;
+}
+
+.skill-details .sd-section {
+    border-width: 1px;
+    border-color: var(--unity-colors-default-border);
+    border-radius: 3px;
+    background-color: var(--unity-colors-inspector_titlebar-background);
+    padding: 8px 10px 10px;
+    margin-top: 10px;
+}
+
+.skill-details .sd-subheading {
+    color: var(--unity-colors-default-text);
+    -unity-font-style: bold;
+    font-size: 13px;
+}
+
+.skill-details .sd-section > .sd-subheading {
+    margin: 0 0 6px 2px;
+}
+
+.skill-details .sd-controls {
+    margin-top: 10px;
+}
+
+.skill-details .sd-section .unity-property-field > .unity-base-field,
+.skill-details .sd-section > .unity-base-field,
+.skill-details .sd-section .unity-object-field {
+    margin: 3px 2px;
+    min-height: 21px;
+}
+
+.skill-details .sd-section .unity-property-field > .unity-base-field > .unity-base-field__label,
+.skill-details .sd-section > .unity-base-field > .unity-base-field__label,
+.skill-details .sd-section .unity-object-field > .unity-base-field__label {
+    min-width: 76px;
+    width: 32%;
+    color: var(--unity-colors-default-text);
+}
+
+.skill-details .sd-time {
+    background-color: var(--unity-colors-window-secondary-background);
+    padding: 6px;
+    border-radius: 3px;
+    margin: 6px 0;
+}
+
+.skill-details .sd-time > .unity-base-field {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    margin-right: 8px;
+}
+
+.skill-details .sd-time .unity-base-field__label {
+    min-width: 28px;
+    width: 28px;
+    color: var(--unity-colors-label-text);
+}
+
+.skill-details .sd-time .sd-muted {
+    color: var(--unity-colors-default-text);
+}
+
+.skill-details .sd-filter > Button,
+.skill-details .sd-controls > Button,
+.skill-details .sd-open {
+    background-color: var(--unity-colors-button-background);
+    color: var(--unity-colors-default-text);
+    border-width: 0;
+    border-radius: 3px;
+    height: 23px;
+    min-width: 24px;
+    margin: 0 0 0 4px;
+    padding: 0 7px;
+}
+
+.skill-details .sd-open,
+.skill-details .sd-filter > Button {
+    color: var(--unity-colors-highlight-text-inactive);
+    background-color: var(--unity-colors-highlight-background);
+}
+
+.skill-details .sd-open {
+    margin: 6px 10px;
+    height: 27px;
+}
+
+.skill-details .sd-filter > Button:hover,
+.skill-details .sd-controls > Button:hover,
+.skill-details .sd-open:hover {
+    background-color: var(--unity-colors-button-background-hover);
+    color: var(--unity-colors-button-text);
+}
+
+.skill-details .sd-controls > .sd-delete {
+    color: var(--unity-colors-button-text);
+}
+
+.skill-details .sd-controls > .sd-delete:hover {
+    background-color: var(--unity-colors-button-background-pressed);
+}
+
+.skill-details .sd-warning {
+    background-color: var(--unity-colors-box-background);
+    color: var(--unity-colors-default-text);
+    margin: 6px 0 0;
+    padding: 5px 8px;
+    border-radius: 3px;
+    border-width: 0;
+    border-left-width: 3px;
+    border-left-color: var(--unity-colors-warning-text);
+    white-space: normal;
+    -unity-text-align: middle-left;
+}

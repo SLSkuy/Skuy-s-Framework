@@ -103,13 +103,13 @@ namespace Editor
                 throw new InvalidOperationException($"预制体与实体配置不匹配。请检查 {prefabPath}。");
 
             List<string> paths = new() { folder, prefabPath };
-            SkillTable skills = entry.config.skillTable;
-            if (!skills || !AssetDatabase.GetAssetPath(skills).StartsWith(folder + "/", StringComparison.Ordinal))
+            ActionTable actions = entry.config.actionTable;
+            if (!actions || !AssetDatabase.GetAssetPath(actions).StartsWith(folder + "/", StringComparison.Ordinal))
                 throw new InvalidOperationException("实体技能表缺失或位于其他目录，请先检查配置。");
             HashSet<SkillConfig> ownedSkills = SkillAssetUtils.LoadOwnedSkills(entry.id).ToHashSet();
-            if (!ownedSkills.SetEquals(skills.skills) || ownedSkills.Count != skills.skills.Length)
+            if (!ownedSkills.SetEquals(actions.skills) || ownedSkills.Count != actions.skills.Length)
                 throw new InvalidOperationException("技能表与该实体 ID 下的技能资源不一致，请检查是否有遗漏、重复或跨实体引用。");
-            foreach (SkillConfig skill in skills.skills)
+            foreach (SkillConfig skill in actions.skills)
             {
                 string error = SkillAssetUtils.GetDeletionError(skill);
                 if (error != null) throw new InvalidOperationException(error);

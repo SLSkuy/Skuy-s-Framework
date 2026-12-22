@@ -26,9 +26,12 @@ namespace Editor
             {
                 GUILayout.Label(player ? "玩家 · Player" : "敌人 · Enemy", EditorStyles.boldLabel);
                 Field("previewPrefab", "预览预制体");
-                Field("skillTable", "技能表");
+                Field("actionTable", "动作表");
                 if (player)
-                    Field("behaviourConfig", "行为图");
+                {
+                    Field("comboConfig", "连招图");
+                    DrawPlayerActions(data);
+                }
             }
 
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
@@ -111,7 +114,7 @@ namespace Editor
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
             {
                 GUILayout.Label("被动行为属性", EditorStyles.boldLabel);
-                SkillTable table = (SkillTable)data.FindProperty("skillTable").objectReferenceValue;
+                ActionTable table = (ActionTable)data.FindProperty("actionTable").objectReferenceValue;
                 DrawReactions(data.FindProperty("reactionConfig"), table, player);
             }
 
@@ -121,22 +124,64 @@ namespace Editor
             }
         }
 
-        private static void DrawReactions(SerializedProperty reactions, SkillTable table, bool player)
+        private static void DrawPlayerActions(SerializedObject data)
+        {
+            ActionTable table = (ActionTable)data.FindProperty("actionTable").objectReferenceValue;
+            if (!table) return;
+
+            List<uint> ids = new() { 0 };
+            List<string> names = new() { "0 · 未配置" };
+            foreach (SkillConfig skill in table.skills)
+            {
+                if (!skill) continue;
+                ids.Add(skill.SkillId);
+                names.Add($"{skill.SkillId} · {skill.SkillName}");
+            }
+
+            string[] skills = names.ToArray();
+            DrawSlot("skillQ", "技能 Q", skills);
+            DrawSlot("skillE", "技能 E", skills);
+            DrawSlot("skillX", "技能 X", skills);
+
+            ids.RemoveRange(1, ids.Count - 1);
+            names.RemoveRange(1, names.Count - 1);
+            foreach (ActionConfig action in table.actions)
+            {
+                if (!action) continue;
+                ids.Add(action.actionId);
+                names.Add($"{action.actionId} · {action.actionName}");
+            }
+
+            string[] actions = names.ToArray();
+            DrawSlot("jumpAction", "跳跃动作", actions);
+            DrawSlot("dodgeAction", "闪避动作", actions);
+
+            void DrawSlot(string path, string label, string[] options)
+            {
+                SerializedProperty property = data.FindProperty(path);
+                int index = ids.IndexOf(property.uintValue);
+                if (index < 0) label += $"（缺失 ID {property.uintValue}）";
+                int selected = EditorGUILayout.Popup(label, index, options);
+                if (selected >= 0 && selected != index) property.uintValue = ids[selected];
+            }
+        }
+
+        private static void DrawReactions(SerializedProperty reactions, ActionTable table, bool player)
         {
             List<uint> ids = new() { 0 };
             List<string> names = new() { "0 · 未配置" };
             if (table)
             {
-                foreach (SkillConfig skill in table.skills)
+                foreach (ActionConfig action in table.actions)
                 {
-                    if (!skill) continue;
-                    ids.Add(skill.skillId);
-                    names.Add($"{skill.skillId} · {skill.skillName}");
+                    if (!action) continue;
+                    ids.Add(action.actionId);
+                    names.Add($"{action.actionId} · {action.actionName}");
                 }
             }
 
             if (ids.Count == 1)
-                EditorGUILayout.HelpBox("请指定包含技能的技能表。", MessageType.Info);
+                EditorGUILayout.HelpBox("请指定包含动作的动作表。", MessageType.Info);
 
             string[] options = names.ToArray();
             Skill("birth", "出生");

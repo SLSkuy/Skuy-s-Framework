@@ -3,8 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using GamePlay.BattleSystem;
-using GamePlay.BattleSystem.Abilities;
+using GamePlay.BattleSystem.ActionEffects;
 using GamePlay.BattleSystem.BehaviourTreeNode;
+using GamePlay.BattleSystem.Combo;
 using Opsive.BehaviorDesigner.Runtime;
 using Opsive.GraphDesigner.Runtime;
 using UnityEditor;
@@ -17,21 +18,20 @@ namespace Editor
         private const string COMBAT_CONFIG_ROOT = "Assets/CombatConfigs";
         private const string ABILITY_CONFIG_FOLDER = "AbilityConfigs";
         private const string ROOT = COMBAT_CONFIG_ROOT + "/" + ABILITY_CONFIG_FOLDER;
-        private const string DEFAULT_NAME = "新技能";
 
         public static event Action SkillsChanged;
 
-        public static UnityEditorInternal.ReorderableList CreateSkillList(List<SkillConfig> skills, bool draggable)
+        public static UnityEditorInternal.ReorderableList CreateSkillList<T>(List<T> skills, bool draggable) where T : ActionConfig
         {
-            return new UnityEditorInternal.ReorderableList(skills, typeof(SkillConfig), draggable, false, false, false)
+            return new UnityEditorInternal.ReorderableList(skills, typeof(T), draggable, false, false, false)
             {
                 headerHeight = 0,
                 footerHeight = 0,
                 elementHeight = EditorGUIUtility.singleLineHeight + 4,
                 drawElementCallback = (rect, index, active, focused) =>
                 {
-                    SkillConfig skill = skills[index];
-                    EditorGUI.LabelField(rect, skill ? skill.skillName : "缺少技能配置");
+                    T skill = skills[index];
+                    EditorGUI.LabelField(rect, skill ? skill.actionName : "缺少配置");
                     if (index < skills.Count - 1 && Event.current.type == EventType.Repaint)
                     {
                         Color divider = EditorGUIUtility.isProSkin ? new Color(1f, 1f, 1f, .14f) : new Color(0f, 0f, 0f, .18f);
@@ -43,126 +43,162 @@ namespace Editor
 
         public static IEnumerable<SkillConfig> LoadOwnedSkills(ushort resourceId)
         {
-            return LoadAssets<SkillConfig>().Where(skill => EntityIdUtils.GetSkillResourceId(skill.skillId) == resourceId);
+            return LoadAssets<SkillConfig>().Where(skill => EntityIdUtils.GetSkillResourceId(skill.actionId) == resourceId);
         }
 
-        public static SkillConfig CreateSkill(SkillTable table, uint durationTicks)
+        private static int NextIndex(IEnumerable<ActionConfig> entries, ushort resourceId, bool isSkill)
         {
-            string error = ValidateOwner(table, out EntityResConfig owner);
-            if (error != null)
-            {
-                EditorUtility.DisplayDialog("新建技能失败", error, "确定");
-                return null;
-            }
-
             int index = 1;
-            foreach (SkillConfig skill in LoadOwnedSkills(owner.id))
-                index = Math.Max(index, EntityIdUtils.GetSkillIndex(skill.skillId) + 1);
-            if (index > EntityIdUtils.MAX_SKILL_INDEX)
+            foreach (ActionConfig action in entries)
             {
-                EditorUtility.DisplayDialog("新建技能失败", $"实体 {owner.resName} 的技能序号已用尽。", "确定");
-                return null;
+                if (action && EntityIdUtils.GetSkillResourceId(action.actionId) == resourceId &&
+                    EntityIdUtils.MatchesActionType(action.actionId, isSkill))
+                    index = Math.Max(index, EntityIdUtils.GetSkillIndex(action.actionId) + 1);
             }
+            return index;
+        }
 
-            uint id = EntityIdUtils.ComposeSkillId(owner.id, index);
-            if (AssetDatabase.IsValidFolder(GetExpectedFolder(id, DEFAULT_NAME)))
-            {
-                EditorUtility.DisplayDialog("新建技能失败", $"技能 {id} 的目录已存在，请先检查该目录。", "确定");
-                return null;
-            }
+        /// <summary>
+        /// 按动作和技能各自的序号创建配置并加入当前表
+        /// </summary>
+        public static string CreateAction(ActionTable table, string name, uint durationTicks, bool isSkill, out ActionConfig config)
+        {
+            config = null;
+            name = name.Trim();
+            if (!IsValidName(name)) return "请填写有效的配置名称，名称将用于目录和资源文件。";
+            string error = ValidateOwner(table, out EntityResConfig owner);
+            if (error != null) return error;
+
+            // 从表中移除引用后，独立配置仍然占用原编号。
+            IEnumerable<ActionConfig> entries = table.actions.Concat(table.skills)
+                .Concat(LoadAssets<ActionConfig>()).Concat(LoadOwnedSkills(owner.id));
+            int index = NextIndex(entries, owner.id, isSkill);
+            if (index > EntityIdUtils.MAX_SKILL_INDEX)
+                return $"实体 {owner.resName} 的{(isSkill ? "技能" : "动作")}序号已用尽。";
+
+            uint id = EntityIdUtils.ComposeActionId(owner.id, index, isSkill);
+            if (AssetDatabase.IsValidFolder(GetExpectedFolder(id, name)))
+                return $"配置目录 {id}_{name} 已存在，请先检查该目录。";
 
             if (!AssetDatabase.IsValidFolder(ROOT))
                 AssetDatabase.CreateFolder(COMBAT_CONFIG_ROOT, ABILITY_CONFIG_FOLDER);
 
-            string folder = AssetDatabase.GUIDToAssetPath(AssetDatabase.CreateFolder(ROOT, $"{id}_{DEFAULT_NAME}"));
-            if (string.IsNullOrEmpty(folder))
+            string folder = AssetDatabase.GUIDToAssetPath(AssetDatabase.CreateFolder(ROOT, $"{id}_{name}"));
+            if (string.IsNullOrEmpty(folder)) return $"无法在 {ROOT} 下创建配置目录。";
+
+            ActionConfig created = isSkill ? ScriptableObject.CreateInstance<SkillConfig>() : ScriptableObject.CreateInstance<ActionConfig>();
+            created.actionId = id;
+            created.durationTicks = durationTicks;
+            created.actionName = name;
+            AssetDatabase.CreateAsset(created, $"{folder}/{name}.asset");
+            if (!AssetDatabase.Contains(created))
             {
-                EditorUtility.DisplayDialog("新建技能失败", $"无法在 {ROOT} 下创建技能目录。", "确定");
-                return null;
+                UnityEngine.Object.DestroyImmediate(created);
+                AssetDatabase.MoveAssetToTrash(folder);
+                return $"无法创建配置 {name}，请检查文件名和目录权限。";
             }
 
-            SkillConfig config = ScriptableObject.CreateInstance<SkillConfig>();
-            config.skillId = id;
-            config.skillName = DEFAULT_NAME;
-            config.durationTicks = durationTicks;
-            AssetDatabase.CreateAsset(config, $"{folder}/{DEFAULT_NAME}.asset");
-            AssetDatabase.SaveAssetIfDirty(config);
-            return config;
-        }
-
-        public static string GetDeletionError(SkillConfig skill)
-        {
-            string folder = GetFolder(skill);
-            if (!AssetDatabase.IsMainAsset(skill) ||
-                !string.Equals(Path.GetDirectoryName(folder)?.Replace('\\', '/'), ROOT, StringComparison.Ordinal))
-                return $"技能配置必须位于 {ROOT} 下的独立目录。";
-            if (AssetDatabase.FindAssets("t:SkillConfig", new[] { folder }).Length != 1)
-                return "此目录还包含其他技能配置，无法删除整个技能目录。";
+            AssetDatabase.SaveAssetIfDirty(created);
+            if (created is SkillConfig skill) ArrayUtility.Add(ref table.skills, skill);
+            else ArrayUtility.Add(ref table.actions, created);
+            EditorUtility.SetDirty(table);
+            AssetDatabase.SaveAssetIfDirty(table);
+            config = created;
+            SkillsChanged?.Invoke();
             return null;
         }
 
-        public static string DeleteSkill(SkillTable table, SkillConfig deletedSkill)
+        public static string GetDeletionError(ActionConfig entry)
         {
-            string error = GetDeletionError(deletedSkill);
-            if (error != null) return error;
-
-            SkillConfig[] remaining = table.skills.Where(skill => skill != deletedSkill).ToArray();
-            return ApplySkillOrder(table, remaining, deletedSkill);
+            string folder = GetFolder(entry);
+            if (!AssetDatabase.IsMainAsset(entry) ||
+                !string.Equals(Path.GetDirectoryName(folder)?.Replace('\\', '/'), ROOT, StringComparison.Ordinal))
+                return $"配置必须位于 {ROOT} 下的独立目录。";
+            if (AssetDatabase.FindAssets("t:ActionConfig", new[] { folder }).Length != 1)
+                return "此目录还包含其他动作或技能配置，无法删除整个目录。";
+            return null;
         }
 
-        public static string ApplySkillOrder(SkillTable table, SkillConfig[] updatedSkills, SkillConfig deletedSkill = null)
+        public static string DeleteEntry(ActionTable table, ActionConfig entry)
+        {
+            string error = GetDeletionError(entry);
+            if (error != null) return error;
+
+            bool isSkill = entry is SkillConfig;
+            ActionConfig[] source = isSkill ? table.skills : table.actions;
+            if (!source.Contains(entry)) return "当前动作表未引用该配置。";
+            ActionConfig[] remaining = source.Where(item => item != entry).ToArray();
+            return ApplyOrder(table, remaining, isSkill, entry);
+        }
+
+        public static string ApplyOrder(ActionTable table, ActionConfig[] order, bool isSkill, ActionConfig deletedEntry = null)
         {
             string validation = ValidateOwner(table, out EntityResConfig owner);
             if (validation != null) return validation;
 
-            HashSet<SkillConfig> entries = table.skills.Where(skill => skill).ToHashSet();
-            if (LoadAssets<SkillTable>().Any(other => other != table && other.skills.Any(entries.Contains)))
-                return "当前实体的技能被其他技能表引用，无法重新编号。";
+            ActionConfig[] sourceEntries = isSkill ? table.skills : table.actions;
+            HashSet<ActionConfig> entries = sourceEntries.Where(entry => entry).ToHashSet();
+            if (LoadAssets<ActionTable>().Any(other => other != table &&
+                (other.actions.Any(entries.Contains) || other.skills.Any(entries.Contains))))
+                return "配置被其他动作表引用，无法重新编号。";
 
-            string deletedFolder = deletedSkill ? GetFolder(deletedSkill) : null;
-            SkillConfig[] remaining = updatedSkills.Where(skill => skill).ToArray();
-            uint deletedId = deletedSkill ? deletedSkill.skillId : 0;
+            var oldIds = new HashSet<uint>();
+            foreach (ActionConfig entry in sourceEntries)
+            {
+                if (!entry) continue;
+                uint id = entry.actionId;
+                if ((entry is SkillConfig) != isSkill || EntityIdUtils.GetSkillResourceId(id) != owner.id ||
+                    !EntityIdUtils.MatchesActionType(id, isSkill) || EntityIdUtils.GetSkillIndex(id) == 0)
+                    return $"配置 {entry.actionName} 的 ID 与所属实体或类型不匹配。";
+                if (!oldIds.Add(id)) return $"行为 ID {id} 重复，无法重新编号。";
+            }
+
+            // 移除动作引用后，独立资源仍然占用原编号。
+            HashSet<uint> reserved = LoadAssets<ActionConfig>().Concat(LoadOwnedSkills(owner.id))
+                .Where(entry => entry && !entries.Contains(entry)).Select(entry => entry.actionId).ToHashSet();
+            if (reserved.Overlaps(oldIds)) return "表外配置使用了相同的行为 ID，无法区分引用。";
+            string deletedFolder = deletedEntry ? GetFolder(deletedEntry) : null;
+            ActionConfig[] remaining = order.Where(entry => entry).ToArray();
+            uint deletedId = deletedEntry ? deletedEntry.actionId : 0;
             var changedIds = new Dictionary<uint, uint>();
             var moves = new List<(string Source, string Destination)>();
             string trashFolder = deletedFolder;
-            for (int i = 0; i < remaining.Length; i++)
+            int index = 0;
+            foreach (ActionConfig entry in remaining)
             {
-                SkillConfig skill = remaining[i];
-                uint oldId = skill.skillId;
-                uint newId = EntityIdUtils.ComposeSkillId(owner.id, i + 1);
+                uint oldId = entry.actionId;
+                uint newId;
+                do
+                {
+                    if (++index > EntityIdUtils.MAX_SKILL_INDEX) return "行为序号已用尽。";
+                    newId = EntityIdUtils.ComposeActionId(owner.id, index, isSkill);
+                } while (!isSkill && reserved.Contains(newId));
+                if (reserved.Contains(newId)) return "重排后的技能 ID 已被表外的技能占用。";
                 if (oldId == newId) continue;
 
                 changedIds.Add(oldId, newId);
-                string source = GetFolder(skill);
-                if (source != GetExpectedFolder(oldId, skill.skillName)) continue;
+                string source = GetFolder(entry);
+                string prefix = $"{ROOT}/{oldId}_";
+                if (!source.StartsWith(prefix, StringComparison.Ordinal) || source.IndexOf('/', prefix.Length) >= 0)
+                    return $"配置 {entry.name} 的目录应为 {prefix}名称，无法安全重命名。";
 
-                string destination = GetExpectedFolder(newId, skill.skillName);
+                string destination = GetExpectedFolder(newId, source.Substring(prefix.Length));
                 if (string.Equals(destination, deletedFolder, StringComparison.OrdinalIgnoreCase))
                 {
-                    trashFolder = AssetDatabase.GenerateUniqueAssetPath($"{ROOT}/待删除技能");
+                    trashFolder = AssetDatabase.GenerateUniqueAssetPath($"{ROOT}/待删除配置");
                     moves.Insert(0, (deletedFolder, trashFolder));
                 }
                 moves.Add((source, destination));
             }
 
-            HashSet<uint> oldIds = entries.Select(skill => skill.skillId).ToHashSet();
-            HashSet<uint> newIds = changedIds.Values.ToHashSet();
-            if (LoadOwnedSkills(owner.id).Any(skill => !entries.Contains(skill) && newIds.Contains(skill.skillId)))
-                return "重排后的技能 ID 已被表外的技能占用，请先检查技能配置。";
-            foreach (BehaviourConfig graph in LoadAssets<BehaviourConfig>().Where(graph => graph.skillTable == table))
-            {
-                if (graph.nodes.Any(node => !oldIds.Contains(node.skillId) && newIds.Contains(node.skillId)))
-                    return $"行为图「{graph.name}」中存在缺失技能的节点，重排后会指向其他技能。请先处理这些节点。";
-            }
-
-            // 同名技能互换时先腾出目标目录，回滚时按相反顺序恢复。
+            // 同名配置互换时先腾出目标目录，回滚时按相反顺序恢复。
             HashSet<string> destinations = moves.Select(move => move.Destination).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var staging = new List<(string Source, string Destination)>();
             for (int i = 0; i < moves.Count; i++)
             {
                 var (source, destination) = moves[i];
                 if (!destinations.Contains(source) || source == deletedFolder) continue;
-                string temp = AssetDatabase.GenerateUniqueAssetPath($"{ROOT}/技能重排_{i}");
+                string temp = AssetDatabase.GenerateUniqueAssetPath($"{ROOT}/行为重排_{i}");
                 staging.Add((source, temp));
                 moves[i] = (temp, destination);
             }
@@ -176,18 +212,19 @@ namespace Editor
                 if (!string.IsNullOrEmpty(error)) return RollBackMoves(error, moves, movedCount);
             }
 
-            if (deletedSkill && !AssetDatabase.MoveAssetToTrash(trashFolder))
-                return RollBackMoves($"无法将技能目录移到回收站：{trashFolder}", moves, movedCount);
+            if (deletedEntry && !AssetDatabase.MoveAssetToTrash(trashFolder))
+                return RollBackMoves($"无法将配置目录移到回收站：{trashFolder}", moves, movedCount);
 
-            UpdateReferences(owner.config, changedIds, deletedId);
-            table.skills = updatedSkills;
+            UpdateReferences(table, changedIds, deletedId);
+            if (isSkill) table.skills = order.Cast<SkillConfig>().ToArray();
+            else table.actions = order;
             SaveChange(table);
 
-            foreach (SkillConfig skill in remaining)
+            foreach (ActionConfig entry in remaining)
             {
-                if (!changedIds.TryGetValue(skill.skillId, out uint newId)) continue;
-                skill.skillId = newId;
-                SaveChange(skill);
+                if (!changedIds.TryGetValue(entry.actionId, out uint newId)) continue;
+                entry.actionId = newId;
+                SaveChange(entry);
             }
 
             SkillsChanged?.Invoke();
@@ -195,92 +232,146 @@ namespace Editor
         }
 
         /// <summary>
-        /// 同步实体的行为图、被动行为及敌人行为树所引用的技能 ID
+        /// 使用原始 ID 映射一次性更新角色、连招和行为树引用
         /// </summary>
-        private static void UpdateReferences(EntityConfig config, Dictionary<uint, uint> changedIds, uint deletedId)
+        private static void UpdateReferences(ActionTable table, Dictionary<uint, uint> changedIds, uint deletedId)
         {
-            foreach (BehaviourConfig graph in LoadAssets<BehaviourConfig>().Where(graph => graph.skillTable == config.skillTable))
-                UpdateGraph(graph, deletedId, changedIds);
-
-            using SerializedObject data = new(config);
-            foreach (SerializedProperty field in data.FindProperty(nameof(EnemyEntityConfig.reactionConfig)))
+            if (changedIds.Count == 0 && deletedId == 0) return;
+            foreach (EntityConfig config in LoadAssets<EntityConfig>())
             {
-                if (field.propertyType != SerializedPropertyType.Integer) continue;
-                uint id = Remap(field.uintValue);
-                if (id != field.uintValue) field.uintValue = id;
+                if (config.actionTable != table) continue;
+                ReactionConfig reaction = config.Reaction;
+                bool changed = Remap(ref reaction.birth);
+                changed |= Remap(ref reaction.death);
+                changed |= Remap(ref reaction.hurtFront);
+                changed |= Remap(ref reaction.hurtBack);
+                changed |= Remap(ref reaction.hurtLeft);
+                changed |= Remap(ref reaction.hurtRight);
+                changed |= Remap(ref reaction.launchFront);
+                changed |= Remap(ref reaction.launchBack);
+                changed |= Remap(ref reaction.launchLeft);
+                changed |= Remap(ref reaction.launchRight);
+                if (config is PlayerEntityConfig player)
+                {
+                    changed |= Remap(ref player.reactionConfig.lightLand);
+                    changed |= Remap(ref player.reactionConfig.heavyLand);
+                    changed |= Remap(ref player.reactionConfig.launchLand);
+                    changed |= Remap(ref player.jumpAction);
+                    changed |= Remap(ref player.dodgeAction);
+                    changed |= Remap(ref player.skillQ);
+                    changed |= Remap(ref player.skillE);
+                    changed |= Remap(ref player.skillX);
+                }
+                if (changed) SaveChange(config);
             }
-            if (data.ApplyModifiedPropertiesWithoutUndo()) SaveChange(config);
 
-            if (config is not EnemyEntityConfig) return;
-            string folder = Path.GetDirectoryName(AssetDatabase.GetAssetPath(config)).Replace('\\', '/');
-            foreach (Subtree tree in LoadAssets<Subtree>(folder))
+            foreach (ComboConfig combo in LoadAssets<ComboConfig>())
+            {
+                if (combo.actionTable != table) continue;
+                // 删除的动作 ID 可能马上被后续动作复用，先按旧 ID 移除节点及其入边。
+                HashSet<uint> removed = combo.nodes.Where(node => deletedId != 0 && node.actionId == deletedId)
+                    .Select(node => node.nodeId).ToHashSet();
+                bool changed = removed.Count > 0;
+                if (changed)
+                {
+                    combo.nodes.RemoveAll(node => removed.Contains(node.nodeId));
+                    combo.rootTransitions.RemoveAll(edge => removed.Contains(edge.targetNodeId));
+                }
+                foreach (ComboConfig.NodeData node in combo.nodes)
+                {
+                    if (removed.Count > 0) node.transitions.RemoveAll(edge => removed.Contains(edge.targetNodeId));
+                    changed |= Remap(ref node.actionId);
+                }
+                if (changed) SaveChange(combo);
+            }
+
+            foreach (Subtree tree in LoadAssets<Subtree>())
             {
                 tree.Deserialize();
                 if (tree.LogicNodes == null) continue;
                 bool changed = false;
                 foreach (ILogicNode node in tree.LogicNodes)
                 {
-                    if (node is CastActionTask cast) changed |= UpdateSkillId(ref cast.skillId);
-                    if (node is CanCastAction check) changed |= UpdateSkillId(ref check.skillId);
+                    if (node is CastActionTask cast) changed |= Remap(ref cast.skillId);
+                    if (node is CanCastAction check) changed |= Remap(ref check.skillId);
                 }
                 if (!changed) continue;
                 tree.Serialize();
                 SaveChange(tree);
             }
 
-            uint Remap(uint id) => id == deletedId ? 0 : changedIds.GetValueOrDefault(id, id);
-
-            bool UpdateSkillId(ref uint id)
+            bool Remap(ref uint id)
             {
-                uint next = Remap(id);
+                uint next = id == deletedId ? 0 : changedIds.GetValueOrDefault(id, id);
                 if (next == id) return false;
                 id = next;
                 return true;
             }
         }
 
-        public static string GetFolder(SkillConfig skill)
+        public static string GetFolder(ActionConfig skill)
         {
             string path = AssetDatabase.GetAssetPath(skill);
             return path.Substring(0, path.LastIndexOf('/'));
         }
 
-        public static bool DrawIdentity(SkillConfig skill)
+        public static string RenameEntry(ActionConfig entry, string name)
         {
-            EditorGUI.BeginChangeCheck();
-            string name = EditorGUILayout.DelayedTextField("名称", skill.skillName).Trim();
-            if (!EditorGUI.EndChangeCheck() || name == skill.skillName)
-                return false;
+            if (!IsValidName(name)) return "请使用有效的配置名称。";
 
-            string error = RenameSkill(skill, name);
-            if (string.IsNullOrEmpty(error)) return true;
+            string current = GetFolder(entry);
+            if (!AssetDatabase.IsMainAsset(entry) || AssetDatabase.FindAssets("t:ActionConfig", new[] { current }).Length != 1)
+                return "动作或技能配置必须独占一个资源目录。";
+            string destination = GetExpectedFolder(entry.actionId, name);
+            string fileName = Path.GetFileName(AssetDatabase.GetAssetPath(entry));
+            string newFileName = $"{name}.asset";
+            if (!string.Equals(fileName, newFileName, StringComparison.OrdinalIgnoreCase))
+            {
+                string error = AssetDatabase.ValidateMoveAsset($"{current}/{fileName}", $"{current}/{newFileName}");
+                if (!string.IsNullOrEmpty(error)) return error;
+            }
 
-            EditorUtility.DisplayDialog("修改技能失败", error, "确定");
-            return false;
-        }
+            bool moveFolder = !string.Equals(current, destination, StringComparison.Ordinal);
+            if (moveFolder)
+            {
+                if (!string.Equals(Path.GetDirectoryName(current)?.Replace('\\', '/'), ROOT, StringComparison.Ordinal))
+                    return $"配置必须位于 {ROOT} 下的独立目录。";
 
-        public static void DrawLocalAsset(SerializedProperty field, GUIContent label, Type assetType)
-        {
-            EditorGUI.BeginChangeCheck();
-            UnityEngine.Object asset = EditorGUILayout.ObjectField(label, field.objectReferenceValue, assetType, false);
-            if (EditorGUI.EndChangeCheck())
-                field.objectReferenceValue = asset;
+                string error = MoveAsset(current, destination);
+                if (!string.IsNullOrEmpty(error)) return error;
+            }
+
+            if (!string.Equals(fileName, newFileName, StringComparison.Ordinal))
+            {
+                string error = MoveAsset($"{destination}/{fileName}", $"{destination}/{newFileName}");
+                if (!string.IsNullOrEmpty(error))
+                {
+                    string rollbackError = moveFolder ? MoveAsset(destination, current) : null;
+                    return string.IsNullOrEmpty(rollbackError) ? error : $"{error}\n目录恢复失败：{rollbackError}";
+                }
+            }
+
+            entry.actionName = name;
+            EditorUtility.SetDirty(entry);
+            AssetDatabase.SaveAssetIfDirty(entry);
+            SkillsChanged?.Invoke();
+            return null;
         }
 
         public static bool ApplyEffectProperties(SerializedObject serialized)
         {
             if (!serialized.hasModifiedProperties) return false;
 
-            var skill = (SkillConfig)serialized.targetObject;
+            if (serialized.targetObject is not ActionConfig skill) return serialized.ApplyModifiedProperties();
             var oldClips = new HashSet<AnimationClip>();
             var oldMotionData = new HashSet<BakedAnimMotionData>();
-            SerializedProperty effects = serialized.FindProperty(nameof(SkillConfig.effects));
+            SerializedProperty effects = serialized.FindProperty(nameof(ActionConfig.effects));
             for (int i = 0; i < effects.arraySize; i++)
             {
                 SerializedProperty effect = effects.GetArrayElementAtIndex(i);
                 if (effect.managedReferenceValue is not AnimationEffect) continue;
 
-                uint id = effect.FindPropertyRelative(nameof(SkillEffect.effectId)).uintValue;
+                uint id = effect.FindPropertyRelative(nameof(ActionEffect.effectId)).uintValue;
                 AnimationEffect previous = skill.effects.OfType<AnimationEffect>()
                     .FirstOrDefault(animation => animation.effectId == id);
                 SerializedProperty clipField = effect.FindPropertyRelative(nameof(AnimationEffect.clip));
@@ -324,7 +415,7 @@ namespace Editor
             return true;
         }
 
-        private static bool MoveUnusedLocalAssetToTrash(SkillConfig skill, UnityEngine.Object asset)
+        private static bool MoveUnusedLocalAssetToTrash(ActionConfig skill, UnityEngine.Object asset)
         {
             string path = AssetDatabase.GetAssetPath(asset);
             if (!AssetDatabase.IsMainAsset(asset) ||
@@ -344,7 +435,7 @@ namespace Editor
             return false;
         }
 
-        public static UnityEngine.Object LocalizeAsset(UnityEngine.Object asset, SkillConfig skill)
+        public static UnityEngine.Object LocalizeAsset(UnityEngine.Object asset, ActionConfig skill)
         {
             if (!asset) return null;
             string folder = GetFolder(skill);
@@ -360,14 +451,14 @@ namespace Editor
             return AssetDatabase.Contains(copy) ? copy : null;
         }
 
-        private static string ValidateOwner(SkillTable table, out EntityResConfig owner)
+        private static string ValidateOwner(ActionTable table, out EntityResConfig owner)
         {
             owner = null;
             EntityTable entities = AssetDatabase.LoadAssetAtPath<EntityTable>(EntityTable.ASSET_PATH);
             if (!entities) return $"找不到实体表 {EntityTable.ASSET_PATH}。";
             foreach (EntityResConfig entry in entities.entityResConfigs)
             {
-                if (!entry.config || entry.config.skillTable != table) continue;
+                if (!entry.config || entry.config.actionTable != table) continue;
                 if (owner != null) return "多个实体引用了同一张技能表，请先为每个实体指定独立的技能表。";
                 owner = entry;
             }
@@ -377,11 +468,18 @@ namespace Editor
             foreach (SkillConfig skill in table.skills)
             {
                 if (!skill) continue;
-                if (EntityIdUtils.GetSkillResourceId(skill.skillId) != owner.id || EntityIdUtils.GetSkillIndex(skill.skillId) == 0)
-                    return $"技能 {skill.skillName} 的 ID 不属于实体 {owner.resName}，请先检查技能表。";
-                if (!ids.Add(skill.skillId)) return $"技能 ID {skill.skillId} 重复，请先检查技能表。";
+                if (EntityIdUtils.GetSkillResourceId(skill.actionId) != owner.id ||
+                    !EntityIdUtils.MatchesActionType(skill.actionId, true) || EntityIdUtils.GetSkillIndex(skill.actionId) == 0)
+                    return $"技能 {skill.actionName} 的 ID 不属于实体 {owner.resName}，请先检查技能表。";
+                if (!ids.Add(skill.actionId)) return $"技能 ID {skill.actionId} 重复，请先检查技能表。";
             }
             return null;
+        }
+
+        private static bool IsValidName(string name)
+        {
+            return !string.IsNullOrWhiteSpace(name) && !name.StartsWith(".") && !name.EndsWith(".") &&
+                name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
         }
 
         private static string GetExpectedFolder(uint id, string name)
@@ -406,80 +504,11 @@ namespace Editor
             return error;
         }
 
-        private static void UpdateGraph(BehaviourConfig graph, uint deletedId, Dictionary<uint, uint> changedIds)
-        {
-            bool changed = false;
-            if (deletedId != 0)
-            {
-                var removedNodes = graph.nodes.Where(node => node.skillId == deletedId).Select(node => node.nodeId).ToHashSet();
-                if (removedNodes.Count > 0)
-                {
-                    graph.nodes.RemoveAll(node => removedNodes.Contains(node.nodeId));
-                    graph.rootTransitions.RemoveAll(TargetWasRemoved);
-                    graph.jumpTransitions.RemoveAll(TargetWasRemoved);
-                    graph.dodgeTransitions.RemoveAll(TargetWasRemoved);
-                    foreach (var node in graph.nodes) node.transitions.RemoveAll(TargetWasRemoved);
-                    changed = true;
-                }
-                bool TargetWasRemoved(BehaviourConfig.TransitionData transition) => removedNodes.Contains(transition.targetNodeId);
-            }
-
-            foreach (var node in graph.nodes)
-            {
-                if (!changedIds.TryGetValue(node.skillId, out uint newId)) continue;
-                node.skillId = newId;
-                changed = true;
-            }
-
-            if (changed) SaveChange(graph);
-        }
-
         private static void SaveChange(UnityEngine.Object asset)
         {
             Undo.ClearUndo(asset);
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssetIfDirty(asset);
-        }
-
-        private static string RenameSkill(SkillConfig skill, string name)
-        {
-            if (string.IsNullOrEmpty(name) || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || name.EndsWith("."))
-                return "请使用有效的技能名称。";
-
-            string current = GetFolder(skill);
-            string destination = GetExpectedFolder(skill.skillId, name);
-            string fileName = Path.GetFileName(AssetDatabase.GetAssetPath(skill));
-            string newFileName = $"{name}.asset";
-            if (!string.Equals(fileName, newFileName, StringComparison.OrdinalIgnoreCase))
-            {
-                string error = AssetDatabase.ValidateMoveAsset($"{current}/{fileName}", $"{current}/{newFileName}");
-                if (!string.IsNullOrEmpty(error)) return error;
-            }
-
-            bool moveFolder = !string.Equals(current, destination, StringComparison.Ordinal);
-            if (moveFolder)
-            {
-                if (!string.Equals(Path.GetDirectoryName(current)?.Replace('\\', '/'), ROOT, StringComparison.Ordinal))
-                    return $"技能配置必须位于 {ROOT} 下的独立目录。";
-
-                string error = MoveAsset(current, destination);
-                if (!string.IsNullOrEmpty(error)) return error;
-            }
-
-            if (!string.Equals(fileName, newFileName, StringComparison.Ordinal))
-            {
-                string error = MoveAsset($"{destination}/{fileName}", $"{destination}/{newFileName}");
-                if (!string.IsNullOrEmpty(error))
-                {
-                    string rollbackError = moveFolder ? MoveAsset(destination, current) : null;
-                    return string.IsNullOrEmpty(rollbackError) ? error : $"{error}\n目录恢复失败：{rollbackError}";
-                }
-            }
-
-            skill.skillName = name;
-            EditorUtility.SetDirty(skill);
-            AssetDatabase.SaveAssetIfDirty(skill);
-            return null;
         }
 
         private static string MoveAsset(string source, string destination)

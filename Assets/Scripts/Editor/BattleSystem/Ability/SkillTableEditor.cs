@@ -1,20 +1,33 @@
 ﻿using GamePlay.BattleSystem;
 using UnityEditor;
+using UnityEditor.UIElements;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Editor
 {
-    /// <summary>技能表 Inspector 的编辑器入口。</summary>
-    [CustomEditor(typeof(SkillTable))]
+    /// <summary>
+    /// 只读预览动作表绑定的模型、技能和动作
+    /// </summary>
+    [CustomEditor(typeof(ActionTable))]
     public sealed class SkillTableEditor : UnityEditor.Editor
     {
-        public override void OnInspectorGUI()
+        public override VisualElement CreateInspectorGUI()
         {
-            DrawDefaultInspector();
-         
-            EditorGUILayout.Space();
-            
-            if (GUILayout.Button("打开技能编辑器")) SkillEditorWindow.Open((SkillTable)target);
+            ActionTable table = (ActionTable)target;
+            SkillLibraryView library = new(readOnly: true);
+            ObjectField preview = new("预览模型")
+            {
+                objectType = typeof(GameObject),
+                allowSceneObjects = false,
+                bindingPath = nameof(ActionTable.previewPrefab),
+                style = { marginTop = 8, marginLeft = 8, marginRight = 8 }
+            };
+            preview.SetEnabled(false);
+            library.Insert(0, preview);
+            library.Refresh(table, null, 60);
+            library.TrackSerializedObjectValue(serializedObject, _ => library.Refresh(table, null, 60));
+            return library;
         }
     }
 }

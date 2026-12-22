@@ -11,8 +11,8 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 036c2ff7d25e4ef495260c54333be11c, type: 3}
   m_Name: MyrtleBehaviourConfig
-  m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.BehaviourConfig
-  rootPosition: {x: 203, y: 393}
+  m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.Combo.ComboConfig
+  actionTable: {fileID: 11400000, guid: d5aa2803e962eba47b5f609fd199b5f3, type: 2}
   rootTransitions:
   - targetNodeId: 7
     conditions:
@@ -22,10 +22,10 @@ MonoBehaviour:
     targetView: 0
   nodes:
   - nodeId: 7
-    skillId: 1000000001
+    actionId: 1000010001
+    isFinisher: 0
     position: {x: 413, y: 393}
-    copies:
-    - {x: 1472, y: 393}
+    copies: []
     transitions:
     - targetNodeId: 8
       conditions:
@@ -34,7 +34,8 @@ MonoBehaviour:
       sourceView: 0
       targetView: 0
   - nodeId: 8
-    skillId: 1000000002
+    actionId: 1000010002
+    isFinisher: 0
     position: {x: 677, y: 393}
     copies: []
     transitions:
@@ -45,7 +46,8 @@ MonoBehaviour:
       sourceView: 0
       targetView: 0
   - nodeId: 9
-    skillId: 1000000003
+    actionId: 1000010003
+    isFinisher: 0
     position: {x: 936, y: 393}
     copies: []
     transitions:
@@ -56,7 +58,8 @@ MonoBehaviour:
       sourceView: 0
       targetView: 0
   - nodeId: 10
-    skillId: 1000000004
+    actionId: 1000010004
+    isFinisher: 1
     position: {x: 1210, y: 393}
     copies: []
     transitions:
@@ -65,68 +68,68 @@ MonoBehaviour:
       - rid: 969287699372179560
       - rid: 4293589194821861494
       sourceView: 0
-      targetView: 1
-  skillTable: {fileID: 11400000, guid: d5aa2803e962eba47b5f609fd199b5f3, type: 2}
+      targetView: 0
+  rootPosition: {x: 203, y: 393}
   previewPrefab: {fileID: 6549454998251404434, guid: 51d2ea67f4d34df4780bdc9f632861f9, type: 3}
   references:
     version: 2
     RefIds:
     - rid: 969287699372179556
-      type: {class: ControlCommandCondition, ns: GamePlay.BattleSystem.GraphTransitions, asm: Assembly-CSharp}
+      type: {class: ControlCommandCondition, ns: GamePlay.BattleSystem.Combo, asm: Assembly-CSharp}
       data:
         isActive: 1
         inputFlag: 16
         inputState: 1
     - rid: 969287699372179557
-      type: {class: ControlCommandCondition, ns: GamePlay.BattleSystem.GraphTransitions, asm: Assembly-CSharp}
+      type: {class: ControlCommandCondition, ns: GamePlay.BattleSystem.Combo, asm: Assembly-CSharp}
       data:
         isActive: 1
         inputFlag: 16
         inputState: 1
     - rid: 969287699372179558
-      type: {class: ControlCommandCondition, ns: GamePlay.BattleSystem.GraphTransitions, asm: Assembly-CSharp}
+      type: {class: ControlCommandCondition, ns: GamePlay.BattleSystem.Combo, asm: Assembly-CSharp}
       data:
         isActive: 1
         inputFlag: 16
         inputState: 1
     - rid: 969287699372179559
-      type: {class: ControlCommandCondition, ns: GamePlay.BattleSystem.GraphTransitions, asm: Assembly-CSharp}
+      type: {class: ControlCommandCondition, ns: GamePlay.BattleSystem.Combo, asm: Assembly-CSharp}
       data:
         isActive: 1
         inputFlag: 16
         inputState: 1
     - rid: 969287699372179560
-      type: {class: ControlCommandCondition, ns: GamePlay.BattleSystem.GraphTransitions, asm: Assembly-CSharp}
+      type: {class: ControlCommandCondition, ns: GamePlay.BattleSystem.Combo, asm: Assembly-CSharp}
       data:
         isActive: 1
         inputFlag: 16
         inputState: 1
     - rid: 4293589194821861490
-      type: {class: StateCondition, ns: GamePlay.BattleSystem.GraphTransitions, asm: Assembly-CSharp}
+      type: {class: StateCondition, ns: GamePlay.BattleSystem.Combo, asm: Assembly-CSharp}
       data:
         isActive: 1
         allowedStates: 4
         allowedMode: 1
     - rid: 4293589194821861491
-      type: {class: StateCondition, ns: GamePlay.BattleSystem.GraphTransitions, asm: Assembly-CSharp}
+      type: {class: StateCondition, ns: GamePlay.BattleSystem.Combo, asm: Assembly-CSharp}
       data:
         isActive: 1
         allowedStates: 4
         allowedMode: 1
     - rid: 4293589194821861492
-      type: {class: StateCondition, ns: GamePlay.BattleSystem.GraphTransitions, asm: Assembly-CSharp}
+      type: {class: StateCondition, ns: GamePlay.BattleSystem.Combo, asm: Assembly-CSharp}
       data:
         isActive: 1
         allowedStates: 4
         allowedMode: 1
     - rid: 4293589194821861493
-      type: {class: StateCondition, ns: GamePlay.BattleSystem.GraphTransitions, asm: Assembly-CSharp}
+      type: {class: StateCondition, ns: GamePlay.BattleSystem.Combo, asm: Assembly-CSharp}
       data:
         isActive: 1
         allowedStates: 4
         allowedMode: 1
     - rid: 4293589194821861494
-      type: {class: StateCondition, ns: GamePlay.BattleSystem.GraphTransitions, asm: Assembly-CSharp}
+      type: {class: StateCondition, ns: GamePlay.BattleSystem.Combo, asm: Assembly-CSharp}
       data:
         isActive: 1
         allowedStates: 4

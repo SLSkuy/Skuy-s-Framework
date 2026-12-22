@@ -270,11 +270,11 @@ namespace Editor
                 if (selected != null)
                     GUILayout.Label($"资源 ID  {selected.id}    类型  {selected.Type}    序号  {EntityIdUtils.GetIndex(selected.id)}");
                 GUILayout.FlexibleSpace();
-                if (config.skillTable && GUILayout.Button("编辑技能", EditorStyles.toolbarButton))
-                    SkillEditorWindow.Open(config.skillTable);
-                if (config is PlayerEntityConfig player && player.behaviourConfig &&
+                if (config.actionTable && GUILayout.Button("编辑技能", EditorStyles.toolbarButton))
+                    SkillEditorWindow.Open(config.actionTable);
+                if (config is PlayerEntityConfig player && player.comboConfig &&
                     GUILayout.Button("编辑行为图", EditorStyles.toolbarButton))
-                    BehaviourGraphEditorWindow.Open(player.behaviourConfig);
+                    BehaviourGraphEditorWindow.Open(player.comboConfig);
             }
 
             using (new EditorGUILayout.HorizontalScope())
@@ -346,7 +346,7 @@ namespace Editor
             }
 
             GameObject prefab = config.previewPrefab;
-            if (!prefab && config.skillTable) prefab = config.skillTable.previewPrefab;
+            if (!prefab && config.actionTable) prefab = config.actionTable.previewPrefab;
             WeaponConfig weapon = config.equipmentConfig.weaponConfig;
             int revision = weapon ? EditorUtility.GetDirtyCount(weapon) : 0;
             if (_prefab != prefab || _previewWeapon != weapon || _weaponRevision != revision)

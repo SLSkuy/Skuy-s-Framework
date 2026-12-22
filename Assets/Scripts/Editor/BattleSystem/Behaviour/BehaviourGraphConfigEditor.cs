@@ -21,7 +21,7 @@ namespace Editor
         {
             var config = (ComboConfig)target;
             using (new EditorGUI.DisabledScope(true))
-                EditorGUILayout.ObjectField("技能表", config.skillTable, typeof(SkillTable), false);
+                EditorGUILayout.ObjectField("技能表", config.actionTable, typeof(ActionTable), false);
 
             EditorGUILayout.Space();
             EditorGUILayout.LabelField($"节点与转换（{config.nodes.Count} 个技能节点）", EditorStyles.boldLabel);
@@ -30,7 +30,7 @@ namespace Editor
                 DrawNode(config, node.nodeId, GetNodeLabel(config, node), node.transitions);
 
             EditorGUILayout.Space();
-            if (GUILayout.Button("打开行为编辑器")) BehaviourGraphEditorWindow.Open(config);
+            if (GUILayout.Button("打开连招编辑器")) BehaviourGraphEditorWindow.Open(config);
         }
 
         internal static string GetTransitionSummary(ComboConfig.TransitionData transition)
@@ -107,8 +107,9 @@ namespace Editor
 
         private static string GetNodeLabel(ComboConfig config, ComboConfig.NodeData node)
         {
-            var skill = config.skillTable ? config.skillTable.skills?.FirstOrDefault(item => item && item.skillId == node.skillId) : null;
-            string name = skill ? skill.skillName : "缺失技能";
+            ActionConfig skill = config.actionTable
+                ? config.actionTable.actions.Where(action => action).FirstOrDefault(item => item.actionId == node.actionId) : null;
+            string name = skill ? skill.actionName : "缺失动作";
             return $"节点 {node.nodeId} · 技能 {name}";
         }
 

@@ -11,9 +11,10 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4d2f1424c53840b5b5d7332f698a10f9, type: 3}
   m_Name: MyrtleSkillTable
-  m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.SkillTable
+  m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.ActionTable
   previewPrefab: {fileID: 6549454998251404434, guid: 51d2ea67f4d34df4780bdc9f632861f9, type: 3}
-  skills:
+  skills: []
+  actions:
   - {fileID: 11400000, guid: 51a30143d882707439f38356efdb848e, type: 2}
   - {fileID: 11400000, guid: 782c5109bdb93454fa909b21a01aba22, type: 2}
   - {fileID: 11400000, guid: 48499780cbaad1f4f913152e2001d630, type: 2}

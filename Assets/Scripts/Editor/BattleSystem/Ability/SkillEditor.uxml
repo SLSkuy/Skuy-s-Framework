@@ -1,0 +1,39 @@
+﻿<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <ui:VisualElement class="se-workspace">
+        <ui:VisualElement class="se-bar se-top">
+            <ui:VisualElement class="se-brand" />
+            <ui:Label text="技能编辑器" class="se-title" />
+            <ui:Label text="动作表" class="se-sub" />
+            <uie:ObjectField name="table" class="se-asset" />
+            <ui:Label text="预览模型" class="se-sub" />
+            <uie:ObjectField name="model" class="se-asset" />
+            <ui:VisualElement class="se-space" />
+            <ui:Label name="dirty" class="se-sub" />
+            <ui:Button name="help" text="快捷键" class="se-button" />
+            <ui:Button name="save" text="保存" class="se-button se-primary" />
+        </ui:VisualElement>
+        <ui:TwoPaneSplitView fixed-pane-index="1" fixed-pane-initial-dimension="350" orientation="Horizontal" class="se-grow" view-data-key="skill-properties">
+            <ui:TwoPaneSplitView fixed-pane-index="1" fixed-pane-initial-dimension="340" orientation="Vertical" view-data-key="skill-timeline" name="main">
+                <ui:TwoPaneSplitView fixed-pane-index="0" fixed-pane-initial-dimension="232" orientation="Horizontal" view-data-key="skill-library" name="upper">
+                    <ui:VisualElement name="library" />
+                    <ui:VisualElement name="monitor">
+                        <ui:VisualElement class="se-bar se-monitor-bar">
+                            <ui:Label text="预览" class="se-sub" />
+                            <ui:Label name="title" class="se-ellipsis" />
+                            <ui:Label name="time" class="se-clock" />
+                            <ui:Button name="frame" text="居中" class="se-button" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="viewport" class="se-grow" />
+                        <ui:Label name="empty-model" text="在顶部选择预览模型" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:TwoPaneSplitView>
+                <ui:VisualElement name="timeline" />
+            </ui:TwoPaneSplitView>
+            <ui:VisualElement name="details" />
+        </ui:TwoPaneSplitView>
+        <ui:VisualElement class="se-bar se-footer">
+            <ui:Label name="status" class="se-ellipsis" />
+            <ui:Label name="hints" text="空格 播放     ← → 逐 Tick     S 吸附     F 适配     Ctrl + 滚轮 缩放" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

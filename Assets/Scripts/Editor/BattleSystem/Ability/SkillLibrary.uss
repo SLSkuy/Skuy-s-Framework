@@ -1,0 +1,202 @@
+.skill-library {
+    background-color: var(--unity-colors-window-background);
+    color: var(--unity-colors-default-text);
+    font-size: 12px;
+    flex-grow: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.skill-library .library-controls {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.skill-library #library-search {
+    align-self: stretch;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    height: 24px;
+    margin: 8px;
+    flex-shrink: 0;
+}
+
+.skill-library #library-filters {
+    padding: 0 6px 6px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--unity-colors-default-border);
+}
+
+.skill-library .library-controls > Button {
+    margin: 0 2px;
+    padding: 0 6px;
+    height: 24px;
+    background-color: var(--unity-colors-button-background);
+    color: var(--unity-colors-button-text);
+    border-color: var(--unity-colors-button-border);
+    border-width: 1px;
+    border-radius: 3px;
+}
+
+.skill-library .library-controls > Button:hover,
+.skill-library .library-controls > Button:focus {
+    border-color: var(--unity-colors-input_field-border-focus);
+}
+
+.skill-library .library-controls > Button:active {
+    background-color: var(--unity-colors-highlight-background);
+}
+
+.skill-library .library-controls > Button:disabled {
+    opacity: 0.42;
+}
+
+.skill-library #library-create {
+    padding: 6px 8px 0;
+}
+
+.skill-library #library-name {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+}
+
+.skill-library #library-confirm {
+    color: var(--unity-colors-highlight-text-inactive);
+    background-color: var(--unity-colors-highlight-background);
+}
+
+.skill-library #library-filters Button,
+.skill-library #library-removal Button,
+.skill-library #library-buttons Button {
+    flex-grow: 1;
+    flex-basis: 0;
+    padding: 0;
+}
+
+.skill-library #library-filters Button {
+    background-color: transparent;
+    border-width: 0;
+    color: var(--unity-colors-label-text);
+}
+
+.skill-library #library-filters Button:hover {
+    background-color: var(--unity-colors-inspector_titlebar-background-hover);
+    color: var(--unity-colors-default-text);
+}
+
+.skill-library #library-filters .library-active {
+    background-color: var(--unity-colors-highlight-background);
+    color: var(--unity-colors-highlight-text-inactive);
+}
+
+.skill-library #library-list {
+    flex-grow: 1;
+    min-height: 0;
+    background-color: var(--unity-colors-window-background);
+}
+
+.skill-library .library-row {
+    flex-grow: 1;
+    border-left-width: 3px;
+    border-left-color: transparent;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--unity-colors-inspector_titlebar-border_accent);
+    padding: 0 6px 0 8px;
+    background-color: var(--unity-colors-window-background);
+}
+
+.skill-library .library-row:hover {
+    background-color: var(--unity-colors-inspector_titlebar-background-hover);
+}
+
+.skill-library .library-row.unity-collection-view__item--selected,
+.skill-library .unity-collection-view__item--selected .library-row {
+    border-left-color: var(--unity-colors-input_field-border-focus);
+    background-color: var(--unity-colors-highlight-background);
+}
+
+.skill-library .library-row #kind {
+    width: 22px;
+    height: 22px;
+    margin: 0 8px 0 0;
+    border-radius: 3px;
+    flex-shrink: 0;
+    color: var(--unity-colors-default-text);
+    background-color: var(--unity-colors-window-secondary-background);
+    -unity-text-align: middle-center;
+}
+
+.skill-library .library-skill #kind {
+    color: var(--unity-colors-default-text);
+    background-color: var(--unity-colors-highlight-background-inactive);
+}
+
+.skill-library .library-row #info {
+    min-width: 0;
+    flex-grow: 1;
+    flex-basis: 0;
+    justify-content: center;
+}
+
+.skill-library .library-row #entry-title,
+.skill-library .library-row #meta {
+    margin: 0;
+    padding: 0;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    color: var(--unity-colors-default-text);
+}
+
+.skill-library .library-row #entry-title {
+    font-size: 13px;
+    height: 19px;
+    -unity-text-align: middle-left;
+}
+
+.skill-library .library-row #meta {
+    color: var(--unity-colors-label-text);
+    height: 16px;
+}
+
+.skill-library .unity-collection-view__item--selected #entry-title,
+.skill-library .unity-collection-view__item--selected #meta {
+    color: var(--unity-colors-highlight-text-inactive);
+}
+
+.skill-library #library-empty {
+    flex-grow: 1;
+    min-height: 42px;
+    -unity-text-align: middle-center;
+    color: var(--unity-colors-label-text);
+}
+
+.skill-library #library-buttons {
+    padding: 8px 6px 4px;
+    border-top-width: 1px;
+    border-top-color: var(--unity-colors-default-border);
+}
+
+.skill-library #library-removal {
+    padding: 0 6px 8px;
+}
+
+.skill-library .library-missing #meta,
+.skill-library #library-delete:hover {
+    color: var(--unity-colors-error-text);
+    border-color: var(--unity-colors-error-text);
+}
+
+.skill-library.library-inspector {
+    margin: 4px 0;
+    border-radius: 3px;
+    flex-grow: 0;
+}
+
+.library-inspector #library-list {
+    flex-grow: 0;
+    flex-shrink: 0;
+}

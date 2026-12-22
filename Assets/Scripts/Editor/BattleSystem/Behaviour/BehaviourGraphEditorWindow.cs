@@ -13,7 +13,7 @@ using UnityEngine.UIElements;
 
 namespace Editor
 {
-    /// <summary>编辑行为图中的入口、技能节点及转换。</summary>
+    /// <summary>编辑连招图中的入口、动作节点及转换。</summary>
     public sealed class BehaviourGraphEditorWindow : EditorWindow, ISearchWindowProvider
     {
         [SerializeField] private ComboConfig config;
@@ -33,13 +33,13 @@ namespace Editor
 
         public List<SearchTreeEntry> CreateSearchTree(SearchWindowContext context)
         {
-            var entries = new List<SearchTreeEntry> { new SearchTreeGroupEntry(new GUIContent("创建技能节点")) };
-            var skills = config.skillTable ? config.skillTable.skills : null;
-            foreach (var skill in (skills ?? Array.Empty<SkillConfig>()).Where(s => s != null)
-                         .GroupBy(s => s.skillId).Select(g => g.First()).OrderBy(s => s.skillId))
+            List<SearchTreeEntry> entries = new() { new SearchTreeGroupEntry(new GUIContent("创建动作节点")) };
+            IEnumerable<ActionConfig> skills = config.actionTable ? config.actionTable.actions.Where(action => action) : Array.Empty<ActionConfig>();
+            foreach (ActionConfig skill in skills
+                         .GroupBy(s => s.actionId).Select(g => g.First()).OrderBy(s => s.actionId))
             {
-                entries.Add(new SearchTreeEntry(new GUIContent(skill.skillName))
-                    { level = 1, userData = skill.skillId });
+                entries.Add(new SearchTreeEntry(new GUIContent(skill.actionName))
+                    { level = 1, userData = skill.actionId });
             }
             return entries;
         }
@@ -100,24 +100,24 @@ namespace Editor
             rootVisualElement.Add(toolbar);
             if (!config)
             {
-                rootVisualElement.Add(new HelpBox("请选择或新建行为图配置。", HelpBoxMessageType.Info));
+                rootVisualElement.Add(new HelpBox("请选择或新建连招图配置。", HelpBoxMessageType.Info));
                 return;
             }
             var content = new VisualElement { style = { flexDirection = FlexDirection.Row, flexGrow = 1, minHeight = 0 } };
             var sidebar = new VisualElement { style = { width = 230, flexShrink = 0, paddingLeft = 6, paddingRight = 6, paddingTop = 4 } };
-            var tableField = new ObjectField("技能表") { objectType = typeof(SkillTable), value = config.skillTable, allowSceneObjects = false };
+            var tableField = new ObjectField("技能表") { objectType = typeof(ActionTable), value = config.actionTable, allowSceneObjects = false };
             tableField.RegisterValueChangedCallback(evt =>
             {
-                var table = (SkillTable)evt.newValue;
-                var ids = new HashSet<uint>((table ? table.skills : null)?.Where(s => s != null).Select(s => s.skillId) ?? Enumerable.Empty<uint>());
-                if (config.nodes.Any(n => !ids.Contains(n.skillId)))
+                var table = (ActionTable)evt.newValue;
+                HashSet<uint> ids = table ? table.actions.Where(action => action).Select(action => action.actionId).ToHashSet() : new();
+                if (config.nodes.Any(n => !ids.Contains(n.actionId)))
                 {
-                    tableField.SetValueWithoutNotify(config.skillTable);
+                    tableField.SetValueWithoutNotify(config.actionTable);
                     EditorUtility.DisplayDialog("无法更换技能表", "新技能表不包含当前图的全部技能，请先删除对应节点。", "确定");
                     return;
                 }
-                Undo.RecordObject(config, "更换行为图技能表");
-                config.skillTable = table;
+                Undo.RecordObject(config, "更换连招图技能表");
+                config.actionTable = table;
                 EditorUtility.SetDirty(config);
                 RefreshSkills();
             });
@@ -202,28 +202,28 @@ namespace Editor
         private void RefreshSkills()
         {
             _skills.Clear();
-            var skills = (config.skillTable ? config.skillTable.skills : null) ?? Array.Empty<SkillConfig>();
-            var ids = new HashSet<uint>(skills.Where(s => s != null).Select(s => s.skillId));
-            var invalid = config.nodes.Where(n => !ids.Contains(n.skillId)).Select(n => n.skillId).Distinct().ToArray();
-            _message.text = !config.skillTable ? "请选择 SkillTable。" : invalid.Length > 0 ? $"技能表中缺少 {invalid.Length} 个被引用的技能。" : "";
+            ActionConfig[] skills = config.actionTable ? config.actionTable.actions.Where(action => action).ToArray() : Array.Empty<ActionConfig>();
+            HashSet<uint> ids = skills.Select(action => action.actionId).ToHashSet();
+            var invalid = config.nodes.Where(n => !ids.Contains(n.actionId)).Select(n => n.actionId).Distinct().ToArray();
+            _message.text = !config.actionTable ? "请选择 ActionTable。" : invalid.Length > 0 ? $"动作表中缺少 {invalid.Length} 个被引用的动作。" : "";
             _message.style.display = _message.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-            List<SkillConfig> visible = skills.Where(skill => skill)
-                .GroupBy(skill => skill.skillId).Select(group => group.First()).OrderBy(skill => skill.skillId)
-                .Where(skill => skill.skillName.IndexOf(_search, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+            List<ActionConfig> visible = skills.Where(skill => skill)
+                .GroupBy(skill => skill.actionId).Select(group => group.First()).OrderBy(skill => skill.actionId)
+                .Where(skill => skill.actionName.IndexOf(_search, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
             if (visible.Count == 0) return;
 
             UnityEditorInternal.ReorderableList list = SkillAssetUtils.CreateSkillList(visible, false);
             list.onMouseUpCallback = selected =>
             {
                 if (selected.index < 0 || Event.current.button != 0) return;
-                _graph.AddSkill(visible[selected.index].skillId, _graph.contentViewContainer.WorldToLocal(_graph.worldBound.center));
+                _graph.AddSkill(visible[selected.index].actionId, _graph.contentViewContainer.WorldToLocal(_graph.worldBound.center));
             };
-            _skills.Add(new IMGUIContainer(list.DoLayoutList) { tooltip = "点击添加技能节点" });
+            _skills.Add(new IMGUIContainer(list.DoLayoutList) { tooltip = "点击添加动作节点" });
         }
 
         private void OnCreateAsset()
         {
-            var path = EditorUtility.SaveFilePanelInProject("新建行为图配置", "BehaviourGraphConfig", "asset", "选择保存位置");
+            string path = EditorUtility.SaveFilePanelInProject("新建连招图配置", "BehaviourGraphConfig", "asset", "选择保存位置");
             if (string.IsNullOrEmpty(path)) return;
             config = CreateInstance<ComboConfig>();
             AssetDatabase.CreateAsset(config, path);
@@ -241,7 +241,7 @@ namespace Editor
             }
             catch (Exception exception)
             {
-                EditorUtility.DisplayDialog("行为图配置无效", exception.Message, "确定");
+                EditorUtility.DisplayDialog("连招图配置无效", exception.Message, "确定");
             }
         }
 
@@ -371,8 +371,9 @@ namespace Editor
                 AddNode(ComboConfig.ROOT_NODE_ID, 0, "连招入口", asset.rootPosition);
                 foreach (var data in asset.nodes)
                 {
-                    var skill = asset.skillTable ? asset.skillTable.skills?.FirstOrDefault(s => s != null && s.skillId == data.skillId) : null;
-                    string label = skill != null ? skill.skillName : "缺失技能";
+                    ActionConfig skill = asset.actionTable
+                        ? asset.actionTable.actions.Where(action => action).FirstOrDefault(s => s.actionId == data.actionId) : null;
+                    string label = skill != null ? skill.actionName : "缺失动作";
                     AddNode(data.nodeId, 0, label, data.position);
                     for (int i = 0; i < data.copies.Count; i++)
                         AddNode(data.nodeId, i + 1, label, data.copies[i]);
@@ -508,12 +509,12 @@ namespace Editor
                 return ports.Where(p => p.direction != startPort.direction).ToList();
             }
 
-            public void AddSkill(uint skillId, Vector2 position, CombatNodeView source = null)
+            public void AddSkill(uint actionId, Vector2 position, CombatNodeView source = null)
             {
-                Record("添加技能节点");
+                Record("添加动作节点");
                 uint id = _config.nodes.Count == 0 ? 1 : checked(_config.nodes.Max(n => n.nodeId) + 1);
-                ActionConfig skill = _config.actionTable.GetActions().First(s => s.actionId == skillId);
-                _config.nodes.Add(new ComboConfig.NodeData { nodeId = id, skillId = skillId, position = position });
+                ActionConfig skill = _config.actionTable.actions.Where(action => action).First(s => s.actionId == actionId);
+                _config.nodes.Add(new ComboConfig.NodeData { nodeId = id, actionId = actionId, position = position });
                 AddNode(id, 0, skill.actionName, position);
                 _selected = _views[(id, 0)];
                 if (source != null) DrawEdge(source.Id, CreateTransition(source, _selected));
@@ -524,7 +525,7 @@ namespace Editor
 
             private void RemoveNodes(IEnumerable<CombatNodeView> nodes, IEnumerable<Edge> selectedEdges)
             {
-                Record("移除技能节点");
+                Record("移除动作节点");
                 var removedIds = nodes.Where(n => n.View == 0).Select(n => n.Id).ToHashSet();
                 var removedEdges = selectedEdges.Select(edge => edge.userData).ToHashSet();
                 var copies = nodes.Where(n => n.View > 0 && !removedIds.Contains(n.Id))
@@ -594,7 +595,7 @@ namespace Editor
 
             private GraphViewChange OnGraphChanged(GraphViewChange change)
             {
-                Record("编辑行为图");
+                Record("编辑连招图");
                 if (change.edgesToCreate != null)
                     foreach (var edge in change.edgesToCreate)
                         edge.userData = CreateTransition((CombatNodeView)edge.output.node, (CombatNodeView)edge.input.node);
@@ -731,7 +732,7 @@ namespace Editor
             public void DrawInspector()
             {
                 if (_pending != null)
-                    EditorGUILayout.HelpBox("点击目标技能节点以完成转换。Esc 取消。", MessageType.Info);
+                    EditorGUILayout.HelpBox("点击目标动作节点以完成转换。Esc 取消。", MessageType.Info);
                 if (_transition == null)
                 {
                     GUILayout.Label("节点状态", EditorStyles.boldLabel);
@@ -779,7 +780,7 @@ namespace Editor
                 DrawDivider();
                 GUILayout.Label("转换条件", EditorStyles.boldLabel);
                 if (transition.conditions.Count == 0)
-                    EditorGUILayout.LabelField("无条件");
+                    EditorGUILayout.HelpBox("未限制输入时，左右键都可进入此分支。按优先级匹配第一条可用连线。", MessageType.Info);
                 DrawTransitionConditions(transition.conditions);
             }
 
@@ -837,9 +838,14 @@ namespace Editor
                 if (GUILayout.Button("添加条件"))
                 {
                     var menu = new GenericMenu();
-                    menu.AddItem(new GUIContent("控制命令"), false, () => AddCondition(new ControlCommandCondition
+                    menu.AddItem(new GUIContent("左键初级攻击"), false, () => AddCondition(new ControlCommandCondition
                     {
                         inputFlag = InputCommandFlag.PrimaryAttack,
+                        inputState = InputCommandState.Pressed
+                    }));
+                    menu.AddItem(new GUIContent("右键中型攻击"), false, () => AddCondition(new ControlCommandCondition
+                    {
+                        inputFlag = InputCommandFlag.SpecialAttack,
                         inputState = InputCommandState.Pressed
                     }));
                     menu.AddItem(new GUIContent("实体状态"), false, () => AddCondition(new StateCondition()));
@@ -899,23 +905,18 @@ namespace Editor
             public void DrawTransitionPreview(BehaviourTransitionPreview preview, ref GameObject model, float paneHeight)
             {
                 if (_transition == null) return;
-                SkillConfig[] skills = _config.skillTable ? _config.skillTable.skills : null;
+                ActionConfig[] skills = _config.actionTable ? _config.actionTable.actions.Where(action => action).ToArray() : null;
                 bool hasSource = _views[(_source, 0)].Input != null;
                 var source = hasSource ? FindSkill(_source, skills) : null;
                 var target = FindSkill(_transition.targetNodeId, skills);
-                var reason = _source switch
-                {
-                    BehaviourConfig.JUMP_NODE_ID => SkillInterruptReason.Jump,
-                    BehaviourConfig.ROLL_NODE_ID or BehaviourConfig.DODGE_NODE_ID => SkillInterruptReason.Dodge,
-                    _ => SkillInterruptReason.Replace
-                };
+                const ActionInterruptReason reason = ActionInterruptReason.Combo;
                 preview.Draw(ref model, source, target, hasSource, reason, paneHeight);
             }
 
-            private SkillConfig FindSkill(uint nodeId, SkillConfig[] skills)
+            private ActionConfig FindSkill(uint nodeId, ActionConfig[] skills)
             {
-                uint skillId = Data(nodeId).skillId;
-                return skills?.FirstOrDefault(skill => skill != null && skill.skillId == skillId);
+                uint actionId = Data(nodeId).actionId;
+                return skills?.FirstOrDefault(skill => skill != null && skill.actionId == actionId);
             }
         }
     }

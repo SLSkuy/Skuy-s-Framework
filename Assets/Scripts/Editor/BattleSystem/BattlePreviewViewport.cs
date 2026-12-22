@@ -11,8 +11,9 @@ namespace Editor
     {
         private readonly PreviewRenderUtility _preview = new();
         private readonly List<Material> _materials = new();
+        private readonly Vector2 _initialAngles;
         private Vector3 _viewPivot = Vector3.up;
-        private Vector2 _viewAngles = new Vector2(15, -34);
+        private Vector2 _viewAngles;
         private float _viewDistance = 7.5f;
         private int _viewButton;
 
@@ -20,15 +21,17 @@ namespace Editor
         public float ViewHeight => 2 * _viewDistance * Mathf.Tan(_preview.camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
         #endregion
 
-        public BattlePreviewViewport(bool showAxes = true)
+        public BattlePreviewViewport(bool showAxes = true, bool studio = false)
         {
+            _initialAngles = studio ? new Vector2(13, 146) : new Vector2(15, -34);
+            _viewAngles = _initialAngles;
             _preview.camera.fieldOfView = 35;
             _preview.camera.nearClipPlane = 0.01f;
             _preview.camera.farClipPlane = 1000;
             _preview.camera.useOcclusionCulling = false;
             _preview.lights[0].intensity = 1.2f;
             _preview.lights[0].transform.rotation = Quaternion.Euler(40, 30, 0);
-            CreateEnvironment(showAxes);
+            CreateEnvironment(showAxes, studio);
         }
 
         public void AddSingleGO(GameObject instance)
@@ -39,7 +42,7 @@ namespace Editor
         public void Frame(Bounds bounds)
         {
             _viewPivot = bounds.center;
-            _viewAngles = new Vector2(15, -34);
+            _viewAngles = _initialAngles;
             float halfFov = _preview.camera.fieldOfView * 0.5f * Mathf.Deg2Rad;
             _viewDistance = Mathf.Max(1, bounds.extents.magnitude * 1.3f / Mathf.Sin(halfFov));
         }
@@ -93,18 +96,30 @@ namespace Editor
             return line;
         }
 
-        private void CreateEnvironment(bool showAxes)
+        private void CreateEnvironment(bool showAxes, bool studio)
         {
-            _preview.camera.gameObject.AddComponent<Skybox>().material = CreateMaterial("Skybox/Procedural");
-            _preview.camera.clearFlags = CameraClearFlags.Skybox;
+            if (studio)
+            {
+                _preview.camera.clearFlags = CameraClearFlags.SolidColor;
+                _preview.camera.backgroundColor = EditorGUIUtility.isProSkin
+                    ? new Color32(48, 48, 48, 255) : new Color32(192, 192, 192, 255);
+            }
+            else
+            {
+                _preview.camera.gameObject.AddComponent<Skybox>().material = CreateMaterial("Skybox/Procedural");
+                _preview.camera.clearFlags = CameraClearFlags.Skybox;
+            }
             var grid = new GameObject("Preview Coordinates");
             AddSingleGO(grid);
+            Color tint = Color.gray;
+            if (studio)
+                tint = EditorGUIUtility.isProSkin ? new Color32(77, 77, 77, 255) : new Color32(150, 150, 150, 255);
             for (int i = -10; i <= 10; i++)
             {
                 if (i == 0 && showAxes)
                     continue;
-                CreateGridLine(grid.transform, new Vector3(i, 0, -10), new Vector3(i, 0, 10), Color.gray, 0.008f);
-                CreateGridLine(grid.transform, new Vector3(-10, 0, i), new Vector3(10, 0, i), Color.gray, 0.008f);
+                CreateGridLine(grid.transform, new Vector3(i, 0, -10), new Vector3(i, 0, 10), tint, 0.008f);
+                CreateGridLine(grid.transform, new Vector3(-10, 0, i), new Vector3(10, 0, i), tint, 0.008f);
             }
 
             if (!showAxes)

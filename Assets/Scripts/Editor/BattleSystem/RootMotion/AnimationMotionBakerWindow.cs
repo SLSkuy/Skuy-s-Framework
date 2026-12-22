@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using GamePlay.BattleSystem;
-using GamePlay.BattleSystem.Abilities;
+using GamePlay.BattleSystem.ActionEffects;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Animations;
@@ -16,7 +16,7 @@ namespace Editor
     {
         [SerializeField] private GameObject modelPrefab;
         [SerializeField] private AnimationClip clip;
-        [SerializeField] private SkillConfig skill;
+        [SerializeField] private ActionConfig skill;
         [SerializeField] private long animationEffectId = -1;
         [SerializeField] private BakedAnimMotionData sourceData;
         [SerializeField] private int sampleRate = 60;
@@ -50,7 +50,7 @@ namespace Editor
             window.Show();
         }
 
-        public static void Open(SkillConfig target, GameObject model, AnimationClip animation, uint effectId)
+        public static void Open(ActionConfig target, GameObject model, AnimationClip animation, uint effectId)
         {
             var window = GetWindow<AnimationMotionBakerWindow>("根运动烘焙");
             window.ClearPreview();
@@ -72,8 +72,8 @@ namespace Editor
             window.sampleRate = (int)data.sampleRate;
 
             string folder = Path.GetDirectoryName(AssetDatabase.GetAssetPath(data)).Replace('\\', '/');
-            window.skill = AssetDatabase.FindAssets("t:SkillConfig", new[] { folder })
-                .Select(guid => AssetDatabase.LoadAssetAtPath<SkillConfig>(AssetDatabase.GUIDToAssetPath(guid)))
+            window.skill = AssetDatabase.FindAssets("t:ActionConfig", new[] { folder })
+                .Select(guid => AssetDatabase.LoadAssetAtPath<ActionConfig>(AssetDatabase.GUIDToAssetPath(guid)))
                 .FirstOrDefault(config => config.effects.OfType<AnimationEffect>().Any(effect => effect.motionData == data));
             window.animationEffectId = -1;
             window.Show();
@@ -298,7 +298,7 @@ namespace Editor
             EditorGUI.BeginChangeCheck();
             using (new EditorGUI.DisabledScope(animationEffectId >= 0))
             {
-                skill = (SkillConfig)EditorGUILayout.ObjectField("技能配置", skill, typeof(SkillConfig), false);
+                skill = (ActionConfig)EditorGUILayout.ObjectField("动作配置", skill, typeof(ActionConfig), false);
                 clip = (AnimationClip)EditorGUILayout.ObjectField("动画片段", clip, typeof(AnimationClip), false);
             }
             modelPrefab = (GameObject)EditorGUILayout.ObjectField("角色模型", modelPrefab, typeof(GameObject), false);
@@ -510,7 +510,7 @@ namespace Editor
 
             uint sampledTicks = SampledTicks;
             if (skill && (addEffect || effect.motionData != asset || !effect.enableRootMotion ||
-                skill.durationTicks != sampledTicks || effect.durationTicks != sampledTicks))
+                skill.durationTicks < effect.effectInterval.Start + sampledTicks || effect.effectInterval.Length != sampledTicks))
             {
                 Undo.RegisterCompleteObjectUndo(skill, undoName);
                 if (addEffect)
@@ -520,8 +520,10 @@ namespace Editor
                 }
                 effect.motionData = asset;
                 effect.enableRootMotion = true;
-                skill.durationTicks = sampledTicks;
-                effect.durationTicks = sampledTicks;
+                skill.durationTicks = Math.Max(skill.durationTicks, effect.effectInterval.Start + sampledTicks);
+                effect.effectInterval = new Utils.DataStruct.IntervalUInt(effect.effectInterval.Start,
+                    effect.effectInterval.Start + sampledTicks);
+                effect.effectInterval.SetBounds(true, false);
                 EditorUtility.SetDirty(skill);
                 AssetDatabase.SaveAssetIfDirty(skill);
             }

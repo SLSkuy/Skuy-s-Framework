@@ -1,26 +1,25 @@
 ﻿using GamePlay.BattleSystem;
 using UnityEditor;
-using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Editor
 {
-    [CustomEditor(typeof(SkillConfig))]
+    /// <summary>
+    /// 使用与时间轴相同的分页属性面板编辑配置资产
+    /// </summary>
+    [CustomEditor(typeof(ActionConfig), true)]
     internal sealed class SkillConfigEditor : UnityEditor.Editor
     {
-        public override void OnInspectorGUI()
+        public override VisualElement CreateInspectorGUI()
         {
-            var skill = (SkillConfig)target;
-            EditorGUILayout.LabelField("技能 ID", skill.skillId.ToString());
-            EditorGUILayout.LabelField("名称", skill.skillName);
-            serializedObject.Update();
-            EditorGUI.BeginChangeCheck();
-            DrawPropertiesExcluding(serializedObject, "m_Script", nameof(SkillConfig.skillId), nameof(SkillConfig.skillName));
-            if (EditorGUI.EndChangeCheck())
-                SkillAssetUtils.ApplyEffectProperties(serializedObject);
-
-            EditorGUILayout.Space();
-            if (GUILayout.Button("打开技能编辑器")) SkillEditorWindow.Open(skill);
+            ActionConfig action = (ActionConfig)target;
+            SkillDetailsView view = new();
+            view.AddToClassList("sd-inspector");
+            view.BindAction(action, null);
+            Button open = new(() => SkillEditorWindow.Open(action)) { text = "打开动作时间轴" };
+            open.AddToClassList("sd-open");
+            view.Insert(1, open);
+            return view;
         }
-
     }
 }

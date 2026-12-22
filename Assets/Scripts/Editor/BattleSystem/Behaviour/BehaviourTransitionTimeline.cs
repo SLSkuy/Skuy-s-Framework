@@ -1,6 +1,6 @@
 using System;
 using GamePlay.BattleSystem;
-using GamePlay.BattleSystem.Abilities;
+using GamePlay.BattleSystem.ActionEffects;
 using UnityEditor;
 using UnityEngine;
 
@@ -54,7 +54,7 @@ namespace Editor
             if (rect.width <= LABEL_WIDTH) return false;
             var plot = new Rect(rect.x + LABEL_WIDTH, rect.y, rect.width - LABEL_WIDTH, HEADER_HEIGHT + 2 * ROW_HEIGHT);
             _visibleWidth = plot.width;
-            float targetDuration = (float)target.durationTicks / _tickRate;
+            float targetDuration = (float)target.effectInterval.Length / _tickRate;
             float total = startRange.y + Mathf.Max(targetDuration, maxBlend);
             float span = total / _zoom;
             _start = Mathf.Clamp(_start, 0f, total - span);
@@ -193,8 +193,8 @@ namespace Editor
                 EditorGUI.DrawRect(new Rect(0f, RowY(i), area.width, 1f), new Color(1f, 1f, 1f, .1f));
 
             if (source != null)
-                DrawClip(0, source, (float)source.startTick / _tickRate, transitionStart + blend, SourceColor, scale);
-            float targetEnd = transitionStart + target.durationTicks / (float)_tickRate;
+                DrawClip(0, source, (float)source.effectInterval.Start / _tickRate, transitionStart + blend, SourceColor, scale);
+            float targetEnd = transitionStart + target.effectInterval.Length / (float)_tickRate;
             DrawClip(1, target, transitionStart, targetEnd, TargetColor, scale);
 
             if (hasSource)

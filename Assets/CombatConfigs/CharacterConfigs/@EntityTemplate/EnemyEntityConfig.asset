@@ -34,7 +34,7 @@ MonoBehaviour:
     animatorController: {fileID: 9100000, guid: acbe35a2cc0c98e4a9a38e4a3ab23383, type: 2}
     animSpeedSmoothTime: 0.1
     animTurnSmoothTime: 0.1
-  skillTable: {fileID: 11400000, guid: b58df65d78a5e0246a531489190186b6, type: 2}
+  actionTable: {fileID: 11400000, guid: b58df65d78a5e0246a531489190186b6, type: 2}
   reactionConfig:
     birth: 0
     death: 0

@@ -2,6 +2,7 @@
 using System.IO;
 using System.Linq;
 using GamePlay.BattleSystem;
+using GamePlay.BattleSystem.Combo;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -120,16 +121,16 @@ namespace Editor
                 }
 
                 string prefix = $"{_folder}/{_name}";
-                SkillTable table = ScriptableObject.CreateInstance<SkillTable>();
+                ActionTable table = ScriptableObject.CreateInstance<ActionTable>();
                 EntityConfig config = Object.Instantiate(Config);
-                config.skillTable = table;
+                config.actionTable = table;
                 AssetDatabase.CreateAsset(table, $"{prefix}SkillTable.asset");
                 if (config is PlayerEntityConfig player)
                 {
-                    BehaviourConfig behaviour = ScriptableObject.CreateInstance<BehaviourConfig>();
-                    behaviour.skillTable = table;
-                    AssetDatabase.CreateAsset(behaviour, $"{prefix}BehaviourConfig.asset");
-                    player.behaviourConfig = behaviour;
+                    ComboConfig combo = ScriptableObject.CreateInstance<ComboConfig>();
+                    combo.actionTable = table;
+                    AssetDatabase.CreateAsset(combo, $"{prefix}BehaviourConfig.asset");
+                    player.comboConfig = combo;
                 }
                 else
                 {
@@ -153,8 +154,8 @@ namespace Editor
                 SaveConfig(config);
                 if (config is PlayerEntityConfig playerConfig)
                 {
-                    playerConfig.behaviourConfig.previewPrefab = prefab;
-                    SaveConfig(playerConfig.behaviourConfig);
+                    playerConfig.comboConfig.previewPrefab = prefab;
+                    SaveConfig(playerConfig.comboConfig);
                 }
                 EntityResConfig entry = new() { id = id, resName = ResourceName, config = config };
                 EntityAssetUtils.SaveEntries(_entities, _entities.entityResConfigs.Append(entry).ToArray());

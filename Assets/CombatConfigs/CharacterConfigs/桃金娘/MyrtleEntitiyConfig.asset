@@ -36,19 +36,19 @@ MonoBehaviour:
     animTurnSmoothTime: 0.15
   equipmentConfig:
     weaponConfig: {fileID: 11400000, guid: 777ab4d3e268d2f4cbed9c84463c0f63, type: 2}
-  skillTable: {fileID: 11400000, guid: d5aa2803e962eba47b5f609fd199b5f3, type: 2}
+  actionTable: {fileID: 11400000, guid: d5aa2803e962eba47b5f609fd199b5f3, type: 2}
   reactionConfig:
     birth: 0
     death: 0
-    hurtFront: 1000000008
-    hurtBack: 1000000009
-    hurtLeft: 1000000008
-    hurtRight: 1000000008
+    hurtFront: 1000010008
+    hurtBack: 1000010009
+    hurtLeft: 1000010008
+    hurtRight: 1000010008
     launchFront: 0
     launchBack: 0
     launchLeft: 0
     launchRight: 0
-    lightLand: 1000000007
+    lightLand: 1000010007
     heavyLand: 0
     launchLand: 0
   attackConfig:
@@ -59,7 +59,9 @@ MonoBehaviour:
     searchHalfAngle: 120
     desiredDistance: 0.8
     stepSpeed: 20
-  jumpAction: 1000000005
-  dodgeAction: 1000000006
-  dodgeCooldown: 0.25
-  behaviourConfig: {fileID: 11400000, guid: c381ba68ebf980e4bbfe10a6cb504b13, type: 2}
+  comboConfig: {fileID: 11400000, guid: c381ba68ebf980e4bbfe10a6cb504b13, type: 2}
+  jumpAction: 1000010005
+  dodgeAction: 1000010006
+  skillQ: 0
+  skillE: 0
+  skillX: 0

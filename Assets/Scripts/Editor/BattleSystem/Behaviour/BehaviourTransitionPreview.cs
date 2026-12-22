@@ -1,8 +1,8 @@
-using System;
+﻿using System;
 using System.Linq;
 using GamePlay;
 using GamePlay.BattleSystem;
-using GamePlay.BattleSystem.Abilities;
+using GamePlay.BattleSystem.ActionEffects;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Animations;
@@ -73,8 +73,8 @@ namespace Editor
             _window.Repaint();
         }
 
-        public void Draw(ref GameObject model, SkillConfig source, SkillConfig target, bool hasSource,
-            SkillInterruptReason reason, float paneHeight)
+        public void Draw(ref GameObject model, ActionConfig source, ActionConfig target, bool hasSource,
+            ActionInterruptReason reason, float paneHeight)
         {
             GUILayout.Space(6);
             using (new EditorGUILayout.HorizontalScope())
@@ -96,7 +96,7 @@ namespace Editor
             }
 
             var targetEffect = target?.effects?.OfType<AnimationEffect>()
-                .Where(IsPreviewable).OrderBy(effect => effect.startTick).FirstOrDefault();
+                .Where(IsPreviewable).OrderBy(effect => effect.effectInterval.Start).FirstOrDefault();
             if (targetEffect == null || hasSource && source == null)
             {
                 DrawUnavailable("请检查源技能，并为目标技能配置有效的动画效果。");
@@ -106,7 +106,7 @@ namespace Editor
             AnimationEffect sourceEffect = null;
             AnimationEffect sourceTimingEffect = null;
             float longestBlendOut = GlobalConst.DEFAULT_BLEND_OUT;
-            float targetDelay = (float)targetEffect.startTick / _tickRate;
+            float targetDelay = (float)targetEffect.effectInterval.Start / _tickRate;
             var startRange = new Vector2(targetDelay, targetDelay);
             float switchTick = 0f;
             if (hasSource)
@@ -119,12 +119,12 @@ namespace Editor
                 float maxTick = source.durationTicks;
                 if (playableEffects.Length > 0)
                 {
-                    minTick = playableEffects.Min(effect => (float)effect.startTick);
-                    maxTick = playableEffects.Max(effect => (float)effect.startTick + effect.durationTicks);
+                    minTick = playableEffects.Min(effect => (float)effect.effectInterval.Start);
+                    maxTick = playableEffects.Max(effect => (float)effect.effectInterval.End);
                 }
-                var interrupt = source.interruptRules?.Where(rule => rule != null && rule.reason == reason)
-                    .OrderBy(rule => rule.startTick).FirstOrDefault();
-                switchTick = Mathf.Clamp(Mathf.Round(_switchTick ?? interrupt?.startTick ?? (minTick + maxTick) * 0.5f),
+                float? interrupt = source.interruptRules?.Where(rule => rule != null && rule.reason == reason)
+                    .SelectMany(rule => rule.intervals).Select(interval => (float?)interval.Start).Min();
+                switchTick = Mathf.Clamp(Mathf.Round(_switchTick ?? interrupt ?? (minTick + maxTick) * 0.5f),
                     minTick, maxTick);
                 startRange = new Vector2(minTick / _tickRate + targetDelay, maxTick / _tickRate + targetDelay);
                 // 在相邻动画有空档时仍可连续拖动，预览保持此前最后一个动作。
@@ -133,7 +133,7 @@ namespace Editor
             }
 
             float transitionStart = switchTick / _tickRate + targetDelay;
-            float targetDuration = (float)targetEffect.durationTicks / _tickRate;
+            float targetDuration = (float)targetEffect.effectInterval.Length / _tickRate;
             float blend = hasSource
                 ? Mathf.Max(0f, _blendDuration ?? sourceTimingEffect?.blendOut ?? GlobalConst.DEFAULT_BLEND_OUT)
                 : 0f;
@@ -204,15 +204,15 @@ namespace Editor
 
         private static bool IsPreviewable(AnimationEffect effect)
         {
-            return effect.clip && !effect.clip.legacy && effect.durationTicks > 0;
+            return effect.clip && !effect.clip.legacy && effect.effectInterval.Length > 0;
         }
 
         private static AnimationEffect FindAnimationAtTick(AnimationEffect[] effects, float tick)
         {
-            return effects.Where(effect => effect.startTick <= tick)
-                .OrderBy(effect => tick <= (float)effect.startTick + effect.durationTicks)
-                .ThenBy(effect => effect.startTick).LastOrDefault()
-                ?? effects.OrderBy(effect => effect.startTick).FirstOrDefault();
+            return effects.Where(effect => effect.effectInterval.Start <= tick)
+                .OrderBy(effect => tick < (float)effect.effectInterval.End)
+                .ThenBy(effect => effect.effectInterval.Start).LastOrDefault()
+                ?? effects.OrderBy(effect => effect.effectInterval.Start).FirstOrDefault();
         }
 
         private void DrawUnavailable(string message)
@@ -296,7 +296,7 @@ namespace Editor
             if (source != null)
             {
                 float sourceOffset = source.sampleOffset.TicksToSeconds(_tickRate);
-                _sourcePlayable.SetTime(sourceOffset + Mathf.Max(0f, _time - (float)source.startTick / _tickRate));
+                _sourcePlayable.SetTime(sourceOffset + Mathf.Max(0f, _time - (float)source.effectInterval.Start / _tickRate));
             }
             float targetOffset = target.sampleOffset.TicksToSeconds(_tickRate);
             _targetPlayable.SetTime(targetOffset + Mathf.Clamp(targetTime, 0f, targetDuration));

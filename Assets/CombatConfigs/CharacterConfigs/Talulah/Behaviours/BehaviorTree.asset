@@ -32,7 +32,7 @@ MonoBehaviour:
       m_ValueHashes: 
       m_LongValueHashes: 5876362df79b58fa30b77c28f48d1b2966cb3cf98c4bd96480f6501333363a6656641e7cf58d1b29l
       m_ValuePositions: 0000000001000000030000000500000007000000i
-      m_Values: 0102000100ffffa21a3777y
+      m_Values: 0102000100ffffc2683777y
       m_UnityObjects: []
       m_Version: 3.4
     m_EventTaskData:
@@ -46,7 +46,7 @@ MonoBehaviour:
     m_SharedVariableData: []
     m_DisabledEventNodesData: []
     m_DisabledLogicNodesData: []
-    m_UniqueID: 1886747536
+    m_UniqueID: -817144944
     m_LogicNodePropertiesData:
     - m_ObjectType: Opsive.GraphDesigner.Runtime.LogicNodeProperties
       m_ValueHashes: 

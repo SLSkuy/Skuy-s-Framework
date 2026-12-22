@@ -36,7 +36,7 @@ MonoBehaviour:
     animTurnSmoothTime: 0.1
   equipmentConfig:
     weaponConfig: {fileID: 11400000, guid: 55c0a7efff6545a4b86c28edbd2c4352, type: 2}
-  skillTable: {fileID: 11400000, guid: 55a6d3c0619f02d40ac0c08844e6f96a, type: 2}
+  actionTable: {fileID: 11400000, guid: 55a6d3c0619f02d40ac0c08844e6f96a, type: 2}
   reactionConfig:
     birth: 0
     death: 0

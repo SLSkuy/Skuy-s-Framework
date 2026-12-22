@@ -34,7 +34,7 @@ MonoBehaviour:
     animatorController: {fileID: 0}
     animSpeedSmoothTime: 0.1
     animTurnSmoothTime: 0.1
-  skillTable: {fileID: 0}
+  actionTable: {fileID: 0}
   reactionConfig:
     birth: 0
     death: 0
@@ -57,4 +57,4 @@ MonoBehaviour:
     searchHalfAngle: 90
     desiredDistance: 0.8
     stepSpeed: 10
-  behaviourConfig: {fileID: 0}
+  comboConfig: {fileID: 0}
