@@ -6,14 +6,9 @@
     public enum ActionInterruptReason
     {
         /// <summary>
-        /// 无打断
+        /// 无打断原因
         /// </summary>
         None,
-        
-        /// <summary>
-        /// 衔接动画
-        /// </summary>
-        Bridge,
         
         /// <summary>
         /// 移动打断

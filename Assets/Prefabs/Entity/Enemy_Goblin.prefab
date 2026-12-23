@@ -233,7 +233,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.EnemyCharacter
   config: {fileID: 11400000, guid: 344f4d085ac0d1b4dbcc5d4a3d9db090, type: 2}
-  anchor: {fileID: 0}
 --- !u!114 &6019194987925613399
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -363,7 +362,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cdaa3305fa954c45a80c9662aa6f425, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Opsive.BehaviorDesigner.Runtime.Wrappers::Opsive.BehaviorDesigner.Runtime.Wrappers.BehaviorTree
-  m_GraphName: Behavior Tree
+  m_GraphName: 
   m_Index: 0
   m_Data:
     m_TaskData: []
@@ -382,7 +381,7 @@ MonoBehaviour:
   m_UpdateMode: 1
   m_EvaluationType: 0
   m_MaxEvaluationCount: 1
-  m_Subtree: {fileID: 11400000, guid: d9584e05694791d4eb6800f3a1a5b5ec, type: 2}
+  m_Subtree: {fileID: 11400000, guid: b96b2e3440a821f448d2d34e899411a7, type: 2}
 --- !u!114 &4900184578277618230
 MonoBehaviour:
   m_ObjectHideFlags: 2

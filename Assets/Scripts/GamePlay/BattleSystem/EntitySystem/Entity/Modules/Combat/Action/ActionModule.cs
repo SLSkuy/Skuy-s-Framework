@@ -9,7 +9,7 @@ using Utils.DataStruct;
 namespace GamePlay.BattleSystem
 {
     /// <summary>
-    /// 管理角色独占动作，统一裁决中断、替换与结束
+    /// 主动行为控制器，执行某一段主动行为
     /// </summary>
     public class ActionModule : EntityModuleBase
     {

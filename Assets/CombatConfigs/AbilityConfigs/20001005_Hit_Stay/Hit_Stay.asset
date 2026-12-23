@@ -10,41 +10,41 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76ba7eede66fa4b40959bb3b115e0137, type: 3}
-  m_Name: Hit_L_Front
+  m_Name: Hit_Stay
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.ActionConfig
   actionId: 20001005
-  actionName: Hit_L_Front
-  durationTicks: 106
+  actionName: Hit_Stay
+  durationTicks: 92
   controlPolicy: 0
   interruptRules:
   - intervals:
     - start: 0
-      end: 106
+      end: 92
       excludeStart: 0
       excludeEnd: 1
     reason: 5
   effects:
-  - rid: 969287971574644863
+  - rid: 969287724235227376
   castConditions: []
   references:
     version: 2
     RefIds:
-    - rid: 969287971574644863
+    - rid: 969287724235227376
       type: {class: AnimationEffect, ns: GamePlay.BattleSystem.ActionEffects, asm: Assembly-CSharp}
       data:
         isActive: 1
         effectId: 1
         effectInterval:
           start: 0
-          end: 106
+          end: 92
           excludeStart: 0
           excludeEnd: 1
         endPolicy: 0
         sampleOffset: 0
         blendIn: 0.15
         blendOut: 0.15
-        clip: {fileID: 7400000, guid: c30670e91a366864e94bb45d93056dd2, type: 2}
+        clip: {fileID: 7400000, guid: 337806807b21f9446a241bacbfbd08cd, type: 2}
         enableRootMotion: 1
-        motionData: {fileID: 11400000, guid: 0e38cb1aadff8be4981dac0ab4484af5, type: 2}
+        motionData: {fileID: 11400000, guid: a35f9b94c0b30b641927afb61e9d74d5, type: 2}
         ignoreY: 1
         collisionPolicy: 0

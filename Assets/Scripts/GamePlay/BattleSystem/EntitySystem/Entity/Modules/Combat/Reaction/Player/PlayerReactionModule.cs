@@ -19,7 +19,8 @@
             uint actionId = Config.reactionConfig.lightLand;
             if (actionId == 0) return;
 
-            Action.TryCastAction(new ActionRequest(actionId, ActionType.Landing, ActionInterruptReason.Bridge));
+            // TODO: 后面再处理落地等衔接动画
+            // Action.TryCastAction(new ActionRequest(actionId, ActionType.Landing, ActionInterruptReason.Bridge));
         }
 
         #endregion

@@ -38,12 +38,12 @@ MonoBehaviour:
     weaponConfig: {fileID: 0}
   actionTable: {fileID: 11400000, guid: 825149bc93726e14cb08dfefa65c5c71, type: 2}
   reactionConfig:
-    birth: 20001007
+    birth: 20001001
     death: 20001002
-    hurtFront: 20001005
-    hurtBack: 20001006
-    hurtLeft: 20001001
-    hurtRight: 20001001
+    hurtFront: 20001006
+    hurtBack: 20001007
+    hurtLeft: 20001005
+    hurtRight: 20001005
     launchFront: 0
     launchBack: 0
     launchLeft: 0

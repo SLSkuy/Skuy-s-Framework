@@ -31,11 +31,6 @@
         Jump,
         
         /// <summary>
-        /// 落地
-        /// </summary>
-        Landing,
-        
-        /// <summary>
         /// 受伤
         /// </summary>
         Hurt,
