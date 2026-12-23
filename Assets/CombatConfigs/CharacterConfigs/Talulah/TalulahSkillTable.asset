@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: TalulahSkillTable
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.ActionTable
   previewPrefab: {fileID: 4110815092886820574, guid: 47249cef083821e45a81f1660630fdb1, type: 3}
-  skills:
+  actions:
   - {fileID: 11400000, guid: 000e13348b2a02e4ea872d666d171db8, type: 2}
   - {fileID: 11400000, guid: 0e0a843d7c7b63746aa04845d363f721, type: 2}
-  actions: []

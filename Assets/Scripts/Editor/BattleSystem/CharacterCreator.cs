@@ -83,8 +83,8 @@ namespace Editor
             string error = Validate();
             if (error != null) throw new InvalidOperationException(error);
             ushort id = ResourceId.Value;
-            if (_entities.entityResConfigs.Any(entry => entry.id == id) || SkillAssetUtils.LoadOwnedSkills(id).Any())
-                throw new InvalidOperationException($"资源 ID {id} 已被占用，请检查实体表和技能资源。");
+            if (_entities.entityResConfigs.Any(entry => entry.id == id) || SkillAssetUtils.LoadOwnedActions(id).Any())
+                throw new InvalidOperationException($"资源 ID {id} 已被占用，请检查实体表和动作资源。");
 
             Scene scene = EditorSceneManager.NewPreviewScene();
             string folderGuid = null;

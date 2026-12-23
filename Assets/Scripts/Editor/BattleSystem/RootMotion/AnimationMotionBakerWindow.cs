@@ -445,7 +445,7 @@ namespace Editor
             if (clip.legacy || clip.length <= 0f)
                 return "请选择时长大于零的非 Legacy 动画。";
             if (animationEffectId >= 0 && (!skill || FindAnimationEffect() == null))
-                return "技能中的动画效果已更改，请从技能编辑器重新打开烘焙窗口。";
+                return "动作中的动画效果已更改，请从动作编辑器重新打开烘焙窗口。";
             return null;
         }
 

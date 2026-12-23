@@ -22,7 +22,7 @@ MonoBehaviour:
     targetView: 0
   nodes:
   - nodeId: 7
-    actionId: 10001001
+    actionId: 1000
     isFinisher: 0
     position: {x: 425, y: 393}
     copies: []
@@ -34,7 +34,7 @@ MonoBehaviour:
       sourceView: 0
       targetView: 0
   - nodeId: 8
-    actionId: 10001002
+    actionId: 1001
     isFinisher: 0
     position: {x: 677, y: 393}
     copies: []
@@ -46,7 +46,7 @@ MonoBehaviour:
       sourceView: 0
       targetView: 0
   - nodeId: 9
-    actionId: 10001003
+    actionId: 1002
     isFinisher: 0
     position: {x: 936, y: 393}
     copies: []
@@ -58,7 +58,7 @@ MonoBehaviour:
       sourceView: 0
       targetView: 0
   - nodeId: 10
-    actionId: 10001004
+    actionId: 1003
     isFinisher: 1
     position: {x: 1210, y: 393}
     copies: []

@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 namespace Editor
 {
     /// <summary>
-    /// 只读预览动作表绑定的模型、技能和动作
+    /// 只读预览动作表绑定的模型和动作
     /// </summary>
     [CustomEditor(typeof(ActionTable))]
     public sealed class SkillTableEditor : UnityEditor.Editor

@@ -18,7 +18,6 @@ namespace Editor
     {
         private enum Page { Overview, Conditions, Effects, Interrupts }
 
-        private readonly Label _kind = new();
         private readonly Label _title = new();
         private readonly Label _id = new();
         private readonly Button[] _tabs = new Button[4];
@@ -96,10 +95,8 @@ namespace Editor
                 "Assets/Scripts/Editor/BattleSystem/Ability/SkillDetails.uss"));
 
             VisualElement heading = Block(this, "sd-heading");
-            _kind.AddToClassList("sd-kind");
             _title.AddToClassList("sd-title");
             _id.AddToClassList("sd-muted");
-            heading.Add(_kind);
             heading.Add(_title);
             heading.Add(_id);
 
@@ -157,10 +154,8 @@ namespace Editor
             _prefab = prefab;
             if (panel == null) return;
 
-            _kind.text = action is SkillConfig ? "技能" : "动作";
-            _title.text = action ? action.actionName : "请选择动作或技能";
+            _title.text = action ? action.actionName : "请选择动作";
             _id.text = "";
-            _kind.style.display = action ? DisplayStyle.Flex : DisplayStyle.None;
             _tabs[0].parent.style.display = action ? DisplayStyle.Flex : DisplayStyle.None;
             _body.style.display = action ? DisplayStyle.Flex : DisplayStyle.None;
             _browser.style.display = DisplayStyle.None;
@@ -477,8 +472,7 @@ namespace Editor
         {
             VisualElement identity = Section("基本信息");
             ActionConfig entry = _action;
-            string kind = entry is SkillConfig ? "技能" : "动作";
-            TextField name = new($"{kind}名称") { isDelayed = true };
+            TextField name = new("动作名称") { isDelayed = true };
             _refreshFields += () => name.SetValueWithoutNotify(entry.actionName);
             name.RegisterValueChangedCallback(evt =>
             {
@@ -486,16 +480,11 @@ namespace Editor
                 if (value != entry.actionName)
                 {
                     string error = SkillAssetUtils.RenameEntry(entry, value);
-                    if (!string.IsNullOrEmpty(error)) EditorUtility.DisplayDialog($"修改{kind}失败", error, "确定");
+                    if (!string.IsNullOrEmpty(error)) EditorUtility.DisplayDialog("修改动作失败", error, "确定");
                 }
                 name.SetValueWithoutNotify(entry.actionName);
             });
             identity.Add(name);
-            if (entry is SkillConfig)
-            {
-                Field(identity, _data.FindProperty(nameof(SkillConfig.cooldown)), "冷却时间");
-                Field(identity, _data.FindProperty(nameof(SkillConfig.targetType)), "目标类型");
-            }
 
             VisualElement timing = Section("时序与控制");
             Field(timing, _data.FindProperty(nameof(ActionConfig.durationTicks)), "持续 Tick");
@@ -760,8 +749,8 @@ namespace Editor
                 (string label, string tooltip) = child.name switch
                 {
                     nameof(AnimationEffect.sampleOffset) => ("采样偏移", "动画和根运动的起始采样 Tick。"),
-                    nameof(AnimationEffect.blendIn) => ("淡入（秒）", "从移动动画或上一技能切入此技能。设为 0 时立即切换。"),
-                    nameof(AnimationEffect.blendOut) => ("淡出（秒）", "此技能结束或被打断后过渡回移动动画。设为 0 时立即切换。"),
+                    nameof(AnimationEffect.blendIn) => ("淡入（秒）", "从移动动画或上一动作切入此动作。设为 0 时立即切换。"),
+                    nameof(AnimationEffect.blendOut) => ("淡出（秒）", "此动作结束或被打断后过渡回移动动画。设为 0 时立即切换。"),
                     nameof(AnimationEffect.ignoreY) => ("忽略 Y 轴", "仅应用 XZ 根运动，Y 轴由重力驱动。取消勾选后应用 XYZ 位移。"),
                     nameof(AnimationEffect.collisionPolicy) => ("碰撞策略", null),
                     nameof(HitBoxEffect.hitBoxPivot) => ("中心偏移", "相对角色朝向的本地坐标。"),
@@ -813,9 +802,8 @@ namespace Editor
             _issues.Clear();
             if (_action.actionId == 0 || _action.durationTicks == 0)
                 Text(_issues, "动作 ID 和持续 Tick 必须大于零。", "sd-warning");
-            if (!EntityIdUtils.MatchesActionType(_action.actionId, _action is SkillConfig) ||
-                EntityIdUtils.GetSkillIndex(_action.actionId) == 0)
-                Text(_issues, "角色 ID 后应为类型位（动作 1、技能 2）和三位序号 001–999。", "sd-warning");
+            if (!EntityIdUtils.IsValidActionId(_action.actionId))
+                Text(_issues, "动作 ID 应在 1000–9999 范围内。", "sd-warning");
 
             IntervalUInt actionRange = new(0, _action.durationTicks);
             actionRange.SetBounds(true, false);

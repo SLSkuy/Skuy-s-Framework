@@ -131,20 +131,6 @@ namespace Editor
 
             List<uint> ids = new() { 0 };
             List<string> names = new() { "0 · 未配置" };
-            foreach (SkillConfig skill in table.skills)
-            {
-                if (!skill) continue;
-                ids.Add(skill.SkillId);
-                names.Add($"{skill.SkillId} · {skill.SkillName}");
-            }
-
-            string[] skills = names.ToArray();
-            DrawSlot("skillQ", "技能 Q", skills);
-            DrawSlot("skillE", "技能 E", skills);
-            DrawSlot("skillX", "技能 X", skills);
-
-            ids.RemoveRange(1, ids.Count - 1);
-            names.RemoveRange(1, names.Count - 1);
             foreach (ActionConfig action in table.actions)
             {
                 if (!action) continue;

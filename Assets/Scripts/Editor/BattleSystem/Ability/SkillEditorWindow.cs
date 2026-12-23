@@ -15,7 +15,7 @@ using UnityEngine.UIElements;
 namespace Editor
 {
     /// <summary>
-    /// 编辑动作与技能，在独立场景中预览动画、位移和伤害范围
+    /// 编辑动作，在独立场景中预览动画、位移和伤害范围
     /// </summary>
     public class SkillEditorWindow : EditorWindow
     {
@@ -71,22 +71,22 @@ namespace Editor
         private readonly List<Material> _previewMaterials = new();
 
 
-        [MenuItem("Tools/BattleSystem/技能编辑器")]
+        [MenuItem("Tools/BattleSystem/动作编辑器")]
         public static void Open()
         {
-            GetWindow<SkillEditorWindow>("技能编辑器").Show();
+            GetWindow<SkillEditorWindow>("动作编辑器").Show();
         }
 
         public static void Open(ActionTable target)
         {
-            SkillEditorWindow window = GetWindow<SkillEditorWindow>("技能编辑器");
+            SkillEditorWindow window = GetWindow<SkillEditorWindow>("动作编辑器");
             window.BindTable(target, window.table == target ? window.selectedAction : null);
             window.Show();
         }
 
         public static void Open(ActionConfig action)
         {
-            SkillEditorWindow window = GetWindow<SkillEditorWindow>("技能编辑器");
+            SkillEditorWindow window = GetWindow<SkillEditorWindow>("动作编辑器");
             ActionTable target = window.table;
             if (!Contains(target, action))
             {
@@ -110,8 +110,7 @@ namespace Editor
 
         private static bool Contains(ActionTable source, ActionConfig action)
         {
-            return source && action && (source.actions.Contains(action) ||
-                action is SkillConfig skill && source.skills.Contains(skill));
+            return source && action && source.actions.Contains(action);
         }
 
         private void OnEnable()
@@ -213,7 +212,7 @@ namespace Editor
         {
             table = source;
             if (table && !Contains(table, action))
-                action = table.skills.FirstOrDefault(skill => skill) ?? table.actions.FirstOrDefault(item => item);
+                action = table.actions.FirstOrDefault(item => item);
             selectedAction = table ? action : null;
             if (_timeline == null) return;
             _tableField.Unbind();
@@ -249,7 +248,7 @@ namespace Editor
         private void UpdateHeader()
         {
             _library.Refresh(table, selectedAction, tickRate);
-            _title.text = selectedAction ? selectedAction.actionName : "选择动作或技能";
+            _title.text = selectedAction ? selectedAction.actionName : "选择动作";
             _title.tooltip = selectedAction ? AssetDatabase.GetAssetPath(selectedAction) : string.Empty;
             _details.SetEnabled(!EditorApplication.isPlayingOrWillChangePlaymode);
             UpdateDirty();
@@ -258,8 +257,7 @@ namespace Editor
         private void UpdateDirty()
         {
             bool dirty = table && (EditorUtility.IsDirty(table) ||
-                table.actions.Any(item => item && EditorUtility.IsDirty(item)) ||
-                table.skills.Any(skill => skill && EditorUtility.IsDirty(skill)));
+                table.actions.Any(item => item && EditorUtility.IsDirty(item)));
             _dirty.text = dirty ? "未保存" : string.Empty;
         }
 
@@ -289,8 +287,7 @@ namespace Editor
 
         private void RefreshTable()
         {
-            if (!Contains(table, selectedAction) && (selectedAction || !table ||
-                table.actions.Any(a => a) || table.skills.Any(s => s)))
+            if (!Contains(table, selectedAction) && (selectedAction || !table || table.actions.Any(a => a)))
             {
                 BindTable(table, null);
                 return;
@@ -326,7 +323,7 @@ namespace Editor
             if (!table) return;
             _timeline.Focus();
             AssetDatabase.SaveAssetIfDirty(table);
-            foreach (ActionConfig action in table.actions.Concat(table.skills))
+            foreach (ActionConfig action in table.actions)
                 if (action) AssetDatabase.SaveAssetIfDirty(action);
             UpdateDirty();
             _status.text = _dirty.text.Length == 0 ? $"已保存  {table.name}" : "部分配置未保存，请检查控制台";
@@ -380,7 +377,7 @@ namespace Editor
 
         private static void ShowShortcuts()
         {
-            EditorUtility.DisplayDialog("技能编辑器  ·  快捷键",
+            EditorUtility.DisplayDialog("动作编辑器  ·  快捷键",
                 "播放     空格 播放 / 暂停     Home / End 起止     ← → 逐 Tick（Shift × 10）\n" +
                 "定位     ↑ ↓ 上一处 / 下一处边界     双击片段跳至起点\n" +
                 "视图     F 适配全长     + / − 缩放     Ctrl + 滚轮 指针缩放\n" +
@@ -441,7 +438,7 @@ namespace Editor
                 .Where(effect => effect != null && effect.isActive);
             if (_weaponWarning != null) EditorGUILayout.HelpBox(_weaponWarning, MessageType.Warning);
             else if (!_previewWeaponAnchor && activeEffects.Any(effect => effect is WeaponCapsuleEffect or WeaponAnchorSweepEffect))
-                EditorGUILayout.HelpBox("当前技能需要武器判定锚点，请检查预览实体的默认武器、挂载点及武器上的 WeaponAnchor。", MessageType.Info);
+                EditorGUILayout.HelpBox("当前动作需要武器判定锚点，请检查预览实体的默认武器、挂载点及武器上的 WeaponAnchor。", MessageType.Info);
             Rect rect = GUILayoutUtility.GetRect(100, 100, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
             if (Event.current.type != EventType.Repaint || rect.width <= 0 || rect.height <= 0)
             {
