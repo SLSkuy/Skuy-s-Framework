@@ -46,10 +46,14 @@ namespace GamePlay.BattleSystem
         public EntityContext Context { get; private set; }
         public bool IsInitialized => _isInitialized;
 
+        
+        /// <summary>角色模型在世界空间中的前方向量</summary>
+        public Vector3 MeshForward => _movement.Rotation * Vector3.forward;
+        
         /// <summary>视角偏转角</summary>
         public float Yaw => _view.Yaw;
-        /// <summary>角色模型在世界空间中的前方向量</summary>
-        public Vector3 Forward => _movement.Rotation * Vector3.forward;
+        /// <summary>视角朝向</summary>
+        public Vector3 OrientationForward => _view.Orientation.forward;
         #endregion
 
         #region 事件
@@ -60,7 +64,7 @@ namespace GamePlay.BattleSystem
         #region 初始化
 
         /// <summary>
-        /// 初始化实体入口。
+        /// 初始化实体入口
         /// </summary>
         public void Init(bool isReplica = false)
         {

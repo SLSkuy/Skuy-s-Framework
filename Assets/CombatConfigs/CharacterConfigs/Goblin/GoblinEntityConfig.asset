@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.EnemyEntityConfig
   previewPrefab: {fileID: 2547078062513330004, guid: 0a8bd5467b99972489501a90e0912955, type: 3}
   attributeConfig:
-    hp: 500
+    hp: 5000
     mp: 0
     atk: 500
     def: 240
@@ -38,7 +38,7 @@ MonoBehaviour:
     weaponConfig: {fileID: 0}
   actionTable: {fileID: 11400000, guid: 825149bc93726e14cb08dfefa65c5c71, type: 2}
   reactionConfig:
-    birth: 1011
+    born: 1011
     death: 1012
     hurtFront: 1016
     hurtBack: 1017

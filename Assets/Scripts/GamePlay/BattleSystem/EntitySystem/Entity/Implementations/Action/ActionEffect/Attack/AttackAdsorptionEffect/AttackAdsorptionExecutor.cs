@@ -2,14 +2,14 @@
 {
     public class AttackAdsorptionExecutor : BaseActionEffectExecutor
     {
-        private readonly TargetLockModule _targetLock;
+        private readonly PlayerLockModule _targetLock;
 
         public AttackAdsorptionExecutor(EntityCharacter character) : base(character)
         {
             // TODO: 只有玩家实体能够使用攻击吸附效果
             if (character is PlayerCharacter)
             {
-                _targetLock = character.Context.Get<TargetLockModule>();    
+                _targetLock = character.Context.Get<PlayerLockModule>();    
             }
         }
 
@@ -17,8 +17,7 @@
         {
             if (effect is AttackAdsorptionEffect)
             {
-                // TODO: 优化目标获取形式
-                // _targetLock?.StartAttackAdsorption(context.Target);
+                _targetLock?.StartAttackAdsorption();
             }
         }
 

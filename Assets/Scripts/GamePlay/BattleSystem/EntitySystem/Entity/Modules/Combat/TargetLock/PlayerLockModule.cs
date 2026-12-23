@@ -6,16 +6,14 @@ namespace GamePlay.BattleSystem
     /// <summary>
     /// 管理连招的软锁定目标与攻击吸附
     /// </summary>
-    public class TargetLockModule : PlayerModuleBase
+    public class PlayerLockModule : SearchTargetModule, IPlayerModule
     {
-        private ViewModule _view;
-        
-        private Collider[] _overlapResults = new Collider[16];
-        
         /// <summary>硬锁定目标</summary>
         private EntityCharacter _hardLockTarget;
         /// <summary>软锁定目标</summary>
         private EntityCharacter _softLockTarget;
+        
+        /// <summary>攻击吸附目标</summary> TODO: 感觉可以优化掉这个字段
         private EntityCharacter _adsorptionTarget;
 
         /// <summary>
@@ -24,7 +22,19 @@ namespace GamePlay.BattleSystem
         private bool _isAttackAdsorption;
 
         #region 属性
-        public bool HasLockTarget => _adsorptionTarget;
+        public new PlayerCharacter Character => (PlayerCharacter)base.Character;
+        public new PlayerContext Context => (PlayerContext)base.Context;
+        public new PlayerEntityConfig Config => (PlayerEntityConfig)base.Config;
+
+        public override EntityCharacter LockTarget
+        {
+            get
+            {
+                if(_hardLockTarget) return _hardLockTarget;
+                return _softLockTarget ? _softLockTarget : null;
+            }
+        }
+        
         public bool HasSoftLockTarget => _softLockTarget;
         public bool HasHardLockTarget => _hardLockTarget;
         #endregion
@@ -43,11 +53,14 @@ namespace GamePlay.BattleSystem
                 Config.attackConfig.searchHalfAngle);
         }
 
-        public void StartAttackAdsorption(EntityCharacter target)
+        public void StartAttackAdsorption()
         {
-            if (!BattleSystemUtils.IsTargetValid(Character, target)) return;
+            if (!BattleSystemUtils.IsTargetValid(Character, LockTarget))
+            {
+                _softLockTarget = SelectTarget();   // 当前没有目标，尝试找到一个软锁定目标;
+            }
 
-            SetAdsorptionTarget(target);
+            SetAdsorptionTarget(LockTarget);
             _isAttackAdsorption = true;
         }
 
@@ -93,56 +106,6 @@ namespace GamePlay.BattleSystem
         }
 
         #endregion
-
-        /// <summary>
-        /// 优先选取最接近水平参考方向的目标，方向相同时优先选近处目标
-        /// </summary>
-        private EntityCharacter SearchBestTarget(LayerMask targetLayers, float range, float halfAngle)
-        {
-            Vector3 origin = Character.transform.position;
-            
-            // 球形范围内搜索所有实体
-            int hitCount;
-            while (true)
-            {
-                hitCount = Physics.OverlapSphereNonAlloc(origin, range, _overlapResults,
-                    targetLayers, QueryTriggerInteraction.Collide);
-                if (hitCount < _overlapResults.Length) break;
-
-                _overlapResults = new Collider[_overlapResults.Length * 2];
-            }
-
-            Vector3 forward = Vector3.ProjectOnPlane(_view.Orientation.forward, Vector3.up).normalized;
-            EntityCharacter bestTarget = null;
-            float bestAlignment = Mathf.Cos(Mathf.Clamp(halfAngle, 0f, 180f) * Mathf.Deg2Rad);
-            float bestDistanceSquared = float.PositiveInfinity;
-            for (int i = 0; i < hitCount; i++)
-            {
-                Collider collider = _overlapResults[i];
-                _overlapResults[i] = null;
-                if (!collider.TryGetComponent(out DamagedBox hurtBox)) continue;
-                EntityCharacter target = hurtBox.Owner;
-                if (!target || target == Character || !target.IsInitialized) continue;
-
-                // 计算目标位置信息
-                Vector3 targetPosition = target.transform.position;
-                Vector3 direction = targetPosition - origin;
-                direction.y = 0f;
-                float alignment = direction.sqrMagnitude > Mathf.Epsilon ? Vector3.Dot(forward, direction.normalized) : 1f;
-                float distanceSquared = (target.transform.position - origin).sqrMagnitude;
-                
-                // 更新最优目标选择
-                if (distanceSquared > range * range || alignment < bestAlignment) continue;
-                if (Mathf.Approximately(alignment, bestAlignment) && distanceSquared >= bestDistanceSquared) continue;
-                if (target.Context.Get<AttributeModule>().IsDeath) continue;
-
-                bestTarget = target;
-                bestAlignment = alignment;
-                bestDistanceSquared = distanceSquared;
-            }
-            
-            return bestTarget;
-        }
         
         /// <summary>
         /// 设置吸附对象
@@ -162,7 +125,7 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 锁定目标实体死亡
         /// </summary>
-        private void OnLockTargetDeath()
+        protected override void OnLockTargetDeath()
         {
             // 清空锁定目标，无论该目标来自硬锁定还是软锁定
             _softLockTarget = null;
@@ -185,8 +148,6 @@ namespace GamePlay.BattleSystem
 
         protected override void OnBound(EntityCharacter target)
         {
-            _view = Context.Get<ViewModule>();
-            
             Context.Events.AttackReset += OnAttackReset;
         }
 
@@ -194,12 +155,12 @@ namespace GamePlay.BattleSystem
         {
             oldTarget.Context.Events.AttackReset -= OnAttackReset;
             
-            Reset();
+            base.OnUnbound(oldTarget);
         }
 
         public override void Reset()
         {
-            OnLockTargetDeath();
+            base.Reset();
             StopAttackAdsorption();
         }
 

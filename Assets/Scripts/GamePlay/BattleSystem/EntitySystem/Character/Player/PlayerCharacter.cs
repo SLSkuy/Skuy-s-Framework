@@ -7,7 +7,7 @@
     {
         private PlayerComboModule _combo;
         private PlayerAttackModule _attack;
-        private TargetLockModule _targetLock;
+        private PlayerLockModule _targetLock;
         
         #region 属性
         private new PlayerContext Context => (PlayerContext)base.Context;
@@ -33,7 +33,7 @@
         {
             _combo = Context.AddAbility<PlayerComboModule>();
             _attack = Context.AddAbility<PlayerAttackModule>();
-            _targetLock = Context.AddAbility<TargetLockModule>();
+            _targetLock = Context.AddAbility<PlayerLockModule>();
         }
 
         #region 玩家模拟入口
@@ -74,7 +74,7 @@
                 if (motion.RotateToMoveInput)
                     _movement.RotateTo(motion.Yaw);
                 else if ((motion.Policy & ControlPolicy.LockMeshRotate) == ControlPolicy.None)
-                    _movement.Rotate(Context.MoveInput, _view.Yaw, deltaTime);
+                    _movement.Rotate(Context.MoveInput, Yaw, deltaTime);
                 _movement.Move(motion.InputThreshold, motion.DeltaPos);
             }
             

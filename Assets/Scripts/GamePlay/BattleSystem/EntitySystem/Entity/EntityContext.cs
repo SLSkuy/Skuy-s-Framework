@@ -14,17 +14,23 @@ namespace GamePlay.BattleSystem
         /// <summary>实体属性配置</summary>
         public readonly EntityConfig Config;
         public uint CurrentTick;
-
-        #region 基础信息
-        /// <summary>实体出生点</summary>
-        public Vector3 SpawnPosition;
-        #endregion
-
+        
         #region 控制命令
         /// <summary>移动意图控制命令</summary>
         public virtual Vector2 MoveInput { get; set; }  // TODO: 敌人追击状态产出控制命令
         /// <summary>视角朝向意图控制命令</summary>
         public virtual Vector2 AimInput { get; set; }   // TODO: 敌人追击状态产出控制命令
+        #endregion
+
+        #region 基础信息
+        /// <summary>实体出生点</summary>
+        public Vector3 SpawnPosition;
+        #endregion
+        
+        #region 生命状态
+        /// <summary>实体生命状态</summary>
+        public bool Alive => Get<AttributeModule>().IsAlive;
+        public bool Death => Get<AttributeModule>().IsDeath;
         #endregion
 
         #region 移动意图
@@ -38,14 +44,13 @@ namespace GamePlay.BattleSystem
         /// <summary>移动模式</summary>
         public MovementMode MovementMode => Get<LocomotionStateMachineModule>().MovementMode;
         #endregion
-        
-        #region 生命状态
-        /// <summary>实体生命状态</summary>
-        public bool Alive => Get<AttributeModule>().IsAlive;
-        public bool Death => Get<AttributeModule>().IsDeath;
+
+        #region 目标锁定
+        /// <summary>当前锁定目标</summary>
+        public EntityCharacter LockTarget => Get<SearchTargetModule>().LockTarget;
         #endregion
         
-        #region 属性
+        #region 事件
         public EntityEvents Events { get; } = new();
         #endregion
 

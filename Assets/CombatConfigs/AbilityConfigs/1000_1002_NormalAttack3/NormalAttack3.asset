@@ -31,8 +31,8 @@ MonoBehaviour:
     reason: 6
   effects:
   - rid: 4293589194821861485
-  - rid: 969287767928864897
   - rid: 969287835320057981
+  - rid: 969287767928864897
   castConditions: []
   references:
     version: 2
@@ -41,7 +41,7 @@ MonoBehaviour:
       type: {class: WeaponAnchorSweepEffect, ns: GamePlay.BattleSystem.ActionEffects, asm: Assembly-CSharp}
       data:
         isActive: 1
-        effectId: 4
+        effectId: 3
         effectInterval:
           start: 14
           end: 27
@@ -55,7 +55,7 @@ MonoBehaviour:
       type: {class: AttackAdsorptionEffect, ns: GamePlay.BattleSystem.ActionEffects, asm: Assembly-CSharp}
       data:
         isActive: 1
-        effectId: 5
+        effectId: 2
         effectInterval:
           start: 0
           end: 27

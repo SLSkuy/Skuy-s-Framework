@@ -16,8 +16,6 @@ namespace GamePlay.BattleSystem
 
         private AnimationConfig _config;
         
-        private ViewModule _view;
-        
         private Animator _animator;
         private PlayableGraph _graph;
         /// <summary> 顶层动画混合器，用于混合移动动画和战斗动画 </summary>
@@ -265,8 +263,8 @@ namespace GamePlay.BattleSystem
             Vector2 moveInput = Context.MoveInput;
             if (moveInput.sqrMagnitude <= Mathf.Epsilon) return 0f;
 
-            Vector3 inputDirection = moveInput.RotateVectorY(_view.Yaw).ToWorld();
-            Vector3 meshForward = Vector3.ProjectOnPlane(Character.Forward, Vector3.up);
+            Vector3 inputDirection = moveInput.RotateVectorY(Character.Yaw).ToWorld();
+            Vector3 meshForward = Vector3.ProjectOnPlane(Character.MeshForward, Vector3.up);
             float angle = Vector3.SignedAngle(meshForward, inputDirection, Vector3.up);
             return Mathf.Clamp(angle / 180f, -1f, 1f);
         }
@@ -288,7 +286,6 @@ namespace GamePlay.BattleSystem
             DestroyGraph();
 
             _animator = GetComponent<Animator>();
-            _view = Context.Get<ViewModule>();
 
             _config = Config.animationConfig;
 

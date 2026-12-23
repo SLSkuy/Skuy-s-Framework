@@ -124,7 +124,7 @@ namespace GamePlay.BattleSystem.Editor
                     if (GUILayout.Button(nearbyButton, GUILayout.Width(154)))
                     {
                         PlayerCharacter character = localPlayer.Character;
-                        float yaw = character.Context.Get<ViewModule>().Yaw;
+                        float yaw = character.Yaw;
                         Vector3 forward = MathUtils.ToVector2(yaw).ToWorld();
                         SpawnEntity(battle, character.transform.position + forward * LOCAL_PLAYER_SPAWN_DISTANCE);
                     }

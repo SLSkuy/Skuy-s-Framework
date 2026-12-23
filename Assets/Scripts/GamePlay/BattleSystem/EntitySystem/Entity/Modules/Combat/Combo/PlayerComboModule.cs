@@ -13,7 +13,6 @@ namespace GamePlay.BattleSystem
         private readonly Dictionary<Type, ITransitionInterpreter> _interpreters = new();
         
         private ActionModule _action;
-        private TargetLockModule _targetLock;
         
         private ComboGraph _graph;
         private ComboActionNode _nextNode;
@@ -108,7 +107,6 @@ namespace GamePlay.BattleSystem
         protected override void OnBound(EntityCharacter target)
         {
             _action = Context.Get<ActionModule>();
-            _targetLock = Context.Get<TargetLockModule>();
             
             _action.ActionStarted += OnActionStarted;
             _action.ActionEnded += OnActionEnded;

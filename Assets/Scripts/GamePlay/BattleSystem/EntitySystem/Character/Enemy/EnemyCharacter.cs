@@ -52,7 +52,7 @@ namespace GamePlay.BattleSystem
             if (result.RotateToMoveInput)
                 _movement.RotateTo(result.Yaw);
             else if ((result.Policy & ControlPolicy.LockMeshRotate) == ControlPolicy.None)
-                _movement.Rotate(Context.MoveInput, _view.Yaw, deltaTime);
+                _movement.Rotate(Context.MoveInput, Yaw, deltaTime);
             
             // 角色移动
             _movement.Move(result.InputThreshold, result.DeltaPos);
