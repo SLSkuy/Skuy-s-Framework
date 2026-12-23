@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.EnemyEntityConfig
   previewPrefab: {fileID: 2547078062513330004, guid: 0a8bd5467b99972489501a90e0912955, type: 3}
   attributeConfig:
-    hp: 5000
+    hp: 500
     mp: 0
     atk: 500
     def: 240

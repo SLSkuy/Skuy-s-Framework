@@ -1,5 +1,3 @@
-using UnityEngine;
-
 namespace GamePlay.BattleSystem
 {
     /// <summary>
@@ -11,24 +9,13 @@ namespace GamePlay.BattleSystem
         public uint ActionId { get; }
         public ActionType Type { get; }
         public ActionInterruptReason Reason { get; }
-        
-        /// <summary>施法目标</summary>
-        public EntityCharacter Target { get; }
-        /// <summary>施法目标位置</summary>
-        public Vector3? Position { get; }
-        /// <summary>释放朝向</summary>
-        public Vector3? Direction { get; }
         #endregion
 
-        public ActionRequest(uint actionId, ActionType type, ActionInterruptReason reason,
-            EntityCharacter target = null, Vector3? position = null, Vector3? direction = null)
+        public ActionRequest(uint actionId, ActionType type, ActionInterruptReason reason)
         {
             ActionId = actionId;
             Type = type;
             Reason = reason;
-            Target = target;
-            Position = position ?? (target ? target.transform.position : null);
-            Direction = direction;
         }
     }
 }

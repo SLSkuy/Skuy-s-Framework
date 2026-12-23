@@ -29,17 +29,12 @@ namespace GamePlay.BattleSystem
         public event Action<uint> ComboStarted;
         /// <summary>连招结束</summary>
         public event Action<uint, ActionEndResult> ComboEnded;
-        
-        /// <summary>当前连招节点开始</summary>
-        public event Action<uint, ComboActionNode> ComboNodeStarted;
-        /// <summary>当前连招节点结束</summary>
-        public event Action<uint, ComboActionNode, ActionEndResult> ComboNodeEnded;
         #endregion
 
         /// <summary>
         /// 尝试进行普通攻击
         /// </summary>
-        public ComboAttackResult TryAttack(InputCommandFlag input)
+        public ComboCheckResult TryAttack(InputCommandFlag input)
         {
             // 只把缓存的攻击按键合入本次转换检查，不改写共享命令
             EntityControlCommand command = Context.Command;
@@ -48,22 +43,21 @@ namespace GamePlay.BattleSystem
             
             ComboNode source = (ComboNode)CurrentNode ?? _graph.Entry;
 
+            // 检测连招派生是否满足
             TransitionCheckResult transition = source.CheckTransition(command, _interpreters);
-            if (!transition.IsSuccess)
-                return new ComboAttackResult(ComboAttackCode.TransitionFailed, transition);
+            if (!transition.IsSuccess) return new ComboCheckResult(ComboCheckCode.TransitionFailed, transition);
             
             // 检测派生释放条件是否满足
             ComboActionNode next = (ComboActionNode)transition.Target;
-            ActionCheckResult actionResult = _action.CheckCastAction(next.ActionId, ActionType.Attack, ActionInterruptReason.Combo);
-            if (!actionResult.IsSuccess) return new ComboAttackResult(ComboAttackCode.ActionCheckFailed, transition, actionResult);
+            ActionRequest request = new ActionRequest(next.ActionId, ActionType.Attack, ActionInterruptReason.Combo);
             
-            // 释放派生攻击
+            // 检测派生动作释放
+            ActionCheckResult actionResult = _action.CheckCastAction(request);
+            if (!actionResult.IsSuccess) return new ComboCheckResult(ComboCheckCode.ActionCheckFailed, transition, actionResult);
+            
             _nextNode = next;
-            ActionRequest request = new(next.ActionId, ActionType.Attack, ActionInterruptReason.Combo, _targetLock.SelectTarget());
-            bool started = _action.TryCastAction(request);
-            _nextNode = null;   // 通过Action回调，触发 OnActionEnded 进行节点清理，然后通过 OnActionStarted 设置新的节点
-            return new ComboAttackResult(started ? ComboAttackCode.Success : ComboAttackCode.StartFailed,
-                transition, actionResult);
+            _action.CastAction(request);
+            return new ComboCheckResult(ComboCheckCode.Success, transition, actionResult);
         }
 
         #region 初始化
@@ -83,7 +77,8 @@ namespace GamePlay.BattleSystem
             if (action.Type != ActionType.Attack) return;   // 非连招行为开始
 
             bool first = CurrentNode == null;
-            CurrentNode = _nextNode;
+            CurrentNode = _nextNode; 
+            _nextNode = null;
             CurrentNode.ExecutionId = action.ExecutionId;
             
             if (first)
@@ -91,23 +86,17 @@ namespace GamePlay.BattleSystem
                 ComboID++;  // 更新连招ID
                 ComboStarted?.Invoke(ComboID);
             }
-            
-            ComboNodeStarted?.Invoke(ComboID, CurrentNode);
         }
 
         private void OnActionEnded(ActionEndResult result)
         {
             if (result.Type != ActionType.Attack) return;   // 非连招行为结束
             if (CurrentNode == null || result.ExecutionId != CurrentNode.ExecutionId) return;
-
-            ComboActionNode ended = CurrentNode;
-            if (result.Code != ActionEndCode.Reset) ComboNodeEnded?.Invoke(ComboID, ended, result);
-            if (result.Code == ActionEndCode.Replaced && _nextNode != null) return; // 连招派生，不做处理
+            
+            if (result.ActionId == CurrentNode.ActionId && _nextNode != null) return; // 连招派生，不做处理
 
             // 非派生结束
             CurrentNode = null;
-            if (result.Code == ActionEndCode.Reset) return;
-
             Context.Events.RaiseAttackReset();
             ComboEnded?.Invoke(ComboID, result);
         }

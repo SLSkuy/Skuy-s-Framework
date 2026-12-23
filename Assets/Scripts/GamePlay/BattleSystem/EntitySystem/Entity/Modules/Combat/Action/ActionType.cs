@@ -34,15 +34,5 @@
         /// 受伤
         /// </summary>
         Hurt,
-        
-        /// <summary>
-        /// 出生
-        /// </summary>
-        Birth,
-        
-        /// <summary>
-        /// 死亡
-        /// </summary>
-        Death,
     }
 }

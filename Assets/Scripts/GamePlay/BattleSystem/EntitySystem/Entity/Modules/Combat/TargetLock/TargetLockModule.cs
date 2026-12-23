@@ -171,14 +171,6 @@ namespace GamePlay.BattleSystem
         }
 
         /// <summary>
-        /// 连招开始时锁定本段已经确认的目标
-        /// </summary>
-        private void OnActionStarted(ActionContext action)
-        {
-            if (action.Type == ActionType.Attack) _softLockTarget = action.Target;
-        }
-
-        /// <summary>
         /// 连招重置，清空软锁定目标，保持硬锁定目标
         /// </summary>
         private void OnAttackReset()
@@ -195,13 +187,11 @@ namespace GamePlay.BattleSystem
         {
             _view = Context.Get<ViewModule>();
             
-            Context.Get<ActionModule>().ActionStarted += OnActionStarted;
             Context.Events.AttackReset += OnAttackReset;
         }
 
         protected override void OnUnbound(EntityCharacter oldTarget)
         {
-            oldTarget.Context.Get<ActionModule>().ActionStarted -= OnActionStarted;
             oldTarget.Context.Events.AttackReset -= OnAttackReset;
             
             Reset();

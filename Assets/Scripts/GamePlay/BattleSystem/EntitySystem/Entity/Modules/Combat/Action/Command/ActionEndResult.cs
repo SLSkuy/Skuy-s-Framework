@@ -11,19 +11,9 @@
         Completed,
         
         /// <summary>
-        /// 主动行为被替换
-        /// </summary>
-        Replaced,
-        
-        /// <summary>
         /// 主动行为被中断
         /// </summary>
         Interrupted,
-        
-        /// <summary>
-        /// 主动行为重置
-        /// </summary>
-        Reset
     }
     
     /// <summary>

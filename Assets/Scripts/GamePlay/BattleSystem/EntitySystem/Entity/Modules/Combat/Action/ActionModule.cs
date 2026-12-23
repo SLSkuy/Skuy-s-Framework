@@ -2,8 +2,6 @@
 using System.Collections.Generic;
 using Framework;
 using GamePlay.BattleSystem.ActionEffects;
-using UnityEngine;
-using Utils;
 using Utils.DataStruct;
 
 namespace GamePlay.BattleSystem
@@ -23,11 +21,6 @@ namespace GamePlay.BattleSystem
         private readonly Dictionary<uint, ActionConfig> _actions = new();
         private readonly Dictionary<uint, ActionExecution> _executions = new();
         private ActionExecution _current;
-
-        // 死亡处理
-        private uint _deathActionId;
-        private bool _deathPending;
-        private bool _dispatching;  // 技能效果派发中，用于延迟处理死亡效果
         
         private uint _executionId;
         
@@ -40,167 +33,113 @@ namespace GamePlay.BattleSystem
         public uint ElapsedTicks => _current?.ElapsedTicks ?? 0;
         public uint RemainingTicks => _current?.RemainingTicks ?? 0;
 
-        public bool IsRunning => _current != null;
+        public bool IsRunning => _current is { IsRunning: true };
         #endregion
 
         #region 事件
         public event Action<ActionContext> ActionStarted;
         public event Action<ActionEndResult> ActionEnded;
         #endregion
-
+        
         // ReSharper disable Unity.PerformanceAnalysis
         /// <summary>
         /// 检测是否能够执行主动行为
         /// </summary>
-        public ActionCheckResult CheckCastAction(uint actionId, ActionType type, ActionInterruptReason reason)
+        public ActionCheckResult CheckCastAction(in ActionRequest request)
         {
-            if (_dispatching || !IsEnabled || !Context.Alive)
-                return new ActionCheckResult(actionId, ActionCheckCode.Unavailable);
-            if (!_actions.TryGetValue(actionId, out ActionConfig action))
-                return new ActionCheckResult(actionId, ActionCheckCode.ActionNotFound);
-            
-            // 未知请求
-            // 死亡效果单独处理
-            if (type == ActionType.Death || reason == ActionInterruptReason.Death || type == ActionType.None)
-                return new ActionCheckResult(actionId, ActionCheckCode.InvalidRequest);
+            // 检测是否存在对应行为
+            if (!_actions.TryGetValue(request.ActionId, out ActionConfig action))
+                return new ActionCheckResult(request.ActionId, ActionCheckCode.ActionNotFound);
             
             // 当前正在释放技能，不能进行普通攻击
-            if (type == ActionType.Attack && Type == ActionType.Skill)
-                return new ActionCheckResult(actionId, ActionCheckCode.ReplaceNotAllowed);
+            if (request.Type == ActionType.Attack && Type == ActionType.Skill)
+                return new ActionCheckResult(request.ActionId, ActionCheckCode.InterruptNotAllowed);
 
             // 检测是否所有条件都满足
             foreach (ConditionBase condition in action.castConditions)
             {
                 if (condition.isActive && !_conditionInterpreters[condition.GetType()].Evaluate(condition))
-                    return new ActionCheckResult(actionId, ActionCheckCode.ConditionFailed, condition);
+                    return new ActionCheckResult(request.ActionId, ActionCheckCode.ConditionFailed, condition);
             }
 
-            return new ActionCheckResult(actionId, !IsRunning || CheckInterrupt(reason)
-                ? ActionCheckCode.Ready : ActionCheckCode.ReplaceNotAllowed);
+            // 检测打断原因
+            ActionInterruptCheckResult result = CheckInterrupt(request.Reason);
+            if (!result.IsSuccess)  return new ActionCheckResult(request.ActionId, ActionCheckCode.InterruptNotAllowed);
+            
+            return new ActionCheckResult(request.ActionId, ActionCheckCode.Ready);
         }
-
+        
         /// <summary>
-        /// 仅在请求和当前中断窗口均有效时切换动作
+        /// 释放主动行为
         /// </summary>
-        public bool TryCastAction(in ActionRequest request)
-        {
-            if (!CheckCastAction(request.ActionId, request.Type, request.Reason).IsSuccess) return false;
-
-            _dispatching = true;
-            try
-            {
-                CastAction(request);
-                return true;
-            }
-            finally
-            {
-                FinishDispatch();
-            }
-        }
-
-        private void CastAction(in ActionRequest request)
+        public void CastAction(in ActionRequest request)
         {
             uint actionId = request.ActionId;
             ActionConfig config = _actions[actionId];
             if (!_executions.TryGetValue(actionId, out ActionExecution next))
             {
                 next = new ActionExecution(config, _executorFactories);
+                next.Completed += OnActionCompleted;
                 _executions.Add(actionId, next);
             }
 
             // 中断当前执行行为
             if (IsRunning)
             {
-                bool replace = request.Reason == ActionInterruptReason.Combo;
-                EndAction(replace ? ActionEndCode.Replaced : ActionEndCode.Interrupted, request.Reason);
+                EndAction(ActionEndCode.Interrupted, request.Reason);
             }
-
-            Vector3 direction = ResolveDirection(request);
-            ActionContext context = new(actionId, ++_executionId, Character, request, direction);
+            
+            // 构造施法上下文
+            ActionContext context = new(++_executionId, request);
             
             _current = next;
             _current.Start(context);
             ActionStarted?.Invoke(context);
-            _current.DispatchEffects();
+        }
+
+        public ActionCheckResult TryCastAction(in ActionRequest request)
+        {
+            ActionCheckResult result = CheckCastAction(request);
+            if (result.IsSuccess) CastAction(request);
+            return result;
         }
 
         /// <summary>
-        /// 查询当前动作是否允许中断，死亡不受窗口限制
+        /// 检测当前执行的行为是否能够打断
         /// </summary>
-        public bool CheckInterrupt(ActionInterruptReason reason)
+        public ActionInterruptCheckResult CheckInterrupt(ActionInterruptReason reason)
         {
-            if (!IsRunning) return false;
-            if (reason == ActionInterruptReason.Death) return true;
-
+            if (!IsRunning) return new ActionInterruptCheckResult(ActionInterruptCheckCode.NoCasting, reason);
+            
             foreach (ActionInterruptRule rule in _current.Config.interruptRules)
             {
                 if (rule.reason != reason) continue;
                 foreach (IntervalUInt interval in rule.intervals)
                 {
-                    if (interval.Contains(ElapsedTicks)) return true;
+                    if (interval.Contains(ElapsedTicks)) 
+                        return new ActionInterruptCheckResult(ActionInterruptCheckCode.Success, reason);
                 }
             }
-
-            return false;
-        }
-
-        public bool TryInterrupt(ActionInterruptReason reason)
-        {
-            if (_dispatching || !Context.Alive || !CheckInterrupt(reason)) return false;
-            _dispatching = true;
-
-            try
-            {
-                EndAction(ActionEndCode.Interrupted, reason);
-                return true;
-            }
-            finally
-            {
-                FinishDispatch();
-            }
-        }
-        
-        /// <summary>
-        /// 判断是否有明确指定的施法朝向，若没有则以当前模型朝向进行释放
-        /// </summary>
-        private Vector3 ResolveDirection(in ActionRequest request)
-        {
-            if (request.Direction is not { } direction || direction.ToPlane() == Vector2.zero)
-                return Character.Forward;
-
-            float yaw = direction.ToPlane().ToYaw();
-            _motion.SubmitRotate(new RotateMotionRequest(yaw), MotionPriority.Ability);
-            return Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+            
+            return new ActionInterruptCheckResult(ActionInterruptCheckCode.Failed, reason);
         }
 
         /// <summary>
-        /// 专门处理死亡逻辑
+        /// 打断当前主动行为
         /// </summary>
-        private void FinishDispatch()
+        /// <param name="reason">打断原因</param>
+        public void Interrupt(ActionInterruptReason reason)
         {
-            try
-            {
-                if (!_deathPending) return;
+            if (!IsRunning) return;
+            
+            EndAction(ActionEndCode.Interrupted, reason);
+        }
 
-                _dispatching = true;    // 终止当前技能
-                if (IsRunning) EndAction(ActionEndCode.Interrupted, ActionInterruptReason.Death);
-                
-                if (_actions.ContainsKey(_deathActionId))
-                {
-                    // 播放死亡动画
-                    CastAction(new ActionRequest(_deathActionId, ActionType.Death, ActionInterruptReason.Death));
-                }
-                else
-                {
-                    if (_deathActionId != 0) Debug.LogError($"死亡动作 {_deathActionId} 未注册", Character);
-                    Context.Events.RaiseDeathAnimationFinished();
-                }
-            }
-            finally
-            {
-                _deathPending = false;
-                _dispatching = false;
-            }
+        public ActionInterruptCheckResult TryInterrupt(ActionInterruptReason reason)
+        {
+            ActionInterruptCheckResult result = CheckInterrupt(reason);
+            if (result.IsSuccess) Interrupt(reason);
+            return result;
         }
 
         /// <summary>
@@ -214,18 +153,30 @@ namespace GamePlay.BattleSystem
             ActionEnded?.Invoke(result);
         }
 
-        #region 死亡处理
-        
-        /// <summary>
-        /// 归零发生在效果回调内时，等本次派发退出再清理轨道
-        /// </summary>
-        public void RequestDeath(uint actionId)
-        {
-            if (_deathPending || Type == ActionType.Death) return;
-            _deathPending = true;
-            _deathActionId = actionId;
+        #region 特殊主动行为
 
-            if (!_dispatching) FinishDispatch();
+        public void RequireBorn(uint actionId)
+        {
+            Interrupt(ActionInterruptReason.None);
+            CastAction(new ActionRequest(actionId, ActionType.None, ActionInterruptReason.None));
+        }
+        // TODO: 感觉这里可以优化一下
+        public void RequireDeath(uint actionId)
+        {
+            Interrupt(ActionInterruptReason.None);
+            CastAction(new ActionRequest(actionId, ActionType.None, ActionInterruptReason.None));
+        }
+
+        #endregion
+
+        #region 事件回调
+
+        /// <summary>
+        /// 动作正常执行完毕逻辑
+        /// </summary>
+        private void OnActionCompleted()
+        {
+            EndAction(ActionEndCode.Completed, ActionInterruptReason.None);
         }
 
         #endregion
@@ -280,9 +231,6 @@ namespace GamePlay.BattleSystem
         
         protected override void OnUnbound(EntityCharacter oldTarget)
         {
-            _deathPending = false;
-            _dispatching = false;
-            
             _current?.Stop();
             _current = null;
             
@@ -296,39 +244,10 @@ namespace GamePlay.BattleSystem
         public override void Tick(float deltaTime)
         {
             if (!IsRunning) return;
-
-            _dispatching = true;
-            try
-            {
-                ControlPolicy policy = _current.Config.controlPolicy;
-                _motion.SubmitControlPolicy(new ControlPolicyRequest(policy), MotionPriority.Ability);
-                _current.Tick(deltaTime);
-                if (!_deathPending && _current.IsComplete) EndAction(ActionEndCode.Completed, ActionInterruptReason.None);
-            }
-            finally
-            {
-                FinishDispatch();
-            }
-        }
-
-
-        public override void Reset()
-        {
-            _deathPending = false;
-            _deathActionId = 0;
             
-            if (!IsRunning) return;
-
-            _dispatching = true;
-            try
-            {
-                EndAction(ActionEndCode.Reset, ActionInterruptReason.None);
-            }
-            finally
-            {
-                _deathPending = false;
-                _dispatching = false;
-            }
+            ControlPolicy policy = _current.Config.controlPolicy;
+            _motion.SubmitControlPolicy(new ControlPolicyRequest(policy), MotionPriority.Ability);
+            _current.Tick(deltaTime);
         }
         
         #endregion

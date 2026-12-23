@@ -70,19 +70,18 @@ namespace GamePlay.BattleSystem
                 Context = InitContext();   // 注册实体上下文
             
                 // 注册所有实体通用能力组件
-                _stateMachine = InitLocomotion();                                       // 状态机
-                _visualPresentation = Context.AddAbility<EntityVisualPresentation>();   // 快照插值
-                _attribute = Context.AddAbility<AttributeModule>();                     // 属性
-                _movement = Context.AddAbility<MovementModule>();                       // 移动能力
-                _view = Context.AddAbility<ViewModule>();                               // 视角能力
-                _animation = Context.AddAbility<AnimationModule>();                     // 动画能力
-                _equipment = Context.AddAbility<EquipmentModule>();                     // 装备
-                _action = Context.AddAbility<ActionModule>();                           // 独占动作
-                _skill = Context.AddAbility<SkillModule>();                             // 技能释放能力
-                _motion = Context.AddAbility<MotionModule>();                           // 移动意图混合器
-                _reaction = InitReaction();                                             // 被动反应
-            
-                InitCharacterCapacity();                                                // 派生实体特殊能力
+                _stateMachine = InitLocomotion();                               // 状态机
+                _visualPresentation = AddAbility<EntityVisualPresentation>();   // 快照插值
+                _attribute = AddAbility<AttributeModule>();                     // 属性
+                _movement = AddAbility<MovementModule>();                       // 移动能力
+                _view = AddAbility<ViewModule>();                               // 视角能力
+                _animation = AddAbility<AnimationModule>();                     // 动画能力
+                _equipment = AddAbility<EquipmentModule>();                     // 装备
+                _action = AddAbility<ActionModule>();                           // 独占动作
+                _skill = AddAbility<SkillModule>();                             // 技能释放能力
+                _motion = AddAbility<MotionModule>();                           // 移动意图混合器
+                _reaction = InitReaction();                                     // 被动反应
+                InitCharacterCapacity();                                        // 派生实体特殊能力
                 
                 // 基础实体事件
                 Context.Events.BornAnimationFinished += OnBorn;

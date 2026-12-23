@@ -24,8 +24,12 @@ namespace GamePlay.BattleSystem
         /// <summary>行为剩余Tick</summary>
         public uint RemainingTicks => _track.RemainingTicks;
         
-        /// <summary>当前行为是否执行结束</summary>
-        public bool IsComplete => _track.State == ActionTrackState.Complete;
+        public bool IsRunning => _track.IsRunning;
+        #endregion
+
+        #region 事件
+        /// <summary>当前行为结束</summary>
+        public event Action Completed;
         #endregion
 
         public ActionExecution(ActionConfig config, Dictionary<Type, Func<IActionEffectExecutor>> factories)
@@ -46,13 +50,12 @@ namespace GamePlay.BattleSystem
         {
             Context = context;
             _track.Start();
+            DispatchEffects();
         }
 
         public void Stop()
         {
-            for (int i = 0; i < _activeEffects.Length; i++) if (_activeEffects[i]) StopEffect(i);
-            _track.Reset();
-            Context = default;
+            Reset();
         }
         
         #region 技能效果处理
@@ -74,7 +77,7 @@ namespace GamePlay.BattleSystem
             _executors[index].StopEffect();
         }
         
-        public void DispatchEffects()
+        private void DispatchEffects()
         {
             foreach (ActionEffectEvent evt in _track.CurrentEvents)
             {
@@ -90,6 +93,8 @@ namespace GamePlay.BattleSystem
 
         public void Tick(float deltaTime)
         {
+            if (!IsRunning) return;
+            
             // 先执行当前区间 [ElapsedTicks, ElapsedTicks + 1) 行为效果，再派发下一边界事件
             for (int i = 0; i < _activeEffects.Length; i++)
             {
@@ -99,6 +104,16 @@ namespace GamePlay.BattleSystem
 
             _track.Tick();
             DispatchEffects();
+
+            // 末帧边界事件派发完毕后，再由行为模块结算并重置执行状态
+            if (_track.State == ActionTrackState.Complete) Completed?.Invoke();
+        }
+
+        private void Reset()
+        {
+            for (int i = 0; i < _activeEffects.Length; i++) if (_activeEffects[i]) StopEffect(i);
+            _track.Reset();
+            Context = default;
         }
 
         #endregion

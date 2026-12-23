@@ -202,7 +202,7 @@ namespace Editor
             {
                 if (config.actionTable != table) continue;
                 ReactionConfig reaction = config.Reaction;
-                bool changed = Remap(ref reaction.birth);
+                bool changed = Remap(ref reaction.born);
                 changed |= Remap(ref reaction.death);
                 changed |= Remap(ref reaction.hurtFront);
                 changed |= Remap(ref reaction.hurtBack);

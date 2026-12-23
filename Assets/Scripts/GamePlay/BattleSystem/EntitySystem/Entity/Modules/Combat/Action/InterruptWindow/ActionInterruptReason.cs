@@ -39,11 +39,6 @@
         /// 连招派生
         /// </summary>
         Combo,
-        
-        /// <summary>
-        /// 角色死亡
-        /// </summary>
-        Death,
 
         /// <summary>
         /// 主动技能请求释放

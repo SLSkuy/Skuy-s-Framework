@@ -18,19 +18,9 @@ namespace GamePlay.BattleSystem
         Ready,
 
         /// <summary>
-        /// 模块正在派发、未启用或角色已死亡
-        /// </summary>
-        Unavailable,
-
-        /// <summary>
         /// 动作未注册
         /// </summary>
         ActionNotFound,
-
-        /// <summary>
-        /// 动作类型或中断原因不适用于主动释放
-        /// </summary>
-        InvalidRequest,
 
         /// <summary>
         /// 动作释放条件不满足
@@ -38,9 +28,9 @@ namespace GamePlay.BattleSystem
         ConditionFailed,
 
         /// <summary>
-        /// 当前动作不允许被替换
+        /// 当前动作不允许被该打断原因打断
         /// </summary>
-        ReplaceNotAllowed,
+        InterruptNotAllowed,
     }
     
     /// <summary>

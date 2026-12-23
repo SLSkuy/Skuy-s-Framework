@@ -17,7 +17,8 @@
         {
             if (effect is AttackAdsorptionEffect)
             {
-                _targetLock?.StartAttackAdsorption(context.Target);
+                // TODO: 优化目标获取形式
+                // _targetLock?.StartAttackAdsorption(context.Target);
             }
         }
 

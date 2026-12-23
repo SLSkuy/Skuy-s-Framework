@@ -42,6 +42,7 @@ namespace GamePlay.BattleSystem
         #region 生命状态
         /// <summary>实体生命状态</summary>
         public bool Alive => Get<AttributeModule>().IsAlive;
+        public bool Death => Get<AttributeModule>().IsDeath;
         #endregion
         
         #region 属性

@@ -1,3 +1,5 @@
+using UnityEngine;
+
 namespace GamePlay.BattleSystem
 {
     /// <summary>
@@ -6,24 +8,40 @@ namespace GamePlay.BattleSystem
     public class ReactionModule : EntityModuleBase
     {
         private ReactionConfig _config;
-        
-        protected ActionModule Action;
+
+        private ActionModule _action;
 
         #region 属性
         /// <summary>当前被动行为状态</summary>
         public ReactionState ReactionState { get; private set; }
         #endregion
 
+        /// <summary>
+        /// 实体出生
+        /// </summary>
         public void OnBorn()
         {
-            if (_config.birth == 0)
+            if (_config.born == 0)
             {
                 Context.Events.RaiseBornAnimationFinished();
                 return;
             }
-
-            ActionRequest request = new(_config.birth, ActionType.Birth, ActionInterruptReason.None);
-            if (!Action.TryCastAction(request)) Context.Events.RaiseBornAnimationFinished();
+            
+            _action.RequireBorn(_config.born);
+        }
+        
+        /// <summary>
+        /// 实体生命清空
+        /// </summary>
+        private void OnHealthDepleted()
+        {
+            if (_config.death == 0)
+            {
+                Context.Events.RaiseDeathAnimationFinished();
+                return;
+            }
+            
+            _action.RequireDeath(_config.death);
         }
 
         /// <summary>
@@ -45,12 +63,7 @@ namespace GamePlay.BattleSystem
 
             if (actionId == 0) return;
 
-            Action.TryCastAction(new ActionRequest(actionId, ActionType.Hurt, ActionInterruptReason.Hurt));
-        }
-
-        private void OnHealthDepleted()
-        {
-            Action.RequestDeath(_config.death);
+            _action.TryCastAction(new ActionRequest(actionId, ActionType.Hurt, ActionInterruptReason.Hurt));
         }
 
         private void OnActionStarted(ActionContext action)
@@ -63,19 +76,14 @@ namespace GamePlay.BattleSystem
         /// </summary>
         private void OnActionEnded(ActionEndResult result)
         {
-            if (result.Code == ActionEndCode.Reset) return;
-
-            switch (result.Type)
+            if (result.ActionId == _config.death)
             {
-                case ActionType.Hurt:
-                    ReactionState = ReactionState.None;
-                    break;
-                case ActionType.Birth:
-                    if (Context.Alive) Context.Events.RaiseBornAnimationFinished();
-                    break;
-                case ActionType.Death:
-                    Context.Events.RaiseDeathAnimationFinished();
-                    break;
+                Context.Events.RaiseDeathAnimationFinished();
+                return;
+            }else if (result.ActionId == _config.born)
+            {
+                Context.Events.RaiseBornAnimationFinished();
+                return;
             }
         }
 
@@ -83,14 +91,14 @@ namespace GamePlay.BattleSystem
 
         protected override void OnBound(EntityCharacter target)
         {
-            Action = Context.Get<ActionModule>();
+            _action = Context.Get<ActionModule>();
             
             _config = Config.Reaction;
             
             Context.Events.Hurt += OnHurt;
             Context.Events.HealthDepleted += OnHealthDepleted;
-            Action.ActionStarted += OnActionStarted;
-            Action.ActionEnded += OnActionEnded;
+            _action.ActionStarted += OnActionStarted;
+            _action.ActionEnded += OnActionEnded;
         }
 
         public override void Reset()
@@ -102,8 +110,8 @@ namespace GamePlay.BattleSystem
         {
             oldTarget.Context.Events.Hurt -= OnHurt;
             oldTarget.Context.Events.HealthDepleted -= OnHealthDepleted;
-            Action.ActionStarted -= OnActionStarted;
-            Action.ActionEnded -= OnActionEnded;
+            _action.ActionStarted -= OnActionStarted;
+            _action.ActionEnded -= OnActionEnded;
             
             Reset();
         }

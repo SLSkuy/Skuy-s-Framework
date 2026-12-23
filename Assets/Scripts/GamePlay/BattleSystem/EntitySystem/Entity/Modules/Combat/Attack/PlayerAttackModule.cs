@@ -41,7 +41,7 @@ namespace GamePlay.BattleSystem
         {
             if (command == InputCommandFlag.None) return false; // 没有控制输入，不应用缓存
             
-            ComboAttackResult result = _combo.TryAttack(command);
+            ComboCheckResult result = _combo.TryAttack(command);
             if (result.IsSuccess) return false;
             if (!result.WaitForWindow) // 连招派生失败，清空缓冲
             {
@@ -57,7 +57,7 @@ namespace GamePlay.BattleSystem
             if (Config.jumpAction == 0) return false;
             
             return _action.TryCastAction(new ActionRequest(Config.jumpAction,
-                ActionType.Jump, ActionInterruptReason.Jump));
+                ActionType.Jump, ActionInterruptReason.Jump)).IsSuccess;
         }
 
         private bool TryDodge()
@@ -73,7 +73,7 @@ namespace GamePlay.BattleSystem
 
             // TODO: 闪避改为技能释放
             return _action.TryCastAction(new ActionRequest(Config.dodgeAction,
-                ActionType.Dodge, ActionInterruptReason.Dodge, direction: dir));
+                ActionType.Dodge, ActionInterruptReason.Dodge)).IsSuccess;
         }
 
         #endregion

@@ -7,7 +7,7 @@ namespace GamePlay.BattleSystem
     public class ReactionConfig
     {
         [Header("出生动画")] 
-        public uint birth;
+        public uint born;
         
         [Header("死亡动画")] 
         public uint death;
