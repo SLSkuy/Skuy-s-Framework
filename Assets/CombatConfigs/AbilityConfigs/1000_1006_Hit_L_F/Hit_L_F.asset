@@ -12,7 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76ba7eede66fa4b40959bb3b115e0137, type: 3}
   m_Name: Hit_L_F
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.ActionConfig
+<<<<<<<< HEAD:Assets/CombatConfigs/AbilityConfigs/1000_1006_Hit_L_F/Hit_L_F.asset
   actionId: 1006
+========
+  actionId: 1007
+>>>>>>>> 93170ae8e280d66336fdfab22555e631c79da9ae:Assets/CombatConfigs/AbilityConfigs/1000_1007_Hit_L_F/Hit_L_F.asset
   actionName: Hit_L_F
   durationTicks: 60
   controlPolicy: 1
