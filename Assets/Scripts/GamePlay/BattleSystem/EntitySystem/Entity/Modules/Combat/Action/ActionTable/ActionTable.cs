@@ -14,9 +14,6 @@ namespace GamePlay.BattleSystem
         [HideInInspector]
         public GameObject previewPrefab;
 #endif
-
-        [Header("技能表")]
-        public SkillConfig[] skills = Array.Empty<SkillConfig>();
         [Header("动作表")]
         public ActionConfig[] actions = Array.Empty<ActionConfig>();
 
@@ -29,12 +26,6 @@ namespace GamePlay.BattleSystem
             {
                 if (!action) throw new InvalidOperationException($"{name} 缺少动作引用");
                 yield return action;
-            }
-
-            foreach (SkillConfig skill in skills)
-            {
-                if (!skill) throw new InvalidOperationException($"{name} 缺少技能引用");
-                yield return skill;
             }
         }
     }

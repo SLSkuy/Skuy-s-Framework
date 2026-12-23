@@ -10,7 +10,6 @@ namespace GamePlay.BattleSystem
     public sealed class PlayerAttackModule : PlayerModuleBase
     {
         private ActionModule _action;
-        private SkillModule _skill;
         private PlayerComboModule _combo;
         
         private readonly InputBuffer _attackBuffer = new();
@@ -21,9 +20,10 @@ namespace GamePlay.BattleSystem
 
         private void ResolveCommand(in EntityControlCommand command, uint tick)
         {
-            if (command.IsPressed(InputCommandFlag.SkillQ) && TryCast(Config.skillQ)) return;
-            if (command.IsPressed(InputCommandFlag.SkillE) && TryCast(Config.skillE)) return;
-            if (command.IsPressed(InputCommandFlag.SkillX) && TryCast(Config.skillX)) return;
+            // TODO: 完善技能系统
+            // if (command.IsPressed(InputCommandFlag.SkillQ) && TryCast(Config.skillQ)) return;
+            // if (command.IsPressed(InputCommandFlag.SkillE) && TryCast(Config.skillE)) return;
+            // if (command.IsPressed(InputCommandFlag.SkillX) && TryCast(Config.skillX)) return;
 
             if (_dodgeBuffer.Peek(tick) != InputCommandFlag.None && TryDodge()) return;
 
@@ -50,13 +50,6 @@ namespace GamePlay.BattleSystem
             }
             
             return true;
-        }
-
-        private bool TryCast(uint skillId)
-        {
-            if (skillId == 0) return false;
-
-            return _skill.TryCastSkill(new SkillCastRequest(skillId, direction: Character.Forward));
         }
 
         private bool TryJump()
@@ -124,7 +117,6 @@ namespace GamePlay.BattleSystem
         protected override void OnBound(EntityCharacter target)
         {
             _action = Context.Get<ActionModule>();
-            _skill = Context.Get<SkillModule>();
             _combo = Context.Get<PlayerComboModule>();
             
             _action.ActionStarted += OnActionStarted;

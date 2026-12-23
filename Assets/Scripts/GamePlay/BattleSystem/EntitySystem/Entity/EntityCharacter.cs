@@ -1,6 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using Framework;
 using UnityEngine;
+using Utils;
 
 namespace GamePlay.BattleSystem
 {
@@ -19,6 +21,9 @@ namespace GamePlay.BattleSystem
     public abstract class EntityCharacter: MonoBehaviour, IPoolable
     {
         [Header("实体配置")] public EntityConfig config;
+        
+        /// <summary>实体能力组件集合</summary>
+        private readonly Dictionary<Type, EntityModuleBase> _modules = new();
         
         // ========== 基础能力组件 ==========
         protected LocomotionStateMachineModule _stateMachine;
@@ -65,7 +70,7 @@ namespace GamePlay.BattleSystem
                 Context = InitContext();   // 注册实体上下文
             
                 // 注册所有实体通用能力组件
-                _stateMachine = InitLocomotion();                                 // 状态机
+                _stateMachine = InitLocomotion();                                       // 状态机
                 _visualPresentation = Context.AddAbility<EntityVisualPresentation>();   // 快照插值
                 _attribute = Context.AddAbility<AttributeModule>();                     // 属性
                 _movement = Context.AddAbility<MovementModule>();                       // 移动能力
@@ -73,29 +78,34 @@ namespace GamePlay.BattleSystem
                 _animation = Context.AddAbility<AnimationModule>();                     // 动画能力
                 _equipment = Context.AddAbility<EquipmentModule>();                     // 装备
                 _action = Context.AddAbility<ActionModule>();                           // 独占动作
-                _skill = Context.AddAbility<SkillModule>();                         // 技能释放能力
+                _skill = Context.AddAbility<SkillModule>();                             // 技能释放能力
                 _motion = Context.AddAbility<MotionModule>();                           // 移动意图混合器
                 _reaction = InitReaction();                                             // 被动反应
-                Context.Events.BornAnimationFinished += OnBorn;
-                Context.Events.DeathAnimationFinished += OnDeath;
             
                 InitCharacterCapacity();                                                // 派生实体特殊能力
+                
+                // 基础实体事件
+                Context.Events.BornAnimationFinished += OnBorn;
+                Context.Events.DeathAnimationFinished += OnDeath;
 
-                Context.BindAbilities();  // 全部能力登记后统一绑定并初始化，防止组件间依赖导致空引用
+                BindAbilities();  // 全部能力登记后统一绑定并初始化，防止组件间依赖导致空引用
                 _isInitAbility = true;
             } 
             
-            Context.SetReplicaMode(isReplica);  // 设置实体运行模式
+            SetReplicaMode(isReplica);  // 设置实体运行模式
             
             // 实体能力注册完毕之后切换到待机状态
             _stateMachine.ChangeState(LocomotionState.IDLE);
             _reaction.OnBorn();    // 播放出生动画
+            
+            // 设置出生点 TODO: 考虑调整下位置，提供完整的生命周期（出生->死亡）
+            Context.SpawnPosition = transform.position;
             _isInitialized = true;
         }
 
         /// <summary>注册实体角色上下文</summary>
         protected abstract EntityContext InitContext();
-
+        /// <summary>注册实体角色状态机</summary>
         protected abstract LocomotionStateMachineModule InitLocomotion();
         /// <summary>注册角色的被动反应组件</summary>
         protected abstract ReactionModule InitReaction();
@@ -162,6 +172,70 @@ namespace GamePlay.BattleSystem
         
         #endregion
 
+        #region 能力组件管理
+
+        /// <summary>
+        /// 按具体类型获取必需模块；未装配时直接暴露注册错误。
+        /// 高频调用方应在初始化时缓存结果。
+        /// </summary>
+        public T Get<T>() where T : EntityModuleBase
+        {
+            return (T)_modules[typeof(T)];
+        }
+
+        /// <summary>
+        /// 查询可能未装配的可选能力，不创建或初始化组件。
+        /// </summary>
+        public bool TryGet<T>(out T module) where T : EntityModuleBase
+        {
+            if (_modules.TryGetValue(typeof(T), out EntityModuleBase value))
+            {
+                module = (T)value;
+                return true;
+            }
+
+            module = null;
+            return false;
+        }
+
+        /// <summary>
+        /// 收集并登记实体能力组件，此阶段不绑定或初始化组件。
+        /// </summary>
+        public T AddAbility<T>() where T : EntityModuleBase => AddAbility<T, T>();
+
+        /// <summary>以公共模块类型登记具体组件，生命周期只调度一次。</summary>
+        public TBase AddAbility<TBase, TModule>() where TBase : EntityModuleBase where TModule : TBase
+        {
+            if (_modules.TryGetValue(typeof(TBase), out EntityModuleBase existing)) return (TBase)existing;
+
+            TModule module = this.GetOrAddComponent<TModule>();
+            _modules.Add(typeof(TBase), module);
+            return module;
+        }
+
+        // ReSharper disable Unity.PerformanceAnalysis
+        /// <summary>
+        /// 所有能力收集完成后统一绑定并初始化，模块不依赖绑定顺序
+        /// </summary>
+        private void BindAbilities()
+        {
+            foreach (EntityModuleBase module in _modules.Values)
+            {
+                module.Bind(this);
+            }
+        }
+        
+        // ReSharper disable Unity.PerformanceAnalysis
+        private void SetReplicaMode(bool isReplica)
+        {
+            foreach (EntityModuleBase module in _modules.Values)
+            {
+                module.SetReplicaMode(isReplica);
+            }
+        }
+
+        #endregion
+
         #region 事件回调
         
         protected virtual void OnBorn()
@@ -190,6 +264,8 @@ namespace GamePlay.BattleSystem
             
             // 重置上下文
             Context.Reset();
+            
+            foreach (EntityModuleBase module in _modules.Values) module.Reset();
         }
 
         private void OnDestroy()

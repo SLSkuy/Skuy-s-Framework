@@ -1,8 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
 using Framework;
 using UnityEngine;
-using Utils;
 
 namespace GamePlay.BattleSystem
 {
@@ -11,11 +9,16 @@ namespace GamePlay.BattleSystem
     /// </summary>
     public class EntityContext : IPoolable
     {
-        private readonly Dictionary<Type, EntityModuleBase> _modules = new();
         private readonly EntityCharacter _character;
         
+        /// <summary>实体属性配置</summary>
         public readonly EntityConfig Config;
         public uint CurrentTick;
+
+        #region 基础信息
+        /// <summary>实体出生点</summary>
+        public Vector3 SpawnPosition;
+        #endregion
 
         #region 控制命令
         /// <summary>移动意图控制命令</summary>
@@ -59,7 +62,7 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public T Get<T>() where T : EntityModuleBase
         {
-            return (T)_modules[typeof(T)];
+            return _character.Get<T>();
         }
 
         /// <summary>
@@ -67,14 +70,7 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public bool TryGet<T>(out T module) where T : EntityModuleBase
         {
-            if (_modules.TryGetValue(typeof(T), out EntityModuleBase value))
-            {
-                module = (T)value;
-                return true;
-            }
-
-            module = null;
-            return false;
+            return _character.TryGet<T>(out module);
         }
 
         /// <summary>
@@ -85,32 +81,7 @@ namespace GamePlay.BattleSystem
         /// <summary>以公共模块类型登记具体组件，生命周期只调度一次。</summary>
         public TBase AddAbility<TBase, TModule>() where TBase : EntityModuleBase where TModule : TBase
         {
-            if (_modules.TryGetValue(typeof(TBase), out EntityModuleBase existing)) return (TBase)existing;
-
-            TModule module = _character.GetOrAddComponent<TModule>();
-            _modules.Add(typeof(TBase), module);
-            return module;
-        }
-
-        // ReSharper disable Unity.PerformanceAnalysis
-        /// <summary>
-        /// 所有能力收集完成后统一绑定并初始化，模块不依赖绑定顺序。
-        /// </summary>
-        public void BindAbilities()
-        {
-            foreach (EntityModuleBase module in _modules.Values)
-            {
-                module.Bind(_character);
-            }
-        }
-        
-        // ReSharper disable Unity.PerformanceAnalysis
-        public void SetReplicaMode(bool isReplica)
-        {
-            foreach (EntityModuleBase module in _modules.Values)
-            {
-                module.SetReplicaMode(isReplica);
-            }
+            return _character.AddAbility<TBase, TModule>();
         }
 
         #endregion
@@ -120,8 +91,6 @@ namespace GamePlay.BattleSystem
         public virtual void Reset()
         {
             CurrentTick = 0;
-            
-            foreach (EntityModuleBase module in _modules.Values) module.Reset();
         }
 
         #endregion

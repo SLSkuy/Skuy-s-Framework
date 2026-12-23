@@ -5,6 +5,7 @@ namespace GamePlay.BattleSystem
 {
     /// <summary>
     /// 单个技能实例，记录技能的冷却/状态等信息
+    /// 技能由多个Action组合而来，Instance中调度对应的Action释放
     /// </summary>
     public class SkillInstance : IPoolable
     {
@@ -15,7 +16,7 @@ namespace GamePlay.BattleSystem
         /// <summary>技能配置</summary>
         public SkillConfig Config { get; }
         /// <summary>技能ID</summary>
-        public uint SkillId => Config.SkillId;
+        public uint SkillId => Config.skillId;
         /// <summary>技能当前状态</summary>
         public SkillState State { get; private set; }
 
@@ -23,6 +24,15 @@ namespace GamePlay.BattleSystem
         public float CooldownRemainTime => Math.Max(0f, _nextExecutableTime - Global.CurrentTime);
         /// <summary>技能冷却进度</summary>
         public float CooldownPercent => Config.cooldown > 0 ? 1 - CooldownRemainTime / Config.cooldown : 1;
+        #endregion
+
+        #region 事件
+        /// <summary>技能开始释放</summary>
+        public event Action SkillStart;
+        /// <summary>当前技能释放被打断</summary>
+        public event Action SkillInterrupt;
+        /// <summary>技能结束释放</summary>
+        public event Action SkillEnd;
         #endregion
 
         public SkillInstance(SkillConfig config)
@@ -35,10 +45,10 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public SkillStateCheckResult CheckCast()
         {
-            if (State == SkillState.Casting) return SkillStateCheckResult.Casting;
+            if (State == SkillState.Casting) return new SkillStateCheckResult(SkillId, SkillStateCheckCode.Casting);
 
-            if (Global.CurrentTime < _nextExecutableTime) return SkillStateCheckResult.Cooldown;
-            return SkillStateCheckResult.Ready;
+            if (Global.CurrentTime < _nextExecutableTime) return new SkillStateCheckResult(SkillId, SkillStateCheckCode.Cooldown);
+            return new SkillStateCheckResult(SkillId, SkillStateCheckCode.Ready);
         }
         
         /// <summary>
