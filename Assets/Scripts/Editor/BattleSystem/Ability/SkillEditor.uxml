@@ -2,7 +2,7 @@
     <ui:VisualElement class="se-workspace">
         <ui:VisualElement class="se-bar se-top">
             <ui:VisualElement class="se-brand" />
-            <ui:Label text="技能编辑器" class="se-title" />
+            <ui:Label text="动作编辑器" class="se-title" />
             <ui:Label text="动作表" class="se-sub" />
             <uie:ObjectField name="table" class="se-asset" />
             <ui:Label text="预览模型" class="se-sub" />

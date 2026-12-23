@@ -22,10 +22,11 @@ MonoBehaviour:
     targetView: 0
   nodes:
   - nodeId: 7
-    actionId: 10001001
+    actionId: 1000
     isFinisher: 0
     position: {x: 425, y: 393}
-    copies: []
+    copies:
+    - {x: 1474, y: 393}
     transitions:
     - targetNodeId: 8
       conditions:
@@ -34,7 +35,7 @@ MonoBehaviour:
       sourceView: 0
       targetView: 0
   - nodeId: 8
-    actionId: 10001002
+    actionId: 1001
     isFinisher: 0
     position: {x: 677, y: 393}
     copies: []
@@ -46,7 +47,7 @@ MonoBehaviour:
       sourceView: 0
       targetView: 0
   - nodeId: 9
-    actionId: 10001003
+    actionId: 1002
     isFinisher: 0
     position: {x: 936, y: 393}
     copies: []
@@ -58,11 +59,15 @@ MonoBehaviour:
       sourceView: 0
       targetView: 0
   - nodeId: 10
-    actionId: 10001004
+    actionId: 1003
     isFinisher: 1
     position: {x: 1210, y: 393}
     copies: []
-    transitions: []
+    transitions:
+    - targetNodeId: 7
+      conditions: []
+      sourceView: 0
+      targetView: 1
   rootPosition: {x: 203, y: 393}
   previewPrefab: {fileID: 6549454998251404434, guid: 51d2ea67f4d34df4780bdc9f632861f9, type: 3}
   references:

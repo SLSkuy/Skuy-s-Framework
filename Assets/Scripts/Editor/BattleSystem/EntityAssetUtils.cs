@@ -47,7 +47,7 @@ namespace Editor
         {
             List<string> paths = CollectAssets(table, entry);
             string message = $"将 {entry.resName}（{entry.id}）从实体表中移除，并将以下资源移到回收站。\n\n" +
-                $"{paths[0]}\n{paths[1]}\n独占技能目录共 {paths.Count - 2} 个\n\n此操作无法通过 Unity 撤销。";
+                $"{paths[0]}\n{paths[1]}\n独占动作目录共 {paths.Count - 2} 个\n\n此操作无法通过 Unity 撤销。";
             if (!EditorUtility.DisplayDialog("删除实体", message, "删除实体", "取消")) return false;
 
             // 集中到临时目录后一次回收，移动或保存失败时原路还原。
@@ -103,20 +103,20 @@ namespace Editor
                 throw new InvalidOperationException($"预制体与实体配置不匹配。请检查 {prefabPath}。");
 
             List<string> paths = new() { folder, prefabPath };
-            ActionTable actions = entry.config.actionTable;
-            if (!actions || !AssetDatabase.GetAssetPath(actions).StartsWith(folder + "/", StringComparison.Ordinal))
-                throw new InvalidOperationException("实体技能表缺失或位于其他目录，请先检查配置。");
-            HashSet<SkillConfig> ownedSkills = SkillAssetUtils.LoadOwnedSkills(entry.id).ToHashSet();
-            if (!ownedSkills.SetEquals(actions.skills) || ownedSkills.Count != actions.skills.Length)
-                throw new InvalidOperationException("技能表与该实体 ID 下的技能资源不一致，请检查是否有遗漏、重复或跨实体引用。");
-            foreach (SkillConfig skill in actions.skills)
+            ActionTable actionTable = entry.config.actionTable;
+            if (!actionTable || !AssetDatabase.GetAssetPath(actionTable).StartsWith(folder + "/", StringComparison.Ordinal))
+                throw new InvalidOperationException("实体动作表缺失或位于其他目录，请先检查配置。");
+            HashSet<ActionConfig> ownedActions = SkillAssetUtils.LoadOwnedActions(entry.id).ToHashSet();
+            if (!ownedActions.SetEquals(actionTable.actions) || ownedActions.Count != actionTable.actions.Length)
+                throw new InvalidOperationException("动作表与该实体 ID 下的动作资源不一致，请检查是否有遗漏、重复或跨实体引用。");
+            foreach (ActionConfig action in actionTable.actions)
             {
-                string error = SkillAssetUtils.GetDeletionError(skill);
+                string error = SkillAssetUtils.ValidateEntryFolder(action);
                 if (error != null) throw new InvalidOperationException(error);
-                paths.Add(SkillAssetUtils.GetFolder(skill));
+                paths.Add(SkillAssetUtils.GetFolder(action));
             }
 
-            // 已登记的实体以外也可能有技能表、场景或其他配置引用这些资源。
+            // 已登记的实体以外也可能有动作表、场景或其他配置引用这些资源。
             bool Owned(string path) => paths.Any(root => path == root || path.StartsWith(root + "/", StringComparison.Ordinal));
             foreach (string path in AssetDatabase.GetAllAssetPaths())
             {

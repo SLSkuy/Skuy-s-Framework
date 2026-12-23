@@ -40,15 +40,15 @@ MonoBehaviour:
   reactionConfig:
     birth: 0
     death: 0
-    hurtFront: 10001008
-    hurtBack: 10001009
-    hurtLeft: 10001008
-    hurtRight: 10001008
+    hurtFront: 1006
+    hurtBack: 1007
+    hurtLeft: 1006
+    hurtRight: 1006
     launchFront: 0
     launchBack: 0
     launchLeft: 0
     launchRight: 0
-    lightLand: 10001007
+    lightLand: 0
     heavyLand: 0
     launchLand: 0
   attackConfig:
@@ -60,8 +60,8 @@ MonoBehaviour:
     desiredDistance: 0.8
     stepSpeed: 20
   comboConfig: {fileID: 11400000, guid: c381ba68ebf980e4bbfe10a6cb504b13, type: 2}
-  jumpAction: 10001005
-  dodgeAction: 10001006
+  jumpAction: 1004
+  dodgeAction: 1005
   skillQ: 0
   skillE: 0
   skillX: 0

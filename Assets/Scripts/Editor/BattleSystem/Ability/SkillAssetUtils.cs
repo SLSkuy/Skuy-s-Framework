@@ -4,10 +4,7 @@ using System.IO;
 using System.Linq;
 using GamePlay.BattleSystem;
 using GamePlay.BattleSystem.ActionEffects;
-using GamePlay.BattleSystem.BehaviourTreeNode;
 using GamePlay.BattleSystem.Combo;
-using Opsive.BehaviorDesigner.Runtime;
-using Opsive.GraphDesigner.Runtime;
 using UnityEditor;
 using UnityEngine;
 
@@ -41,27 +38,16 @@ namespace Editor
             };
         }
 
-        public static IEnumerable<SkillConfig> LoadOwnedSkills(ushort resourceId)
+        public static IEnumerable<ActionConfig> LoadOwnedActions(ushort resourceId)
         {
-            return LoadAssets<SkillConfig>().Where(skill => EntityIdUtils.GetSkillResourceId(skill.actionId) == resourceId);
-        }
-
-        private static int NextIndex(IEnumerable<ActionConfig> entries, ushort resourceId, bool isSkill)
-        {
-            int index = 1;
-            foreach (ActionConfig action in entries)
-            {
-                if (action && EntityIdUtils.GetSkillResourceId(action.actionId) == resourceId &&
-                    EntityIdUtils.MatchesActionType(action.actionId, isSkill))
-                    index = Math.Max(index, EntityIdUtils.GetSkillIndex(action.actionId) + 1);
-            }
-            return index;
+            string prefix = $"{ROOT}/{resourceId}_";
+            return LoadAssets<ActionConfig>(ROOT).Where(action => GetFolder(action).StartsWith(prefix, StringComparison.Ordinal));
         }
 
         /// <summary>
-        /// 按动作和技能各自的序号创建配置并加入当前表
+        /// 创建动作配置并加入当前表
         /// </summary>
-        public static string CreateAction(ActionTable table, string name, uint durationTicks, bool isSkill, out ActionConfig config)
+        public static string CreateAction(ActionTable table, string name, uint durationTicks, out ActionConfig config)
         {
             config = null;
             name = name.Trim();
@@ -70,23 +56,22 @@ namespace Editor
             if (error != null) return error;
 
             // 从表中移除引用后，独立配置仍然占用原编号。
-            IEnumerable<ActionConfig> entries = table.actions.Concat(table.skills)
-                .Concat(LoadAssets<ActionConfig>()).Concat(LoadOwnedSkills(owner.id));
-            int index = NextIndex(entries, owner.id, isSkill);
-            if (index > EntityIdUtils.MAX_SKILL_INDEX)
-                return $"实体 {owner.resName} 的{(isSkill ? "技能" : "动作")}序号已用尽。";
+            uint lastId = LoadAssets<ActionConfig>().Select(action => action.actionId)
+                .DefaultIfEmpty(EntityIdUtils.MIN_ACTION_ID - 1).Max();
+            if (lastId >= EntityIdUtils.MAX_ACTION_ID) return "全局动作 ID 已用尽。";
 
-            uint id = EntityIdUtils.ComposeActionId(owner.id, index, isSkill);
-            if (AssetDatabase.IsValidFolder(GetExpectedFolder(id, name)))
-                return $"配置目录 {id}_{name} 已存在，请先检查该目录。";
+            uint id = lastId + 1;
+            string folderName = GetFolderName(owner.id, id, name);
+            if (AssetDatabase.IsValidFolder($"{ROOT}/{folderName}"))
+                return $"配置目录 {folderName} 已存在，请先检查该目录。";
 
             if (!AssetDatabase.IsValidFolder(ROOT))
                 AssetDatabase.CreateFolder(COMBAT_CONFIG_ROOT, ABILITY_CONFIG_FOLDER);
 
-            string folder = AssetDatabase.GUIDToAssetPath(AssetDatabase.CreateFolder(ROOT, $"{id}_{name}"));
+            string folder = AssetDatabase.GUIDToAssetPath(AssetDatabase.CreateFolder(ROOT, folderName));
             if (string.IsNullOrEmpty(folder)) return $"无法在 {ROOT} 下创建配置目录。";
 
-            ActionConfig created = isSkill ? ScriptableObject.CreateInstance<SkillConfig>() : ScriptableObject.CreateInstance<ActionConfig>();
+            ActionConfig created = ScriptableObject.CreateInstance<ActionConfig>();
             created.actionId = id;
             created.durationTicks = durationTicks;
             created.actionName = name;
@@ -99,8 +84,7 @@ namespace Editor
             }
 
             AssetDatabase.SaveAssetIfDirty(created);
-            if (created is SkillConfig skill) ArrayUtility.Add(ref table.skills, skill);
-            else ArrayUtility.Add(ref table.actions, created);
+            ArrayUtility.Add(ref table.actions, created);
             EditorUtility.SetDirty(table);
             AssetDatabase.SaveAssetIfDirty(table);
             config = created;
@@ -108,55 +92,41 @@ namespace Editor
             return null;
         }
 
-        public static string GetDeletionError(ActionConfig entry)
+        public static string ValidateEntryFolder(ActionConfig entry)
         {
             string folder = GetFolder(entry);
             if (!AssetDatabase.IsMainAsset(entry) ||
                 !string.Equals(Path.GetDirectoryName(folder)?.Replace('\\', '/'), ROOT, StringComparison.Ordinal))
                 return $"配置必须位于 {ROOT} 下的独立目录。";
             if (AssetDatabase.FindAssets("t:ActionConfig", new[] { folder }).Length != 1)
-                return "此目录还包含其他动作或技能配置，无法删除整个目录。";
+                return "动作配置必须独占一个资源目录。";
             return null;
         }
 
         public static string DeleteEntry(ActionTable table, ActionConfig entry)
         {
-            string error = GetDeletionError(entry);
+            string error = ValidateEntryFolder(entry);
             if (error != null) return error;
 
-            bool isSkill = entry is SkillConfig;
-            ActionConfig[] source = isSkill ? table.skills : table.actions;
+            ActionConfig[] source = table.actions;
             if (!source.Contains(entry)) return "当前动作表未引用该配置。";
             ActionConfig[] remaining = source.Where(item => item != entry).ToArray();
-            return ApplyOrder(table, remaining, isSkill, entry);
+            return ApplyOrder(table, remaining, entry);
         }
 
-        public static string ApplyOrder(ActionTable table, ActionConfig[] order, bool isSkill, ActionConfig deletedEntry = null)
+        public static string ApplyOrder(ActionTable table, ActionConfig[] order, ActionConfig deletedEntry = null)
         {
             string validation = ValidateOwner(table, out EntityResConfig owner);
             if (validation != null) return validation;
 
-            ActionConfig[] sourceEntries = isSkill ? table.skills : table.actions;
-            HashSet<ActionConfig> entries = sourceEntries.Where(entry => entry).ToHashSet();
-            if (LoadAssets<ActionTable>().Any(other => other != table &&
-                (other.actions.Any(entries.Contains) || other.skills.Any(entries.Contains))))
+            HashSet<ActionConfig> entries = table.actions.Where(entry => entry).ToHashSet();
+            if (LoadAssets<ActionTable>().Any(other => other != table && other.actions.Any(entries.Contains)))
                 return "配置被其他动作表引用，无法重新编号。";
 
-            var oldIds = new HashSet<uint>();
-            foreach (ActionConfig entry in sourceEntries)
-            {
-                if (!entry) continue;
-                uint id = entry.actionId;
-                if ((entry is SkillConfig) != isSkill || EntityIdUtils.GetSkillResourceId(id) != owner.id ||
-                    !EntityIdUtils.MatchesActionType(id, isSkill) || EntityIdUtils.GetSkillIndex(id) == 0)
-                    return $"配置 {entry.actionName} 的 ID 与所属实体或类型不匹配。";
-                if (!oldIds.Add(id)) return $"行为 ID {id} 重复，无法重新编号。";
-            }
-
-            // 移除动作引用后，独立资源仍然占用原编号。
-            HashSet<uint> reserved = LoadAssets<ActionConfig>().Concat(LoadOwnedSkills(owner.id))
-                .Where(entry => entry && !entries.Contains(entry)).Select(entry => entry.actionId).ToHashSet();
-            if (reserved.Overlaps(oldIds)) return "表外配置使用了相同的行为 ID，无法区分引用。";
+            // 重排只使用当前表已占用的编号，其他实体及表外动作保持不变。
+            uint[] ids = entries.Select(entry => entry.actionId).OrderBy(id => id).ToArray();
+            if (LoadAssets<ActionConfig>().Any(entry => !entries.Contains(entry) && ids.Contains(entry.actionId)))
+                return "表外配置使用了相同的行为 ID，无法区分引用。";
             string deletedFolder = deletedEntry ? GetFolder(deletedEntry) : null;
             ActionConfig[] remaining = order.Where(entry => entry).ToArray();
             uint deletedId = deletedEntry ? deletedEntry.actionId : 0;
@@ -167,22 +137,14 @@ namespace Editor
             foreach (ActionConfig entry in remaining)
             {
                 uint oldId = entry.actionId;
-                uint newId;
-                do
-                {
-                    if (++index > EntityIdUtils.MAX_SKILL_INDEX) return "行为序号已用尽。";
-                    newId = EntityIdUtils.ComposeActionId(owner.id, index, isSkill);
-                } while (!isSkill && reserved.Contains(newId));
-                if (reserved.Contains(newId)) return "重排后的技能 ID 已被表外的技能占用。";
-                if (oldId == newId) continue;
+                uint newId = ids[index++];
 
-                changedIds.Add(oldId, newId);
+                if (oldId != newId) changedIds.Add(oldId, newId);
                 string source = GetFolder(entry);
-                string prefix = $"{ROOT}/{oldId}_";
-                if (!source.StartsWith(prefix, StringComparison.Ordinal) || source.IndexOf('/', prefix.Length) >= 0)
-                    return $"配置 {entry.name} 的目录应为 {prefix}名称，无法安全重命名。";
-
-                string destination = GetExpectedFolder(newId, source.Substring(prefix.Length));
+                string destination = $"{ROOT}/{GetFolderName(owner.id, newId, entry.actionName)}";
+                if (source == destination) continue;
+                string error = ValidateEntryFolder(entry);
+                if (error != null) return error;
                 if (string.Equals(destination, deletedFolder, StringComparison.OrdinalIgnoreCase))
                 {
                     trashFolder = AssetDatabase.GenerateUniqueAssetPath($"{ROOT}/待删除配置");
@@ -216,8 +178,7 @@ namespace Editor
                 return RollBackMoves($"无法将配置目录移到回收站：{trashFolder}", moves, movedCount);
 
             UpdateReferences(table, changedIds, deletedId);
-            if (isSkill) table.skills = order.Cast<SkillConfig>().ToArray();
-            else table.actions = order;
+            table.actions = order;
             SaveChange(table);
 
             foreach (ActionConfig entry in remaining)
@@ -232,7 +193,7 @@ namespace Editor
         }
 
         /// <summary>
-        /// 使用原始 ID 映射一次性更新角色、连招和行为树引用
+        /// 使用原始 ID 映射一次性更新角色和连招引用
         /// </summary>
         private static void UpdateReferences(ActionTable table, Dictionary<uint, uint> changedIds, uint deletedId)
         {
@@ -258,9 +219,6 @@ namespace Editor
                     changed |= Remap(ref player.reactionConfig.launchLand);
                     changed |= Remap(ref player.jumpAction);
                     changed |= Remap(ref player.dodgeAction);
-                    changed |= Remap(ref player.skillQ);
-                    changed |= Remap(ref player.skillE);
-                    changed |= Remap(ref player.skillX);
                 }
                 if (changed) SaveChange(config);
             }
@@ -285,23 +243,6 @@ namespace Editor
                 if (changed) SaveChange(combo);
             }
 
-            foreach (Subtree tree in LoadAssets<Subtree>())
-            {
-                tree.Deserialize();
-                if (tree.LogicNodes == null) continue;
-                bool changed = false;
-                foreach (ILogicNode node in tree.LogicNodes)
-                {
-                    if (node is CastActionTask cast) changed |= Remap(ref cast.skillId);
-                    if (node is CanCastAction check) changed |= Remap(ref check.skillId);
-                    if (node is CastSkillTask castSkill) changed |= Remap(ref castSkill.skillId);
-                    if (node is CanCastSkill checkSkill) changed |= Remap(ref checkSkill.skillId);
-                }
-                if (!changed) continue;
-                tree.Serialize();
-                SaveChange(tree);
-            }
-
             bool Remap(ref uint id)
             {
                 uint next = id == deletedId ? 0 : changedIds.GetValueOrDefault(id, id);
@@ -323,8 +264,10 @@ namespace Editor
 
             string current = GetFolder(entry);
             if (!AssetDatabase.IsMainAsset(entry) || AssetDatabase.FindAssets("t:ActionConfig", new[] { current }).Length != 1)
-                return "动作或技能配置必须独占一个资源目录。";
-            string destination = GetExpectedFolder(entry.actionId, name);
+                return "动作配置必须独占一个资源目录。";
+            if (!ushort.TryParse(Path.GetFileName(current).Split('_')[0], out ushort entityId))
+                return "动作目录缺少实体 ID。";
+            string destination = $"{ROOT}/{GetFolderName(entityId, entry.actionId, name)}";
             string fileName = Path.GetFileName(AssetDatabase.GetAssetPath(entry));
             string newFileName = $"{name}.asset";
             if (!string.Equals(fileName, newFileName, StringComparison.OrdinalIgnoreCase))
@@ -433,7 +376,7 @@ namespace Editor
             }
 
             if (AssetDatabase.MoveAssetToTrash(path)) return true;
-            Debug.LogWarning($"无法将旧技能资源移到回收站：{path}", skill);
+            Debug.LogWarning($"无法将旧动作资源移到回收站：{path}", skill);
             return false;
         }
 
@@ -461,19 +404,20 @@ namespace Editor
             foreach (EntityResConfig entry in entities.entityResConfigs)
             {
                 if (!entry.config || entry.config.actionTable != table) continue;
-                if (owner != null) return "多个实体引用了同一张技能表，请先为每个实体指定独立的技能表。";
+                if (owner != null) return "多个实体引用了同一张动作表，请先为每个实体指定独立的动作表。";
                 owner = entry;
             }
-            if (owner == null) return "请先在实体管理器中为这张技能表绑定实体。";
+            if (owner == null) return "请先在实体管理器中为这张动作表绑定实体。";
 
             HashSet<uint> ids = new();
-            foreach (SkillConfig skill in table.skills)
+            foreach (ActionConfig action in table.actions)
             {
-                if (!skill) continue;
-                if (EntityIdUtils.GetSkillResourceId(skill.actionId) != owner.id ||
-                    !EntityIdUtils.MatchesActionType(skill.actionId, true) || EntityIdUtils.GetSkillIndex(skill.actionId) == 0)
-                    return $"技能 {skill.actionName} 的 ID 不属于实体 {owner.resName}，请先检查技能表。";
-                if (!ids.Add(skill.actionId)) return $"技能 ID {skill.actionId} 重复，请先检查技能表。";
+                if (!action) continue;
+                if (!EntityIdUtils.IsValidActionId(action.actionId))
+                    return $"动作 {action.actionName} 的 ID 应在 1000–9999 范围内。";
+                if (!GetFolder(action).StartsWith($"{ROOT}/{owner.id}_", StringComparison.Ordinal))
+                    return $"动作 {action.actionName} 的目录与实体 {owner.resName} 不匹配。";
+                if (!ids.Add(action.actionId)) return $"动作 ID {action.actionId} 重复，请先检查动作表。";
             }
             return null;
         }
@@ -484,9 +428,9 @@ namespace Editor
                 name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
         }
 
-        private static string GetExpectedFolder(uint id, string name)
+        private static string GetFolderName(ushort entityId, uint id, string name)
         {
-            return $"{ROOT}/{id}_{name}";
+            return $"{entityId}_{id}_{name}";
         }
 
         private static IEnumerable<T> LoadAssets<T>(string root = "Assets") where T : UnityEngine.Object

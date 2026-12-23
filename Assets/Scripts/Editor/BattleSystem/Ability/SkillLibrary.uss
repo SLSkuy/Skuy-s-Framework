@@ -23,12 +23,6 @@
     flex-shrink: 0;
 }
 
-.skill-library #library-filters {
-    padding: 0 6px 6px;
-    border-bottom-width: 1px;
-    border-bottom-color: var(--unity-colors-default-border);
-}
-
 .skill-library .library-controls > Button {
     margin: 0 2px;
     padding: 0 6px;
@@ -68,28 +62,11 @@
     background-color: var(--unity-colors-highlight-background);
 }
 
-.skill-library #library-filters Button,
 .skill-library #library-removal Button,
 .skill-library #library-buttons Button {
     flex-grow: 1;
     flex-basis: 0;
     padding: 0;
-}
-
-.skill-library #library-filters Button {
-    background-color: transparent;
-    border-width: 0;
-    color: var(--unity-colors-label-text);
-}
-
-.skill-library #library-filters Button:hover {
-    background-color: var(--unity-colors-inspector_titlebar-background-hover);
-    color: var(--unity-colors-default-text);
-}
-
-.skill-library #library-filters .library-active {
-    background-color: var(--unity-colors-highlight-background);
-    color: var(--unity-colors-highlight-text-inactive);
 }
 
 .skill-library #library-list {
@@ -116,22 +93,6 @@
 .skill-library .unity-collection-view__item--selected .library-row {
     border-left-color: var(--unity-colors-input_field-border-focus);
     background-color: var(--unity-colors-highlight-background);
-}
-
-.skill-library .library-row #kind {
-    width: 22px;
-    height: 22px;
-    margin: 0 8px 0 0;
-    border-radius: 3px;
-    flex-shrink: 0;
-    color: var(--unity-colors-default-text);
-    background-color: var(--unity-colors-window-secondary-background);
-    -unity-text-align: middle-center;
-}
-
-.skill-library .library-skill #kind {
-    color: var(--unity-colors-default-text);
-    background-color: var(--unity-colors-highlight-background-inactive);
 }
 
 .skill-library .library-row #info {

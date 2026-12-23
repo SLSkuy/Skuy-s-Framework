@@ -167,7 +167,7 @@ namespace Editor
             if (!_action)
             {
                 _ruler.SetLength(1, true);
-                StatusChanged?.Invoke("选择动作表中的动作或技能");
+                StatusChanged?.Invoke("选择动作表中的动作");
                 return;
             }
 

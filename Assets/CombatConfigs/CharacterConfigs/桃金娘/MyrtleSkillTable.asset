@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: MyrtleSkillTable
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.ActionTable
   previewPrefab: {fileID: 6549454998251404434, guid: 51d2ea67f4d34df4780bdc9f632861f9, type: 3}
-  skills: []
   actions:
   - {fileID: 11400000, guid: 51a30143d882707439f38356efdb848e, type: 2}
   - {fileID: 11400000, guid: 782c5109bdb93454fa909b21a01aba22, type: 2}
@@ -21,7 +20,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2796e584f4d8c3e40ae82010637291fd, type: 2}
   - {fileID: 11400000, guid: 7d2d83614dd72e048972c1ebed736502, type: 2}
   - {fileID: 11400000, guid: fd3d6a06748339e48b2922da3d6a4f51, type: 2}
-  - {fileID: 11400000, guid: bf16550d91fb1f246a3e6e3338c30d73, type: 2}
   - {fileID: 11400000, guid: 4ac1647687939574a96e2d1cac003cea, type: 2}
   - {fileID: 11400000, guid: f6aeb920d16f8c649ad759c7572cb438, type: 2}
   - {fileID: 11400000, guid: 3d9c59a2d8d295a4cabc01756a17d8ed, type: 2}
