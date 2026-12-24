@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace GamePlay.BattleSystem
@@ -28,100 +28,103 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public EntityCharacter[] SearchAllTargets(LayerMask targetLayer, float range, float halfAngle)
         {
-            Vector3 origin = Character.transform.position;
-            
-            int hitCount;
-            while (true)
-            {
-                hitCount = Physics.OverlapSphereNonAlloc(origin, range, _overlapResults,
-                    targetLayer, QueryTriggerInteraction.Collide);
-                if (hitCount < _overlapResults.Length) break;
-
-                _overlapResults = new Collider[_overlapResults.Length * 2];
-            }
-            
-            _targetSet.Clear();
-            Vector3 forward = Vector3.ProjectOnPlane(Character.OrientationForward, Vector3.up).normalized;
-            for (int i = 0; i < hitCount; i++)
-            {
-                Collider collider = _overlapResults[i];
-                _overlapResults[i] = null;
-                if (!collider.TryGetComponent(out DamagedBox hurtBox)) continue;
-                EntityCharacter target = hurtBox.Owner;
-                
-                if(_targetSet.Contains(target)) continue;   // 已经添加过对应实体
-                if (!BattleSystemUtils.IsTargetValid(Character, target)) continue;
-                _targetSet.Add(target);
-
-                float cosHalfAngle = Mathf.Cos(halfAngle * Mathf.Deg2Rad);
-                if (halfAngle < 360f)   // 如果大于360度则范围就是一个圆，不做角度剔除
-                {
-                    Vector3 direction = target.transform.position - origin;
-                    direction.y = 0f;
-
-                    float alignment = direction.sqrMagnitude > Mathf.Epsilon ? Vector3.Dot(forward, direction.normalized) : 1f;
-                    if (alignment < cosHalfAngle) continue;
-                }
-
-                // 添加到结果缓存
-                _targets.Add(target);
-            }
-            
+            CollectTargets(targetLayer, range, halfAngle);
             return _targets.ToArray();
         }
 
         /// <summary>
-        /// 优先选取最接近水平参考方向的目标，方向相同时优先选近处目标
+        /// 搜索水平方向上最贴近当前朝向的目标，方向相近时优先选近处目标
         /// </summary>
-        public EntityCharacter SearchBestTarget(LayerMask targetLayer, float range, float halfAngle)
+        public EntityCharacter SearchMostAlignedTarget(LayerMask targetLayer, float range, float halfAngle)
         {
+            CollectTargets(targetLayer, range, halfAngle);
             Vector3 origin = Character.transform.position;
-            
-            // 球形范围内搜索所有实体
-            int hitCount;
-            while (true)
-            {
-                hitCount = Physics.OverlapSphereNonAlloc(origin, range, _overlapResults,
-                    targetLayer, QueryTriggerInteraction.Collide);
-                if (hitCount < _overlapResults.Length) break;
-
-                _overlapResults = new Collider[_overlapResults.Length * 2];
-            }
-
-            _targetSet.Clear();
             Vector3 forward = Vector3.ProjectOnPlane(Character.OrientationForward, Vector3.up).normalized;
             EntityCharacter bestTarget = null;
-            float bestAlignment = Mathf.Cos(Mathf.Clamp(halfAngle, 0f, 180f) * Mathf.Deg2Rad);
+            float bestAlignment = float.NegativeInfinity;
             float bestDistanceSquared = float.PositiveInfinity;
-            for (int i = 0; i < hitCount; i++)
+            foreach (EntityCharacter target in _targets)
             {
-                Collider collider = _overlapResults[i];
-                _overlapResults[i] = null;
-                if (!collider.TryGetComponent(out DamagedBox hurtBox)) continue;
-                EntityCharacter target = hurtBox.Owner;
-                
-                if(_targetSet.Contains(target)) continue;   // 已经添加过对应实体
-                if (!BattleSystemUtils.IsTargetValid(Character, target)) continue;
-                _targetSet.Add(target);
-
-                // 计算目标位置信息
-                Vector3 targetPosition = target.transform.position;
-                Vector3 direction = targetPosition - origin;
+                Vector3 direction = target.transform.position - origin;
                 direction.y = 0f;
                 float alignment = direction.sqrMagnitude > Mathf.Epsilon ? Vector3.Dot(forward, direction.normalized) : 1f;
-                float distanceSquared = (target.transform.position - origin).sqrMagnitude;
-                
-                // 更新最优目标选择
-                if (distanceSquared > range * range || alignment < bestAlignment) continue;
+                float distanceSquared = direction.sqrMagnitude;
+                if (alignment < bestAlignment && !Mathf.Approximately(alignment, bestAlignment)) continue;
                 if (Mathf.Approximately(alignment, bestAlignment) && distanceSquared >= bestDistanceSquared) continue;
-                if (target.Context.Get<AttributeModule>().IsDeath) continue;
 
                 bestTarget = target;
                 bestAlignment = alignment;
                 bestDistanceSquared = distanceSquared;
             }
-            
+
             return bestTarget;
+        }
+
+        /// <summary>
+        /// 搜索指定范围内距离最近的有效目标
+        /// </summary>
+        public EntityCharacter SearchNearestTarget(LayerMask targetLayer, float range, float halfAngle)
+        {
+            CollectTargets(targetLayer, range, halfAngle);
+            Vector3 origin = Character.transform.position;
+            EntityCharacter nearestTarget = null;
+            float nearestDistanceSquared = float.PositiveInfinity;
+            foreach (EntityCharacter target in _targets)
+            {
+                Vector3 direction = target.transform.position - origin;
+                direction.y = 0f;
+                float distanceSquared = direction.sqrMagnitude;
+                if (distanceSquared >= nearestDistanceSquared) continue;
+
+                nearestTarget = target;
+                nearestDistanceSquared = distanceSquared;
+            }
+
+            return nearestTarget;
+        }
+
+        /// <summary>
+        /// 收集指定范围内的所有玩家实体
+        /// </summary>
+        private void CollectTargets(LayerMask targetLayer, float range, float halfAngle)
+        {
+            Vector3 origin = Character.transform.position;
+            int hitCount;
+            while (true)
+            {
+                hitCount = Physics.OverlapSphereNonAlloc(origin, range, _overlapResults,
+                    targetLayer, QueryTriggerInteraction.Collide);
+                if (hitCount < _overlapResults.Length) break;
+
+                _overlapResults = new Collider[_overlapResults.Length * 2];
+            }
+
+            _targetSet.Clear();
+            _targets.Clear();
+            Vector3 forward = Vector3.ProjectOnPlane(Character.OrientationForward, Vector3.up).normalized;
+            float cosHalfAngle = Mathf.Cos(halfAngle * Mathf.Deg2Rad);
+            bool checkHalfAngle = halfAngle < 360f;
+            for (int i = 0; i < hitCount; i++)
+            {
+                Collider collider = _overlapResults[i];
+                _overlapResults[i] = null;
+                if (!collider.TryGetComponent(out DamagedBox hurtBox)) continue;
+                EntityCharacter target = hurtBox.Owner;
+
+                if (_targetSet.Contains(target)) continue;   // 已经添加过对应实体
+                if (!BattleSystemUtils.IsTargetValid(Character, target)) continue;
+                _targetSet.Add(target);
+
+                if (checkHalfAngle)
+                {
+                    Vector3 direction = target.transform.position - origin;
+                    direction.y = 0f;
+                    float alignment = direction.sqrMagnitude > Mathf.Epsilon ? Vector3.Dot(forward, direction.normalized) : 1f;
+                    if (alignment < cosHalfAngle) continue;
+                }
+
+                _targets.Add(target);
+            }
         }
 
         #endregion

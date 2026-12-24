@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Framework;
 using UnityEngine;
@@ -37,6 +37,7 @@ namespace GamePlay.BattleSystem
         protected ActionModule _action;
         protected MotionModule _motion;
         protected ReactionModule _reaction;
+        protected SearchTargetModule _targetLock;
         // ========== 基础能力组件 ==========
         
         private bool _isInitialized;
@@ -83,6 +84,7 @@ namespace GamePlay.BattleSystem
                 _skill = AddAbility<SkillModule>();                             // 技能释放能力
                 _motion = AddAbility<MotionModule>();                           // 移动意图混合器
                 _reaction = InitReaction();                                     // 被动反应
+                _targetLock = InitTargetLock();                                 // 目标锁定
                 InitCharacterCapacity();                                        // 派生实体特殊能力
                 
                 // 基础实体事件
@@ -110,6 +112,8 @@ namespace GamePlay.BattleSystem
         protected abstract LocomotionStateMachineModule InitLocomotion();
         /// <summary>注册角色的被动反应组件</summary>
         protected abstract ReactionModule InitReaction();
+        /// <summary>注册角色的目标锁定组件</summary>
+        protected abstract SearchTargetModule InitTargetLock();
         /// <summary>注册角色特有实体组件</summary>
         protected virtual void InitCharacterCapacity() { }
 

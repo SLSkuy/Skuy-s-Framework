@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using Utils;
 
 namespace GamePlay.BattleSystem
@@ -49,8 +49,8 @@ namespace GamePlay.BattleSystem
             if (BattleSystemUtils.IsTargetValid(Character, _hardLockTarget)) return _hardLockTarget;
             if (BattleSystemUtils.IsTargetValid(Character, _softLockTarget)) return _softLockTarget;
 
-            return SearchBestTarget(Config.attackConfig.targetLayerMask, Config.attackConfig.searchRange,
-                Config.attackConfig.searchHalfAngle);
+            PlayerAttackConfig config = Config.attackConfig;
+            return SearchMostAlignedTarget(config.targetLayerMask, config.searchRange, config.searchHalfAngle);
         }
 
         public void StartAttackAdsorption()

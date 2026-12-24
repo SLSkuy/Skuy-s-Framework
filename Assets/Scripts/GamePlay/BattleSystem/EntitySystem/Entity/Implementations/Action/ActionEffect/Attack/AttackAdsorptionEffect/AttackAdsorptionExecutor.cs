@@ -1,4 +1,4 @@
-﻿namespace GamePlay.BattleSystem.ActionEffects
+namespace GamePlay.BattleSystem.ActionEffects
 {
     public class AttackAdsorptionExecutor : BaseActionEffectExecutor
     {
@@ -9,7 +9,7 @@
             // TODO: 只有玩家实体能够使用攻击吸附效果
             if (character is PlayerCharacter)
             {
-                _targetLock = character.Context.Get<PlayerLockModule>();    
+                _targetLock = character.Context.Get<PlayerLockModule>();
             }
         }
 

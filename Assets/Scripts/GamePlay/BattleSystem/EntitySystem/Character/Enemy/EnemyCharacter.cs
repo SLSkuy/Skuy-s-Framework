@@ -26,6 +26,11 @@ namespace GamePlay.BattleSystem
             return Context.AddAbility<ReactionModule>();
         }
 
+        protected override SearchTargetModule InitTargetLock()
+        {
+            return Context.AddAbility<SearchTargetModule, EnemyLockModule>();
+        }
+
         protected override void InitCharacterCapacity()
         {
             _attack = Context.AddAbility<EnemyAttackModule>();

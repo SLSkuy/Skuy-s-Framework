@@ -1,4 +1,4 @@
-﻿namespace GamePlay.BattleSystem
+namespace GamePlay.BattleSystem
 {
     /// <summary>
     /// 玩家角色，装配玩家角色特有能力与模块，并托管固定Tick模拟
@@ -8,7 +8,7 @@
         // ========== 玩家能力组件 ==========
         private PlayerComboModule _combo;
         private PlayerAttackModule _attack;
-        private PlayerLockModule _targetLock;
+        private PlayerLockModule _lock;
         // ========== 玩家能力组件 ==========
         
         #region 属性
@@ -31,11 +31,16 @@
             return Context.AddAbility<PlayerReactionModule>();
         }
 
+        protected override SearchTargetModule InitTargetLock()
+        {
+            _lock = Context.AddAbility<PlayerLockModule>();
+            return _lock;
+        }
+
         protected override void InitCharacterCapacity()
         {
             _combo = Context.AddAbility<PlayerComboModule>();
             _attack = Context.AddAbility<PlayerAttackModule>();
-            _targetLock = Context.AddAbility<PlayerLockModule>();
         }
 
         #region 玩家模拟入口
@@ -59,7 +64,7 @@
             
             // 获取最终移动目标
             MotionResult motion = _motion.ResolveMotion(deltaTime);
-            AdsorptionMotionResult adsorptionMotion = _targetLock.TickAttackAdsorption(motion, deltaTime);
+            AdsorptionMotionResult adsorptionMotion = _lock.TickAttackAdsorption(motion, deltaTime);
             
             // 视角旋转
             if ((motion.Policy & ControlPolicy.LockViewRotate) == ControlPolicy.None)
