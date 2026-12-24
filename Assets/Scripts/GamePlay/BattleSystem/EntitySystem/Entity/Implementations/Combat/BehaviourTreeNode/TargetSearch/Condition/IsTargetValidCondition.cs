@@ -9,7 +9,7 @@ namespace GamePlay.BattleSystem.BehaviourTreeNode
     {
         public override TaskStatus OnUpdate()
         {
-            return BattleSystemUtils.IsTargetValid(Character, Context.LockTarget) ? TaskStatus.Success : TaskStatus.Failure;
+            return Character.IsTargetValid() ? TaskStatus.Success : TaskStatus.Failure;
         }
     }
 }

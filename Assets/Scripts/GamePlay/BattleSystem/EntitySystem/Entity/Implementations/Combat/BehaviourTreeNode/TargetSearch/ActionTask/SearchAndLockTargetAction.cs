@@ -7,16 +7,9 @@ namespace GamePlay.BattleSystem.BehaviourTreeNode
     /// </summary>
     public class SearchAndLockTargetAction : EnemyBaseActionNode
     {
-        private EnemyLockModule _lock;
-        
-        public override void OnAwake()
-        {
-            _lock = (EnemyLockModule)Context.Get<SearchTargetModule>();
-        }
-        
         public override TaskStatus OnUpdate()
         {
-            return _lock.FindAndLockTarget() ? TaskStatus.Success : TaskStatus.Failure;
+            return Character.SearchAndLockTarget() ? TaskStatus.Success : TaskStatus.Failure;
         }
     }
 }

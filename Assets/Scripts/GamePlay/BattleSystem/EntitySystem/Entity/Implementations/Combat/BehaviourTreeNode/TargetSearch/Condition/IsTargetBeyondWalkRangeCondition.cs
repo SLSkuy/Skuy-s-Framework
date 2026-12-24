@@ -7,16 +7,9 @@ namespace GamePlay.BattleSystem.BehaviourTreeNode
     /// </summary>
     public class IsTargetBeyondWalkRangeCondition : EnemyBaseConditionNode
     {
-        private EnemyAttackModule _attack;
-
-        public override void OnAwake()
-        {
-            _attack = Character.Get<EnemyAttackModule>();
-        }
-
         public override TaskStatus OnUpdate()
         {
-            return _attack.IsTargetBeyondWalkRange() ? TaskStatus.Success : TaskStatus.Failure;
+            return Character.IsTargetBeyondWalkRange() ? TaskStatus.Success : TaskStatus.Failure;
         }
     }
 }

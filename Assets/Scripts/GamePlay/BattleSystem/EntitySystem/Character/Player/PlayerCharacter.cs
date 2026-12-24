@@ -13,35 +13,8 @@ namespace GamePlay.BattleSystem
         
         #region 属性
         private new PlayerContext Context => (PlayerContext)base.Context;
+        private PlayerEntityConfig Config => (PlayerEntityConfig)config;
         #endregion
-
-        protected override EntityContext InitContext()
-        {
-            // EntityConfig config = Global.GetDataProxy<EntityConfigProxy>().Config;
-            return new PlayerContext(this, config);
-        }
-
-        protected override LocomotionStateMachineModule InitLocomotion()
-        {
-            return Context.AddAbility<LocomotionStateMachineModule, PlayerLocomotionStateMachineModule>();
-        }
-
-        protected override ReactionModule InitReaction()
-        {
-            return Context.AddAbility<PlayerReactionModule>();
-        }
-
-        protected override SearchTargetModule InitTargetLock()
-        {
-            _lock = Context.AddAbility<PlayerLockModule>();
-            return _lock;
-        }
-
-        protected override void InitCharacterCapacity()
-        {
-            _combo = Context.AddAbility<PlayerComboModule>();
-            _attack = Context.AddAbility<PlayerAttackModule>();
-        }
 
         #region 玩家模拟入口
 
@@ -132,6 +105,24 @@ namespace GamePlay.BattleSystem
             _visualPresentation.SnapToAuthority();
         }
 
+        #endregion
+
+        #region 初始化
+        protected override EntityContext InitContext() => new PlayerContext(this, config); 
+        protected override LocomotionStateMachineModule InitLocomotion() => Context.AddAbility<LocomotionStateMachineModule, PlayerLocomotionStateMachineModule>();
+        protected override ReactionModule InitReaction() => Context.AddAbility<PlayerReactionModule>();
+        
+        protected override SearchTargetModule InitTargetLock()
+        {
+            _lock = (PlayerLockModule)Context.AddAbility<SearchTargetModule, PlayerLockModule>();
+            return _lock;
+        }
+        
+        protected override void InitCharacterCapacity()
+        {
+            _combo = Context.AddAbility<PlayerComboModule>();
+            _attack = Context.AddAbility<PlayerAttackModule>();
+        }
         #endregion
     }
 }

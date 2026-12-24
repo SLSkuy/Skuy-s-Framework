@@ -9,7 +9,7 @@ namespace GamePlay.BattleSystem.ActionEffects
             // TODO: 只有玩家实体能够使用攻击吸附效果
             if (character is PlayerCharacter)
             {
-                _targetLock = character.Context.Get<PlayerLockModule>();
+                _targetLock = (PlayerLockModule)character.Context.Get<SearchTargetModule>();
             }
         }
 

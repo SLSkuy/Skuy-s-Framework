@@ -1,3 +1,6 @@
+using UnityEngine;
+using Utils;
+
 namespace GamePlay.BattleSystem
 {
     /// <summary>
@@ -5,36 +8,107 @@ namespace GamePlay.BattleSystem
     /// </summary>
     public class EnemyCharacter : EntityCharacter<EnemySnapshot>
     {
+        // ========== 敌人能力组件 ==========
         private EnemyAttackModule _attack;
+        private EnemyLockModule _lock;
+        // ========== 敌人能力组件 ==========
 
         #region 属性
         private new EnemyContext Context => (EnemyContext)base.Context;
+        private EnemyEntityConfig Config => (EnemyEntityConfig)config;
         #endregion
 
-        protected override EntityContext InitContext()
+        #region 行为树接口
+        
+        // ========== 条件接口 ==========
+        // ========== 条件接口 ==========
+        // ========== 条件接口 ==========
+
+        /// <summary>
+        /// 当前锁定目标是否有效
+        /// </summary>
+        public bool IsTargetValid()
         {
-            return new EnemyContext(this, config);
+            return BattleSystemUtils.IsTargetValid(this, Context.LockTarget);
         }
 
-        protected override LocomotionStateMachineModule InitLocomotion()
+        /// <summary>
+        /// 判断当前锁定目标是否仍在追踪范围内
+        /// </summary>
+        public bool IsTargetInTrackingRange()
         {
-            return Context.AddAbility<LocomotionStateMachineModule, EnemyLocomotionStateMachineModule>();
+            if (!BattleSystemUtils.IsTargetValid(this, Context.LockTarget)) return false;
+
+            EnemyAttackConfig attackConfig = Config.attackConfig;
+            float trackingRange = Mathf.Max(attackConfig.searchRange, attackConfig.loseTargetRange);
+            return GetTargetPlanarDistanceSquared() <= trackingRange * trackingRange;
         }
 
-        protected override ReactionModule InitReaction()
+        public bool IsTargetBeyondWalkRange()
         {
-            return Context.AddAbility<ReactionModule>();
+            if (!BattleSystemUtils.IsTargetValid(this, Context.LockTarget)) return false;
+
+            EnemyAttackConfig attackConfig = Context.Config.attackConfig;
+            float walkRange = attackConfig.walkRange;
+            return GetTargetPlanarDistanceSquared() > walkRange * walkRange;
         }
 
-        protected override SearchTargetModule InitTargetLock()
+        /// <summary>
+        /// 判断当前锁定目标是否位于水平朝向的允许夹角内
+        /// </summary>
+        public bool IsFacingTarget(float facingTolerance = 5f)
         {
-            return Context.AddAbility<SearchTargetModule, EnemyLockModule>();
+            EntityCharacter target = Context.LockTarget;
+            if (!BattleSystemUtils.IsTargetValid(this, target)) return false;
+
+            Vector3 offset = target.transform.position - transform.position;
+            offset.y = 0f;
+            if (offset.sqrMagnitude <= Mathf.Epsilon) return true;
+
+            Vector3 forward = Vector3.ProjectOnPlane(MeshForward, Vector3.up);
+            if (forward.sqrMagnitude <= Mathf.Epsilon) return false;
+
+            float alignment = Vector3.Dot(forward.normalized, offset.normalized);
+            return alignment >= Mathf.Cos(facingTolerance * Mathf.Deg2Rad);
+        }
+        
+        // ========== 条件接口 ==========
+        // ========== 条件接口 ==========
+        // ========== 条件接口 ==========
+
+        // ========== 行为任务接口 ==========
+        // ========== 行为任务接口 ==========
+        // ========== 行为任务接口 ==========
+        
+        public bool SearchAndLockTarget()
+        {
+            return _lock.FindAndLockTarget();
+        }
+        
+        /// <summary>
+        /// 提交模型转向当前锁定目标的运动请求
+        /// </summary>
+        public void FaceTarget()
+        {
+            EntityCharacter target = Context.LockTarget;
+            if (!BattleSystemUtils.IsTargetValid(this, target)) return;
+
+            Vector2 direction = (target.transform.position - transform.position).ToPlane();
+            if (direction.sqrMagnitude <= Mathf.Epsilon) return;
+
+            _motion.SubmitRotate(new RotateMotionRequest(direction.ToYaw()), MotionPriority.Locomotion);
+        }
+        
+        // ========== 行为任务接口 ==========
+        // ========== 行为任务接口 ==========
+        // ========== 行为任务接口 ==========
+
+        private float GetTargetPlanarDistanceSquared()
+        {
+            return MathUtils.PlanarDistanceSquared(transform.position, Context.LockTarget.transform.position);
         }
 
-        protected override void InitCharacterCapacity()
-        {
-            _attack = Context.AddAbility<EnemyAttackModule>();
-        }
+        #endregion
 
         #region 敌怪模拟入口
 
@@ -79,6 +153,20 @@ namespace GamePlay.BattleSystem
             
         }
         
+        #endregion
+        
+        #region 初始化
+        protected override EntityContext InitContext() => new EnemyContext(this, config);
+        protected override LocomotionStateMachineModule InitLocomotion() => Context.AddAbility<LocomotionStateMachineModule, EnemyLocomotionStateMachineModule>();
+        protected override ReactionModule InitReaction() => Context.AddAbility<ReactionModule>();
+
+        protected override SearchTargetModule InitTargetLock()
+        {
+            _lock = (EnemyLockModule)Context.AddAbility<SearchTargetModule, EnemyLockModule>();
+            return _lock;
+        }
+        
+        protected override void InitCharacterCapacity() => _attack = Context.AddAbility<EnemyAttackModule>();
         #endregion
 
         #region 事件回调

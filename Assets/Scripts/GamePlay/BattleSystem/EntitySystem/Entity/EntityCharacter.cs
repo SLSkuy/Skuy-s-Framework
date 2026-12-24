@@ -208,7 +208,9 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public T AddAbility<T>() where T : EntityModuleBase => AddAbility<T, T>();
 
-        /// <summary>以公共模块类型登记具体组件，生命周期只调度一次。</summary>
+        /// <summary>
+        /// 以公共模块类型登记具体组件，生命周期只调度一次
+        /// </summary>
         public TBase AddAbility<TBase, TModule>() where TBase : EntityModuleBase where TModule : TBase
         {
             if (_modules.TryGetValue(typeof(TBase), out EntityModuleBase existing)) return (TBase)existing;
