@@ -29,17 +29,10 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 绑定已创建上下文的实体，并初始化模块自身依赖
         /// </summary>
-        public void Bind(EntityCharacter target)
+        public virtual void Bind(EntityCharacter target)
         {
-            if (!target)
-                throw new ArgumentNullException(nameof(target));
-
-            if (this is IPlayerModule && target is not PlayerCharacter)
-                throw new ArgumentException($"{GetType().Name} 只能绑定 {nameof(PlayerCharacter)}，实际为 {target.GetType().Name}", nameof(target));
-
-            if (this is IEnemyModule && target is not EnemyCharacter)
-                throw new ArgumentException($"{GetType().Name} 只能绑定 {nameof(EnemyCharacter)}，实际为 {target.GetType().Name}", nameof(target));
-
+            if (!target) throw new ArgumentNullException(nameof(target));
+            
             Character = target;
             OnBound(target);
         }
@@ -92,6 +85,14 @@ namespace GamePlay.BattleSystem
         public new PlayerCharacter Character => (PlayerCharacter)base.Character;
         public new PlayerContext Context => (PlayerContext)base.Context;
         public new PlayerEntityConfig Config => Context.Config;
+
+        public sealed override void Bind(EntityCharacter target)
+        {
+            if (target is not PlayerCharacter)
+                throw new ArgumentException($"{GetType().Name} 只能绑定 {nameof(PlayerCharacter)}，实际为 {target.GetType().Name}", nameof(target));
+            
+            base.Bind(target);
+        }
     }
 
     /// <summary>
@@ -102,5 +103,13 @@ namespace GamePlay.BattleSystem
         public new EnemyCharacter Character => (EnemyCharacter)base.Character;
         public new EnemyContext Context => (EnemyContext)base.Context;
         public new EnemyEntityConfig Config => Context.Config;
+
+        public sealed override void Bind(EntityCharacter target)
+        {
+            if (target is not EnemyCharacter)
+                throw new ArgumentException($"{GetType().Name} 只能绑定 {nameof(EnemyCharacter)}，实际为 {target.GetType().Name}", nameof(target));
+            
+            base.Bind(target);
+        }
     }
 }
