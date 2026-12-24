@@ -5,9 +5,11 @@
     /// </summary>
     public class PlayerCharacter : EntityCharacter<PlayerSnapshot>
     {
+        // ========== 玩家能力组件 ==========
         private PlayerComboModule _combo;
         private PlayerAttackModule _attack;
         private PlayerLockModule _targetLock;
+        // ========== 玩家能力组件 ==========
         
         #region 属性
         private new PlayerContext Context => (PlayerContext)base.Context;

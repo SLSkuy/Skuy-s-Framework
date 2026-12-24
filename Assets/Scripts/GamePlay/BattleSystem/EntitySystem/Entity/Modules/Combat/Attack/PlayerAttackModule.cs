@@ -9,6 +9,7 @@ namespace GamePlay.BattleSystem
     /// </summary>
     public sealed class PlayerAttackModule : PlayerModuleBase
     {
+        private MotionModule _motion;
         private ActionModule _action;
         private PlayerComboModule _combo;
         
@@ -65,10 +66,10 @@ namespace GamePlay.BattleSystem
             if (Config.dodgeAction == 0) return false;
 
             // 根据输入方向进行闪避
-            Vector3? dir = null;
             if (Context.MoveInput != Vector2.zero)
             {
-                dir = Context.MoveInput.RotateVectorY(Character.Yaw).ToWorld();
+                float yaw = Context.MoveInput.ToYaw() + Character.Yaw; 
+                _motion.SubmitRotate(new RotateMotionRequest(yaw), MotionPriority.Locomotion);
             }
 
             // TODO: 闪避改为技能释放
@@ -116,6 +117,7 @@ namespace GamePlay.BattleSystem
 
         protected override void OnBound(EntityCharacter target)
         {
+            _motion = Context.Get<MotionModule>();
             _action = Context.Get<ActionModule>();
             _combo = Context.Get<PlayerComboModule>();
             
