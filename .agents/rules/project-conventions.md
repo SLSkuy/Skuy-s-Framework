@@ -1,17 +1,21 @@
 # Project Conventions
 
-Apply these rules to implementation and review under Assets/Scripts. Use [C# Coding Style](coding-style.md) for formatting, naming, and file layout.
+Apply these rules to implementation and review under `Assets/Scripts`. Use [C# Coding Style](coding-style.md) for general naming, formatting, member order, and file organization.
+
+## Implementation Planning
+
+Follow the [research and approval workflow](../../AGENTS.md#development-workflow). Before presenting the plan, compare the reference approach with the project's current execution path and data ownership. Identify what can be reused and which callers would be affected. For example, when changing a skill effect's timing, check how the effect window is created and consumed before proposing a change to the shared scheduler.
 
 ## Preserve Existing Execution Paths
 
 When a request says to build on the existing logic, treat the existing execution path as a constraint. Before editing, trace the normal entry point through the downstream condition checks to the operation that changes state. Identify the current owner of the data, the order of decisions and calls, and the existing success and failure branches.
 
-- Place new checks and state updates at those existing points. If only an operation's input or a success-side update changes, keep its existing call at the same call site. Put the success-side update in the branch that already confirms success.
+- Place new checks and state updates at those existing points. If only an operation's input or a success-side update changes, keep its existing call at the same call site; put the success-side update in the branch that already confirms success.
 - Keep state with the feature that owns it. Keep shared contexts, interpreters, and base classes at their current interfaces when the feature can meet the request locally. Before changing a shared interface, identify the concrete requirement that needs the change and the other callers it affects.
 - Trace new data to every condition that must see it. Verify that downstream checks receive the intended data as well as the entry point. Restore temporary inputs before control returns to unrelated consumers.
-- Reuse the existing operation and its result. Introduce a wrapper, overload, or dispatcher only when it provides a responsibility the existing flow cannot express clearly at its current call sites. Normal failure can justify a TryXxx name for an operation that needs to exist. It does not justify creating a forwarding method around an existing Boolean result.
+- Reuse the existing operation and its result. Introduce a wrapper, overload, or dispatcher only when it provides a responsibility the existing flow cannot express clearly at its call sites. Do not add a forwarding method around an existing Boolean result.
 
-Before finishing, review the diff against the original path. For each new helper, shared field, or interface change, identify the requirement or invariant it serves. Remove additions that only relay a call, move an existing success branch, or store temporary state outside its owner. Confirm that unchanged decisions still run in their original order and trace the new data through the final consumer.
+Before finishing, review the diff against the original path. For each new helper, shared field, or interface change, identify the requirement or invariant it serves. Remove additions that only relay a call, move an existing success branch, or store temporary state outside its owner. Confirm that unchanged decisions still run in their original order, and trace the new data through the final consumer.
 
 **Keep changes clean, simple and focused.** Make the smallest complete change that satisfies the task. Reuse existing code where it fits, and avoid unnecessary helpers, unrelated refactors, and formatting churn.
 
@@ -43,118 +47,34 @@ Reserve `Implementations/` for these four categories only. Paths below are relat
 * New code may use only `#region 属性`, `#region 事件`, `#region 生命周期`, `#region 子系统生命周期`, `#region 客户端消息处理`, `#region 服务端消息处理`, `#region DEBUG`. Handler files may also use `#region 消息绑定`, `#region 发送消息`, `#region 接收消息`. Generated UI screen scripts may also use `#region UI回调` for their control callbacks.
 * Place Gizmos-only fields, recording helpers, and drawing callbacks at the end of the class inside `#region DEBUG`. Keep editor-only members guarded by `#if UNITY_EDITOR` and record queries at their original call sites.
 
-### Handler Naming and Layout
-
-* **Network handlers:** `Handler` suffix. One transport side: `{Feature}Handler`. Both sides: `{Feature}ClientHandler` / `{Feature}ServerHandler`. File lives in `{Feature}/Handler/`; namespace stays with the feature.
-* **Network names:** keep `NetworkObjectIdentity`, `CharacterPresentationAdapter`, `NetClient`, `NetServer`.
-* **Network message callbacks:** `Handle` prefix (`HandlePlayerLeaveNotify`, `HandleSpawnNotify`). Put private Handler adapters in `#region 接收消息`. Put feature entry points in `#region 客户端消息处理` when the client receives the message and `#region 服务端消息处理` when the server receives it. C# event subscribers use the `On` prefix.
-
-In feature classes, place these sections after the lifecycle methods in this order.
-
-1. Client Handler-facing API last — `#region 客户端消息处理` (`HandleXxx` that `*ClientHandler` calls: client received the host's message)
-2. Server Handler-facing API after that — `#region 服务端消息处理` (`HandleXxx` that `*ServerHandler` calls: host received a client's message)
-
-Handler classes only, in this order:
-
-1. Feature reference and `NetClient` / `NetServer` fields
-2. Constructor
-3. Bind / Unbind — `#region 消息绑定`
-4. Public Send / Broadcast — `#region 发送消息`
-5. Private Handle — `#region 接收消息`
-
-Reference: `RoomClientHandler.cs`, `RoomServerHandler.cs`, `ProcedureHandler.cs`. Preserve legacy feature regions in `EntityCharacter.cs`; do not copy them into new files.
-
 ## Network Handler
 
-A feature that sends or receives gameplay network messages owns a dedicated Handler class. The Handler owns gameplay message binding and transport calls, with the room player adapter described below. The feature owns business state and exposes `HandleXxx` methods the Handler calls. Those methods sit last in the feature file, split by who received the message:
+A feature that sends or receives gameplay network messages owns a dedicated Handler class. The Handler owns gameplay message binding and transport calls; the feature owns business state and exposes `HandleXxx` methods for the Handler to call.
 
-- `#region 客户端消息处理` — the local client applied a message the host sent
-- `#region 服务端消息处理` — the host applied a message a client sent
-
-Omit the region that this type has no `HandleXxx` for. Do not keep a combined `#region 网络消息处理`.
-
-`NetClient` and `NetServer` keep transport-only handlers (ping, pong, heartbeat, debug chat). Gameplay modules do not.
-
-### Split
-
-| Side | Owns | Does not own |
+| Owner | Owns | Does not own |
 | --- | --- | --- |
 | Feature | Admit, roster, join completion, dissolve, simulation | `RegisterHandler`, `SendReliable`, `BroadcastReliable`, payload construction for the wire |
-| Handler | Bind / Unbind, `SendXxx` / `BroadcastXxx`, private `HandleXxx` that call the feature | Business rules, long-lived gameplay state |
+| Handler | Bind / Unbind, `SendXxx` / `BroadcastXxx`, private `HandleXxx` adapters | Business rules, long-lived gameplay state |
 
-The feature sends by calling Handler `Send` methods. Incoming messages hit Handler `Handle` methods, which call the feature's business API.
+- **Naming:** `Handler` suffix. One transport side: `{Feature}Handler`; both sides: `{Feature}ClientHandler` / `{Feature}ServerHandler`. The file lives in `{Feature}/Handler/`; the namespace stays with the feature. Network message callbacks use the `Handle` prefix (`HandlePlayerLeaveNotify`, `HandleSpawnNotify`). Keep the existing network names `NetworkObjectIdentity`, `CharacterPresentationAdapter`, `NetClient`, and `NetServer`.
+- **Call flow:** The feature sends by calling Handler `Send` methods. Incoming messages reach Handler `HandleXxx` methods, which call the feature's matching `HandleXxx` and may then Send/Broadcast from the result. Handler `HandleXxx` methods are private adapters, not a second copy of the feature. Feature `HandleXxx` methods are the business API for that message; do not bind or send from them.
+- **Binding:** `Bind` registers and `Unbind` unregisters the same set of messages and clears the transport reference. The feature calls them at the matching lifetime (start listen / stop host, complete join / stop client). Each Handler registers and unregisters its own concrete messages through these methods. Keep binding separate from Send.
+- **Transport:** `NetClient` and `NetServer` keep transport-only handlers (ping, pong, heartbeat, debug chat). Gameplay modules do not.
+- **Room player adapter exception:** `RoomManager.RegisterPlayerHandler` and `RoomManager.UnregisterPlayerHandler` bridge server transport callbacks to player-scoped callbacks. The adapter maps a connection ID to the UUID of a player who has joined the room before forwarding the message. Each Handler still chooses and registers its own message types and callbacks through this adapter in `Bind`, and unregisters them in `Unbind`.
 
-```csharp
-// ❌ BAD — feature binds and sends
-
-_client.RegisterHandler<Game_Leave_Notify>(NetEvent.GAME_LEAVE_NOTIFY, HandleGameLeaveNotify);
-
-public void LeaveMatch()
-{
-    _client.SendReliable(NetEvent.GAME_LEAVE_REQUEST, new Game_Leave_Request());
-}
-
-private void HandleGameLeaveNotify(Game_Leave_Notify message)
-{
-    Dissolve();
-}
-```
-
-```csharp
-// ✅ GOOD — Handler adapts the wire; feature is called
-
-public void SendGameLeaveRequest()
-{
-    _client.SendReliable(NetEvent.GAME_LEAVE_REQUEST, new Game_Leave_Request());
-}
-
-private void HandleGameLeaveNotify(Game_Leave_Notify message)
-{
-    _room.HandleGameLeaveNotify(message);
-}
-```
-
-```csharp
-// ✅ GOOD — feature only calls Send
-
-_clientHandler.SendGameLeaveRequest();
-```
-
-### Bind
-
-`Bind` registers; `Unbind` unregisters the same set and clears the transport reference. The feature calls them at the matching lifetime (start listen / stop host, complete join / stop client). Each Handler registers and unregisters its own concrete messages through these methods. Keep binding separate from Send.
-
-**Room player adapter exception.** `RoomManager.RegisterPlayerHandler` and `RoomManager.UnregisterPlayerHandler` bridge server transport callbacks to player-scoped callbacks. The adapter maps a connection ID to the UUID of a player who has joined the room before forwarding the message. Each Handler still chooses and registers its own message types and callbacks through this adapter in `Bind`, and unregisters them in `Unbind`.
-
-### Handle
-
-Handler `HandleXxx` methods are private adapters. They call the feature's matching `HandleXxx`, then may Send/Broadcast from the result. They do not become a second copy of the feature.
-
-Feature `HandleXxx` methods are the business API for that message. Put them last in the feature type: client-received methods in `#region 客户端消息处理`, host-received methods in `#region 服务端消息处理`. Do not bind or send from those regions.
-
-C# events (`SessionEnded`, `TickPlayerInput`, transport `OnConnected`, …) use `OnXxx` subscribers, not `HandleXxx`.
+Handler member order and reference files: [C# Coding Style](coding-style.md#member-order).
 
 ## Data Flow, Not Defensive Code
 
-Trace **producer → owner/store → consumer** before writing code.
+Trace **producer → owner/store → consumer** before writing code. Prefer explicit data flow and established lifecycle contracts over defensive recovery. Assume required dependencies, state, and data are valid when the surrounding architecture guarantees that they have already been established.
 
-Prefer explicit data flow and established lifecycle contracts over defensive recovery. Assume required dependencies, state, and data are valid when the surrounding architecture guarantees that they have already been established.
+Do not add defensive branches merely because a value **could theoretically** be missing, invalid, or uninitialized. When a required invariant is broken, do not silently recover, skip work, substitute a default, or redirect control flow just to keep execution going. Fix the producer, owner, initialization order, registration, or lifecycle contract instead.
 
-Do not add defensive branches merely because a value **could theoretically** be missing, invalid, or uninitialized.
+Do not introduce helpers or branches whose purpose is to hide a broken invariant:
 
-When a required invariant is broken, do not silently recover, skip work, substitute a default, or redirect control flow just to keep execution going. Fix the producer, owner, initialization order, registration, or lifecycle contract instead.
-
-### Forbidden
-
-Do not introduce helpers or branches whose purpose is to hide a broken invariant.
-
-* `EnsureXxx`
-* `GuardXxx`
-* `XxxIfNeeded`
-* `GetOrCreateXxx` when missing state indicates incorrect setup
+* `EnsureXxx`, `GuardXxx`, `XxxIfNeeded`, or `GetOrCreateXxx` when missing state indicates incorrect setup
 * `TryGet` / `TryFind` used only to avoid accessing a required dependency
-* Null checks that only convert a broken dependency into an early `return`
-* Empty checks that only suppress required work
+* Null checks that only turn a broken dependency into an early `return`, or empty checks that only suppress required work
 * Default values that hide missing or invalid producer output
 * Fallback control flow that conceals incorrect initialization or lifecycle ordering
 * Repeated defensive checks on every consumer instead of enforcing the invariant at its owner
@@ -183,51 +103,10 @@ public void Tick()
 }
 ```
 
-### Expected Runtime Conditions
+Defensive handling is appropriate when absence or failure is a **normal and explicitly supported result**. Examples include optional dependencies, user input that may legitimately be absent, external or untrusted data, network data that may legitimately be delayed, duplicated, or invalid, queries whose contract explicitly allows "not found", and operations whose API explicitly defines failure as an expected result. Do not add defensive handling merely because an API permits failure if the surrounding code has already established that the operation must succeed.
 
-Defensive handling is appropriate when absence or failure is a **normal and explicitly supported result** of the operation.
+* Use `TryXxx` when failure is part of the operation's normal contract. A normal failure can justify this name for an operation that needs to exist; it is not a general replacement for accessing a required dependency, and the existence of a possible failure path in an API does not mean the caller should silently handle it.
+* Enforce invariants where the data or state is created, registered, initialized, or otherwise established. Consumers rely on those established invariants instead of repeatedly validating them. When several consumers need the same condition, strengthen the producer/owner contract rather than adding the same check everywhere.
+* An early return is not inherently defensive. Use it for an intentional, valid control-flow condition; do not use it to silently terminate required work because an invariant was unexpectedly violated.
 
-Examples include:
-
-* Optional dependencies
-* User input that may legitimately be absent
-* External or untrusted data
-* Network data that may legitimately be delayed, duplicated, or invalid
-* Queries whose contract explicitly allows "not found"
-* Operations whose API explicitly defines failure as an expected result
-
-Do not use defensive handling merely because an API permits failure if the surrounding code has already established that the operation must succeed.
-
-### `TryXxx`
-
-Use `TryXxx` when failure is part of the operation's normal contract.
-
-Do not use `TryXxx` as a general-purpose replacement for accessing a required dependency.
-
-The existence of a possible failure path in an API does not by itself mean that the caller should silently handle that failure.
-
-### Ownership of Invariants
-
-Enforce invariants at the point where the relevant data or state is created, registered, initialized, or otherwise established.
-
-Consumers should rely on established invariants rather than repeatedly validating them.
-
-If multiple consumers require the same condition, prefer strengthening the producer/owner contract over adding the same defensive check to every consumer.
-
-### Early Returns
-
-An early return is not inherently defensive code.
-
-Use an early return when it represents an intentional and valid control-flow condition.
-
-Do not use an early return to silently terminate required work because an invariant was unexpectedly violated.
-
-### Review Rule
-
-Before adding a null check, `TryXxx`, fallback, default value, or early return, ask:
-
-> **Is this an expected runtime condition, or am I hiding a broken invariant?**
-
-If it is an expected runtime condition, handle it explicitly.
-
-If it is a broken invariant, do not add defensive recovery. Trace the **producer → owner → consumer** chain and fix the source of the invalid state.
+Before adding a null check, `TryXxx`, fallback, default value, or early return, ask: **Is this an expected runtime condition, or am I hiding a broken invariant?** Handle the first explicitly. For the second, do not add defensive recovery; trace the producer → owner → consumer chain and fix the source of the invalid state.

@@ -1,5 +1,10 @@
 # Repository Guidelines
 
+## Communication
+
+- Use concise, everyday Chinese in conversation. Explain unfamiliar terms in a sentence and use a concrete example or analogy when the idea is hard to picture.
+- Check each report against the actual work. State what changed, what you did not do or verify, and what remains unfinished. Distinguish confirmed facts from assumptions.
+
 ## Project Structure & Module Organization
 
 This Unity framework uses URP, ECS, HybridCLR, and YooAsset. Runtime C# lives in `Assets/Scripts/`: `Core` and `Framework` provide infrastructure, `GamePlay` implements gameplay, and `Network`, `UI`, `Events`, and `Utils` contain supporting modules. Editor tools belong in `Assets/Scripts/Editor`. `Launch.cs` and `MainEntry.cs` are entry points.
@@ -8,19 +13,20 @@ Scenes live in `Assets/Scenes`, including `LaunchScene.unity` and development sc
 
 ## Local Project Knowledge Base
 
-- When editing `Assets/Scripts/**/*.cs`, read both [C# Coding Style](.agents/rules/coding-style.md) for naming, formatting, and file layout and [Project Conventions](.agents/rules/project-conventions.md) for implementation scope, execution paths, data ownership, lifecycle contracts, and network Handler responsibilities. Use IDE formatting with the repository's `.editorconfig` settings.
+- When editing `Assets/Scripts/**/*.cs`, read both [C# Coding Style](.agents/rules/coding-style.md) for naming, formatting, member order, and file organization and [Project Conventions](.agents/rules/project-conventions.md) for implementation rules, module layout, lifecycle, networking, and data flow. Use IDE formatting with the repository's `.editorconfig` settings.
 - When adding or changing Unity assets, read [Unity Asset Metadata](.agents/rules/unity-meta.md) for the Editor-generated `.meta` workflow.
 
 ## Project Documentation
 
-- Save project documents in the Feishu project library at `汐涵的游戏开发部 → ArkNoNights`. Read project documents from this library unless a local document is explicitly specified.
-- Under `方案设计文档` in the project library, create one child document per feature for its design and implementation.
-- For minor revisions, update the current document in place. Before a major revision, copy the current document's full contents into a new child document under it to preserve the previous version. Then update the current document in place.
-- Name each archived copy with the document title and the version number it preserves, for example `背包系统 v1.0`. If the document has no version number, start with `v1.0` and increment the version number for each subsequent archive.
+- Keep only lasting project rules in `AGENTS.md`. Check for overlap before adding a rule and merge it into the relevant section whenever possible. Keep progress updates, debugging notes, and tentative conclusions in the relevant plan or feature document.
 
 ## Development Workflow
 
-Use Unity CLI for Unity Editor operations. Ordinary C# edits follow the C# Coding Style and Project Conventions linked above.
+1. Research before proposing a solution. For new features, review existing solutions and community practices, especially for visual work. Study any named reference project and explain which details apply here. When troubleshooting, check the evidence and look for proven approaches before trying a fix.
+2. For initial development and every subsequent iteration, present the findings, recommended approach, scope, and likely impact. When the work needs a separate plan, record it in a project document.
+3. Wait for explicit user approval of the plan before editing code or starting large-scale changes. Work within the approved scope. If the approach or scope needs to change, explain why and get approval for the revised plan before proceeding.
+
+Use Unity CLI for Unity Editor operations.
 
 Code changes do not require writing or running tests. Do not add test execution or coverage requirements to the development workflow.
 
