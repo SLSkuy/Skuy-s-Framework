@@ -53,6 +53,6 @@ MonoBehaviour:
       serializedVersion: 2
       m_Bits: 128
     searchRange: 5
-    searchHalfAngle: 90
+    searchHalfAngle: 360
     walkRange: 4
     loseTargetRange: 12

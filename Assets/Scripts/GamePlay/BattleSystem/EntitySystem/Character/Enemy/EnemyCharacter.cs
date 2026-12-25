@@ -98,6 +98,82 @@ namespace GamePlay.BattleSystem
 
             _motion.SubmitRotate(new RotateMotionRequest(direction.ToYaw()), MotionPriority.Locomotion);
         }
+
+        /// <summary>
+        /// 朝上下文中的路径点移动，抵达停止距离时 arrived 为 true
+        /// </summary>
+        /// <returns>存在路径点且已提交移动意图时为 true</returns>
+        public bool TryMoveToPathPoint(float stoppingDistance, out bool arrived)
+        {
+            arrived = false;
+            if (!Context.PathPoint.HasValue)
+            {
+                StopMove();
+                return false;
+            }
+
+            Vector2 direction = (Context.PathPoint.Value - transform.position).ToPlane();
+            arrived = direction.sqrMagnitude <= stoppingDistance * stoppingDistance;
+            if (arrived)
+            {
+                StopMove();
+                return true;
+            }
+
+            Context.MoveInput = direction.RotateVectorY(-Yaw).normalized;
+            return true;
+        }
+
+        /// <summary>
+        /// 将当前锁定目标的位置写入路径点
+        /// </summary>
+        /// <returns>锁定目标有效时为 true</returns>
+        public bool UpdateTargetPathPoint()
+        {
+            if (!IsTargetValid()) return false;
+
+            Context.PathPoint = Context.LockTarget.transform.position;
+            return true;
+        }
+
+        /// <summary>
+        /// 将当前锁定目标的位置写入路径点并朝其移动，抵达停止距离时 arrived 为 true
+        /// </summary>
+        /// <returns>锁定目标有效且已提交移动意图时为 true</returns>
+        public bool TryMoveToTarget(float stoppingDistance, out bool arrived)
+        {
+            arrived = false;
+            if (!UpdateTargetPathPoint())
+            {
+                StopMove();
+                return false;
+            }
+
+            return TryMoveToPathPoint(stoppingDistance, out arrived);
+        }
+
+        /// <summary>
+        /// 切换移动步态
+        /// </summary>
+        /// <returns>步态有效时为 true</returns>
+        public bool SetLocomotionState(LocomotionState locomotionState)
+        {
+            if (locomotionState != LocomotionState.IDLE && locomotionState != LocomotionState.WALK &&
+                locomotionState != LocomotionState.RUN) return false;
+
+            if (_stateMachine.LocomotionState != locomotionState)
+                _stateMachine.ChangeState(locomotionState);
+
+            return true;
+        }
+
+        /// <summary>
+        /// 清除移动意图
+        /// </summary>
+        public void StopMove()
+        {
+            Context.MoveInput = Vector2.zero;
+        }
         
         // ========== 行为任务接口 ==========
         // ========== 行为任务接口 ==========

@@ -32,6 +32,8 @@ namespace GamePlay.BattleSystem
         {
             if (!_started) return;
             
+            Character.StopMove();
+            
             _behaviorTree.StopBehavior();
             _started = false;
         }
