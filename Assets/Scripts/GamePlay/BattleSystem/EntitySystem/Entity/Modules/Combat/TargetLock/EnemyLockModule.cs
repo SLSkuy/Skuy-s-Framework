@@ -11,6 +11,11 @@ namespace GamePlay.BattleSystem
         public new EnemyEntityConfig Config => (EnemyEntityConfig)base.Config;
         #endregion
 
+        public override void ClearTarget()
+        {
+            SetLockTarget(null);
+        }
+
         /// <summary>
         /// 搜索最近的有效目标并设为当前锁定目标
         /// </summary>
@@ -30,17 +35,5 @@ namespace GamePlay.BattleSystem
             LockTarget = target;
             if (LockTarget) LockTarget.Context.Events.HealthDepleted += OnLockTargetDeath;
         }
-
-        #region 事件回调
-
-        /// <summary>
-        /// 锁定目标生命值清空时释放目标
-        /// </summary>
-        protected override void OnLockTargetDeath()
-        {
-            SetLockTarget(null);
-        }
-
-        #endregion
     }
 }

@@ -16,10 +16,18 @@ namespace GamePlay.BattleSystem
 
         #region 属性
         /// <summary>当前锁定的目标</summary>
-        public virtual EntityCharacter LockTarget { get;  protected set; }
+        public virtual EntityCharacter LockTarget { get; protected set; }
 
         public bool HasLockTarget => LockTarget;
         #endregion
+
+        /// <summary>
+        /// 清理当前选中的目标
+        /// </summary>
+        public virtual void ClearTarget()
+        {
+            LockTarget = null;
+        }
 
         #region 目标搜索方法
 
@@ -137,7 +145,7 @@ namespace GamePlay.BattleSystem
         protected virtual void OnLockTargetDeath()
         {
             // 清空锁定目标，无论该目标来自硬锁定还是软锁定
-            LockTarget = null;
+            ClearTarget();
         }
 
         #endregion

@@ -39,6 +39,14 @@ namespace GamePlay.BattleSystem
         public bool HasHardLockTarget => _hardLockTarget;
         #endregion
 
+        public override void ClearTarget()
+        {
+            // 清空锁定目标，无论该目标来自硬锁定还是软锁定
+            _softLockTarget = null;
+            _hardLockTarget = null; 
+            SetAdsorptionTarget(null);
+        }
+
         #region 攻击吸附管理
 
         /// <summary>
@@ -121,17 +129,6 @@ namespace GamePlay.BattleSystem
         }
 
         #region 事件回调
-
-        /// <summary>
-        /// 锁定目标实体死亡
-        /// </summary>
-        protected override void OnLockTargetDeath()
-        {
-            // 清空锁定目标，无论该目标来自硬锁定还是软锁定
-            _softLockTarget = null;
-            _hardLockTarget = null; 
-            SetAdsorptionTarget(null);
-        }
 
         /// <summary>
         /// 连招重置，清空软锁定目标，保持硬锁定目标

@@ -79,6 +79,18 @@ namespace GamePlay.BattleSystem
         // ========== 行为任务接口 ==========
         // ========== 行为任务接口 ==========
         // ========== 行为任务接口 ==========
+
+        /// <summary>
+        /// 清理当前锁定的目标
+        /// </summary>
+        /// <returns>是否有目标被成功清理</returns>
+        public bool ClearTarget()
+        {
+            if (Context.LockTarget == null) return false;
+            
+            _lock.ClearTarget();
+            return true;
+        }
         
         public bool SearchAndLockTarget()
         {
