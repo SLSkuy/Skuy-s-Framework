@@ -48,7 +48,7 @@ namespace GamePlay.BattleSystem
             
             // 检测派生释放条件是否满足
             ComboActionNode next = (ComboActionNode)transition.Target;
-            ActionRequest request = new ActionRequest(next.ActionId, ActionType.Attack, ActionInterruptReason.Combo);
+            ActionRequest request = new ActionRequest(next.ActionId, ActionType.Attack);
             
             // 检测派生动作释放
             ActionCheckResult actionResult = _action.CheckCastAction(request);

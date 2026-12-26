@@ -44,7 +44,7 @@ MonoBehaviour:
         blendIn: 0.15
         blendOut: 0.15
         clip: {fileID: 7400000, guid: 423ad247604328443a534b05b85ecad1, type: 2}
-        enableRootMotion: 0
+        enableRootMotion: 1
         motionData: {fileID: 11400000, guid: 7c95c8e4850c7964f87819d6962cc18d, type: 2}
         ignoreY: 1
         collisionPolicy: 0

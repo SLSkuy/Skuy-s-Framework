@@ -14,9 +14,18 @@ namespace GamePlay.BattleSystem.BehaviourTreeNode
         protected EnemyContext Context => (EnemyContext)Character.Context;
         #endregion
 
-        public override void OnAwake()
+        public sealed override void OnAwake()
         {
             Character = GetComponent<EnemyCharacter>();
+            Init();
+        }
+
+        /// <summary>
+        /// 初始化节点
+        /// </summary>
+        public virtual void Init()
+        {
+            
         }
 
         /// <summary>

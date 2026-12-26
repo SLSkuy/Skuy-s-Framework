@@ -63,7 +63,7 @@ namespace GamePlay.BattleSystem
 
             if (actionId == 0) return;
 
-            _action.TryCastAction(new ActionRequest(actionId, ActionType.Hurt, ActionInterruptReason.Hurt));
+            _action.TryCastAction(new ActionRequest(actionId, ActionType.Hurt));
         }
 
         private void OnActionStarted(ActionContext action)

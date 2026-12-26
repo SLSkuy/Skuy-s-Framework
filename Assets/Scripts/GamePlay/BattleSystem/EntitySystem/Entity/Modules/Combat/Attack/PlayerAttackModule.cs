@@ -57,8 +57,7 @@ namespace GamePlay.BattleSystem
         {
             if (Config.jumpAction == 0) return false;
             
-            return _action.TryCastAction(new ActionRequest(Config.jumpAction,
-                ActionType.Jump, ActionInterruptReason.Jump)).IsSuccess;
+            return _action.TryCastAction(new ActionRequest(Config.jumpAction, ActionType.Jump)).IsSuccess;
         }
 
         private bool TryDodge()
@@ -73,8 +72,7 @@ namespace GamePlay.BattleSystem
             }
 
             // TODO: 闪避改为技能释放
-            return _action.TryCastAction(new ActionRequest(Config.dodgeAction,
-                ActionType.Dodge, ActionInterruptReason.Dodge)).IsSuccess;
+            return _action.TryCastAction(new ActionRequest(Config.dodgeAction, ActionType.Dodge)).IsSuccess;
         }
 
         #endregion

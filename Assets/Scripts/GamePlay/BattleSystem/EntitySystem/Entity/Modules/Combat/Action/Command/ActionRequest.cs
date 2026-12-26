@@ -17,5 +17,34 @@ namespace GamePlay.BattleSystem
             Type = type;
             Reason = reason;
         }
+
+        public ActionRequest(uint actionId, ActionType type)
+        {
+            ActionId = actionId;
+            Type = type;
+            
+            switch (type)
+            {
+                case ActionType.Attack:
+                    Reason = ActionInterruptReason.Combo;
+                    break;
+                case ActionType.Skill:
+                    Reason = ActionInterruptReason.Skill;
+                    break;
+                case ActionType.Dodge:
+                    Reason = ActionInterruptReason.Dodge;
+                    break;
+                case ActionType.Jump:
+                    Reason = ActionInterruptReason.Jump;
+                    break;
+                case ActionType.Hurt:
+                    // TODO: Critical通过另一种构造实现
+                    Reason = ActionInterruptReason.Hurt;
+                    break;
+                default:
+                    Reason = ActionInterruptReason.None;
+                    break;
+            }
+        }
     }
 }
