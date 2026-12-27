@@ -52,7 +52,7 @@ MonoBehaviour:
     targetLayerMask:
       serializedVersion: 2
       m_Bits: 128
-    searchRange: 5
+    searchRange: 20
     searchHalfAngle: 360
-    walkRange: 4
-    loseTargetRange: 12
+    walkRange: 5
+    loseTargetRange: 25

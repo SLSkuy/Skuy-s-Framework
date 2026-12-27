@@ -21,6 +21,9 @@
                             <ui:Label text="预览" class="se-sub" />
                             <ui:Label name="title" class="se-ellipsis" />
                             <ui:Label name="time" class="se-clock" />
+                            <ui:Toggle name="axis-x" text="X" value="true" tooltip="显示 X 轴和刻度" />
+                            <ui:Toggle name="axis-y" text="Y" value="true" tooltip="显示 Y 轴和刻度" />
+                            <ui:Toggle name="axis-z" text="Z" value="true" tooltip="显示 Z 轴和刻度" />
                             <ui:Button name="frame" text="居中" class="se-button" />
                         </ui:VisualElement>
                         <ui:VisualElement name="viewport" class="se-grow" />

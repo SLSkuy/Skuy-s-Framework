@@ -191,7 +191,7 @@ namespace GamePlay.BattleSystem
         // ========== 行为任务接口 ==========
         // ========== 行为任务接口 ==========
 
-        private float GetTargetPlanarDistanceSquared()
+        public float GetTargetPlanarDistanceSquared()
         {
             return MathUtils.PlanarDistanceSquared(transform.position, Context.LockTarget.transform.position);
         }

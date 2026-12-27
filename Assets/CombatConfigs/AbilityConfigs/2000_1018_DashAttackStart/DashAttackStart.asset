@@ -22,7 +22,7 @@ MonoBehaviour:
       end: 44
       excludeStart: 0
       excludeEnd: 1
-    reason: 8
+    reason: 7
   effects:
   - rid: 969288198692536414
   castConditions: []

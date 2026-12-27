@@ -367,7 +367,14 @@ MonoBehaviour:
   m_Data:
     m_TaskData: []
     m_EventTaskData: []
-    m_SharedVariableData: []
+    m_SharedVariableData:
+    - m_ObjectType: 'Opsive.GraphDesigner.Runtime.Variables.SharedVariable`1[[System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]'
+      m_ValueHashes: 
+      m_LongValueHashes: 0d00eb254f8d1b29baa620a07799d549a996976a4a6427892639b8bf26fff0e6e533e1845e22a00a65ed42765822a00a10de72e84d1b4b1d4886ea0b921c56fal
+      m_ValuePositions: 000000000f0000000f0000001000000010000000180000002000000021000000i
+      m_Values: 44617368546172676574526561647902000000000000000000000000000000000000y
+      m_UnityObjects: []
+      m_Version: 3.4
     m_DisabledEventNodesData: []
     m_DisabledLogicNodesData: []
     m_UniqueID: -670416847

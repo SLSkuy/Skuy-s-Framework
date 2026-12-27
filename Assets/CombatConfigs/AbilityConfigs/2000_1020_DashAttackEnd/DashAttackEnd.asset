@@ -19,6 +19,7 @@ MonoBehaviour:
   interruptRules: []
   effects:
   - rid: 969288198692536413
+  - rid: 969288274398675054
   castConditions: []
   references:
     version: 2
@@ -42,3 +43,19 @@ MonoBehaviour:
         motionData: {fileID: 11400000, guid: 43189d22edc98004792d78b811cd8886, type: 2}
         ignoreY: 1
         collisionPolicy: 0
+    - rid: 969288274398675054
+      type: {class: SectorAttackEffect, ns: GamePlay.BattleSystem.ActionEffects, asm: Assembly-CSharp}
+      data:
+        isActive: 1
+        effectId: 2
+        effectInterval:
+          start: 54
+          end: 58
+          excludeStart: 0
+          excludeEnd: 1
+        endPolicy: 0
+        radius: 3
+        angle: 80
+        height: 2
+        originOffset: {x: 0, y: 0, z: 0.5}
+        rotationOffset: {x: 0, y: 0, z: 0}

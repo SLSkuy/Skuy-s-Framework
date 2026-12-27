@@ -122,7 +122,7 @@ namespace Editor
                 if (entities)
                     table = entities.entityResConfigs.FirstOrDefault(entry => entry.config && entry.config.actionTable)?.config.actionTable;
             }
-            _preview = new BattlePreviewViewport(showAxes: false, studio: true);
+            _preview = new BattlePreviewViewport(studio: true);
             CreateHitRangePreview();
             Undo.undoRedoPerformed += OnUndo;
             EditorApplication.update += OnUpdate;
@@ -179,6 +179,20 @@ namespace Editor
             _monitor = new IMGUIContainer(() => DrawPreview(selectedAction)) { focusable = true };
             _monitor.AddToClassList("se-grow");
             root.Q("viewport").Add(_monitor);
+            BindAxis("axis-x", 0);
+            BindAxis("axis-y", 1);
+            BindAxis("axis-z", 2);
+
+            void BindAxis(string name, int axis)
+            {
+                Toggle toggle = root.Q<Toggle>(name);
+                _preview.SetAxisVisible(axis, toggle.value);
+                toggle.RegisterValueChangedCallback(evt =>
+                {
+                    _preview.SetAxisVisible(axis, evt.newValue);
+                    _monitor.MarkDirtyRepaint();
+                });
+            }
 
             _details = new SkillDetailsView { Trim = trim };
             _details.Changed += OnDetailsChanged;

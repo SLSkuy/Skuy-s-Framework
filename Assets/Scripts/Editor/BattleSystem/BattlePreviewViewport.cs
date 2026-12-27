@@ -9,7 +9,13 @@ namespace Editor
     /// <summary>战斗编辑器共用的预览场景、取景和鼠标操作。</summary>
     internal sealed class BattlePreviewViewport : IDisposable
     {
+        private const int GRID_EXTENT = 10;
+        private const float GRID_WIDTH = 0.008f;
+        private const float AXIS_WIDTH = GRID_WIDTH * 2.5f;
         private readonly PreviewRenderUtility _preview = new();
+        private readonly LineRenderer[] _axes = new LineRenderer[3];
+        private readonly bool[] _axisVisible = new bool[3];
+        private readonly List<Rect> _tickRects = new();
         private readonly List<Material> _materials = new();
         private readonly Vector2 _initialAngles;
         private Vector3 _viewPivot = Vector3.up;
@@ -47,6 +53,16 @@ namespace Editor
             _viewDistance = Mathf.Max(1, bounds.extents.magnitude * 1.3f / Mathf.Sin(halfFov));
         }
 
+        public void SetAxisVisible(int axis, bool visible)
+        {
+            _axisVisible[axis] = visible;
+            LineRenderer line = _axes[axis];
+            if (axis == 1)
+                line.enabled = visible;
+            else
+                line.startWidth = line.endWidth = visible ? AXIS_WIDTH : GRID_WIDTH;
+        }
+
         public void Draw(Rect rect, EditorWindow window, IReadOnlyList<Vector3> pointMarkers = null)
         {
             HandleInput(rect, window);
@@ -58,6 +74,9 @@ namespace Editor
             _preview.camera.transform.SetPositionAndRotation(_viewPivot - rotation * Vector3.forward * _viewDistance, rotation);
             _preview.Render(true);
             GUI.DrawTexture(rect, _preview.EndPreview(), ScaleMode.StretchToFill, false);
+
+            if (_axisVisible[0] || _axisVisible[1] || _axisVisible[2])
+                DrawAxisTicks(rect);
 
             if (pointMarkers == null || pointMarkers.Count == 0) return;
             GUI.BeginClip(rect);
@@ -96,6 +115,45 @@ namespace Editor
             return line;
         }
 
+        private void DrawAxisTicks(Rect rect)
+        {
+            _tickRects.Clear();
+            DrawTick(Vector3.zero, 0);
+            for (int distance = 1; distance <= GRID_EXTENT; distance++)
+            {
+                for (int axis = 0; axis < 3; axis++)
+                {
+                    if (!_axisVisible[axis]) continue;
+                    Vector3 point = Vector3.zero;
+                    point[axis] = distance;
+                    DrawTick(point, distance);
+                    DrawTick(-point, -distance);
+                }
+            }
+
+            void DrawTick(Vector3 point, int value)
+            {
+                Vector3 projected = _preview.camera.WorldToViewportPoint(point);
+                if (projected.z < _preview.camera.nearClipPlane) return;
+
+                float x = rect.x + projected.x * rect.width;
+                float y = rect.y + (1f - projected.y) * rect.height;
+                if (!rect.Contains(new Vector2(x, y))) return;
+                Rect label = point.y != 0 || value == 0 && _axisVisible[1]
+                    ? new Rect(x + 3, y - 8, 24, 16)
+                    : new Rect(x - 12, y + 2, 24, 16);
+                if (!rect.Contains(label.min) || !rect.Contains(label.max)) return;
+                foreach (Rect other in _tickRects)
+                {
+                    if (other.Overlaps(label)) return;
+                }
+
+                _tickRects.Add(label);
+                EditorGUI.DrawRect(new Rect(x - 1.5f, y - 1.5f, 3, 3), EditorStyles.miniLabel.normal.textColor);
+                GUI.Label(label, value.ToString(), EditorStyles.centeredGreyMiniLabel);
+            }
+        }
+
         private void CreateEnvironment(bool showAxes, bool studio)
         {
             if (studio)
@@ -114,28 +172,33 @@ namespace Editor
             Color tint = Color.gray;
             if (studio)
                 tint = EditorGUIUtility.isProSkin ? new Color32(77, 77, 77, 255) : new Color32(150, 150, 150, 255);
-            for (int i = -10; i <= 10; i++)
+            Vector3 x = Vector3.right * GRID_EXTENT;
+            Vector3 y = Vector3.up * GRID_EXTENT;
+            Vector3 z = Vector3.forward * GRID_EXTENT;
+            for (int i = -GRID_EXTENT; i <= GRID_EXTENT; i++)
             {
                 if (i == 0 && showAxes)
                     continue;
-                CreateGridLine(grid.transform, new Vector3(i, 0, -10), new Vector3(i, 0, 10), tint, 0.008f);
-                CreateGridLine(grid.transform, new Vector3(-10, 0, i), new Vector3(10, 0, i), tint, 0.008f);
+                CreateGridLine(grid.transform, Vector3.right * i - z, Vector3.right * i + z, tint, GRID_WIDTH);
+                CreateGridLine(grid.transform, Vector3.forward * i - x, Vector3.forward * i + x, tint, GRID_WIDTH);
             }
 
             if (!showAxes)
                 return;
 
-            CreateGridLine(grid.transform, Vector3.left * 10, Vector3.right * 10, Color.red, 0.02f);
-            CreateGridLine(grid.transform, Vector3.zero, Vector3.up * 3, Color.green, 0.02f);
-            CreateGridLine(grid.transform, Vector3.back * 10, Vector3.forward * 10, Color.blue, 0.02f);
+            _axes[0] = CreateGridLine(grid.transform, -x, x, tint, AXIS_WIDTH);
+            _axes[1] = CreateGridLine(grid.transform, -y, y, tint, AXIS_WIDTH);
+            _axes[2] = CreateGridLine(grid.transform, -z, z, tint, AXIS_WIDTH);
+            Array.Fill(_axisVisible, true);
         }
 
-        private void CreateGridLine(Transform grid, Vector3 start, Vector3 end, Color color, float width)
+        private LineRenderer CreateGridLine(Transform grid, Vector3 start, Vector3 end, Color color, float width)
         {
             LineRenderer line = CreateLine(grid, "Grid Line", color, width);
             line.positionCount = 2;
             line.SetPosition(0, start);
             line.SetPosition(1, end);
+            return line;
         }
 
         private Material CreateMaterial(string shaderName, Color? color = null)

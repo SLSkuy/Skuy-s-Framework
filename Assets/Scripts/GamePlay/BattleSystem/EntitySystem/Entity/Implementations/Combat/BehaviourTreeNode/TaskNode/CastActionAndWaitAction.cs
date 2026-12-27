@@ -46,7 +46,7 @@ namespace GamePlay.BattleSystem.BehaviourTreeNode
         private void OnActionEnded(ActionEndResult result)
         {
             if (result.ExecutionId != _executionId) return;
-            _status = result.Code == ActionEndCode.Completed ? TaskStatus.Success : TaskStatus.Failure;
+            _status = TaskStatus.Success;
         }
     }
 }
