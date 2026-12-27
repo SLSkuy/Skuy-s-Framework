@@ -104,11 +104,8 @@ namespace Editor
                     Field("attackConfig.walkRange", "近距离步行范围");
                     Field("attackConfig.loseTargetRange", "脱战距离");
                 }
-                if (player)
-                {
-                    Field("attackConfig.desiredDistance", "吸附间隔距离");
-                    Field("attackConfig.stepSpeed", "吸附移动速度");
-                }
+                Field("attackConfig.desiredDistance", "吸附间隔距离");
+                Field("attackConfig.stepSpeed", "吸附移动速度");
             }
 
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))

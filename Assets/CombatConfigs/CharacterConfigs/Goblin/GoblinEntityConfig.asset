@@ -54,5 +54,7 @@ MonoBehaviour:
       m_Bits: 128
     searchRange: 20
     searchHalfAngle: 360
+    desiredDistance: 1
+    stepSpeed: 10
     walkRange: 5
     loseTargetRange: 25

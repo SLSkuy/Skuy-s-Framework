@@ -208,22 +208,8 @@ namespace GamePlay.BattleSystem
             _action.Tick(deltaTime);
             _stateMachine.Tick(deltaTime);
             
-            // 获取最终移动目标
-            MotionResult result = _motion.ResolveMotion(deltaTime);
-            
-            // 视角旋转
-            if ((result.Policy & ControlPolicy.LockViewRotate) == ControlPolicy.None)
-                _view.Look(Context.AimInput, deltaTime);
-            
-            // 模型旋转
-            if (result.RotateToMoveInput)
-                _movement.RotateTo(result.Yaw);
-            else if ((result.Policy & ControlPolicy.LockMeshRotate) == ControlPolicy.None)
-                _movement.Rotate(Context.MoveInput, Yaw, deltaTime);
-            
-            // 角色移动
-            _movement.Move(result.InputThreshold, result.DeltaPos);
-            
+            TickMovement(deltaTime);
+
             // 移动完成之后更新移动模式状态
             _stateMachine.UpdateMovementMode();
             

@@ -1,10 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Utils;
 
 namespace GamePlay.BattleSystem
 {
     /// <summary>
-    /// 实体基础搜索附近实体组件，提供查询/锁定目标功能
+    /// 实体基础搜索附近实体组件，提供目标查询、锁定与攻击吸附功能
     /// </summary>
     public class SearchTargetModule : EntityModuleBase
     {
@@ -18,6 +19,8 @@ namespace GamePlay.BattleSystem
         /// <summary>当前锁定的目标</summary>
         public virtual EntityCharacter LockTarget { get; protected set; }
 
+        protected EntityCharacter AdsorptionTarget { get; private set; }
+
         public bool HasLockTarget => LockTarget;
         #endregion
 
@@ -26,6 +29,7 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public virtual void ClearTarget()
         {
+            StopAttackAdsorption();
             LockTarget = null;
         }
 
@@ -133,6 +137,63 @@ namespace GamePlay.BattleSystem
 
                 _targets.Add(target);
             }
+        }
+
+        #endregion
+
+        #region 攻击吸附
+
+        /// <summary>
+        /// 仅吸附到动作效果开始时已锁定的目标
+        /// </summary>
+        public virtual void StartAttackAdsorption()
+        {
+            AdsorptionTarget = LockTarget;
+        }
+
+        public virtual void StopAttackAdsorption()
+        {
+            AdsorptionTarget = null;
+        }
+
+        /// <summary>
+        /// 在吸附窗口内裁决水平位移和模型朝向，保留原有的垂直位移与控制策略
+        /// </summary>
+        public AdsorptionMotionResult TickAttackAdsorption(in MotionResult motion, float deltaTime)
+        {
+            if (!AdsorptionTarget || motion.HorizontalPriority > MotionPriority.Ability) return default;
+            if (!BattleSystemUtils.IsTargetValid(Character, AdsorptionTarget))
+            {
+                StopAttackAdsorption();
+                return default;
+            }
+
+            AttackConfig config = Config.Attack;
+            AdsorptionMotionResult result = new();
+            // 计算水平位置差距
+            Vector3 offset = AdsorptionTarget.transform.position - Character.transform.position;
+            offset.y = 0f;
+            float distance = offset.magnitude;
+            float remainingGap = Mathf.Max(0f, distance - Mathf.Max(0f, config.desiredDistance));
+
+            result.IsAdsorption = true;
+            result.AdsorptionDeltaPos = motion.DeltaPos;
+            if (motion.DeltaPos.z < remainingGap)
+            {
+                // 当前间距大于期望间距，且移动距离小于吸附期望距离
+                result.AdsorptionDeltaPos.x = 0f;
+                result.AdsorptionDeltaPos.z = Mathf.Min(Mathf.Max(0f, config.stepSpeed) * deltaTime, remainingGap);
+            }
+            else
+            {
+                // 移动距离大于期望间距，进行移动裁切
+                result.AdsorptionDeltaPos.z = Mathf.Min(motion.DeltaPos.z, remainingGap);
+            }
+
+            // 使角色立刻朝向吸附目标
+            if (distance > Mathf.Epsilon) result.TargetYaw = offset.ToPlane().ToYaw();
+
+            return result;
         }
 
         #endregion

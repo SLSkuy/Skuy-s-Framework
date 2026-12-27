@@ -30,6 +30,7 @@ namespace GamePlay.BattleSystem
 
         private void SetLockTarget(EntityCharacter target)
         {
+            if (LockTarget != target) StopAttackAdsorption();
             if (LockTarget) LockTarget.Context.Events.HealthDepleted -= OnLockTargetDeath;
             
             LockTarget = target;

@@ -131,6 +131,35 @@ namespace GamePlay.BattleSystem
         
         #region 模拟入口
         public abstract void Tick(uint tick, float deltaTime);
+
+        /// <summary>
+        /// 结算移动意图，并在攻击吸附窗口内修正模型朝向和位移
+        /// </summary>
+        protected void TickMovement(float deltaTime)
+        {
+            // 获取最终移动目标
+            MotionResult motion = _motion.ResolveMotion(deltaTime);
+            AdsorptionMotionResult adsorptionMotion = _targetLock.TickAttackAdsorption(motion, deltaTime);
+
+            // 视角旋转
+            if ((motion.Policy & ControlPolicy.LockViewRotate) == ControlPolicy.None)
+                _view.Look(Context.AimInput, deltaTime);
+
+            // 当前需要进行攻击吸附
+            if (adsorptionMotion.IsAdsorption)
+            {
+                _movement.RotateTo(adsorptionMotion.TargetYaw);
+                _movement.Move(1f, adsorptionMotion.AdsorptionDeltaPos);    // 攻击吸附按完整输入移动
+            }
+            else
+            {
+                if (motion.RotateToMoveInput)
+                    _movement.RotateTo(motion.Yaw);
+                else if ((motion.Policy & ControlPolicy.LockMeshRotate) == ControlPolicy.None)
+                    _movement.Rotate(Context.MoveInput, Yaw, deltaTime);
+                _movement.Move(motion.InputThreshold, motion.DeltaPos);
+            }
+        }
         #endregion
         
         #region 画面插值

@@ -8,7 +8,6 @@ namespace GamePlay.BattleSystem
         // ========== 玩家能力组件 ==========
         private PlayerComboModule _combo;
         private PlayerAttackModule _attack;
-        private PlayerLockModule _lock;
         // ========== 玩家能力组件 ==========
         
         #region 属性
@@ -35,29 +34,8 @@ namespace GamePlay.BattleSystem
             _action.Tick(deltaTime);
             _stateMachine.Tick(deltaTime);
             
-            // 获取最终移动目标
-            MotionResult motion = _motion.ResolveMotion(deltaTime);
-            AdsorptionMotionResult adsorptionMotion = _lock.TickAttackAdsorption(motion, deltaTime);
-            
-            // 视角旋转
-            if ((motion.Policy & ControlPolicy.LockViewRotate) == ControlPolicy.None)
-                _view.Look(Context.AimInput, deltaTime);
+            TickMovement(deltaTime);
 
-            // 当前需要进行攻击吸附
-            if (adsorptionMotion.IsAdsorption)
-            {
-                _movement.RotateTo(adsorptionMotion.TargetYaw);
-                _movement.Move(1f, adsorptionMotion.AdsorptionDeltaPos);    // 攻击吸附默认输入预制为 1
-            }
-            else
-            {
-                if (motion.RotateToMoveInput)
-                    _movement.RotateTo(motion.Yaw);
-                else if ((motion.Policy & ControlPolicy.LockMeshRotate) == ControlPolicy.None)
-                    _movement.Rotate(Context.MoveInput, Yaw, deltaTime);
-                _movement.Move(motion.InputThreshold, motion.DeltaPos);
-            }
-            
             // 移动完成之后更新移动模式状态
             _stateMachine.UpdateMovementMode();
             
@@ -114,8 +92,7 @@ namespace GamePlay.BattleSystem
         
         protected override SearchTargetModule InitTargetLock()
         {
-            _lock = (PlayerLockModule)Context.AddAbility<SearchTargetModule, PlayerLockModule>();
-            return _lock;
+            return Context.AddAbility<SearchTargetModule, PlayerLockModule>();
         }
         
         protected override void InitCharacterCapacity()
