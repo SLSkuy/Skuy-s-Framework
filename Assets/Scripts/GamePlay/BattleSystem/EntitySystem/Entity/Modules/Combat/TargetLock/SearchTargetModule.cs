@@ -14,6 +14,12 @@ namespace GamePlay.BattleSystem
         /// <summary>单次查询到的实体集合缓存</summary>
         private readonly HashSet<EntityCharacter> _targetSet = new();
         private readonly List<EntityCharacter> _targets = new();
+        
+        /// <summary>启动移动吸附</summary>
+        private bool _enableDistance;
+        /// <summary>启动旋转修正</summary>
+        private bool _enableRotation;
+        private bool _rotateOnlyOnStart;
 
         #region 属性
         /// <summary>当前锁定的目标</summary>
@@ -146,14 +152,20 @@ namespace GamePlay.BattleSystem
         /// <summary>
         /// 仅吸附到动作效果开始时已锁定的目标
         /// </summary>
-        public virtual void StartAttackAdsorption()
+        public virtual void StartAttackAdsorption(bool enableDistance, bool enableRotation, bool rotateOnlyOnStart)
         {
             AdsorptionTarget = LockTarget;
+            _enableDistance = enableDistance;
+            _enableRotation = enableRotation;
+            _rotateOnlyOnStart = rotateOnlyOnStart;
         }
 
         public virtual void StopAttackAdsorption()
         {
             AdsorptionTarget = null;
+            _enableDistance = false;
+            _enableRotation = false;
+            _rotateOnlyOnStart = false;
         }
 
         /// <summary>
@@ -161,22 +173,30 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public AdsorptionMotionResult TickAttackAdsorption(in MotionResult motion, float deltaTime)
         {
-            if (!AdsorptionTarget || motion.HorizontalPriority > MotionPriority.Ability) return default;
+            if (!AdsorptionTarget) return default;
+
+            // 首帧被高优先级移动覆盖时，不在后续帧补转
+            bool rotate = _enableRotation;
+            if (_rotateOnlyOnStart) _enableRotation = false;
+            if (motion.HorizontalPriority > MotionPriority.Ability) return default;
             if (!BattleSystemUtils.IsTargetValid(Character, AdsorptionTarget))
             {
                 StopAttackAdsorption();
                 return default;
             }
 
-            AttackConfig config = Config.Attack;
             AdsorptionMotionResult result = new();
             // 计算水平位置差距
             Vector3 offset = AdsorptionTarget.transform.position - Character.transform.position;
             offset.y = 0f;
             float distance = offset.magnitude;
+            if (rotate && distance > Mathf.Epsilon) result.TargetYaw = offset.ToPlane().ToYaw();
+            if (!_enableDistance) return result;
+
+            AttackConfig config = Config.Attack;
             float remainingGap = Mathf.Max(0f, distance - Mathf.Max(0f, config.desiredDistance));
 
-            result.IsAdsorption = true;
+            result.HasDistanceOverride = true;
             result.AdsorptionDeltaPos = motion.DeltaPos;
             if (motion.DeltaPos.z < remainingGap)
             {
@@ -189,9 +209,6 @@ namespace GamePlay.BattleSystem
                 // 移动距离大于期望间距，进行移动裁切
                 result.AdsorptionDeltaPos.z = Mathf.Min(motion.DeltaPos.z, remainingGap);
             }
-
-            // 使角色立刻朝向吸附目标
-            if (distance > Mathf.Epsilon) result.TargetYaw = offset.ToPlane().ToYaw();
 
             return result;
         }

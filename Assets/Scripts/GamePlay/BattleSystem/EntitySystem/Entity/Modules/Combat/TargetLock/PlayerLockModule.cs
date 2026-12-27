@@ -48,7 +48,7 @@ namespace GamePlay.BattleSystem
             return SearchMostAlignedTarget(config.targetLayerMask, config.searchRange, config.searchHalfAngle);
         }
 
-        public override void StartAttackAdsorption()
+        public override void StartAttackAdsorption(bool enableDistance, bool enableRotation, bool rotateOnlyOnStart)
         {
             if (!BattleSystemUtils.IsTargetValid(Character, LockTarget))
             {
@@ -56,7 +56,7 @@ namespace GamePlay.BattleSystem
             }
 
             StopAttackAdsorption();
-            base.StartAttackAdsorption();
+            base.StartAttackAdsorption(enableDistance, enableRotation, rotateOnlyOnStart);
             if (AdsorptionTarget) AdsorptionTarget.Context.Events.HealthDepleted += OnLockTargetDeath;
         }
 

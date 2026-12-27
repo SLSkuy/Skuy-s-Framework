@@ -8,6 +8,8 @@ namespace GamePlay.BattleSystem.ActionEffects
     [Serializable]
     public class AttackAdsorptionEffect : ActionEffect
     {
-        // 仅起到标记攻击吸附时间范围作用
+        public bool enableDistance = true;
+        public bool enableRotation = true;
+        public bool rotateOnlyOnStart;
     }
 }

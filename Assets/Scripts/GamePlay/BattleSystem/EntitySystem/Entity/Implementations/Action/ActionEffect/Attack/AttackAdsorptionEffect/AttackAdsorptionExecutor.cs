@@ -11,9 +11,10 @@ namespace GamePlay.BattleSystem.ActionEffects
 
         public override void StartEffect(ActionEffect effect, in ActionContext context)
         {
-            if (effect is AttackAdsorptionEffect)
+            if (effect is AttackAdsorptionEffect adsorption && (adsorption.enableDistance || adsorption.enableRotation))
             {
-                _targetLock.StartAttackAdsorption();
+                _targetLock.StartAttackAdsorption(adsorption.enableDistance, adsorption.enableRotation,
+                    adsorption.rotateOnlyOnStart);
             }
         }
 

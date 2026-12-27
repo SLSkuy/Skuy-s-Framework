@@ -122,7 +122,7 @@ namespace Editor
                 if (entities)
                     table = entities.entityResConfigs.FirstOrDefault(entry => entry.config && entry.config.actionTable)?.config.actionTable;
             }
-            _preview = new BattlePreviewViewport(studio: true);
+            _preview = new BattlePreviewViewport(studio: true, gridExtent: 20);
             CreateHitRangePreview();
             Undo.undoRedoPerformed += OnUndo;
             EditorApplication.update += OnUpdate;

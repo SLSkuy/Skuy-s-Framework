@@ -9,7 +9,7 @@ namespace Editor
     /// <summary>战斗编辑器共用的预览场景、取景和鼠标操作。</summary>
     internal sealed class BattlePreviewViewport : IDisposable
     {
-        private const int GRID_EXTENT = 10;
+        private const int Y_AXIS_EXTENT = 10;
         private const float GRID_WIDTH = 0.008f;
         private const float AXIS_WIDTH = GRID_WIDTH * 2.5f;
         private readonly PreviewRenderUtility _preview = new();
@@ -18,6 +18,7 @@ namespace Editor
         private readonly List<Rect> _tickRects = new();
         private readonly List<Material> _materials = new();
         private readonly Vector2 _initialAngles;
+        private readonly int _gridExtent;
         private Vector3 _viewPivot = Vector3.up;
         private Vector2 _viewAngles;
         private float _viewDistance = 7.5f;
@@ -27,8 +28,9 @@ namespace Editor
         public float ViewHeight => 2 * _viewDistance * Mathf.Tan(_preview.camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
         #endregion
 
-        public BattlePreviewViewport(bool showAxes = true, bool studio = false)
+        public BattlePreviewViewport(bool showAxes = true, bool studio = false, int gridExtent = 10)
         {
+            _gridExtent = gridExtent;
             _initialAngles = studio ? new Vector2(13, 146) : new Vector2(15, -34);
             _viewAngles = _initialAngles;
             _preview.camera.fieldOfView = 35;
@@ -119,11 +121,13 @@ namespace Editor
         {
             _tickRects.Clear();
             DrawTick(Vector3.zero, 0);
-            for (int distance = 1; distance <= GRID_EXTENT; distance++)
+            int maxExtent = Mathf.Max(_gridExtent, Y_AXIS_EXTENT);
+            for (int distance = 1; distance <= maxExtent; distance++)
             {
                 for (int axis = 0; axis < 3; axis++)
                 {
-                    if (!_axisVisible[axis]) continue;
+                    int extent = axis == 1 ? Y_AXIS_EXTENT : _gridExtent;
+                    if (!_axisVisible[axis] || distance > extent) continue;
                     Vector3 point = Vector3.zero;
                     point[axis] = distance;
                     DrawTick(point, distance);
@@ -172,10 +176,10 @@ namespace Editor
             Color tint = Color.gray;
             if (studio)
                 tint = EditorGUIUtility.isProSkin ? new Color32(77, 77, 77, 255) : new Color32(150, 150, 150, 255);
-            Vector3 x = Vector3.right * GRID_EXTENT;
-            Vector3 y = Vector3.up * GRID_EXTENT;
-            Vector3 z = Vector3.forward * GRID_EXTENT;
-            for (int i = -GRID_EXTENT; i <= GRID_EXTENT; i++)
+            Vector3 x = Vector3.right * _gridExtent;
+            Vector3 y = Vector3.up * Y_AXIS_EXTENT;
+            Vector3 z = Vector3.forward * _gridExtent;
+            for (int i = -_gridExtent; i <= _gridExtent; i++)
             {
                 if (i == 0 && showAxes)
                     continue;

@@ -461,11 +461,12 @@ namespace Editor
             return section;
         }
 
-        private static void Field(VisualElement parent, SerializedProperty property, string label = null, string tooltip = null)
+        private static PropertyField Field(VisualElement parent, SerializedProperty property, string label = null, string tooltip = null)
         {
             PropertyField field = new(property, label ?? property.displayName);
             if (tooltip != null) field.tooltip = tooltip;
             parent.Add(field);
+            return field;
         }
 
         private void DrawOverview()
@@ -766,9 +767,14 @@ namespace Editor
                     nameof(WeaponAnchorSweepEffect.samplePoints) => ("采样点", "以武器挂点为原点和朝向的偏移，单位为米。沿武器依次排列，至少配置两个点。"),
                     nameof(VerticalVelocityEffect.Speed) => ("垂直速度", "在起始 Tick 设置一次世界 Y 轴速度，单位为米/秒。正值向上，负值向下，后续由重力处理。"),
                     nameof(MoveEffect.speed) => ("位移速度", null),
+                    nameof(AttackAdsorptionEffect.enableDistance) => ("吸附距离", "根据目标间距修正前进距离，关闭时保留原始位移。"),
+                    nameof(AttackAdsorptionEffect.enableRotation) => ("吸附旋转", "使角色朝向吸附目标，关闭时沿用原有旋转逻辑。"),
+                    nameof(AttackAdsorptionEffect.rotateOnlyOnStart) => ("仅开始时吸附旋转", "仅在效果开始时修正一次朝向，之后不再追踪目标。"),
                     _ => (null, null)
                 };
-                Field(parameters, child, label, tooltip);
+                PropertyField field = Field(parameters, child, label, tooltip);
+                if (effect is AttackAdsorptionEffect adsorption && child.name == nameof(AttackAdsorptionEffect.rotateOnlyOnStart))
+                    _refreshFields += () => field.style.display = adsorption.enableRotation ? DisplayStyle.Flex : DisplayStyle.None;
             }
 
             if (effect is AnimationEffect source)

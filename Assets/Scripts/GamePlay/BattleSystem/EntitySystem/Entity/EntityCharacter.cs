@@ -145,20 +145,18 @@ namespace GamePlay.BattleSystem
             if ((motion.Policy & ControlPolicy.LockViewRotate) == ControlPolicy.None)
                 _view.Look(Context.AimInput, deltaTime);
 
-            // 当前需要进行攻击吸附
-            if (adsorptionMotion.IsAdsorption)
-            {
-                _movement.RotateTo(adsorptionMotion.TargetYaw);
-                _movement.Move(1f, adsorptionMotion.AdsorptionDeltaPos);    // 攻击吸附按完整输入移动
-            }
+            // 吸附朝向和位移独立生效
+            if (adsorptionMotion.TargetYaw is { } targetYaw)
+                _movement.RotateTo(targetYaw);
+            else if (motion.RotateToMoveInput)
+                _movement.RotateTo(motion.Yaw);
+            else if ((motion.Policy & ControlPolicy.LockMeshRotate) == ControlPolicy.None)
+                _movement.Rotate(Context.MoveInput, Yaw, deltaTime);
+
+            if (adsorptionMotion.HasDistanceOverride)
+                _movement.Move(1f, adsorptionMotion.AdsorptionDeltaPos);
             else
-            {
-                if (motion.RotateToMoveInput)
-                    _movement.RotateTo(motion.Yaw);
-                else if ((motion.Policy & ControlPolicy.LockMeshRotate) == ControlPolicy.None)
-                    _movement.Rotate(Context.MoveInput, Yaw, deltaTime);
                 _movement.Move(motion.InputThreshold, motion.DeltaPos);
-            }
         }
         #endregion
         

@@ -71,3 +71,6 @@ MonoBehaviour:
           excludeStart: 0
           excludeEnd: 1
         endPolicy: 0
+        enableDistance: 1
+        enableRotation: 1
+        rotateOnlyOnStart: 1
