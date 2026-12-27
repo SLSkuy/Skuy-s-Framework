@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using GamePlay.BattleSystem;
+using GamePlay.BattleSystem.Combo;
 using UnityEditor;
 using UnityEngine;
 
@@ -19,100 +20,124 @@ namespace Editor
                 EntityTableEditorWindow.Open((EntityConfig)target);
         }
 
-        internal static void DrawModules(SerializedObject data)
+        internal static void DrawModules(SerializedObject data, int group = -1)
         {
             bool player = data.targetObject is PlayerEntityConfig;
-            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+            if (group < 0 || group == 0)
             {
-                GUILayout.Label(player ? "玩家 · Player" : "敌人 · Enemy", EditorStyles.boldLabel);
-                Field("previewPrefab", "预览预制体");
-                Field("actionTable", "动作表");
-                if (player)
+                using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
                 {
-                    Field("comboConfig", "连招图");
-                    DrawPlayerActions(data);
+                    GUILayout.Label(player ? "玩家 · Player" : "敌人 · Enemy", EditorStyles.boldLabel);
+                    Field("previewPrefab", "预览预制体");
+                    AssetField<ActionTable>("actionTable", "动作表");
+                    if (player)
+                    {
+                        AssetField<ComboConfig>("comboConfig", "连招图");
+                        DrawPlayerActions(data);
+                    }
+                }
+
+                using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+                {
+                    GUILayout.Label("基础实体属性", EditorStyles.boldLabel);
+                    Field("attributeConfig.hp", "生命值");
+                    Field("attributeConfig.mp", "法力值");
+                    Field("attributeConfig.atk", "攻击力");
+                    Field("attributeConfig.def", "防御力");
+                }
+
+                using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+                {
+                    GUILayout.Label("装备配置", EditorStyles.boldLabel);
+                    SerializedProperty property = data.FindProperty("equipmentConfig.weaponConfig");
+                    EditorGUILayout.PropertyField(property, new GUIContent("默认武器", "留空表示无手持武器"));
+                    WeaponConfig weapon = (WeaponConfig)property.objectReferenceValue;
+                    if (!weapon || weapon.weaponType == WeaponType.Unarmed)
+                    {
+                        EditorGUILayout.LabelField("武器类型", "无手持武器");
+                    }
+                    else
+                    {
+                        EditorGUILayout.LabelField("武器类型", "近战武器");
+                        GameObject prefab = WeaponPreviewUtils.Resolve(weapon.resLocation, out string warning);
+                        EditorGUILayout.LabelField("资源地址", weapon.resLocation);
+                        using (new EditorGUI.DisabledScope(true))
+                            EditorGUILayout.ObjectField("武器模型", prefab, typeof(GameObject), false);
+                        if (warning != null) EditorGUILayout.HelpBox(warning, MessageType.Warning);
+                    }
                 }
             }
 
-            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+            if (group < 0 || group == 1)
             {
-                GUILayout.Label("基础实体属性", EditorStyles.boldLabel);
-                Field("attributeConfig.hp", "生命值");
-                Field("attributeConfig.mp", "法力值");
-                Field("attributeConfig.atk", "攻击力");
-                Field("attributeConfig.def", "防御力");
-            }
-
-            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
-            {
-                GUILayout.Label("装备配置", EditorStyles.boldLabel);
-                SerializedProperty property = data.FindProperty("equipmentConfig.weaponConfig");
-                EditorGUILayout.PropertyField(property, new GUIContent("默认武器", "留空表示无手持武器"));
-                WeaponConfig weapon = (WeaponConfig)property.objectReferenceValue;
-                if (!weapon || weapon.weaponType == WeaponType.Unarmed)
+                using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
                 {
-                    EditorGUILayout.LabelField("武器类型", "无手持武器");
+                    GUILayout.Label("移动属性", EditorStyles.boldLabel);
+                    SerializedProperty walkSpeed = data.FindProperty("movementConfig.walkSpeed");
+                    walkSpeed.floatValue = EditorGUILayout.FloatField("行走速度", walkSpeed.floatValue);
+                    Field("movementConfig.runSpeed", "奔跑速度");
+                    Field("movementConfig.jumpCount", "跳跃次数");
+                    Field("movementConfig.radius", "胶囊半径");
+                    Field("movementConfig.height", "胶囊高度");
+                    Field("movementConfig.meshTurnSpeed", "模型转向速度");
                 }
-                else
+
+                using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
                 {
-                    EditorGUILayout.LabelField("武器类型", "近战武器");
-                    GameObject prefab = WeaponPreviewUtils.Resolve(weapon.resLocation, out string warning);
-                    EditorGUILayout.LabelField("资源地址", weapon.resLocation);
-                    using (new EditorGUI.DisabledScope(true))
-                        EditorGUILayout.ObjectField("武器模型", prefab, typeof(GameObject), false);
-                    if (warning != null) EditorGUILayout.HelpBox(warning, MessageType.Warning);
+                    GUILayout.Label("视角控制属性", EditorStyles.boldLabel);
+                    Field("viewConfig.aimHorizontalSpeed", "水平瞄准速度");
+                    Field("viewConfig.aimVerticalSpeed", "垂直瞄准速度");
+                    Field("viewConfig.minAimPitch", "最小俯仰角");
+                    Field("viewConfig.maxAimPitch", "最大俯仰角");
                 }
-            }
 
-            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
-            {
-                GUILayout.Label("移动属性", EditorStyles.boldLabel);
-                SerializedProperty walkSpeed = data.FindProperty("movementConfig.walkSpeed");
-                walkSpeed.floatValue = EditorGUILayout.FloatField("行走速度", walkSpeed.floatValue);
-                Field("movementConfig.runSpeed", "奔跑速度");
-                Field("movementConfig.jumpCount", "跳跃次数");
-                Field("movementConfig.radius", "胶囊半径");
-                Field("movementConfig.height", "胶囊高度");
-                Field("movementConfig.meshTurnSpeed", "模型转向速度");
-            }
-
-            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
-            {
-                GUILayout.Label("视角控制属性", EditorStyles.boldLabel);
-                Field("viewConfig.aimHorizontalSpeed", "水平瞄准速度");
-                Field("viewConfig.aimVerticalSpeed", "垂直瞄准速度");
-                Field("viewConfig.minAimPitch", "最小俯仰角");
-                Field("viewConfig.maxAimPitch", "最大俯仰角");
-            }
-
-            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
-            {
-                GUILayout.Label("动画属性", EditorStyles.boldLabel);
-                Field("animationConfig.animatorController", "动画控制器");
-                Field("animationConfig.animSpeedSmoothTime", "速度平滑时间");
-                Field("animationConfig.animTurnSmoothTime", "转向平滑时间");
-            }
-
-            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
-            {
-                GUILayout.Label("战斗属性", EditorStyles.boldLabel);
-                Field("attackConfig.targetLayerMask", "攻击目标层级");
-                Field("attackConfig.searchRange", "目标搜索范围");
-                Field("attackConfig.searchHalfAngle", "目标搜索半角");
-                if (data.targetObject is EnemyEntityConfig)
+                using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
                 {
-                    Field("attackConfig.walkRange", "近距离步行范围");
-                    Field("attackConfig.loseTargetRange", "脱战距离");
+                    GUILayout.Label("动画属性", EditorStyles.boldLabel);
+                    Field("animationConfig.animatorController", "动画控制器");
+                    Field("animationConfig.animSpeedSmoothTime", "速度平滑时间");
+                    Field("animationConfig.animTurnSmoothTime", "转向平滑时间");
                 }
-                Field("attackConfig.desiredDistance", "吸附间隔距离");
-                Field("attackConfig.stepSpeed", "吸附移动速度");
             }
 
-            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+            if (group < 0 || group == 2)
             {
-                GUILayout.Label("被动行为属性", EditorStyles.boldLabel);
-                ActionTable table = (ActionTable)data.FindProperty("actionTable").objectReferenceValue;
-                DrawReactions(data.FindProperty("reactionConfig"), table, player);
+                using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+                {
+                    GUILayout.Label("战斗属性", EditorStyles.boldLabel);
+                    Field("attackConfig.targetLayerMask", "攻击目标层级");
+                    Field("attackConfig.searchRange", "目标搜索范围");
+                    Field("attackConfig.searchHalfAngle", "目标搜索半角");
+                    if (data.targetObject is EnemyEntityConfig)
+                    {
+                        Field("attackConfig.walkRange", "近距离步行范围");
+                        Field("attackConfig.loseTargetRange", "脱战距离");
+                    }
+                    Field("attackConfig.desiredDistance", "吸附间隔距离");
+                    Field("attackConfig.stepSpeed", "吸附移动速度");
+                }
+
+                using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+                {
+                    GUILayout.Label("被动行为属性", EditorStyles.boldLabel);
+                    ActionTable table = (ActionTable)data.FindProperty("actionTable").objectReferenceValue;
+                    DrawReactions(data.FindProperty("reactionConfig"), table, player);
+                }
+            }
+
+            // 窗口已有分组标题，Inspector 仍由 PropertyField 绘制原始 Header。
+            void AssetField<T>(string path, string label) where T : ScriptableObject
+            {
+                if (group < 0)
+                {
+                    Field(path, label);
+                    return;
+                }
+
+                SerializedProperty property = data.FindProperty(path);
+                EditorGUI.BeginChangeCheck();
+                Object asset = EditorGUILayout.ObjectField(label, property.objectReferenceValue, typeof(T), false);
+                if (EditorGUI.EndChangeCheck()) property.objectReferenceValue = asset;
             }
 
             void Field(string path, string label)

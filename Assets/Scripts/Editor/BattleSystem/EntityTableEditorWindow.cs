@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Linq;
+using Framework;
 using GamePlay.BattleSystem;
 using UnityEditor;
 using UnityEditor.Callbacks;
@@ -7,47 +9,61 @@ using UnityEngine;
 namespace Editor
 {
     /// <summary>
-    /// 管理战局实体表，创建角色并编辑实体属性、预览物理和搜索范围
+    /// 统一管理实体资源、配置预览和战局实例
     /// </summary>
     public sealed class EntityTableEditorWindow : EditorWindow
     {
-        private const float LIST_WIDTH = 224;
+        private const float LIBRARY_WIDTH = 218;
+        private const float MIN_PREVIEW = 325;
+        private const float MIN_DETAILS = 360;
+        private const float SPLITTER = 7;
+        private const string SEARCH_CONTROL = "EntityLibrarySearch";
+        private static readonly string[] Tabs = { "配置", "战局" };
+        private static readonly string[] CompactTabs = { "配置", "战局", "预览" };
+        private static readonly string[] Groups = { "基础与装备", "移动与视角", "战斗与反应" };
+        private static readonly EntityType[] Types = (EntityType[])Enum.GetValues(typeof(EntityType));
+        private static readonly string[] TypeLabels = Types
+            .Select(type => type == EntityType.None ? "全部类型" : type.ToString()).ToArray();
 
         [SerializeField] private EntityConfig config;
-        [SerializeField] private float previewRatio = 0.46f;
+        [SerializeField] private int resourceId = -1;
+        [SerializeField] private float previewRatio = 0.5f;
+        [SerializeField] private string filter = string.Empty;
+        [SerializeField] private int typeIndex;
+        [SerializeField] private Vector2 listScroll;
+        [SerializeField] private int group;
+        [SerializeField] private bool battleMode;
+        [SerializeField] private EntityBattlePanel battlePanel = new();
+
+        private readonly EntityModelPreview _preview = new();
         private EntityTable _table;
         private EntityCreationPanel _creation;
-        private string _filter = string.Empty;
-        private Vector2 _listScroll;
         private SerializedObject _data;
-        private BattlePreviewViewport _viewport;
-        private GameObject _prefab;
-        private WeaponConfig _previewWeapon;
-        private int _weaponRevision;
-        private string _weaponWarning;
-        private GameObject _model;
-        private Transform _orientation;
-        private readonly LineRenderer[] _capsuleLines = new LineRenderer[4];
-        private readonly LineRenderer[] _searchLines = new LineRenderer[15];
-        private readonly LineRenderer[] _pitchLines = new LineRenderer[15];
-        private float _dragOffset;
+        private BattleManager _battle;
         private Vector2 _scroll;
-        private bool _capsule = true;
-        private bool _search = true;
-        private bool _pitch = true;
+        private float _dragOffset;
+        private bool _picker;
+        private bool _previewOnly;
+        private bool _focusSearch;
 
+        /// <summary>
+        /// 打开配置页并定位指定配置
+        /// </summary>
         public static void Open(EntityConfig asset)
         {
             EntityTableEditorWindow window = GetWindow<EntityTableEditorWindow>("实体管理器");
-            window._filter = string.Empty;
-            window.Bind(asset ? asset : window.FirstConfig());
+            window.SwitchMode(false);
+            if (asset) window.SelectConfig(asset);
             window.Show();
         }
 
-        [MenuItem("Tools/BattleSystem/实体管理器")]
+        [MenuItem("Tools/BattleSystem/实体管理器 " + EditorShortcuts.ENTITY_EDITOR)]
         private static void OpenWindow()
         {
-            Open(Selection.activeObject as EntityConfig);
+            if (!HasOpenInstances<EntityTableEditorWindow>())
+                Open(Selection.activeObject as EntityConfig);
+            else
+                GetWindow<EntityTableEditorWindow>("实体管理器").Focus();
         }
 
         [OnOpenAsset]
@@ -63,161 +79,183 @@ namespace Editor
             return true;
         }
 
-        private void OnEnable()
+        internal static void DrawBackground(Rect rect, bool active, bool hover)
         {
-            minSize = new Vector2(1000, 520);
-            _table = AssetDatabase.LoadAssetAtPath<EntityTable>(EntityTable.ASSET_PATH);
-            Undo.undoRedoPerformed += Repaint;
-            Undo.postprocessModifications += OnModifications;
-            Bind(config ? config : FirstConfig());
+            bool dark = EditorGUIUtility.isProSkin;
+            Color fill = dark ? new Color32(69, 69, 69, 255) : new Color32(223, 223, 223, 255);
+            if (hover) fill = dark ? new Color32(79, 79, 79, 255) : new Color32(235, 235, 235, 255);
+            if (active) fill = dark ? new Color32(44, 93, 135, 255) : new Color32(158, 200, 244, 255);
+            EditorGUI.DrawRect(rect, dark ? new Color32(38, 38, 38, 255) : new Color32(150, 150, 150, 255));
+            EditorGUI.DrawRect(new Rect(rect.x + 1, rect.y + 1, rect.width - 2, rect.height - 2), fill);
         }
 
-        private EntityConfig FirstConfig()
+        private EntityResConfig Selected()
         {
-            return _table ? Array.Find(_table.entityResConfigs, entry => entry.config)?.config : null;
+            if (!_table) return null;
+            return config ? Array.Find(_table.entityResConfigs, entry => entry.config == config)
+                : Array.Find(_table.entityResConfigs, entry => entry.id == resourceId);
         }
 
-        private void OnProjectChange()
+        private void SwitchMode(bool battle)
         {
-            _creation?.OnProjectChange();
-            if (!_table) _table = AssetDatabase.LoadAssetAtPath<EntityTable>(EntityTable.ASSET_PATH);
-            if (_creation == null && !config) Bind(FirstConfig());
+            battleMode = battle;
+            _previewOnly = _picker = false;
+            _creation?.Dispose();
+            _creation = null;
+            _scroll = Vector2.zero;
             Repaint();
         }
 
-        private UndoPropertyModification[] OnModifications(UndoPropertyModification[] changes)
-        {
-            foreach (UndoPropertyModification change in changes)
-            {
-                if (change.currentValue.target != config && change.currentValue.target != _previewWeapon) continue;
-                Repaint();
-                break;
-            }
-            return changes;
-        }
-
-        private void OnDisable()
-        {
-            Undo.undoRedoPerformed -= Repaint;
-            Undo.postprocessModifications -= OnModifications;
-            _creation?.Dispose();
-            _creation = null;
-            _data?.Dispose();
-            _data = null;
-            _viewport?.Dispose();
-            _viewport = null;
-            _prefab = null;
-            _previewWeapon = null;
-            _weaponWarning = null;
-            _model = null;
-        }
-
-        private void Bind(EntityConfig asset)
+        private void Bind(EntityConfig asset, int id = -1)
         {
             _creation?.Dispose();
             _creation = null;
+            _picker = false;
             config = asset;
+            resourceId = id;
             _data?.Dispose();
             _data = asset ? new SerializedObject(asset) : null;
             _scroll = Vector2.zero;
             Repaint();
         }
 
-        private void OnGUI()
+        private void SelectConfig(EntityConfig asset)
         {
-            if (!_table)
+            Bind(asset);
+            Reveal(Selected());
+        }
+
+        private void SelectResource(EntityResConfig entry)
+        {
+            Bind(entry.config, entry.id);
+            Reveal(entry);
+        }
+
+        private void Reveal(EntityResConfig entry)
+        {
+            if (entry == null) return;
+            if (!Matches(entry))
             {
-                EditorGUILayout.HelpBox($"未找到战局实体表 {EntityTable.ASSET_PATH}", MessageType.Error);
-                return;
+                typeIndex = 0;
+                filter = string.Empty;
             }
 
-            EntityResConfig selected = config ? Array.Find(_table.entityResConfigs, entry => entry.config == config) : null;
+            float top = 0;
+            foreach (EntityResConfig item in _table.entityResConfigs)
+            {
+                if (item == entry) break;
+                if (Matches(item)) top += 42;
+            }
+            float height = Mathf.Max(42, position.height - 205);
+            listScroll.y = Mathf.Clamp(listScroll.y, top + 42 - height, top);
+        }
+
+        private bool Matches(EntityResConfig entry)
+        {
+            return (Types[typeIndex] == EntityType.None || entry.Type == Types[typeIndex]) &&
+                ($"{entry.id} {entry.resName}").IndexOf(filter.Trim(), StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private void DrawHeader(EntityResConfig selected, bool compact)
+        {
+            float width = position.width;
+            float start = width - 127;
+            string name = selected != null ? selected.resName : config ? $"{config.name}（未登记）" : "选择实体";
+            string info = selected == null ? name :
+                $"{name}     ID {selected.id}   ·   {selected.Type}   ·   序号 {EntityIdUtils.GetIndex(selected.id)}";
+            Rect identity = new Rect(6, 7, start - 12, 23);
+            if (compact)
+            {
+                string label = selected != null && width < 560 ? $"{name}   ·   ID {selected.id}" : info;
+                if (GUI.Button(identity, new GUIContent(_picker ? "返回  ·  " + name : label, info), EditorStyles.popup))
+                {
+                    _picker = !_picker;
+                    _focusSearch = _picker;
+                    GUI.FocusControl(null);
+                    GUIUtility.ExitGUI();
+                }
+            }
+            else GUI.Label(identity, new GUIContent(info, info), EditorStyles.boldLabel);
+
+            using (new EditorGUI.DisabledScope(!config))
+            {
+                if (GUI.Button(new Rect(start, 7, 60, 23), config && EditorUtility.IsDirty(config) ? "保存 *" : "保存"))
+                    Save();
+            }
+
+            Rect help = new Rect(width - 63, 7, 57, 23);
+            if (GUI.Button(help, "快捷键")) PopupWindow.Show(help, new Shortcuts());
+        }
+
+        private void Save()
+        {
+            AssetDatabase.SaveAssetIfDirty(config);
+            ShowNotification(new GUIContent(EditorUtility.IsDirty(config) ? "配置未保存，请检查文件权限" : "配置已保存"));
+        }
+
+        private void DrawLibrary(EntityResConfig selected)
+        {
+            GUILayout.Label($"资源库   {_table.entityResConfigs.Length}", EditorStyles.boldLabel);
+            EditorGUI.BeginChangeCheck();
+            GUI.SetNextControlName(SEARCH_CONTROL);
+            filter = EditorGUILayout.TextField(filter, EditorStyles.toolbarSearchField);
+            if (filter.Length == 0 && GUI.GetNameOfFocusedControl() != SEARCH_CONTROL)
+            {
+                Rect hint = GUILayoutUtility.GetLastRect();
+                hint.xMin += 18;
+                GUI.Label(hint, "名称或资源 ID", EditorStyles.miniLabel);
+            }
+            if (_focusSearch && Event.current.type == EventType.Repaint)
+            {
+                EditorGUI.FocusTextInControl(SEARCH_CONTROL);
+                _focusSearch = false;
+            }
             using (new EditorGUILayout.HorizontalScope())
             {
-                DrawEntityList(selected);
-                using (new EditorGUILayout.VerticalScope(GUILayout.ExpandWidth(true)))
+                typeIndex = EditorGUILayout.Popup(typeIndex, TypeLabels);
+                if (GUILayout.Button("重置", GUILayout.Width(48)))
                 {
-                    if (_creation != null)
-                    {
-                        DrawCreation();
-                        return;
-                    }
-
-                    if (!config)
-                    {
-                        EditorGUILayout.HelpBox("从左侧选择实体，或添加一个新实体。", MessageType.Info);
-                        return;
-                    }
-
-                    DrawDetails(selected);
+                    typeIndex = 0;
+                    filter = string.Empty;
+                    GUI.FocusControl(null);
+                    GUI.changed = true;
                 }
             }
-        }
-
-        private void DrawEntityList(EntityResConfig selected)
-        {
-            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox, GUILayout.Width(LIST_WIDTH)))
+            if (EditorGUI.EndChangeCheck()) listScroll = Vector2.zero;
+            GUILayout.Space(4);
+            listScroll = EditorGUILayout.BeginScrollView(listScroll);
+            bool any = false;
+            foreach (EntityResConfig entry in _table.entityResConfigs)
             {
-                using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
-                {
-                    GUILayout.Label($"实体列表  {_table.entityResConfigs.Length}", EditorStyles.boldLabel);
-                    GUILayout.FlexibleSpace();
-                    if (GUILayout.Button("定位表", EditorStyles.toolbarButton)) EditorGUIUtility.PingObject(_table);
-                }
-                _filter = EditorGUILayout.TextField(_filter, EditorStyles.toolbarSearchField);
-                _listScroll = EditorGUILayout.BeginScrollView(_listScroll);
-                bool any = false;
-                bool selectionVisible = false;
-                foreach (EntityResConfig entry in _table.entityResConfigs)
-                {
-                    string label = $"{entry.id}    {entry.resName}";
-                    if (label.IndexOf(_filter, StringComparison.OrdinalIgnoreCase) < 0) continue;
-                    any = true;
-                    bool active = _creation == null && entry == selected;
-                    selectionVisible |= active;
-                    DrawRow(entry, active);
-                }
-                if (!any) GUILayout.Label(_filter.Length == 0 ? "尚无实体" : "没有匹配的实体", EditorStyles.centeredGreyMiniLabel);
-                EditorGUILayout.EndScrollView();
-
-                using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode || _creation != null))
-                {
-                    if (GUILayout.Button("添加实体", GUILayout.Height(26)))
-                    {
-                        GUI.FocusControl(null);
-                        _creation = new EntityCreationPanel();
-                        GUIUtility.ExitGUI();
-                    }
-                    using (new EditorGUI.DisabledScope(!selectionVisible))
-                    {
-                        if (GUILayout.Button("删除选中实体", GUILayout.Height(24))) DeleteEntity(selected);
-                    }
-                }
+                if (!Matches(entry)) continue;
+                any = true;
+                Rect row = EditorGUILayout.GetControlRect(false, 40);
+                bool active = entry == selected;
+                DrawBackground(row, active, row.Contains(Event.current.mousePosition));
+                GUI.Label(new Rect(row.x + 8, row.y + 2, row.width - 16, 19),
+                    new GUIContent(entry.resName, entry.resName), EditorStyles.boldLabel);
+                string info = $"ID {entry.id}    ·    {entry.Type}" + (!entry.config ? "   缺少配置" : "");
+                GUI.Label(new Rect(row.x + 8, row.y + 20, row.width - 16, 17), info, EditorStyles.miniLabel);
+                if (!GUI.Button(row, GUIContent.none, GUIStyle.none)) continue;
+                GUI.FocusControl(null);
+                SelectResource(entry);
+                GUIUtility.ExitGUI();
             }
-        }
-
-        private void DrawRow(EntityResConfig entry, bool active)
-        {
-            Rect row = EditorGUILayout.GetControlRect(false, 28);
-            bool hover = row.Contains(Event.current.mousePosition);
-            if (active || hover)
+            if (!any) GUILayout.Label("没有匹配的资源", EditorStyles.centeredGreyMiniLabel);
+            EditorGUILayout.EndScrollView();
+            using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
             {
-                Color background = EditorGUIUtility.isProSkin
-                    ? new Color(0.20f, 0.36f, 0.53f) : new Color(0.63f, 0.79f, 0.96f);
-                if (!active) background.a = 0.3f;
-                EditorGUI.DrawRect(row, background);
+                if (GUILayout.Button("＋  添加实体", GUILayout.Height(27)))
+                {
+                    GUI.FocusControl(null);
+                    _creation = new EntityCreationPanel();
+                    GUIUtility.ExitGUI();
+                }
+                using (new EditorGUI.DisabledScope(!config || selected == null || !Matches(selected)))
+                {
+                    if (GUILayout.Button("删除实体…", GUILayout.Height(25))) DeleteEntity(selected);
+                }
             }
-
-            GUI.Label(new Rect(row.x + 8, row.y, 48, row.height), entry.id.ToString(), EditorStyles.label);
-            string name = entry.config ? entry.resName : $"{entry.resName}（缺少配置）";
-            GUI.Label(new Rect(row.x + 56, row.y, row.width - 60, row.height),
-                new GUIContent(name, name), active ? EditorStyles.boldLabel : EditorStyles.label);
-            if (active) EditorGUI.DrawRect(new Rect(row.x, row.y, 3, row.height), EditorGUIUtility.isProSkin
-                ? new Color(0.52f, 0.79f, 1) : new Color(0.12f, 0.36f, 0.65f));
-            if (!entry.config || active || !GUI.Button(row, GUIContent.none, GUIStyle.none)) return;
-            GUI.FocusControl(null);
-            Bind(entry.config);
-            GUIUtility.ExitGUI();
         }
 
         private void DeleteEntity(EntityResConfig selected)
@@ -232,85 +270,115 @@ namespace Editor
                 return;
             }
             GUI.FocusControl(null);
-            Bind(FirstConfig());
+            SelectConfig(FirstConfig());
             ShowNotification(new GUIContent($"已删除 {selected.resName}"));
             GUIUtility.ExitGUI();
         }
 
         private void DrawCreation()
         {
-            using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
+            EntityResConfig created = _creation.Draw(this, _table, out bool cancelled);
+            if (cancelled)
             {
-                GUILayout.Label("添加实体", EditorStyles.boldLabel);
-                GUILayout.FlexibleSpace();
-                if (GUILayout.Button("取消", EditorStyles.toolbarButton))
-                {
-                    GUI.FocusControl(null);
-                    Bind(config);
-                    GUIUtility.ExitGUI();
-                }
+                GUI.FocusControl(null);
+                _creation.Dispose();
+                _creation = null;
+                GUIUtility.ExitGUI();
             }
-
-            EntityResConfig created = _creation.Draw(_table);
             if (created == null) return;
             GUI.FocusControl(null);
-            _filter = string.Empty;
-            _listScroll.y = _table.entityResConfigs.Length * 32;
-            Bind(created.config);
-            EditorGUIUtility.PingObject(config.previewPrefab);
+            SwitchMode(false);
+            SelectResource(created);
             ShowNotification(new GUIContent($"已创建 {created.resName}"));
             GUIUtility.ExitGUI();
         }
 
-        private void DrawDetails(EntityResConfig selected)
+        private void DrawDetails(bool compact, EntityResConfig selected)
         {
-            using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
+            int current = compact && _previewOnly ? 2 : battleMode ? 1 : 0;
+            int next = GUILayout.Toolbar(current, compact ? CompactTabs : Tabs, GUILayout.Height(25));
+            if (next != current)
             {
-                GUILayout.Label(selected == null ? $"{config.name}（未登记）" : selected.resName, EditorStyles.boldLabel);
-                if (selected != null)
-                    GUILayout.Label($"资源 ID  {selected.id}    类型  {selected.Type}    序号  {EntityIdUtils.GetIndex(selected.id)}");
-                GUILayout.FlexibleSpace();
-                if (config.actionTable && GUILayout.Button("编辑技能", EditorStyles.toolbarButton))
+                GUI.FocusControl(null);
+                if (next == 2) _previewOnly = true;
+                else SwitchMode(next == 1);
+                GUIUtility.ExitGUI();
+            }
+            GUILayout.Space(4);
+            if (current == 2) DrawPreview();
+            else if (battleMode)
+            {
+                battlePanel.DrawSpawn(_battle, selected);
+                battlePanel.DrawInstances(_battle, _table, selected, OnOpenConfig);
+                if (compact && _battle == null && position.height >= 460)
+                {
+                    GUILayout.Space(5);
+                    DrawPreview();
+                }
+            }
+            else if (config)
+            {
+                int tab = GUILayout.Toolbar(group, Groups, GUILayout.Height(21));
+                if (tab != group)
+                {
+                    group = tab;
+                    GUI.FocusControl(null);
+                    _scroll = Vector2.zero;
+                    GUIUtility.ExitGUI();
+                }
+                GUILayout.Space(4);
+                _data.Update();
+                _scroll = EditorGUILayout.BeginScrollView(_scroll);
+                float previous = EditorGUIUtility.labelWidth;
+                EditorGUIUtility.labelWidth = 118;
+                EntityConfigEditor.DrawModules(_data, group);
+                EditorGUIUtility.labelWidth = previous;
+                EditorGUILayout.EndScrollView();
+                if (_data.ApplyModifiedProperties()) Repaint();
+            }
+            else EditorGUILayout.HelpBox("请在资源库选择带有配置的实体。", MessageType.Info);
+        }
+
+        private void DrawEditorButtons(Rect footer)
+        {
+            float half = Mathf.Floor((footer.width - 4) / 2);
+            using (new EditorGUI.DisabledScope(!config || !config.actionTable))
+            {
+                if (GUI.Button(new Rect(footer.x, footer.y, half, footer.height), "编辑技能"))
                     SkillEditorWindow.Open(config.actionTable);
-                if (config is PlayerEntityConfig player && player.comboConfig &&
-                    GUILayout.Button("编辑行为图", EditorStyles.toolbarButton))
-                    BehaviourGraphEditorWindow.Open(player.comboConfig);
             }
 
-            using (new EditorGUILayout.HorizontalScope())
+            PlayerEntityConfig player = config as PlayerEntityConfig;
+            using (new EditorGUI.DisabledScope(!player || !player.comboConfig))
             {
-                float available = position.width - LIST_WIDTH - 12;
-                float width = Mathf.Clamp(available * previewRatio, 350, available - 370);
-                using (new EditorGUILayout.VerticalScope(GUILayout.Width(width)))
-                    DrawPreview();
-
-                DrawSplitter(width, available);
-
-                using (new EditorGUILayout.VerticalScope())
-                {
-                    _data.Update();
-                    _scroll = EditorGUILayout.BeginScrollView(_scroll);
-                    EntityConfigEditor.DrawModules(_data);
-                    EditorGUILayout.EndScrollView();
-                    if (_data.ApplyModifiedProperties()) Repaint();
-
-                    using (new EditorGUILayout.HorizontalScope())
-                    {
-                        if (GUILayout.Button("定位配置")) EditorGUIUtility.PingObject(config);
-                        if (GUILayout.Button("保存配置")) AssetDatabase.SaveAssetIfDirty(config);
-                    }
-                }
+                if (GUI.Button(new Rect(footer.x + half + 4, footer.y, footer.width - half - 4, footer.height), "行为图"))
+                    BehaviourGraphEditorWindow.Open(player.comboConfig);
             }
         }
 
-        private void DrawSplitter(float width, float available)
+        private void OnOpenConfig(EntityConfig asset)
         {
-            Rect rect = GUILayoutUtility.GetRect(6, 6, GUILayout.ExpandHeight(true));
+            GUI.FocusControl(null);
+            SwitchMode(false);
+            SelectConfig(asset);
+            GUIUtility.ExitGUI();
+        }
+
+        private void DrawPreview()
+        {
+            if (config) _preview.Draw(this, config);
+            else EditorGUILayout.HelpBox("请选择带有配置的资源进行预览。", MessageType.Info);
+        }
+
+        private void DrawSplitter(Rect rect, float width, float available)
+        {
             int control = GUIUtility.GetControlID(FocusType.Passive);
             EditorGUIUtility.AddCursorRect(rect, MouseCursor.ResizeHorizontal, control);
-            EditorGUI.DrawRect(rect, new Color(0.1f, 0.1f, 0.1f));
-            EditorGUI.DrawRect(new Rect(rect.x + 2, rect.center.y - 18, 2, 36),
-                GUIUtility.hotControl == control ? Color.white : Color.gray);
+            bool dark = EditorGUIUtility.isProSkin;
+            EditorGUI.DrawRect(rect, dark ? new Color32(54, 54, 54, 255) : new Color32(200, 200, 200, 255));
+            EditorGUI.DrawRect(new Rect(rect.x + 3, rect.y, 1, rect.height), new Color(0, 0, 0, 0.4f));
+            EditorGUI.DrawRect(new Rect(rect.x + 2, rect.center.y - 18, 3, 36),
+                GUIUtility.hotControl == control ? EditorStyles.label.normal.textColor : Color.gray);
 
             Event current = Event.current;
             if (current.type == EventType.MouseDown && current.button == 0 && rect.Contains(current.mousePosition))
@@ -321,7 +389,7 @@ namespace Editor
             }
             else if (GUIUtility.hotControl == control && current.type == EventType.MouseDrag)
             {
-                previewRatio = Mathf.Clamp(current.mousePosition.x - _dragOffset, 350, available - 370) / available;
+                previewRatio = Mathf.Clamp(current.mousePosition.x - _dragOffset, MIN_PREVIEW, available - MIN_DETAILS) / available;
                 current.Use();
                 Repaint();
             }
@@ -332,187 +400,161 @@ namespace Editor
             }
         }
 
-        private void DrawPreview()
+        private sealed class Shortcuts : PopupWindowContent
         {
-            if (_viewport == null)
+            public override Vector2 GetWindowSize() => new Vector2(240, 132);
+
+            public override void OnGUI(Rect rect)
             {
-                _viewport = new BattlePreviewViewport(false);
-                GameObject guides = new GameObject("Entity Guides");
-                _viewport.AddSingleGO(guides);
-                CreateLines(_capsuleLines, guides.transform, Color.cyan);
-                CreateLines(_searchLines, guides.transform, new Color(1, 0.76f, 0.23f));
-                CreateLines(_pitchLines, guides.transform, new Color(1, 0.48f, 0.76f));
-                Frame(false);
+                GUILayout.Space(5);
+                EditorGUILayout.LabelField("Ctrl + F", "查找资源");
+                EditorGUILayout.LabelField("Ctrl + S", "保存配置");
+                EditorGUILayout.LabelField("Alt + 左键", "旋转预览");
+                EditorGUILayout.LabelField("中键", "平移预览");
+                EditorGUILayout.LabelField("滚轮", "缩放预览");
+                EditorGUILayout.LabelField("Esc", "退出选择器或弹窗");
+            }
+        }
+
+        #region 生命周期
+
+        private void OnGUI()
+        {
+            if (Event.current.type == EventType.Layout)
+            {
+                BattleManager manager = Application.isPlaying ? Global.Get<BattleManager>() : null;
+                BattleManager running = manager != null && manager.IsRunning ? manager : null;
+                if (_battle != null && _battle != running) battlePanel.ResetSession();
+                _battle = running;
             }
 
-            GameObject prefab = config.previewPrefab;
-            if (!prefab && config.actionTable) prefab = config.actionTable.previewPrefab;
-            WeaponConfig weapon = config.equipmentConfig.weaponConfig;
-            int revision = weapon ? EditorUtility.GetDirtyCount(weapon) : 0;
-            if (_prefab != prefab || _previewWeapon != weapon || _weaponRevision != revision)
+            if (Event.current.type == EventType.MouseMove) Repaint();
+            if (_creation != null)
             {
-                if (_model) DestroyImmediate(_model);
-                _prefab = prefab;
-                _previewWeapon = weapon;
-                _weaponRevision = revision;
-                _weaponWarning = null;
-                _orientation = null;
-                if (prefab)
+                DrawCreation();
+                return;
+            }
+
+            float width = position.width;
+            bool compact = width < LIBRARY_WIDTH + MIN_PREVIEW + MIN_DETAILS + SPLITTER + 24;
+            Event current = Event.current;
+            if (_picker && current.type == EventType.KeyDown && current.keyCode == KeyCode.Escape)
+            {
+                _picker = _focusSearch = false;
+                GUI.FocusControl(null);
+                current.Use();
+                Repaint();
+                GUIUtility.ExitGUI();
+            }
+            if (current.type == EventType.KeyDown && (current.control || current.command))
+            {
+                if (current.keyCode == KeyCode.F)
                 {
-                    _model = new GameObject("Entity Preview");
-                    _model.SetActive(false);
-                    _viewport.AddSingleGO(_model);
-                    GameObject instance = Instantiate(prefab, _model.transform);
-                    instance.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-                    _orientation = instance.transform.Find($"{EntityVisualPresentation.VISUAL_CHILD_NAME}/orientation");
-                    WeaponPreviewUtils.Mount(instance, weapon, out _weaponWarning);
-                    foreach (MonoBehaviour script in instance.GetComponentsInChildren<MonoBehaviour>(true))
-                        DestroyImmediate(script);
-                    foreach (Camera camera in instance.GetComponentsInChildren<Camera>(true))
-                        camera.enabled = false;
-                    _model.SetActive(true);
+                    _picker = compact;
+                    _focusSearch = true;
+                    current.Use();
+                    Repaint();
+                    GUIUtility.ExitGUI();
                 }
-                Frame(false);
-            }
-
-            using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
-            {
-                _capsule = GUILayout.Toggle(_capsule, "胶囊体", EditorStyles.toolbarButton);
-                _search = GUILayout.Toggle(_search, "搜索范围", EditorStyles.toolbarButton);
-                _pitch = GUILayout.Toggle(_pitch, "俯仰角", EditorStyles.toolbarButton);
-                GUILayout.FlexibleSpace();
-                if (GUILayout.Button("聚焦实体", EditorStyles.toolbarButton)) Frame(false);
-                if (GUILayout.Button("查看全貌", EditorStyles.toolbarButton)) Frame(true);
-            }
-
-            Rect rect = GUILayoutUtility.GetRect(1, 1, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
-
-            if (Event.current.type == EventType.Repaint && rect.height > 0)
-                UpdateGuides(rect.height);
-            _viewport.Draw(rect, this);
-            if (_weaponWarning != null) EditorGUILayout.HelpBox(_weaponWarning, MessageType.Warning);
-            GUILayout.Label(!prefab ? "未指定预览预制体" : config.previewPrefab ? prefab.name : $"技能表预览 · {prefab.name}");
-            GUILayout.Label("Alt + 左键旋转    中键平移    滚轮缩放", EditorStyles.miniLabel);
-            GUILayout.Space(4);
-        }
-
-        private void Frame(bool includeSearch)
-        {
-            MovementConfig movement = config.movementConfig;
-            Bounds bounds = new Bounds(Vector3.up * movement.height / 2,
-                new Vector3(movement.radius * 2, movement.height, movement.radius * 2));
-            if (_model)
-            {
-                foreach (Renderer renderer in _model.GetComponentsInChildren<Renderer>())
-                    if (renderer is MeshRenderer or SkinnedMeshRenderer) bounds.Encapsulate(renderer.bounds);
-            }
-            if (includeSearch && _search)
-                bounds.Encapsulate(new Bounds(Vector3.zero, Vector3.one * config.Attack.searchRange * 2));
-            _viewport.Frame(bounds);
-        }
-
-        private void CreateLines(LineRenderer[] lines, Transform parent, Color color)
-        {
-            for (int i = 0; i < lines.Length; i++)
-            {
-                lines[i] = _viewport.CreateLine(parent, "Guide", color, 1f);
-                lines[i].loop = lines == _capsuleLines;
-                lines[i].sharedMaterial.SetInt("_Cull", (int)UnityEngine.Rendering.CullMode.Off);
-            }
-        }
-
-        private void UpdateGuides(float height)
-        {
-            MovementConfig movement = config.movementConfig;
-            Vector3 center = Vector3.up * movement.height / 2;
-            float radius = movement.radius;
-            float width = _viewport.ViewHeight / height * 1.8f;
-            foreach (LineRenderer line in _capsuleLines)
-            {
-                line.enabled = _capsule && radius > 0;
-                line.widthMultiplier = width;
-            }
-
-            if (_capsule && radius > 0)
-            {
-                Vector3 offset = Vector3.up * Mathf.Max(0, movement.height / 2 - radius);
-                Vector3 top = center + offset;
-                Vector3 bottom = center - offset;
-                _capsuleLines[1].enabled = top != bottom;
-                const int segments = 64;
-                for (int i = 0; i < 4; i++)
-                    _capsuleLines[i].positionCount = i < 2 ? segments : segments + 2;
-
-                for (int i = 0; i < segments; i++)
+                else if (current.keyCode == KeyCode.S && config)
                 {
-                    float angle = i * 2 * Mathf.PI / segments;
-                    Vector3 ring = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * radius;
-                    _capsuleLines[0].SetPosition(i, top + ring);
-                    _capsuleLines[1].SetPosition(i, bottom + ring);
-                }
-
-                // 两条闭合轮廓各包含上下半圆，半圆端点之间直接连接为直边。
-                for (int i = 0; i <= segments / 2; i++)
-                {
-                    float angle = i * 2 * Mathf.PI / segments;
-                    Vector3 vertical = Vector3.up * (Mathf.Sin(angle) * radius);
-                    Vector3 horizontal = Vector3.right * (Mathf.Cos(angle) * radius);
-                    Vector3 depth = Vector3.forward * (Mathf.Cos(angle) * radius);
-                    int j = i + segments / 2 + 1;
-                    _capsuleLines[2].SetPosition(i, top + vertical + horizontal);
-                    _capsuleLines[2].SetPosition(j, bottom - vertical - horizontal);
-                    _capsuleLines[3].SetPosition(i, top + vertical + depth);
-                    _capsuleLines[3].SetPosition(j, bottom - vertical - depth);
+                    Save();
+                    current.Use();
                 }
             }
 
-            Quaternion facing = _orientation ? Quaternion.Euler(0, _orientation.eulerAngles.y, 0) : Quaternion.identity;
-            Vector3 forward = facing * Vector3.forward;
-            float half = Mathf.Clamp(config.Attack.searchHalfAngle, 0, 180);
-            UpdateSector(_searchLines, _search, Vector3.zero, forward, facing * Vector3.right,
-                -half, half, config.Attack.searchRange, width);
-            UpdateSector(_pitchLines, _pitch, _orientation ? _orientation.position : center, forward, Vector3.down,
-                config.viewConfig.minAimPitch, config.viewConfig.maxAimPitch, Mathf.Max(1, movement.height * 0.72f), width);
+            EntityResConfig selected = Selected();
+            DrawHeader(selected, compact);
+            const float top = 37;
+            float height = position.height - top - 6;
+            EditorGUI.DrawRect(new Rect(0, top - 3, width, 1), new Color(0, 0, 0, 0.4f));
+            if (!compact || _picker)
+            {
+                using (new GUILayout.AreaScope(new Rect(5, top, compact ? width - 10 : LIBRARY_WIDTH - 10, height)))
+                {
+                    if (_table) DrawLibrary(selected);
+                    else EditorGUILayout.HelpBox($"未找到实体表 {EntityTable.ASSET_PATH}", MessageType.Error);
+                }
+                if (compact) return;
+            }
+
+            float left = 5;
+            if (!compact)
+            {
+                _previewOnly = _picker = false;
+                EditorGUI.DrawRect(new Rect(LIBRARY_WIDTH, top - 2, 1, height + 8), new Color(0, 0, 0, 0.4f));
+                float available = width - LIBRARY_WIDTH - SPLITTER - 20;
+                float preview = Mathf.Clamp(available * previewRatio, MIN_PREVIEW, available - MIN_DETAILS);
+                using (new GUILayout.AreaScope(new Rect(LIBRARY_WIDTH + 6, top, preview, height)))
+                    DrawPreview();
+                float edge = LIBRARY_WIDTH + preview + 10;
+                DrawSplitter(new Rect(edge, top - 2, SPLITTER, height + 8), preview, available);
+                left = edge + SPLITTER + 4;
+            }
+
+            Rect details = new Rect(left, top, width - left - 5, height);
+            if (!_previewOnly)
+            {
+                Rect footer = new Rect(left + 2, details.yMax - 27, details.width - 4, 27);
+                details.yMax = footer.y - 5;
+                DrawEditorButtons(footer);
+            }
+            using (new GUILayout.AreaScope(details))
+                DrawDetails(compact, selected);
         }
 
-        private static void UpdateSector(LineRenderer[] lines, bool visible, Vector3 origin, Vector3 forward,
-            Vector3 tangent, float min, float max, float length, float width)
+        private void OnInspectorUpdate()
         {
-            LineRenderer outline = lines[0];
-            outline.enabled = visible && length > 0;
-            outline.widthMultiplier = width;
-            bool full = max - min >= 360;
-            outline.loop = full;
-            lines[1].enabled = lines[2].enabled = outline.enabled && !full;
-            Vector3 step = forward * (length / (2 * (lines.Length - 3)));
-            for (int i = 3; i < lines.Length; i++)
-            {
-                LineRenderer dash = lines[i];
-                dash.enabled = outline.enabled && min < 0 && max > 0;
-                if (!dash.enabled) continue;
-                dash.widthMultiplier = width * 0.65f;
-                dash.positionCount = 2;
-                dash.SetPosition(0, origin + step * (2 * (i - 3)));
-                dash.SetPosition(1, origin + step * (2 * (i - 3) + 1));
-            }
-
-            if (!outline.enabled) return;
-            int steps = Mathf.Clamp(Mathf.CeilToInt(Mathf.Abs(max - min) / 3), 12, 128);
-            outline.positionCount = full ? steps : steps + 1;
-            for (int i = 0; i < outline.positionCount; i++)
-            {
-                float angle = Mathf.Lerp(min, max, (float)i / steps) * Mathf.Deg2Rad;
-                outline.SetPosition(i, origin + length * (forward * Mathf.Cos(angle) + tangent * Mathf.Sin(angle)));
-            }
-            if (full) return;
-            for (int i = 1; i <= 2; i++)
-            {
-                LineRenderer edge = lines[i];
-                edge.widthMultiplier = width;
-                edge.positionCount = 2;
-                edge.SetPosition(0, origin);
-                edge.SetPosition(1, outline.GetPosition(i == 1 ? 0 : steps));
-            }
+            if (Application.isPlaying || _battle != null) Repaint();
         }
+
+        private void OnEnable()
+        {
+            minSize = new Vector2(480, 320);
+            wantsMouseMove = true;
+            _table = AssetDatabase.LoadAssetAtPath<EntityTable>(EntityTable.ASSET_PATH);
+            Undo.undoRedoPerformed += Repaint;
+            Undo.postprocessModifications += OnModifications;
+            Bind(config ? config : Selected() != null ? Selected().config : FirstConfig(), resourceId);
+        }
+
+        private EntityConfig FirstConfig()
+        {
+            return _table ? Array.Find(_table.entityResConfigs, entry => entry.config)?.config : null;
+        }
+
+        private void OnProjectChange()
+        {
+            _preview.Dispose();
+            _creation?.OnProjectChange();
+            if (!_table) _table = AssetDatabase.LoadAssetAtPath<EntityTable>(EntityTable.ASSET_PATH);
+            if (_creation == null && !config && Selected() == null) Bind(FirstConfig());
+            Repaint();
+        }
+
+        private UndoPropertyModification[] OnModifications(UndoPropertyModification[] changes)
+        {
+            foreach (UndoPropertyModification change in changes)
+            {
+                if (change.currentValue.target != config && change.currentValue.target != _preview.Weapon) continue;
+                Repaint();
+                break;
+            }
+            return changes;
+        }
+
+        private void OnDisable()
+        {
+            Undo.undoRedoPerformed -= Repaint;
+            Undo.postprocessModifications -= OnModifications;
+            _creation?.Dispose();
+            _creation = null;
+            _data?.Dispose();
+            _data = null;
+            _preview.Dispose();
+            battlePanel.ResetSession();
+        }
+
+        #endregion
     }
 }

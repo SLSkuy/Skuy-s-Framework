@@ -14,6 +14,7 @@ Scenes live in `Assets/Scenes`, including `LaunchScene.unity` and development sc
 ## Local Project Knowledge Base
 
 - When editing `Assets/Scripts/**/*.cs`, read both [C# Coding Style](.agents/rules/coding-style.md) for naming, formatting, member order, and file organization and [Project Conventions](.agents/rules/project-conventions.md) for implementation rules, module layout, lifecycle, networking, and data flow. Use IDE formatting with the repository's `.editorconfig` settings.
+- When creating or changing Unity Editor UI, follow [Unity Editor Tool UI](.agents/rules/editor-tools.md).
 - When adding or changing Unity assets, read [Unity Asset Metadata](.agents/rules/unity-meta.md) for the Editor-generated `.meta` workflow.
 
 ## Project Documentation

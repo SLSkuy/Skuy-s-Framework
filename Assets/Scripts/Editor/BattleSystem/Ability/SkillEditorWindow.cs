@@ -71,10 +71,10 @@ namespace Editor
         private readonly List<Material> _previewMaterials = new();
 
 
-        [MenuItem("Tools/BattleSystem/动作编辑器")]
+        [MenuItem("Tools/BattleSystem/动作编辑器 " + EditorShortcuts.ACTION_EDITOR)]
         public static void Open()
         {
-            GetWindow<SkillEditorWindow>("动作编辑器").Show();
+            GetWindow<SkillEditorWindow>("动作编辑器").Focus();
         }
 
         public static void Open(ActionTable target)
