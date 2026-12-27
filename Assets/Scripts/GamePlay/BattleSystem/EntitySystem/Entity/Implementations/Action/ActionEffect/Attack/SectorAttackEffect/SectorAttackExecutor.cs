@@ -12,7 +12,6 @@ namespace GamePlay.BattleSystem.ActionEffects
         private readonly HashSet<EntityCharacter> _hits = new();
         private Collider[] _overlapResults = new Collider[32];
         
-        private readonly AttributeModule _attribute;
         private readonly MovementModule _movement;
         
         private SectorAttackEffect _effect;
@@ -20,7 +19,6 @@ namespace GamePlay.BattleSystem.ActionEffects
 
         public SectorAttackExecutor(EntityCharacter character) : base(character)
         {
-            _attribute = character.Context.Get<AttributeModule>();
             _movement = character.Context.Get<MovementModule>();
         }
 
@@ -78,7 +76,8 @@ namespace GamePlay.BattleSystem.ActionEffects
 
                 EntityCharacter target = hurtBox.Owner;
                 if (target == _character || !_hits.Add(target)) continue;
-                target.Context.Get<AttributeModule>().Damage(_attribute);
+                
+                _character.Attack(target);
             }
         }
 

@@ -122,10 +122,18 @@ namespace GamePlay.BattleSystem
         #region 实体行为
 
         /// <summary>发起一次攻击实体目标行为</summary>
-        public virtual void Attack(EntityCharacter defender) { }
+        public virtual void Attack(EntityCharacter defender)
+        {
+            // TODO: 接收攻击造成的结构
+            defender.Damage(this);
+        }
 
         /// <summary>受到一次攻击</summary>
-        public virtual void Damage(EntityCharacter attacker) { }
+        public virtual void Damage(EntityCharacter attacker)
+        {
+            // TODO: 受伤攻击占位
+            _attribute.Damage(attacker.Get<AttributeModule>());
+        }
 
         #endregion
         

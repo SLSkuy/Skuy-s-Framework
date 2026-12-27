@@ -10,8 +10,7 @@ namespace GamePlay.BattleSystem.ActionEffects
         /// <summary>当前命中窗口中已结算的实体角色</summary>
         private readonly HashSet<EntityCharacter> _hits = new();
         private Collider[] _overlapResults = new Collider[32];
-
-        private readonly AttributeModule _attribute;
+        
         private readonly EquipmentModule _equipment;
         private WeaponAnchor _weaponAnchor;
 
@@ -32,7 +31,6 @@ namespace GamePlay.BattleSystem.ActionEffects
 
         public WeaponCapsuleExecutor(EntityCharacter character) : base(character)
         {
-            _attribute = character.Context.Get<AttributeModule>();
             _equipment = character.Context.Get<EquipmentModule>();
         }
 
@@ -97,9 +95,8 @@ namespace GamePlay.BattleSystem.ActionEffects
                 if (!collider.TryGetComponent(out DamagedBox hurtBox)) continue;
                 EntityCharacter target = hurtBox.Owner;
                 if (!_hits.Add(target)) continue;   // 已经处理过了
-
-                // TODO: 替换临时伤害结算算法
-                target.Context.Get<AttributeModule>().Damage(_attribute);
+                
+                _character.Attack(target);
             }
         }
 

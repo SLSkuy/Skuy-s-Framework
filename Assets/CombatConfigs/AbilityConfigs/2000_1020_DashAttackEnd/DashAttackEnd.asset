@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.ActionConfig
   actionId: 1020
   actionName: DashAttackEnd
-  durationTicks: 250
+  durationTicks: 233
   controlPolicy: 0
   interruptRules: []
   effects:
@@ -32,11 +32,11 @@ MonoBehaviour:
         effectId: 1
         effectInterval:
           start: 0
-          end: 250
+          end: 233
           excludeStart: 0
           excludeEnd: 1
         endPolicy: 0
-        sampleOffset: 78
+        sampleOffset: 95
         blendIn: 0.15
         blendOut: 0.15
         clip: {fileID: 7400000, guid: 0cb186cadd23db943a3553534661725a, type: 2}
@@ -50,15 +50,15 @@ MonoBehaviour:
         isActive: 1
         effectId: 3
         effectInterval:
-          start: 54
-          end: 58
+          start: 37
+          end: 41
           excludeStart: 0
           excludeEnd: 1
         endPolicy: 0
-        radius: 4
-        angle: 80
+        radius: 2.2
+        angle: 360
         height: 2
-        originOffset: {x: 0, y: 0, z: 0}
+        originOffset: {x: 0, y: 0, z: 1.6}
         rotationOffset: {x: 0, y: 0, z: 0}
     - rid: 969288288421281885
       type: {class: AttackAdsorptionEffect, ns: GamePlay.BattleSystem.ActionEffects, asm: Assembly-CSharp}
@@ -66,8 +66,8 @@ MonoBehaviour:
         isActive: 1
         effectId: 2
         effectInterval:
-          start: 20
-          end: 40
+          start: 0
+          end: 20
           excludeStart: 0
           excludeEnd: 1
         endPolicy: 0

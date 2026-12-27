@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.ActionConfig
   actionId: 1021
   actionName: DashAttackEndMiss
-  durationTicks: 345
+  durationTicks: 328
   controlPolicy: 0
   interruptRules: []
   effects:
@@ -30,11 +30,11 @@ MonoBehaviour:
         effectId: 1
         effectInterval:
           start: 0
-          end: 345
+          end: 328
           excludeStart: 0
           excludeEnd: 1
         endPolicy: 0
-        sampleOffset: 78
+        sampleOffset: 95
         blendIn: 0.15
         blendOut: 0.15
         clip: {fileID: 7400000, guid: 65d8c7cb755240549be2768cb83f2903, type: 2}

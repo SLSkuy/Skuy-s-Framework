@@ -10,8 +10,6 @@ namespace GamePlay.BattleSystem.ActionEffects
         private readonly HashSet<EntityCharacter> _hits = new();
         private Collider[] _overlapResults = new Collider[32];
         
-        // TODO: 临时直接使用属性数据，后续考虑配置攻击倍率等信息
-        private readonly AttributeModule _attribute;
         private readonly MovementModule _movement;
 
         private Vector3 _hitBoxPivot;
@@ -21,7 +19,6 @@ namespace GamePlay.BattleSystem.ActionEffects
 
         public HitBoxExecutor(EntityCharacter character) : base(character)
         {
-            _attribute = character.Context.Get<AttributeModule>();
             _movement = character.Context.Get<MovementModule>();
         }
 
@@ -75,8 +72,7 @@ namespace GamePlay.BattleSystem.ActionEffects
                 EntityCharacter target = hurtBox.Owner;
                 if (!_hits.Add(target)) continue;   // 已经处理过了
 
-                // TODO: 替换临时伤害结算算法
-                target.Context.Get<AttributeModule>().Damage(_attribute);
+                _character.Attack(target);
             }
         }
 

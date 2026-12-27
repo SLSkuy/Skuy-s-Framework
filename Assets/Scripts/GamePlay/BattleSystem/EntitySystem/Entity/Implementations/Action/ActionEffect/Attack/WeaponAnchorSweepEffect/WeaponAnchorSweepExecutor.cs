@@ -11,8 +11,7 @@ namespace GamePlay.BattleSystem.ActionEffects
     {
         private readonly HashSet<EntityCharacter> _hits = new();
         private Collider[] _overlapResults = new Collider[32];
-
-        private readonly AttributeModule _attribute;
+        
         private readonly EquipmentModule _equipment;
         private WeaponAnchor _weaponAnchor;
 
@@ -23,7 +22,6 @@ namespace GamePlay.BattleSystem.ActionEffects
 
         public WeaponAnchorSweepExecutor(EntityCharacter character) : base(character)
         {
-            _attribute = character.Context.Get<AttributeModule>();
             _equipment = character.Context.Get<EquipmentModule>();
         }
 
@@ -146,8 +144,9 @@ namespace GamePlay.BattleSystem.ActionEffects
                             !IntersectsTriangle(hurtShape, secondTriangle)) continue;
                     }
 
-                    _hits.Add(target);
-                    target.Context.Get<AttributeModule>().Damage(_attribute);
+                    _hits.Add(target);  // 去重
+                    
+                    _character.Attack(target);
                 }
             }
             finally
