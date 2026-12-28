@@ -76,14 +76,32 @@ namespace Utils
 
         // ReSharper disable Unity.PerformanceAnalysis
         /// <summary>
-        /// 按消息类型注册反序列化 Parser 已登记。同一事件只注册一次。
+        /// 注册消息解析器，同一事件重复登记时必须使用相同的消息类型
         /// </summary>
         public static void RegisterParser<T>(NetEvent evt) where T : class, IMessage, new()
         {
-            if (Parsers.ContainsKey(evt)) return;
-            Parsers[evt] = new T().Descriptor.Parser;
-            Debug.Log($"[Net] 注册事件 {evt}");  
+            MessageParser parser = new T().Descriptor.Parser;
+            if (Parsers.TryGetValue(evt, out MessageParser registered))
+            {
+                if (registered != parser)
+                {
+                    throw new InvalidOperationException(
+                        $"[Net] 事件 {evt} 已注册 {registered.GetType()}，无法再注册 {typeof(T)}");
+                }
+                return;
+            }
+
+            Parsers.Add(evt, parser);
+            Debug.Log($"[Net] 注册事件 {evt}");
         }
+
+        #endregion
+
+        #region DEBUG
+
+#if UNITY_EDITOR
+        internal static MessageParser GetDebugParser(NetEvent evt) => Parsers[evt];
+#endif
 
         #endregion
     }

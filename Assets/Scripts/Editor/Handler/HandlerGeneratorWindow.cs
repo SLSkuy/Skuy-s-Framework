@@ -3,30 +3,39 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
-using System.Text.RegularExpressions;
 using Events;
+using Framework;
 using Google.Protobuf;
+using Network;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEditor.IMGUI.Controls;
+using UnityEditor.UIElements;
 using UnityEngine;
+using UnityEngine.TextCore.Text;
+using UnityEngine.UIElements;
+using Issue = Editor.HandlerConfigurationValidator.Issue;
 
 namespace Editor
 {
     /// <summary>
     /// 按项目 Handler 结构生成网络消息收发与事件适配代码。
     /// </summary>
+    // 静态数据仅包含只读的协议名，跨播放阶段保留。
+    [NoAutoStaticsCleanup]
     public sealed class HandlerGeneratorWindow : EditorWindow
     {
-        private enum HandlerSide { Client, Server, RoomPlayer }
-        private enum ProtocolDirection { Receive, Send, Both }
+        internal enum HandlerSide { Client, Server, RoomPlayer }
+        internal enum ProtocolDirection { Receive, Send, Both }
 
         [Serializable]
-        private class ProtocolField
+        internal class ProtocolField
         {
             public NetEvent eventId;
             public string messageType = "";
             public string memberName = "";
             public ProtocolDirection direction;
+            public bool directionOverridden;
             public bool reliable = true;
         }
 
@@ -35,199 +44,505 @@ namespace Editor
         [SerializeField] private string outputPath = "Assets/Scripts/GamePlay/Handler";
         [SerializeField] private HandlerSide side;
         [SerializeField] private List<ProtocolField> protocols = new();
+        [SerializeField] private int selectedIndex;
+        [SerializeField] private string searchText = "";
+        [SerializeField] private bool problemsOnly;
+        [SerializeField] private Page page;
+
+        private enum Page { List, Details, Preview }
+        private const string STYLE_PATH = "Assets/Scripts/Editor/Handler/HandlerGeneratorWindow.uss";
+        private readonly List<int> _visible = new();
+        private List<Issue> _issues;
+        private IReadOnlyList<NetworkProtocol> _known;
+        private VisualElement _library, _details, _preview, _form;
+        private ToolbarToggle _listTab, _detailsTab, _previewTab;
+        private ToolbarSearchField _search;
+        private Toggle _problems;
+        private ListView _list;
+        private Label _count, _empty, _noSelection, _detailsTitle, _members, _target, _code;
+        private HelpBox _rowError;
+        private Button _add, _event, _message, _jump, _generate;
+        private DropdownField _direction, _channel;
+        private TextField _member;
+        private string _lastResult = "";
+
         private ProtocolDropdown _protocolDropdown;
         private Type[] _messageTypes;
         private string[] _messageLabels;
         private Dictionary<string, Type> _messageLookup;
-        private Vector2 _windowScroll;
-        private Vector2 _previewScroll;
-        private GUIStyle _codeStyle;
-        private bool _showPreview;
-        private string _lastResult = "";
+        private readonly Dictionary<MessageParser, Type> _activeTypes = new();
+        private static readonly string[] EventNames = Enum.GetNames(typeof(NetEvent)).Where(name => name != nameof(NetEvent.ERROR)).ToArray();
+        #region 属性
+        private ProtocolField Selected => selectedIndex >= 0 && selectedIndex < protocols.Count ? protocols[selectedIndex] : null;
+        #endregion
 
-        private static readonly HashSet<string> Keywords = new(
-            ("abstract as base bool break byte case catch char checked class const continue decimal default delegate " +
-             "do double else enum event explicit extern false finally fixed float for foreach goto if implicit in int " +
-             "interface internal is lock long namespace new null object operator out override params private protected " +
-             "public readonly ref return sbyte sealed short sizeof stackalloc static string struct switch this throw " +
-             "true try typeof uint ulong unchecked unsafe ushort using virtual void volatile while").Split(' '));
-
-        [MenuItem("Tools/Framework/Handler Generator")]
+        [MenuItem("Tools/Framework/Handler代码生成器 " + EditorShortcuts.HANDLER_GENERATOR)]
         public static void ShowWindow()
         {
-            GetWindow<HandlerGeneratorWindow>("Handler 生成器").minSize = new Vector2(640f, 620f);
+            GetWindow<HandlerGeneratorWindow>("Handler 生成器").minSize = new Vector2(420f, 480f);
         }
 
         private void OnEnable()
         {
-            minSize = new Vector2(640f, 620f);
+            minSize = new Vector2(420f, 480f);
             RefreshMessageTypes();
         }
 
         private void RefreshMessageTypes()
         {
-            HashSet<string> namespaces = ReadProtocolNamespaces();
-            _messageTypes = TypeCache.GetTypesDerivedFrom<IMessage>()
-                .Where(type => namespaces.Contains(type.Namespace ?? "") && type.IsClass && type.IsVisible && !type.IsAbstract && !type.ContainsGenericParameters
-                    && type.GetConstructor(Type.EmptyTypes) != null)
-                .OrderBy(type => type.FullName, StringComparer.Ordinal).ToArray();
+            _messageTypes = NetworkProtocolCatalog.MessageTypes;
             _messageLookup = _messageTypes.ToDictionary(type => type.FullName, type => type);
             _messageLabels = new[] { "选择协议名称…" }.Concat(_messageTypes.Select(type => type.FullName)).ToArray();
         }
 
-        /// <summary>只使用项目 proto 声明的命名空间，不包含依赖包中的内置协议。</summary>
-        private static HashSet<string> ReadProtocolNamespaces()
+        private static void SelectMessage(ProtocolField protocol, Type type)
         {
-            var namespaces = new HashSet<string>(StringComparer.Ordinal);
-            foreach (string path in Directory.EnumerateFiles(Application.dataPath, "*.proto", SearchOption.AllDirectories))
-            {
-                string relativePath = path.Substring(Application.dataPath.Length).Replace('\\', '/');
-                if (relativePath.StartsWith("/ThirdParty/", StringComparison.OrdinalIgnoreCase)) continue;
+            protocol.messageType = type?.FullName ?? "";
+            protocol.memberName = type?.Name.Replace("_", "") ?? "";
+        }
 
-                string source = File.ReadAllText(path);
-                // 保留字符串字面量，避免把字符串中的 // 或 /* 当作注释。
-                source = Regex.Replace(source, @"""(?:\\.|[^""\\])*""|//[^\r\n]*|/\*[\s\S]*?\*/",
-                    match => match.Value.StartsWith("\"", StringComparison.Ordinal) ? match.Value : " ");
-                Match explicitNamespace = Regex.Match(source, @"\boption\s+csharp_namespace\s*=\s*""([^""]*)""\s*;");
-                if (explicitNamespace.Success)
+        private void SelectEvent(ProtocolField protocol, NetEvent id)
+        {
+            if (protocol.eventId != id) protocol.directionOverridden = false;
+            protocol.eventId = id;
+            NetworkProtocol entry = FindProtocol(id);
+            SelectMessage(protocol, GetMessageType(entry));
+            if (entry == null) return;
+            if (!protocol.directionOverridden) protocol.direction = DefaultDirection(entry, side);
+            protocol.reliable = entry.Channel == TransportType.TCP;
+        }
+
+        internal static ProtocolDirection DefaultDirection(NetworkProtocol entry, HandlerSide handlerSide)
+        {
+            bool server = handlerSide != HandlerSide.Client;
+            bool sends = entry.CanSend(server);
+            bool receives = entry.CanSend(!server);
+            if (entry.IsHandshake && NetworkProtocolCatalog.Entries.TryGetValue(entry.Id, out NetworkProtocolCatalog.Entry declared))
+            {
+                sends = server ? declared.ServerSends : declared.ClientSends;
+                receives = server ? declared.ClientSends : declared.ServerSends;
+            }
+            return sends && receives ? ProtocolDirection.Both : sends ? ProtocolDirection.Send : ProtocolDirection.Receive;
+        }
+
+        private void ChangeSide(HandlerSide nextSide)
+        {
+            foreach (ProtocolField protocol in protocols)
+            {
+                if (protocol.directionOverridden) continue;
+                NetworkProtocol entry = FindProtocol(protocol.eventId);
+                if (entry == null) continue;
+                // 旧窗口保存的行没有手调标记，在首次切端前识别并记住自定义方向。
+                if (protocol.direction != DefaultDirection(entry, side)) protocol.directionOverridden = true;
+                else protocol.direction = DefaultDirection(entry, nextSide);
+            }
+            side = nextSide;
+        }
+
+        private static NetworkProtocol FindProtocol(NetEvent id)
+        {
+            if (EditorApplication.isPlaying) NetworkProtocol.Refresh(Global.Get<NetServer>(), Global.Get<NetClient>());
+            else NetworkProtocol.Refresh(null, null);
+            return NetworkProtocol.Find(id);
+        }
+
+        private Type GetMessageType(NetworkProtocol protocol)
+        {
+            if (protocol == null) return null;
+            MessageParser parser = protocol.Parser;
+            if (!_activeTypes.TryGetValue(parser, out Type type))
+                _activeTypes[parser] = type = parser.ParseFrom(Array.Empty<byte>()).GetType();
+            return type;
+        }
+
+        private void CreateGUI()
+        {
+            VisualElement root = rootVisualElement;
+            root.Clear();
+#if UNITY_EDITOR_WIN
+            FontAsset chinese = Array.Find(Resources.FindObjectsOfTypeAll<FontAsset>(), font => font.name == "Microsoft YaHei SDF");
+            if (chinese) root.style.unityFontDefinition = FontDefinition.FromSDFFont(chinese);
+#endif
+            root.AddToClassList("handler");
+            root.styleSheets.Add(AssetDatabase.LoadAssetAtPath<StyleSheet>(STYLE_PATH));
+            BuildConfiguration(root);
+            Toolbar tabs = new() { name = "navigation" };
+            _listTab = AddTab(tabs, "协议清单", Page.List);
+            _detailsTab = AddTab(tabs, "编辑协议", Page.Details);
+            _previewTab = AddTab(tabs, "代码预览", Page.Preview);
+            root.Add(tabs);
+
+            VisualElement workspace = new() { name = "workspace" };
+            root.Add(workspace);
+            workspace.Add(_library = BuildLibrary());
+            workspace.Add(_details = BuildDetails());
+            workspace.Add(_preview = BuildPreview());
+            BuildFooter(root);
+            root.UnregisterCallback<GeometryChangedEvent>(OnResize);
+            root.RegisterCallback<GeometryChangedEvent>(OnResize);
+            Layout(position.width);
+            Refresh();
+            workspace.schedule.Execute(() =>
+            {
+                if (EditorApplication.isPlaying)
                 {
-                    namespaces.Add(explicitNamespace.Groups[1].Value);
-                    continue;
+                    NetworkProtocol.Refresh(Global.Get<NetServer>(), Global.Get<NetClient>());
+                    if (!ReferenceEquals(_known, NetworkProtocol.All)) Refresh();
                 }
-
-                Match package = Regex.Match(source, @"\bpackage\s+([A-Za-z_][A-Za-z0-9_.]*)\s*;");
-                namespaces.Add(package.Success ? GetPackageNamespace(package.Groups[1].Value) : "");
-            }
-            return namespaces;
+                UpdateFooter();
+            }).Every(500);
         }
 
-        private static string GetPackageNamespace(string package)
+        private void BuildConfiguration(VisualElement root)
         {
-            // protoc 未指定 csharp_namespace 时，将 package 的各段转为 PascalCase。
-            return string.Join(".", package.Split('.').Select(segment =>
+            VisualElement config = new() { name = "config" };
+            root.Add(config);
+            VisualElement names = new() { name = "names" };
+            config.Add(names);
+            DropdownField handlerSide = new("处理端", new List<string> { "客户端", "服务端", "房间服务端" },
+                Enum.IsDefined(typeof(HandlerSide), side) ? (int)side : -1) { name = "side" };
+            handlerSide.RegisterValueChangedCallback(_ =>
             {
-                var name = new StringBuilder();
-                bool capitalize = true;
-                foreach (char character in segment)
-                {
-                    if (character == '_')
-                    {
-                        capitalize = true;
-                        continue;
-                    }
-                    name.Append(capitalize ? char.ToUpperInvariant(character) : character);
-                    capitalize = char.IsDigit(character);
-                }
-                return name.ToString();
-            }));
+                ChangeSide((HandlerSide)handlerSide.index);
+                Refresh();
+            });
+            names.Add(handlerSide);
+            TextField type = new("类名") { name = "className", value = className };
+            type.RegisterValueChangedCallback(evt => { className = evt.newValue; Refresh(); });
+            names.Add(type);
+            TextField space = new("命名空间") { name = "namespaceName", value = namespaceName };
+            space.RegisterValueChangedCallback(evt => { namespaceName = evt.newValue; Refresh(); });
+            names.Add(space);
+            VisualElement path = new() { name = "path" };
+            config.Add(path);
+            TextField directory = new("输出目录") { name = "outputPath", value = outputPath };
+            directory.RegisterValueChangedCallback(evt => { outputPath = evt.newValue; Refresh(); });
+            path.Add(directory);
+            path.Add(new Button(() =>
+            {
+                string selected = EditorUtility.OpenFolderPanel("选择 Handler 输出目录", Application.dataPath, "");
+                if (string.IsNullOrEmpty(selected)) return;
+                string relative = FileUtil.GetProjectRelativePath(selected);
+                if (relative.StartsWith("Assets/", StringComparison.Ordinal)) directory.value = relative;
+                else EditorUtility.DisplayDialog("输出目录", "请选择当前项目 Assets 内的子目录。", "确定");
+            }) { text = "浏览…" });
         }
 
-        private void OnGUI()
+        private ToolbarToggle AddTab(Toolbar toolbar, string text, Page target)
         {
-            _codeStyle ??= new GUIStyle(EditorStyles.textArea) { wordWrap = false };
-            _windowScroll = EditorGUILayout.BeginScrollView(_windowScroll);
-            DrawConfiguration();
-            GUILayout.Space(6f);
-            _showPreview = GUILayout.Toolbar(_showPreview ? 1 : 0, new[] { "协议配置", "代码预览" }, EditorStyles.toolbarButton) == 1;
-            if (_showPreview)
-            {
-                _previewScroll = EditorGUILayout.BeginScrollView(_previewScroll, GUILayout.MinHeight(240f));
-                EditorGUILayout.TextArea(BuildSource(), _codeStyle, GUILayout.ExpandHeight(true));
-                EditorGUILayout.EndScrollView();
-            }
-            else DrawProtocols();
-            EditorGUILayout.EndScrollView();
-            DrawFooter();
+            ToolbarToggle tab = new() { text = text };
+            tab.RegisterValueChangedCallback(_ => ShowPage(target));
+            toolbar.Add(tab);
+            return tab;
         }
 
-        private void DrawConfiguration()
+        private void ShowPage(Page target)
         {
-            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
-            {
-                EditorGUILayout.LabelField("生成配置", EditorStyles.boldLabel);
-                className = EditorGUILayout.TextField("类名", className);
-                namespaceName = EditorGUILayout.TextField("命名空间", namespaceName);
-                side = (HandlerSide)EditorGUILayout.Popup("处理端", (int)side,
-                    new[] { "客户端 · NetClient", "服务端 · NetServer", "房间服务端 · RoomManager" });
-                using (new EditorGUILayout.HorizontalScope())
-                {
-                    outputPath = EditorGUILayout.TextField("输出目录", outputPath);
-                    if (GUILayout.Button("浏览…", GUILayout.Width(70f)))
-                    {
-                        string selected = EditorUtility.OpenFolderPanel("选择 Handler 输出目录", Application.dataPath, "");
-                        if (!string.IsNullOrEmpty(selected))
-                        {
-                            string relative = FileUtil.GetProjectRelativePath(selected);
-                            if (relative == "Assets" || relative.StartsWith("Assets/", StringComparison.Ordinal)) outputPath = relative;
-                            else EditorUtility.DisplayDialog("输出目录", "请选择当前项目 Assets 内的目录。", "确定");
-                        }
-                    }
-                }
-            }
+            page = target;
+            Layout(rootVisualElement.contentRect.width);
         }
 
-        private void DrawProtocols()
+        private void OnResize(GeometryChangedEvent evt) => Layout(evt.newRect.width);
+
+        private void Layout(float width)
         {
-            using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
+            bool narrow = width < 720;
+            bool wide = width >= 1180;
+            rootVisualElement.EnableInClassList("compact", narrow);
+            rootVisualElement.EnableInClassList("wide", wide);
+            _listTab.style.display = narrow ? DisplayStyle.Flex : DisplayStyle.None;
+            _listTab.SetValueWithoutNotify(page == Page.List);
+            _detailsTab.SetValueWithoutNotify(page == Page.Details || (!narrow && page == Page.List));
+            _previewTab.SetValueWithoutNotify(page == Page.Preview);
+            _library.style.display = !narrow || page == Page.List ? DisplayStyle.Flex : DisplayStyle.None;
+            _details.style.display = wide || page == Page.Details || (!narrow && page == Page.List) ? DisplayStyle.Flex : DisplayStyle.None;
+            _preview.style.display = wide || page == Page.Preview ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        private VisualElement BuildLibrary()
+        {
+            VisualElement panel = new() { name = "library" };
+            VisualElement title = new() { name = "list-title" };
+            title.Add(_count = new Label());
+            title.Add(new Button(() =>
             {
-                GUILayout.Label("协议字段", EditorStyles.boldLabel);
-                GUILayout.FlexibleSpace();
-                if (GUILayout.Button("刷新消息", EditorStyles.toolbarButton)) RefreshMessageTypes();
-                if (GUILayout.Button("添加协议", EditorStyles.toolbarButton)) protocols.Add(new ProtocolField());
+                NetworkProtocolCatalog.Refresh();
+                RefreshMessageTypes();
+                Refresh();
+            }) { text = "刷新", tooltip = "重新扫描协议绑定和消息类型" });
+            _add = new Button(OpenPicker) { text = "添加协议…", name = "protocols" };
+            title.Add(_add);
+            panel.Add(title);
+            VisualElement filters = new() { name = "filters" };
+            _search = new ToolbarSearchField { value = searchText, placeholderText = "搜索事件、类型或成员名" };
+            _search.RegisterValueChangedCallback(evt => { searchText = evt.newValue; RefreshList(); });
+            _problems = new Toggle("只看问题") { value = problemsOnly };
+            _problems.RegisterValueChangedCallback(evt => { problemsOnly = evt.newValue; RefreshList(); });
+            filters.Add(_search);
+            filters.Add(_problems);
+            panel.Add(filters);
+            _list = new ListView(_visible, 54, MakeRow, BindRow) { selectionType = SelectionType.Single };
+            _list.selectionChanged += _ =>
+            {
+                if (_list.selectedIndex < 0 || _list.selectedIndex >= _visible.Count) return;
+                selectedIndex = _visible[_list.selectedIndex];
+                RefreshDetails();
+            };
+            _list.itemsChosen += _ => ShowPage(Page.Details);
+            panel.Add(_list);
+            panel.Add(_empty = new Label { name = "empty" });
+            return panel;
+        }
+
+        private static VisualElement MakeRow()
+        {
+            VisualElement row = new();
+            row.AddToClassList("protocol-row");
+            VisualElement heading = new();
+            heading.Add(new Image { image = EditorGUIUtility.IconContent("console.erroricon.sml").image });
+            heading.Add(new Label());
+            row.Add(heading);
+            VisualElement summary = new();
+            Label type = new();
+            type.AddToClassList("protocol-type");
+            summary.Add(type);
+            Label route = new();
+            route.AddToClassList("protocol-route");
+            summary.Add(route);
+            row.Add(summary);
+            return row;
+        }
+
+        private void BindRow(VisualElement row, int visibleIndex)
+        {
+            int index = _visible[visibleIndex];
+            ProtocolField item = protocols[index];
+            string error = _issues.FirstOrDefault(issue => issue.Index == index).Message;
+            row.EnableInClassList("invalid", error != null);
+            row[0][0].style.display = error == null ? DisplayStyle.None : DisplayStyle.Flex;
+            ((Label)row[0][1]).text = item.eventId.ToString();
+            ((Label)row[1][0]).text = string.IsNullOrEmpty(item.messageType) ? "待选消息类型" : item.messageType;
+            string direction = item.direction == ProtocolDirection.Both ? "双向" : Sends(item) ? "发送" : "接收";
+            string channel = Sends(item) ? item.reliable ? "TCP" : "KCP" : NetworkProtocol.Find(item.eventId)?.Channel.ToString();
+            ((Label)row[1][1]).text = channel == null ? direction : $"{direction} · {channel}";
+            row.tooltip = error ?? $"{item.eventId}\n{item.messageType}\n{item.memberName}";
+        }
+
+        private VisualElement BuildDetails()
+        {
+            ScrollView panel = new() { name = "details" };
+            panel.Add(_noSelection = new Label("请从协议清单中选择一条协议") { name = "no-selection" });
+            panel.Add(_form = new VisualElement { name = "form" });
+            _form.Add(_detailsTitle = new Label("协议详情") { name = "detail-title" });
+            _form.Add(_rowError = new HelpBox("", HelpBoxMessageType.Error));
+            _form.Add(new Label("协议事件 · NetEvent"));
+            _event = new Button(() => OpenDropdown(_event, "选择协议事件", EventNames, index =>
+            {
+                SelectEvent(Selected, Enum.Parse<NetEvent>(EventNames[index]));
+                Refresh();
+            })) { name = "eventId" };
+            _form.Add(_event);
+            _form.Add(new Label("消息类型 · Protobuf"));
+            _message = new Button(() => OpenDropdown(_message, "选择消息类型", _messageLabels, index =>
+            {
+                SelectMessage(Selected, index == 0 ? null : _messageTypes[index - 1]);
+                Refresh();
+            })) { name = "messageType" };
+            _form.Add(_message);
+            _direction = new DropdownField("方向", new List<string> { "接收", "发送", "接收与发送" }, 0) { name = "direction" };
+            _direction.RegisterValueChangedCallback(_ =>
+            {
+                Selected.direction = (ProtocolDirection)_direction.index;
+                Selected.directionOverridden = true;
+                Refresh();
+            });
+            _form.Add(_direction);
+            _channel = new DropdownField("发送通道", new List<string> { "TCP · 可靠发送", "KCP · 快速发送" }, 0);
+            _channel.RegisterValueChangedCallback(_ => { Selected.reliable = _channel.index == 0; Refresh(); });
+            _form.Add(_channel);
+            _member = new TextField("成员名") { name = "memberName" };
+            _member.RegisterValueChangedCallback(evt => { Selected.memberName = evt.newValue; Refresh(); });
+            _form.Add(_member);
+            _form.Add(new Label("生成成员"));
+            _form.Add(_members = new Label { name = "members" });
+            _form.Add(new Button(() =>
+            {
+                protocols.RemoveAt(selectedIndex);
+                selectedIndex = Math.Min(selectedIndex, protocols.Count - 1);
+                Refresh();
+                if (Selected == null) ShowPage(Page.List);
+            }) { text = "移除此协议", name = "remove" });
+            return panel;
+        }
+
+        private void OpenDropdown(Button button, string title, string[] labels, Action<int> select)
+        {
+            _protocolDropdown = new ProtocolDropdown(title, labels, select);
+            // AdvancedDropdown 接收 IMGUI 坐标，窗口位置和 UI Toolkit 边界先合并为屏幕坐标。
+            Rect anchor = button.worldBound;
+            anchor.position = GUIUtility.ScreenToGUIPoint(position.position + anchor.position);
+            _protocolDropdown.Show(anchor);
+        }
+
+        private void OpenPicker()
+        {
+            Rect anchor = _add.worldBound;
+            anchor.position += position.position;
+            HandlerProtocolPicker.Show(anchor, side, protocols, AddProtocols);
+        }
+
+        private void AddProtocols(IReadOnlyList<NetEvent> events)
+        {
+            HashSet<NetEvent> existing = new(protocols.Select(item => item.eventId));
+            int first = protocols.Count;
+            foreach (NetEvent id in events)
+            {
+                if (id == NetEvent.ERROR || !existing.Add(id)) continue;
+                ProtocolField item = new();
+                SelectEvent(item, id);
+                protocols.Add(item);
             }
+            if (first == protocols.Count) return;
+            selectedIndex = first;
+            ClearFilters();
+            Refresh();
+            ShowPage(Page.Details);
+            _list.ScrollToItem(first);
+        }
+
+        private void ClearFilters()
+        {
+            _search.SetValueWithoutNotify(searchText = "");
+            _problems.SetValueWithoutNotify(problemsOnly = false);
+        }
+
+        private VisualElement BuildPreview()
+        {
+            VisualElement panel = new() { name = "preview" };
+            panel.Add(new Label("代码预览") { name = "preview-title" });
+            ScrollView scroll = new(ScrollViewMode.VerticalAndHorizontal);
+            _code = new Label { name = "code", focusable = true, enableRichText = false };
+            Font mono = EditorGUIUtility.Load("Fonts/RobotoMono/RobotoMono-Regular.ttf") as Font;
+            if (mono) _code.style.unityFontDefinition = FontDefinition.FromFont(mono);
+            _code.selection.isSelectable = true;
+            scroll.Add(_code);
+            panel.Add(scroll);
+            return panel;
+        }
+
+        private void BuildFooter(VisualElement root)
+        {
+            VisualElement footer = new() { name = "footer" };
+            footer.Add(_target = new Label { name = "target" });
+            _jump = new Button(JumpToIssue) { name = "jump" };
+            footer.Add(_jump);
+            VisualElement actions = new() { name = "actions" };
+            actions.Add(new Button(() =>
+            {
+                EditorGUIUtility.systemCopyBuffer = BuildSource();
+                ShowNotification(new GUIContent("已复制代码"));
+            }) { text = "复制代码" });
+            actions.Add(_generate = new Button(() => { Generate(); UpdateFooter(); }));
+            footer.Add(actions);
+            root.Add(footer);
+        }
+
+        private void Refresh()
+        {
+            _lastResult = "";
+            _issues = Validate();
+            _known = NetworkProtocol.All;
+            RefreshList();
+            RefreshDetails();
+            _code.text = BuildSource();
+            UpdateFooter();
+        }
+
+        private void RefreshList()
+        {
+            _list.SetSelectionWithoutNotify(Array.Empty<int>());
+            _visible.Clear();
+            string filter = searchText.Trim();
             for (int i = 0; i < protocols.Count; i++)
             {
-                ProtocolField protocol = protocols[i];
-                using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
-                {
-                    using (new EditorGUILayout.HorizontalScope())
-                    {
-                        EditorGUILayout.LabelField($"协议 {i + 1}", EditorStyles.boldLabel);
-                        if (GUILayout.Button("移除", EditorStyles.miniButton, GUILayout.Width(50f)))
-                        {
-                            protocols.RemoveAt(i);
-                            break;
-                        }
-                    }
-                    using (new EditorGUILayout.HorizontalScope())
-                    {
-                        EditorGUILayout.PrefixLabel("协议（类型 / 名称）");
-                        string[] eventNames = Enum.GetNames(typeof(NetEvent));
-                        DrawSearchableDropdown("协议类型", protocol.eventId.ToString(), eventNames,
-                            selected => protocol.eventId = (NetEvent)Enum.Parse(typeof(NetEvent), eventNames[selected]));
-                        Type[] messageTypes = _messageTypes;
-                        int index = Array.FindIndex(messageTypes, type => type.FullName == protocol.messageType) + 1;
-                        DrawSearchableDropdown("协议名称", _messageLabels[index], _messageLabels, selected =>
-                        {
-                            protocol.messageType = selected == 0 ? "" : messageTypes[selected - 1].FullName;
-                            protocol.memberName = selected == 0 ? "" : string.Concat(messageTypes[selected - 1].Name.Split('_'));
-                        });
-                    }
-                    if (!string.IsNullOrEmpty(protocol.messageType) && !_messageLookup.ContainsKey(protocol.messageType))
-                        EditorGUILayout.HelpBox("消息类型已不可用，请重新选择协议名称：" + protocol.messageType, MessageType.Warning);
-                    protocol.direction = (ProtocolDirection)EditorGUILayout.Popup("方向", (int)protocol.direction,
-                        new[] { "接收 · 事件通知", "发送", "接收与发送" });
-                    protocol.memberName = EditorGUILayout.TextField("成员名称", protocol.memberName);
-                    if (Sends(protocol)) protocol.reliable = EditorGUILayout.Toggle("可靠发送", protocol.reliable);
-                    EditorGUILayout.LabelField("生成成员", (Receives(protocol) ? protocol.memberName + "Received / Handle" + protocol.memberName : "")
-                        + (Sends(protocol) ? "  Send" + protocol.memberName : ""), EditorStyles.wordWrappedMiniLabel);
-                }
+                ProtocolField item = protocols[i];
+                if (problemsOnly && !_issues.Any(issue => issue.Index == i)) continue;
+                string text = $"{item.eventId} {item.messageType} {item.memberName}";
+                if (text.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0) _visible.Add(i);
             }
-            if (protocols.Count == 0)
-                EditorGUILayout.HelpBox("暂无协议。", MessageType.Info);
+            _count.text = _visible.Count == protocols.Count ? $"协议清单  {protocols.Count}" : $"协议清单  {_visible.Count}/{protocols.Count}";
+            _list.RefreshItems();
+            _empty.text = protocols.Count == 0 ? "点击「添加协议」批量选择事件" : "没有符合筛选条件的协议";
+            _empty.style.display = _visible.Count == 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            _list.style.display = _visible.Count == 0 ? DisplayStyle.None : DisplayStyle.Flex;
+            int selected = _visible.IndexOf(selectedIndex);
+            if (selected >= 0) _list.SetSelectionWithoutNotify(new[] { selected });
+            UpdateDetailsTitle();
         }
 
-        private void DrawSearchableDropdown(string title, string selectedLabel, string[] labels, Action<int> onSelected)
+        private void UpdateDetailsTitle()
         {
-            Rect rect = EditorGUILayout.GetControlRect(GUILayout.MinWidth(100f));
-            if (!EditorGUI.DropdownButton(rect, new GUIContent(selectedLabel, selectedLabel), FocusType.Keyboard)) return;
-            _protocolDropdown = new ProtocolDropdown(title, labels, selected =>
-            {
-                onSelected(selected);
-                Repaint();
-            });
-            _protocolDropdown.Show(rect);
+            _detailsTitle.text = _visible.Contains(selectedIndex) ? "协议详情" : "协议详情 · 当前项不在筛选结果中";
         }
+
+        private void RefreshDetails()
+        {
+            ProtocolField item = Selected;
+            _form.style.display = item != null ? DisplayStyle.Flex : DisplayStyle.None;
+            _noSelection.style.display = item == null ? DisplayStyle.Flex : DisplayStyle.None;
+            if (item == null) return;
+            UpdateDetailsTitle();
+            _event.text = "▾  " + item.eventId;
+            _event.tooltip = "搜索协议事件 · " + item.eventId;
+            _message.text = "▾  " + (string.IsNullOrEmpty(item.messageType) ? "搜索消息类型…" : item.messageType);
+            _message.tooltip = "搜索消息类型 · " + item.messageType;
+            _member.SetValueWithoutNotify(item.memberName);
+            _direction.SetValueWithoutNotify(Enum.IsDefined(typeof(ProtocolDirection), item.direction)
+                ? _direction.choices[(int)item.direction] : null);
+            _channel.SetValueWithoutNotify(_channel.choices[item.reliable ? 0 : 1]);
+            _channel.style.display = Sends(item) ? DisplayStyle.Flex : DisplayStyle.None;
+            string member = item.memberName;
+            _members.text = ((Receives(item) ? $"{member}Received\nHandle{member}\n" : "") + (Sends(item) ? $"Send{member}" : "")).TrimEnd();
+            _rowError.text = string.Join("\n", _issues.Where(issue => issue.Index == selectedIndex).Select(issue => issue.Message));
+            _rowError.style.display = _rowError.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        private void UpdateFooter()
+        {
+            string path = outputPath.TrimEnd('/', '\\') + "/" + className + ".cs";
+            bool overwrite = File.Exists(path);
+            _target.text = _target.tooltip = _lastResult.Length != 0 ? _lastResult : (overwrite ? "将覆盖整个文件 · " : "目标 · ") + path;
+            _jump.style.display = _issues.Count > 0 && _issues[0].Field != "protocols" ? DisplayStyle.Flex : DisplayStyle.None;
+            if (_issues.Count > 0)
+            {
+                Issue issue = _issues[0];
+                string row = issue.Index < 0 ? "" : $"第 {issue.Index + 1} 条 · ";
+                _jump.text = _jump.tooltip = $"定位问题 ({_issues.Count})   {row}{issue.Message}";
+            }
+            _generate.text = overwrite ? "覆盖 Handler…" : "生成 Handler";
+            _generate.SetEnabled(_issues.Count == 0 && !EditorApplication.isCompiling && !EditorApplication.isPlayingOrWillChangePlaymode);
+        }
+
+        private void JumpToIssue()
+        {
+            Issue issue = _issues[0];
+            if (issue.Index >= 0)
+            {
+                ClearFilters();
+                selectedIndex = issue.Index;
+                RefreshList();
+                RefreshDetails();
+                ShowPage(Page.Details);
+                _list.ScrollToItem(selectedIndex);
+            }
+            VisualElement field = rootVisualElement.Q(issue.Field);
+            field?.schedule.Execute(() => field.Focus());
+        }
+
+        private List<Issue> Validate() => HandlerConfigurationValidator.Validate(className, namespaceName, outputPath,
+            side, protocols, id => GetMessageType(FindProtocol(id)), _messageLookup);
+
+        private string ValidateConfiguration() => Validate().FirstOrDefault().Message;
 
         /// <summary>使用 Unity 原生搜索下拉窗口，支持关键字筛选与键盘选择。</summary>
         private sealed class ProtocolDropdown : AdvancedDropdown
@@ -261,140 +576,10 @@ namespace Editor
             }
         }
 
-        private void DrawFooter()
-        {
-            string error = ValidateConfiguration();
-            bool overwrite = error == null && File.Exists(Path.Combine(outputPath, className + ".cs"));
-            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
-            {
-                if (!string.IsNullOrEmpty(error)) EditorGUILayout.HelpBox(error, MessageType.Warning);
-                if (overwrite) EditorGUILayout.HelpBox("目标 Handler 已存在。覆盖将替换整个脚本，请先检查代码预览。", MessageType.Warning);
-                using (new EditorGUILayout.HorizontalScope())
-                {
-                    if (GUILayout.Button("复制代码")) EditorGUIUtility.systemCopyBuffer = BuildSource();
-                    using (new EditorGUI.DisabledScope(error != null || EditorApplication.isCompiling
-                        || EditorApplication.isPlayingOrWillChangePlaymode))
-                    {
-                        if (GUILayout.Button(overwrite ? "覆盖 Handler" : "生成 Handler")) Generate();
-                    }
-                }
-                EditorGUILayout.LabelField(string.IsNullOrEmpty(_lastResult)
-                    ? (overwrite ? "覆盖现有文件 · " : "生成新文件 · ") + outputPath + "/" + className + ".cs" : _lastResult, EditorStyles.wordWrappedMiniLabel);
-            }
-        }
+        internal static bool Receives(ProtocolField protocol) => protocol.direction != ProtocolDirection.Send;
+        internal static bool Sends(ProtocolField protocol) => protocol.direction != ProtocolDirection.Receive;
 
-        private static bool Receives(ProtocolField protocol) => protocol.direction != ProtocolDirection.Send;
-        private static bool Sends(ProtocolField protocol) => protocol.direction != ProtocolDirection.Receive;
-        private static bool IsIdentifier(string value) => !string.IsNullOrEmpty(value)
-            && Regex.IsMatch(value, @"^[\p{L}_][\p{L}\p{Nd}_]*$") && !Keywords.Contains(value);
-
-        private string ValidateConfiguration()
-        {
-            if (!IsIdentifier(className) || !className.EndsWith("Handler", StringComparison.Ordinal))
-                return "类名必须是合法 C# 标识符，且以 Handler 结尾。";
-            if (string.IsNullOrWhiteSpace(namespaceName) || !namespaceName.Split('.').All(IsIdentifier))
-                return "请输入合法的命名空间。";
-            string path = outputPath.Replace('\\', '/');
-            if (!path.StartsWith("Assets/", StringComparison.Ordinal) || path.Split('/').Any(part => part == ".."
-                || part == "." || part.Equals("Editor", StringComparison.OrdinalIgnoreCase))
-                || path.IndexOfAny(new[] { ':', '*', '?', '"', '<', '>', '|' }) >= 0)
-                return "输出目录必须位于 Assets 内，且不能包含 Editor、相对跳转或非法字符。";
-            if (protocols.Count == 0) return "请添加至少一个协议。";
-            var events = new HashSet<NetEvent>();
-            var members = new HashSet<string> { className, "Bind", "Unbind", "_client", "_server", "_room" };
-            foreach (ProtocolField protocol in protocols)
-            {
-                if (!_messageLookup.ContainsKey(protocol.messageType)) return "请为每条协议选择有效的消息类型。";
-                if (!IsIdentifier(protocol.memberName)) return "成员名称必须是合法 C# 标识符。";
-                if (!events.Add(protocol.eventId)) return "同一个 NetEvent 只能配置一次；双向协议请选择“接收与发送”。";
-                if (Receives(protocol) && (!members.Add(protocol.memberName + "Received") || !members.Add("Handle" + protocol.memberName)))
-                    return "生成的事件或接收方法重名，请调整成员名称。";
-                if (Sends(protocol) && !members.Add("Send" + protocol.memberName)) return "生成的发送方法重名，请调整成员名称。";
-            }
-            return null;
-        }
-
-        private string BuildSource()
-        {
-            string dependency = side == HandlerSide.Client ? "NetClient" : side == HandlerSide.Server ? "NetServer" : "RoomManager";
-            string field = side == HandlerSide.Client ? "_client" : side == HandlerSide.Server ? "_server" : "_room";
-            string idType = side == HandlerSide.Server ? "uint" : "Guid";
-            string idName = side == HandlerSide.Server ? "connectionId" : "playerId";
-            string idParameter = side == HandlerSide.Client ? "" : idType + " " + idName + ", ";
-            string idArgument = side == HandlerSide.Client ? "" : idName + ", ";
-            string register = side == HandlerSide.RoomPlayer ? "RegisterPlayerHandler" : "RegisterHandler";
-            string unregister = side == HandlerSide.RoomPlayer ? "UnregisterPlayerHandler" : "UnregisterHandler";
-            var source = new StringBuilder();
-            void Line(string text = "") => source.Append(text).Append("\r\n");
-            string MessageType(ProtocolField protocol) => string.IsNullOrEmpty(protocol.messageType)
-                ? "IMessage" : "global::" + protocol.messageType.Replace('+', '.');
-            Line("using System;");
-            Line("using Events;");
-            Line("using Framework;");
-            Line(side == HandlerSide.RoomPlayer ? "using GamePlay.Room;" : "using Network;");
-            if (protocols.Any(protocol => string.IsNullOrEmpty(protocol.messageType))) Line("using Google.Protobuf;");
-            Line();
-            Line("namespace " + namespaceName);
-            Line("{");
-            Line("    public sealed class " + className + " : IHandler");
-            Line("    {");
-            Line($"        private {dependency} {field};");
-            Line();
-            Line("        #region 事件");
-            foreach (ProtocolField protocol in protocols.Where(Receives))
-                Line($"        public event Action<{(side == HandlerSide.Client ? "" : idType + ", ")}{MessageType(protocol)}> {protocol.memberName}Received;");
-            Line("        #endregion");
-            Line();
-            Line("        #region 消息绑定");
-            Line();
-            Line("        public void Bind()");
-            Line("        {");
-            Line("            Unbind();");
-            Line($"            {field} = Global.Get<{dependency}>();");
-            foreach (ProtocolField protocol in protocols.Where(Receives))
-                Line($"            {field}.{register}<{MessageType(protocol)}>(NetEvent.{protocol.eventId}, Handle{protocol.memberName});");
-            Line("        }");
-            Line();
-            Line("        public void Unbind()");
-            Line("        {");
-            Line($"            if ({field} == null) return;");
-            Line();
-            foreach (ProtocolField protocol in protocols.Where(Receives))
-                Line($"            {field}.{unregister}<{MessageType(protocol)}>(NetEvent.{protocol.eventId}, Handle{protocol.memberName});");
-            Line($"            {field} = null;");
-            if (protocols.Any(Receives)) Line();
-            foreach (ProtocolField protocol in protocols.Where(Receives)) Line($"            {protocol.memberName}Received = null;");
-            Line("        }");
-            Line();
-            Line("        #endregion");
-            Line();
-            Line("        #region 发送消息");
-            foreach (ProtocolField protocol in protocols.Where(Sends))
-            {
-                Line();
-                Line($"        public void Send{protocol.memberName}({idParameter}{MessageType(protocol)} message)");
-                Line("        {");
-                Line($"            {field}.{(protocol.reliable ? "SendReliable" : "Send")}({idArgument}NetEvent.{protocol.eventId}, message);");
-                Line("        }");
-            }
-            Line();
-            Line("        #endregion");
-            Line();
-            Line("        #region 接收消息");
-            foreach (ProtocolField protocol in protocols.Where(Receives))
-            {
-                Line();
-                Line($"        private void Handle{protocol.memberName}({idParameter}{MessageType(protocol)} message)");
-                Line("        {");
-                Line($"            {protocol.memberName}Received?.Invoke({idArgument}message);");
-                Line("        }");
-            }
-            Line();
-            Line("        #endregion");
-            Line("    }");
-            Line("}");
-            return source.ToString().TrimEnd('\r', '\n');
-        }
+        private string BuildSource() => HandlerSourceBuilder.Build(className, namespaceName, side, protocols);
 
         private void Generate()
         {

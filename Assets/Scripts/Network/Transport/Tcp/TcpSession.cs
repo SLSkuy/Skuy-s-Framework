@@ -103,6 +103,9 @@ namespace Network
 
             _sendQueue.Enqueue(packet);
             ReleaseSendSignal();
+#if UNITY_EDITOR
+            NetworkDebug.Record(isServer: DebugServerSessionId != 0, isSend: true, TransportType.TCP, DebugServerSessionId, data);
+#endif
         }
 
         public void Disconnect()
@@ -372,5 +375,14 @@ namespace Network
                 throw new ObjectDisposedException(nameof(TcpSession));
             }
         }
+
+        #region DEBUG
+
+#if UNITY_EDITOR
+        /// <summary>主机端会话 ID 从 1 开始，客户端保持为 0</summary>
+        internal uint DebugServerSessionId { get; set; }
+#endif
+
+        #endregion
     }
 }

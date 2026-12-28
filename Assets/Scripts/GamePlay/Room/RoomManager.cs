@@ -410,8 +410,8 @@ namespace GamePlay.Room
                 callback(player.UUID, message);
             };
 
-            _playerHandlers.Add(key, adapter);
             _netServer.RegisterHandler(eventId, adapter);
+            _playerHandlers.Add(key, adapter);
         }
 
         /// <summary>

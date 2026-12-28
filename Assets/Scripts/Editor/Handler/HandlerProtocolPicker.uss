@@ -1,0 +1,103 @@
+﻿.protocol-picker {
+    --line: var(--unity-colors-inspector_titlebar-border_accent);
+    flex-grow: 1;
+    background-color: var(--unity-colors-window-background);
+    color: var(--unity-colors-default-text);
+}
+
+.protocol-picker #search {
+    margin: 8px;
+    width: auto;
+    max-width: none;
+    height: 21px;
+    flex-shrink: 0;
+}
+
+.protocol-picker Toolbar {
+    flex-shrink: 0;
+    height: 25px;
+    padding-left: 6px;
+    align-items: center;
+}
+
+.protocol-picker ToolbarButton {
+    padding: 0 9px;
+    border-left-width: 1px;
+    border-left-color: var(--line);
+}
+
+.protocol-picker ListView, .protocol-picker #empty {
+    flex-grow: 1;
+    min-height: 0;
+}
+
+.protocol-picker #empty {
+    -unity-text-align: middle-center;
+}
+
+.protocol-picker .option {
+    flex-grow: 1;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 10px 0 6px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--line);
+}
+
+.protocol-picker .option:hover {
+    background-color: var(--unity-colors-inspector_titlebar-background-hover);
+}
+
+.protocol-picker .option.checked {
+    background-color: var(--unity-colors-highlight-background);
+}
+
+.protocol-picker .option.checked Label {
+    color: var(--unity-colors-highlight-text-inactive);
+}
+
+.protocol-picker .option Toggle {
+    width: 20px;
+    flex-shrink: 0;
+    margin-right: 6px;
+}
+
+.protocol-picker #names {
+    flex-grow: 1;
+    min-width: 0;
+    flex-basis: 0;
+}
+
+.protocol-picker #names Label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.protocol-picker #event {
+    -unity-font-style: bold;
+}
+
+.protocol-picker #route {
+    flex-shrink: 0;
+    margin-left: 8px;
+}
+
+.protocol-picker #footer {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 5px 6px;
+    border-top-width: 1px;
+    border-top-color: var(--line);
+    background-color: var(--unity-colors-inspector_titlebar-background);
+}
+
+.protocol-picker #footer Label {
+    flex-grow: 1;
+}
+
+.protocol-picker #footer Button {
+    min-width: 72px;
+    height: 23px;
+}

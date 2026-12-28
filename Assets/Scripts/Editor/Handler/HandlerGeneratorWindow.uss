@@ -1,0 +1,212 @@
+﻿.handler {
+    --line: var(--unity-colors-inspector_titlebar-border_accent);
+    --surface: var(--unity-colors-inspector_titlebar-background);
+    flex-grow: 1;
+    background-color: var(--unity-colors-window-background);
+    color: var(--unity-colors-default-text);
+}
+.handler #config, .handler #footer {
+    padding: 6px 8px;
+    flex-shrink: 0;
+    background-color: var(--surface);
+}
+.handler #names, .handler #path, .handler #workspace, .handler #actions,
+.handler #list-title, .handler #filters, .handler .protocol-row > VisualElement {
+    flex-direction: row;
+}
+.handler #names .unity-base-field, .handler #outputPath {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+}
+.handler #config .unity-base-field__label, .handler #form .unity-base-field__label {
+    min-width: 58px;
+    width: 58px;
+}
+.handler #names #side {
+    flex-grow: 0;
+    flex-basis: 170px;
+}
+.handler #names #className .unity-base-field__label {
+    min-width: 38px;
+    width: 38px;
+    margin-left: 6px;
+}
+.handler #names #namespaceName .unity-base-field__label {
+    margin-left: 6px;
+}
+.handler.compact #names {
+    flex-wrap: wrap;
+}
+.handler.compact #names #namespaceName {
+    flex-basis: 95%;
+}
+.handler.compact #names #namespaceName .unity-base-field__label {
+    margin-left: 0;
+}
+.handler #config Button {
+    min-width: 65px;
+}
+.handler Toolbar {
+    flex-shrink: 0;
+    height: 25px;
+}
+.handler.wide #navigation {
+    display: none;
+}
+.handler ToolbarToggle, .handler ToolbarButton {
+    padding: 0 10px;
+    border-right-width: 1px;
+    border-right-color: var(--line);
+}
+.handler #workspace, .handler ListView, .handler #empty {
+    flex-grow: 1;
+    min-height: 0;
+}
+.handler #workspace {
+    flex-basis: 0;
+    overflow: hidden;
+}
+.handler #library, .handler #details, .handler #preview {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    overflow: hidden;
+}
+.handler #library, .handler.wide #details {
+    border-right-width: 1px;
+    border-right-color: var(--line);
+}
+.handler.wide #library, .handler.wide #details {
+    flex-grow: 0;
+    flex-basis: 29%;
+    max-width: 420px;
+}
+.handler #list-title, .handler #filters {
+    flex-shrink: 0;
+    align-items: center;
+    padding: 6px 8px;
+}
+.handler #list-title, .handler #preview-title, .handler #detail-title {
+    height: 34px;
+    background-color: var(--surface);
+    border-bottom-width: 1px;
+    border-bottom-color: var(--line);
+}
+.handler #list-title Label, .handler #preview-title, .handler #detail-title {
+    flex-grow: 1;
+    -unity-font-style: bold;
+    -unity-text-align: middle-left;
+}
+.handler #detail-title, .handler #preview-title {
+    margin: 0;
+    flex-shrink: 0;
+    flex-grow: 0;
+    padding-left: 10px;
+}
+.handler #list-title Button, .handler #actions Button {
+    height: 23px;
+    padding: 0 14px;
+}
+.handler #filters {
+    border-bottom-width: 1px;
+    border-bottom-color: var(--line);
+}
+.handler #filters ToolbarSearchField {
+    min-width: 80px;
+    max-width: none;
+    width: auto;
+    flex-grow: 1;
+    margin-right: 12px;
+}
+.handler #filters .unity-base-field__label {
+    min-width: 0;
+    width: auto;
+}
+.handler #empty, .handler #details #no-selection {
+    -unity-text-align: middle-center;
+    padding: 20px 8px;
+    white-space: normal;
+}
+.handler .protocol-row {
+    flex-grow: 1;
+    justify-content: center;
+    padding: 3px 9px;
+    border-left-width: 3px;
+    border-left-color: transparent;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--line);
+}
+.handler .protocol-row.invalid {
+    border-left-color: var(--unity-colors-default-text);
+}
+.handler .protocol-row Label, .handler #target, .handler #jump,
+.handler #messageType, .handler #eventId {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    -unity-text-align: middle-left;
+}
+.handler .protocol-row > VisualElement > Image {
+    height: 16px;
+    width: 16px;
+    margin-right: 4px;
+    flex-shrink: 0;
+}
+.handler .protocol-row > VisualElement > Label {
+    -unity-font-style: bold;
+}
+.handler .protocol-row > VisualElement > Label.protocol-type,
+.handler .protocol-row > VisualElement > Label.protocol-route {
+    -unity-font-style: normal;
+}
+.handler .protocol-row .protocol-type {
+    min-width: 0;
+    flex-grow: 1;
+    flex-basis: 0;
+    margin-right: 6px;
+}
+.handler .protocol-row .protocol-route {
+    flex-shrink: 0;
+}
+.handler #form > Label, .handler #form > Button, .handler #form > .unity-base-field, .handler #form > HelpBox {
+    margin: 7px 10px 0 10px;
+}
+.handler #form > #detail-title {
+    margin: 0;
+}
+.handler #form > Button {
+    height: 24px;
+    padding: 0 7px;
+}
+.handler #form #remove {
+    align-self: flex-end;
+    margin-bottom: 12px;
+}
+.handler #members {
+    padding: 8px;
+    background-color: var(--surface);
+    border-width: 1px;
+    border-color: var(--line);
+    white-space: normal;
+}
+.handler #code {
+    white-space: pre;
+    padding: 8px;
+    flex-shrink: 0;
+}
+.handler #footer {
+    border-top-width: 1px;
+    border-top-color: var(--line);
+}
+.handler #actions {
+    justify-content: flex-end;
+}
+.handler #jump {
+    min-height: 22px;
+    padding: 0 6px;
+}
+.handler #target {
+    height: 19px;
+    margin: 0 3px;
+}

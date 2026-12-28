@@ -1,4 +1,7 @@
 using System;
+#if UNITY_EDITOR
+using System.Collections.Generic;
+#endif
 using Events;
 using Framework;
 using Google.Protobuf;
@@ -498,8 +501,8 @@ namespace Network
 
         public override void BindEvents()
         {
-            NetUtils.RegisterParser<Client_Reliable_Connect_Request>(NetEvent.RELIABLE_CONNECT_REQUEST);
-            NetUtils.RegisterParser<Client_Fast_Connect_Request>(NetEvent.FAST_CONNECT_REQUEST);
+            _messageProcessor.RegisterHandshake<Client_Reliable_Connect_Request>(NetEvent.RELIABLE_CONNECT_REQUEST);
+            _messageProcessor.RegisterHandshake<Client_Fast_Connect_Request>(NetEvent.FAST_CONNECT_REQUEST);
             RegisterHandler<Ping>(NetEvent.PING, HandlePing);
             RegisterHandler<Pong>(NetEvent.PONG, HandleClientPong);
             RegisterHandler<Chat_Test>(NetEvent.CHAT_TEST, HandleDebugChat);
@@ -553,6 +556,45 @@ namespace Network
             
             StopServer();
         }
+
+        #endregion
+
+        #region DEBUG
+
+#if UNITY_EDITOR
+        public int DebugProtocolVersion => _messageProcessor?.DebugProtocolVersion ?? 0;
+
+        /// <summary>
+        /// 追加服务端当前绑定的接收协议和由会话直接处理的握手协议
+        /// </summary>
+        public void GetDebugProtocols(Dictionary<NetEvent, MessageParser> protocols)
+        {
+            _messageProcessor?.GetDebugProtocols(protocols, server: true);
+        }
+
+        /// <summary>
+        /// 根据消息所在通道和会话查询连接 ID，握手未完成时返回 0
+        /// </summary>
+        public uint GetDebugClientId(TransportType channel, uint sessionId)
+        {
+            if (!IsRunning || channel is not (TransportType.TCP or TransportType.KCP)) return 0;
+            return _connectionManager.TryGetClientId(channel, sessionId, out uint clientId) ? clientId : 0;
+        }
+
+        /// <summary>
+        /// 用主机上当前连接的客户端快照替换列表内容
+        /// </summary>
+        public void GetDebugConnections(List<NetworkDebug.Peer> peers)
+        {
+            peers.Clear();
+            if (!IsRunning) return;
+
+            foreach (Connection connection in _connectionManager.GetAllConnections())
+            {
+                if (connection.IsConnected) peers.Add(new NetworkDebug.Peer(connection));
+            }
+        }
+#endif
 
         #endregion
     }

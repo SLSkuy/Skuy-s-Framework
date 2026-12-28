@@ -1,0 +1,217 @@
+﻿.network-debug {
+    --line: var(--unity-colors-inspector_titlebar-border_accent);
+    --surface: var(--unity-colors-inspector_titlebar-background);
+    flex-grow: 1;
+    color: var(--unity-colors-default-text);
+    background-color: var(--unity-colors-window-background);
+}
+
+.network-debug Toolbar {
+    height: 25px;
+    flex-shrink: 0;
+}
+
+.network-debug ToolbarToggle, .network-debug ToolbarButton {
+    padding: 0 10px;
+    border-right-width: 1px;
+    border-right-color: var(--line);
+}
+
+.network-debug #status, .network-debug #stats {
+    -unity-text-align: middle-left;
+    padding: 0 10px;
+}
+
+.network-debug #stats {
+    height: 24px;
+    flex-shrink: 0;
+    border-top-width: 1px;
+    border-top-color: var(--line);
+    background-color: var(--surface);
+}
+
+.network-debug #filters {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 6px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--line);
+}
+
+.network-debug #search {
+    flex-grow: 1;
+    width: auto;
+    min-width: 110px;
+    max-width: none;
+    margin: 0 6px 0 2px;
+    height: 21px;
+}
+
+.network-debug #filters DropdownField, .network-debug #client-filter {
+    width: 104px;
+}
+
+.network-debug #filters Toggle {
+    margin: 0 10px;
+}
+
+.network-debug TwoPaneSplitView, .network-debug #packets, .network-debug #connections {
+    min-height: 0;
+    flex-grow: 1;
+}
+
+.network-debug #log {
+    min-width: 540px;
+    overflow: hidden;
+}
+
+.network-debug #empty {
+    flex-grow: 1;
+    -unity-text-align: middle-center;
+}
+
+.network-debug .packet-row {
+    flex-direction: row;
+    align-items: center;
+    flex-grow: 1;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--line);
+}
+
+.network-debug #header {
+    background-color: var(--surface);
+    flex-grow: 0;
+    flex-shrink: 0;
+    height: 25px;
+    padding-right: 13px;
+    -unity-font-style: bold;
+}
+
+.network-debug .packet-row Label {
+    margin: 0;
+    padding: 0 4px;
+    -unity-text-align: middle-left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 0;
+}
+
+.network-debug .packet-row .time { width: 91px; }
+.network-debug .packet-row .direction { width: 45px; }
+.network-debug .packet-row .channel { width: 46px; }
+.network-debug .packet-row .peer { width: 63px; }
+.network-debug .packet-row .id { width: 52px; }
+.network-debug .packet-row .event { flex-grow: 1; flex-basis: 0; min-width: 0; }
+.network-debug .packet-row .size { width: 58px; -unity-text-align: middle-right; }
+
+.network-debug #packets .direction {
+    border-left-width: 3px;
+    border-left-color: rgb(64, 165, 158);
+}
+
+.network-debug #packets .outgoing .direction {
+    border-left-color: rgb(214, 151, 69);
+}
+
+.network-debug #packets .packet-row:hover {
+    background-color: var(--unity-colors-inspector_titlebar-background-hover);
+}
+
+.network-debug #packets .unity-collection-view__item--selected .packet-row,
+.network-debug #packets .packet-row.unity-collection-view__item--selected {
+    background-color: var(--unity-colors-highlight-background);
+    color: var(--unity-colors-highlight-text-inactive);
+}
+
+.network-debug #inspector {
+    min-width: 318px;
+    border-left-width: 1px;
+    border-left-color: var(--line);
+    overflow: hidden;
+}
+
+.network-debug #inspector > Toolbar ToolbarToggle {
+    flex-grow: 1;
+    -unity-text-align: middle-center;
+}
+
+.network-debug .pane, .network-debug #connections {
+    min-height: 0;
+    flex-grow: 1;
+    padding: 8px;
+}
+
+.network-debug .wrap {
+    flex-shrink: 0;
+    margin: 4px 2px;
+    white-space: normal;
+}
+
+.network-debug #packet-name {
+    -unity-font-style: bold;
+    font-size: 13px;
+}
+
+.network-debug #packet-meta {
+    margin-bottom: 8px;
+}
+
+.network-debug #details Toolbar {
+    border-top-width: 1px;
+    border-top-color: var(--line);
+}
+
+.network-debug #preview .unity-text-field__input, .network-debug #compose .unity-text-field__input {
+    padding: 6px;
+}
+
+.network-debug #preview, .network-debug #compose {
+    min-height: 48px;
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 6px 0;
+    white-space: normal;
+}
+
+.network-debug #sender .unity-base-field__label {
+    min-width: 38px;
+    width: 38px;
+}
+
+.network-debug #sender .unity-base-popup-field {
+    margin-bottom: 5px;
+}
+
+.network-debug .actions {
+    flex-direction: row;
+    flex-shrink: 0;
+}
+
+.network-debug .actions Button, .network-debug #details Button {
+    flex-grow: 1;
+    min-height: 24px;
+    margin: 2px;
+}
+
+.network-debug #submit {
+    min-width: 64px;
+    -unity-font-style: bold;
+}
+
+.network-debug #details Button {
+    flex-grow: 0;
+}
+
+.network-debug .peer-card {
+    margin-bottom: 7px;
+    padding: 8px;
+    border-width: 1px;
+    border-radius: 3px;
+    border-color: var(--line);
+    background-color: var(--surface);
+}
+
+.network-debug .peer-card Label {
+    margin-bottom: 6px;
+}

@@ -1,4 +1,7 @@
 using System;
+#if UNITY_EDITOR
+using System.Collections.Generic;
+#endif
 using Events;
 using Framework;
 using Google.Protobuf;
@@ -207,6 +210,10 @@ namespace Network
         /// </summary>
         private void HandleConnected()
         {
+#if UNITY_EDITOR
+            // 重连会沿用旧 ID，收到这次握手的响应后才允许手动发包
+            _debugHandshakeCompleted = false;
+#endif
             // 重置重连状态
             _tryReconnect = false;
             
@@ -222,6 +229,9 @@ namespace Network
         {
             _clientId = response.ClientId;
             _token = response.Token;
+#if UNITY_EDITOR
+            _debugHandshakeCompleted = true;
+#endif
             
             // 重置心跳和Ping状态
             _heartbeatAccumulator = 0f;
@@ -512,6 +522,27 @@ namespace Network
             
             StopClient();
         }
+
+        #endregion
+
+        #region DEBUG
+
+#if UNITY_EDITOR
+        private bool _debugHandshakeCompleted;
+
+        public uint DebugClientId => DebugReliableReady ? _clientId : 0;
+        public bool DebugReliableReady => _debugHandshakeCompleted && _clientId != 0 && _reliableTransport?.IsRunning == true;
+        public bool DebugFastReady => DebugReliableReady && _fastTransport?.IsRunning == true;
+        public int DebugProtocolVersion => _messageProcessor?.DebugProtocolVersion ?? 0;
+
+        /// <summary>
+        /// 追加客户端当前绑定的接收协议
+        /// </summary>
+        public void GetDebugProtocols(Dictionary<NetEvent, MessageParser> protocols)
+        {
+            _messageProcessor?.GetDebugProtocols(protocols, server: false);
+        }
+#endif
 
         #endregion
     }

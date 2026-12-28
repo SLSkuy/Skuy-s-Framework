@@ -88,6 +88,12 @@ namespace Network
                 {
                     RaiseError($"KCP server send failed for client {sessionId} with code: {result}");
                 }
+#if UNITY_EDITOR
+                else
+                {
+                    NetworkDebug.Record(isServer: true, isSend: true, Type, sessionId, data);
+                }
+#endif
             }
         }
 
@@ -225,6 +231,9 @@ namespace Network
 
                 while (session.Session.TryReceive(out byte[] data))
                 {
+#if UNITY_EDITOR
+                    NetworkDebug.Record(isServer: true, isSend: false, Type, session.SessionId, data);
+#endif
                     OnDataReceived?.Invoke(session.SessionId, data);
                 }
             }

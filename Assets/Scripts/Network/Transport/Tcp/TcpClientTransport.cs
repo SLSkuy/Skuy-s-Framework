@@ -66,6 +66,9 @@ namespace Network
         {
             while (_receivedMessages.TryDequeue(out byte[] data))
             {
+#if UNITY_EDITOR
+                NetworkDebug.Record(isServer: false, isSend: false, Type, 0, data);
+#endif
                 OnDataReceived?.Invoke(data);
             }
 

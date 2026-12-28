@@ -156,6 +156,9 @@ namespace Network
 
             while (_receivedMessages.TryDequeue(out ClientMessage message))
             {
+#if UNITY_EDITOR
+                NetworkDebug.Record(isServer: true, isSend: false, Type, message.SessionId, message.Data);
+#endif
                 OnDataReceived?.Invoke(message.SessionId, message.Data);
             }
 
@@ -338,6 +341,9 @@ namespace Network
                     }
 
                     clientId = _nextClientId++;
+#if UNITY_EDITOR
+                    session.DebugServerSessionId = clientId;
+#endif
                     var clientSession = new ClientSession
                     {
                         Owner = this,

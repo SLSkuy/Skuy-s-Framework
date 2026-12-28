@@ -56,8 +56,8 @@ namespace Network
         public void Register<T>(NetEvent eventId, Action<T> callback) where T : class, IMessage, new()
         {
             if (callback == null) return;
-            if (!Add(eventId, callback, server: false, (_, msg) => callback((T)msg))) return;
             NetUtils.RegisterParser<T>(eventId);
+            Add(eventId, callback, server: false, (_, msg) => callback((T)msg));
         }
 
         /// <summary>
@@ -66,8 +66,17 @@ namespace Network
         public void RegisterServer<T>(NetEvent eventId, Action<uint, T> callback) where T : class, IMessage, new()
         {
             if (callback == null) return;
-            if (!Add(eventId, callback, server: true, (id, msg) => callback(id, (T)msg))) return;
             NetUtils.RegisterParser<T>(eventId);
+            Add(eventId, callback, server: true, (id, msg) => callback(id, (T)msg));
+        }
+
+        // 未绑定客户端 ID 的握手由服务端直接按会话处理，不经过回调分发
+        internal void RegisterHandshake<T>(NetEvent eventId) where T : class, IMessage, new()
+        {
+            NetUtils.RegisterParser<T>(eventId);
+#if UNITY_EDITOR
+            if (_debugHandshakes.Add(eventId)) DebugProtocolVersion++;
+#endif
         }
 
         /// <summary>
@@ -86,7 +95,7 @@ namespace Network
             Remove(eventId, callback, server: true);
         }
 
-        private bool Add(NetEvent eventId, Delegate callback, bool server, Action<uint, IMessage> invoke)
+        private void Add(NetEvent eventId, Delegate callback, bool server, Action<uint, IMessage> invoke)
         {
             Dictionary<NetEvent, List<CallBackBinding>> map = server ? _serverBindings : _clientBindings;
             if (!map.TryGetValue(eventId, out List<CallBackBinding> list))
@@ -95,9 +104,11 @@ namespace Network
                 map[eventId] = list;
             }
 
-            if (IndexOf(list, callback) >= 0) return false;
+            if (IndexOf(list, callback) >= 0) return;
             list.Add(new CallBackBinding(callback, invoke));
-            return true;
+#if UNITY_EDITOR
+            if (list.Count == 1) DebugProtocolVersion++;
+#endif
         }
 
         private void Remove(NetEvent eventId, Delegate callback, bool server)
@@ -109,6 +120,9 @@ namespace Network
             int index = IndexOf(list, callback);
             if (index < 0) return;
             list.RemoveAt(index);
+#if UNITY_EDITOR
+            if (list.Count == 0) DebugProtocolVersion++;
+#endif
         }
 
         private void Dispatch(NetEvent evt, uint senderId, IMessage message, bool server)
@@ -131,5 +145,30 @@ namespace Network
 
             return -1;
         }
+
+        #region DEBUG
+
+#if UNITY_EDITOR
+        private readonly HashSet<NetEvent> _debugHandshakes = new();
+
+        internal int DebugProtocolVersion { get; private set; }
+
+        internal void GetDebugProtocols(Dictionary<NetEvent, MessageParser> protocols, bool server)
+        {
+            Dictionary<NetEvent, List<CallBackBinding>> bindings = server ? _serverBindings : _clientBindings;
+            foreach (KeyValuePair<NetEvent, List<CallBackBinding>> entry in bindings)
+            {
+                if (entry.Value.Count > 0) protocols[entry.Key] = NetUtils.GetDebugParser(entry.Key);
+            }
+
+            if (!server) return;
+            foreach (NetEvent eventId in _debugHandshakes)
+            {
+                protocols[eventId] = NetUtils.GetDebugParser(eventId);
+            }
+        }
+#endif
+
+        #endregion
     }
 }

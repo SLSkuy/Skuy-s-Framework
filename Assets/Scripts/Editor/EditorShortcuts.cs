@@ -13,5 +13,11 @@
 
         /// <summary>动作编辑器</summary>
         public const string ACTION_EDITOR = "%F2";
+        
+        /// <summary>Handler代码生成器</summary>
+        public const string HANDLER_GENERATOR = "%F3";
+        
+        /// <summary>网络消息调试器</summary>
+        public const string NETWORK_DEBUGGER = "%F4";
     }
 }
