@@ -19,13 +19,15 @@ Scenes live in `Assets/Scenes`, including `LaunchScene.unity` and development sc
 
 ## Project Documentation
 
-- Keep only lasting project rules in `AGENTS.md`. Check for overlap before adding a rule and merge it into the relevant section whenever possible. Keep progress updates, debugging notes, and tentative conclusions in the relevant plan or feature document.
+- Follow [Documentation Management](.agents/rules/documentation.md) for project knowledge retrieval, documentation updates, task continuity, and archival.
 
 ## Development Workflow
 
 1. Research before proposing a solution. For new features, review existing solutions and community practices, especially for visual work. Study any named reference project and explain which details apply here. When troubleshooting, check the evidence and look for proven approaches before trying a fix.
 2. For initial development and every subsequent iteration, present the findings, recommended approach, scope, and likely impact. When the work needs a separate plan, record it in a project document.
 3. Wait for explicit user approval of the plan before editing code or starting large-scale changes. Work within the approved scope. If the approach or scope needs to change, explain why and get approval for the revised plan before proceeding.
+
+Follow [Agent Collaboration](.agents/rules/agent-collaboration.md) when handing off work or delegating to sub-agents.
 
 Use Unity CLI for Unity Editor operations.
 
