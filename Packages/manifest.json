@@ -11,7 +11,6 @@
     "com.unity.multiplayer.center": "3.0.0",
     "com.unity.multiplayer.playmode": "3.0.0",
     "com.unity.nuget.newtonsoft-json": "3.2.2",
-    "com.unity.pipeline": "1.0.1",
     "com.unity.probuilder": "6.1.4",
     "com.unity.render-pipelines.universal": "17.7.0",
     "com.unity.test-framework": "1.9.0",
@@ -56,6 +55,7 @@
     "com.unity.modules.vehicles": "1.0.0",
     "com.unity.modules.video": "1.0.0",
     "com.unity.modules.wind": "1.0.0",
-    "com.unity.modules.xr": "1.0.0"
+    "com.unity.modules.xr": "1.0.0",
+    "com.unity.pipeline": "1.2.0"
   }
 }

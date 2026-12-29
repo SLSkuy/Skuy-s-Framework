@@ -1,6 +1,12 @@
-# Unity Editor Tool UI
+# Unity Editor Tools
 
-Apply these rules to custom windows, inspectors, and property drawers.
+## Implementation
+
+Keep tool-specific logic in Editor code under `Assets/Scripts/Editor`. Use existing runtime APIs and serialized data where possible. Avoid adding fields, methods, or conditional compilation branches to runtime code solely for Editor tools. If a runtime change is necessary, keep it to the smallest change the tool needs.
+
+## UI
+
+Apply these UI rules to custom windows, inspectors, and property drawers.
 
 - **Keep controls relevant.** Add only the controls the tool's task needs. Do not add unrelated convenience buttons such as 定位资源, 打开文件夹, or 复制路径; Unity's Project window and built-in menus already cover these actions.
 - **Match Unity's active theme.** Follow the default Editor palette, including selection and hover colors. Reuse built-in controls, styles, spacing, and typography wherever possible. Keep custom colors consistent with both light and dark themes.
