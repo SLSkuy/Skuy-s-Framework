@@ -2,6 +2,7 @@
 
 Apply these rules to custom windows, inspectors, and property drawers.
 
+- **Keep controls relevant.** Add only the controls the tool's task needs. Do not add unrelated convenience buttons such as 定位资源, 打开文件夹, or 复制路径; Unity's Project window and built-in menus already cover these actions.
 - **Match Unity's active theme.** Follow the default Editor palette, including selection and hover colors. Reuse built-in controls, styles, spacing, and typography wherever possible. Keep custom colors consistent with both light and dark themes.
 - **Keep headers and footers clear.** Reserve persistent space for controls and status information needed for the current task. Avoid unrelated statistics, repeated instructions, and always-visible shortcut lists.
 - **Show shortcut help on demand.** When useful, add a compact 快捷键 button in the upper-right corner. Clicking it opens a dismissible popup listing each shortcut alongside its action. Keep the popup closed by default.

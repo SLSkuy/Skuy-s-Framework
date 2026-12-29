@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -17,6 +17,7 @@ namespace GamePlay.BattleSystem.ActionEffects
         // 武器攻击范围信息
         private float _height;
         private float _radius;
+        private AttackData _attackData;
         
         // 攻击次数
         private uint _sampleCount;
@@ -40,6 +41,7 @@ namespace GamePlay.BattleSystem.ActionEffects
             {
                 _height = weaponEffect.weaponHeight;
                 _radius = weaponEffect.weaponRadius;
+                _attackData = weaponEffect.data;
                 _durationTicks = weaponEffect.effectInterval.Length;
                 
                 uint maxSamples = System.Math.Max(1u, _durationTicks);
@@ -96,7 +98,7 @@ namespace GamePlay.BattleSystem.ActionEffects
                 EntityCharacter target = hurtBox.Owner;
                 if (!_hits.Add(target)) continue;   // 已经处理过了
                 
-                _character.Attack(target);
+                _character.Attack(target, _attackData);
             }
         }
 

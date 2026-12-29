@@ -13,4 +13,7 @@ MonoBehaviour:
   m_Name: TalulahActionTable
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.ActionTable
   previewPrefab: {fileID: 4110815092886820574, guid: 47249cef083821e45a81f1660630fdb1, type: 3}
-  actions: []
+  actions:
+  - {fileID: 11400000, guid: 84a9e27736f5abc4785b884acf468d75, type: 2}
+  - {fileID: 11400000, guid: 0d5df91668e3d854a83c031d69179e6a, type: 2}
+  - {fileID: 11400000, guid: 681de403c096a9040afddf5fd532e1a1, type: 2}

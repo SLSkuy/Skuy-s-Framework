@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace GamePlay.BattleSystem.ActionEffects
@@ -15,6 +15,7 @@ namespace GamePlay.BattleSystem.ActionEffects
         private Vector3 _hitBoxPivot;
         private Quaternion _hitBoxRotation;
         private Vector3 _hitBoxSize;
+        private AttackData _attackData;
         private bool _isAttacking;
 
         public HitBoxExecutor(EntityCharacter character) : base(character)
@@ -29,6 +30,7 @@ namespace GamePlay.BattleSystem.ActionEffects
                 _hitBoxPivot = hitBoxEffect.hitBoxPivot;
                 _hitBoxRotation = hitBoxEffect.hitBoxRotation;
                 _hitBoxSize = hitBoxEffect.hitBoxSize;
+                _attackData = hitBoxEffect.data;
 
                 _isAttacking = true;
             }
@@ -72,7 +74,7 @@ namespace GamePlay.BattleSystem.ActionEffects
                 EntityCharacter target = hurtBox.Owner;
                 if (!_hits.Add(target)) continue;   // 已经处理过了
 
-                _character.Attack(target);
+                _character.Attack(target, _attackData);
             }
         }
 

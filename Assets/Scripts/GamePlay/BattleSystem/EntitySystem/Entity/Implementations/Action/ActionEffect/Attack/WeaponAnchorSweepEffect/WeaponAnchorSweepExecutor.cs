@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
@@ -18,6 +18,7 @@ namespace GamePlay.BattleSystem.ActionEffects
         private Vector3[] _samplePoints;
         private Vector3[] _lastSamplePositions;
         private Vector3[] _currentSamplePositions;
+        private AttackData _attackData;
         private bool _isAttacking;
 
         public WeaponAnchorSweepExecutor(EntityCharacter character) : base(character)
@@ -34,6 +35,7 @@ namespace GamePlay.BattleSystem.ActionEffects
             _gizmoPointsVisibleUntil = 0f;
 #endif
             _samplePoints = weaponEffect.samplePoints;
+            _attackData = weaponEffect.data;
             int pointCount = _samplePoints.Length;
             _weaponAnchor = _equipment.WeaponAnchor;
             _isAttacking = _weaponAnchor && pointCount >= 2;
@@ -146,7 +148,7 @@ namespace GamePlay.BattleSystem.ActionEffects
 
                     _hits.Add(target);  // 去重
                     
-                    _character.Attack(target);
+                    _character.Attack(target, _attackData);
                 }
             }
             finally

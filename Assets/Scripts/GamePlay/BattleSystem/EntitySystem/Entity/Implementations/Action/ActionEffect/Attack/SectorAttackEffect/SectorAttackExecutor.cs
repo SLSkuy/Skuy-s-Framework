@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using System;
 #endif
 using System.Collections.Generic;
@@ -77,7 +77,7 @@ namespace GamePlay.BattleSystem.ActionEffects
                 EntityCharacter target = hurtBox.Owner;
                 if (target == _character || !_hits.Add(target)) continue;
                 
-                _character.Attack(target);
+                _character.Attack(target, _effect.data);
             }
         }
 

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 
 namespace GamePlay.BattleSystem.ActionEffects
@@ -7,7 +7,7 @@ namespace GamePlay.BattleSystem.ActionEffects
     /// 相对角色朝向展开的扇形柱体攻击，以受击碰撞体中心判定命中
     /// </summary>
     [Serializable]
-    public class SectorAttackEffect : ActionEffect
+    public class SectorAttackEffect : AttackEffect
     {
         [Min(0.01f)] public float radius = 2f;
         [Range(1f, 360f)] public float angle = 90f;

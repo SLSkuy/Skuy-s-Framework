@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 
 namespace GamePlay.BattleSystem.ActionEffects
@@ -7,7 +7,7 @@ namespace GamePlay.BattleSystem.ActionEffects
     /// 方形伤害范围技能效果
     /// </summary>
     [Serializable]
-    public class HitBoxEffect : ActionEffect
+    public class HitBoxEffect : AttackEffect
     {
         /// <summary>相对角色位置和朝向的盒中心偏移</summary>
         public Vector3 hitBoxPivot;
