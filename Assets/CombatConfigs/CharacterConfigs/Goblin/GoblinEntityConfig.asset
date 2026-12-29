@@ -20,7 +20,7 @@ MonoBehaviour:
     def: 240
   movementConfig:
     walkSpeed: 1
-    runSpeed: 4
+    runSpeed: 8.7
     jumpCount: 2
     radius: 0.4
     height: 3

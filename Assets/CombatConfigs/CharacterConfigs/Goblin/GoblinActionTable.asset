@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d2f1424c53840b5b5d7332f698a10f9, type: 3}
+  m_Name: GoblinActionTable
+  m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.ActionTable
+  previewPrefab: {fileID: 2547078062513330004, guid: 0a8bd5467b99972489501a90e0912955, type: 3}
+  actions:
+  - {fileID: 11400000, guid: cda7cd941fbe90342ba36ae504fd5720, type: 2}
+  - {fileID: 11400000, guid: aa66da3b9d34dcc4c91a7bf56803a558, type: 2}
+  - {fileID: 11400000, guid: 30e862d0b6748fc4dbd986d2213f9e93, type: 2}
+  - {fileID: 11400000, guid: 0ba0b1ae47f34f742a0285db9cb170d0, type: 2}
+  - {fileID: 11400000, guid: f0c206a55fcfa8d4e9503bc3744e678c, type: 2}
+  - {fileID: 11400000, guid: 23145a03d7d05c74bbd3b4884433f374, type: 2}
+  - {fileID: 11400000, guid: bb8bd979474e2ff4fb9f4679963c10ba, type: 2}
+  - {fileID: 11400000, guid: f0382ca833382a24899a61a0a6484954, type: 2}
+  - {fileID: 11400000, guid: c99c337867804de4092bd897c1f87bb5, type: 2}
+  - {fileID: 11400000, guid: ccaadb51e91da084baf2b72bccae3843, type: 2}
+  - {fileID: 11400000, guid: 73a0d6bc15a11854d8951ea2d36dee47, type: 2}
