@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
+using BehaviorDesigner.Runtime;
 using GamePlay.BattleSystem;
 using GamePlay.BattleSystem.ActionEffects;
 using GamePlay.BattleSystem.Combo;
@@ -15,6 +18,8 @@ namespace Editor
         private const string COMBAT_CONFIG_ROOT = "Assets/CombatConfigs";
         private const string ABILITY_CONFIG_FOLDER = "AbilityConfigs";
         private const string ROOT = COMBAT_CONFIG_ROOT + "/" + ABILITY_CONFIG_FOLDER;
+
+        private static readonly Regex ActionIdPattern = new("\"UInt32actionId\":(\\d+)", RegexOptions.Compiled);
 
         public static event Action ActionsChanged;
 
@@ -55,10 +60,13 @@ namespace Editor
             string error = ValidateOwner(table, out EntityResConfig owner);
             if (error != null) return error;
 
-            // 从表中移除引用后，独立配置仍然占用原编号。
-            uint lastId = LoadAssets<ActionConfig>().Select(action => action.actionId)
+            // 每个实体独立编号；从表中移除引用后，独立配置仍然占用该实体的原编号。
+            string entityPrefix = $"{ROOT}/{owner.id}_";
+            uint lastId = LoadAssets<ActionConfig>()
+                .Where(action => GetFolder(action).StartsWith(entityPrefix, StringComparison.Ordinal))
+                .Select(action => action.actionId)
                 .DefaultIfEmpty(EntityIdUtils.MIN_ACTION_ID - 1).Max();
-            if (lastId >= EntityIdUtils.MAX_ACTION_ID) return "全局动作 ID 已用尽。";
+            if (lastId >= EntityIdUtils.MAX_ACTION_ID) return $"实体 {owner.resName} 的动作 ID 已用尽。";
 
             uint id = lastId + 1;
             string folderName = GetFolderName(owner.id, id, name);
@@ -123,12 +131,20 @@ namespace Editor
             if (LoadAssets<ActionTable>().Any(other => other != table && other.actions.Any(entries.Contains)))
                 return "配置被其他动作表引用，无法重新编号。";
 
-            // 重排只使用当前表已占用的编号，其他实体及表外动作保持不变。
-            uint[] ids = entries.Select(entry => entry.actionId).OrderBy(id => id).ToArray();
-            if (LoadAssets<ActionConfig>().Any(entry => !entries.Contains(entry) && ids.Contains(entry.actionId)))
-                return "表外配置使用了相同的行为 ID，无法区分引用。";
-            string deletedFolder = deletedEntry ? GetFolder(deletedEntry) : null;
             ActionConfig[] remaining = order.Where(entry => entry).ToArray();
+            if (remaining.Length > (int)(EntityIdUtils.MAX_ACTION_ID - EntityIdUtils.MIN_ACTION_ID + 1))
+                return $"实体 {owner.resName} 的动作数量超出 ID 可用范围。";
+
+            // 每个实体独立编号：按表内顺序从 1000 连续递增，其他实体及表外动作保持不变。
+            uint[] ids = Enumerable.Range((int)EntityIdUtils.MIN_ACTION_ID, remaining.Length)
+                .Select(index => (uint)index).ToArray();
+            string entityPrefix = $"{ROOT}/{owner.id}_";
+            if (LoadAssets<ActionConfig>().Any(entry => !entries.Contains(entry) &&
+                    GetFolder(entry).StartsWith(entityPrefix, StringComparison.Ordinal) &&
+                    ids.Contains(entry.actionId)))
+                return "当前实体存在未加入动作表的配置，占用了本次重排的 ID，请先处理表外配置。";
+
+            string deletedFolder = deletedEntry ? GetFolder(deletedEntry) : null;
             uint deletedId = deletedEntry ? deletedEntry.actionId : 0;
             var changedIds = new Dictionary<uint, uint>();
             var moves = new List<(string Source, string Destination)>();
@@ -193,7 +209,7 @@ namespace Editor
         }
 
         /// <summary>
-        /// 使用原始 ID 映射一次性更新角色和连招引用
+        /// 使用原始 ID 映射一次性更新角色、连招和行为树引用
         /// </summary>
         private static void UpdateReferences(ActionTable table, Dictionary<uint, uint> changedIds, uint deletedId)
         {
@@ -221,6 +237,13 @@ namespace Editor
                     changed |= Remap(ref player.dodgeAction);
                 }
                 if (changed) SaveChange(config);
+
+                if (config is EnemyEntityConfig enemy && enemy.skillTable)
+                {
+                    foreach (SkillConfig skill in enemy.skillTable.skills)
+                        if (skill?.behaviorTree)
+                            RemapBehaviorTree(skill.behaviorTree, changedIds, deletedId);
+                }
             }
 
             foreach (ComboConfig combo in LoadAssets<ComboConfig>())
@@ -250,6 +273,24 @@ namespace Editor
                 id = next;
                 return true;
             }
+        }
+
+        private static void RemapBehaviorTree(ExternalBehavior behavior, Dictionary<uint, uint> changedIds, uint deletedId)
+        {
+            TaskSerializationData data = behavior.GetBehaviorSource().TaskData;
+            string json = data.JSONSerialization;
+            if (string.IsNullOrEmpty(json)) return;
+
+            string remapped = ActionIdPattern.Replace(json, match =>
+            {
+                uint id = uint.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
+                if (id == deletedId) return "\"UInt32actionId\":0";
+                return changedIds.TryGetValue(id, out uint newId) ? $"\"UInt32actionId\":{newId}" : match.Value;
+            });
+            if (remapped == json) return;
+
+            data.JSONSerialization = remapped;
+            SaveChange(behavior);
         }
 
         public static string GetFolder(ActionConfig action)

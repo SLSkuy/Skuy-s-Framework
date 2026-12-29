@@ -10,35 +10,41 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76ba7eede66fa4b40959bb3b115e0137, type: 3}
-  m_Name: Death_Stay
+  m_Name: DashAttackLoop
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.ActionConfig
-  actionId: 1012
-  actionName: Death_Stay
-  durationTicks: 131
+  actionId: 1008
+  actionName: DashAttackLoop
+  durationTicks: 32
   controlPolicy: 0
-  interruptRules: []
+  interruptRules:
+  - intervals:
+    - start: 0
+      end: 32
+      excludeStart: 0
+      excludeEnd: 1
+    reason: 7
   effects:
-  - rid: 969287790670381195
+  - rid: 969288198692536415
   castConditions: []
   references:
     version: 2
     RefIds:
-    - rid: 969287790670381195
+    - rid: 969288198692536415
       type: {class: AnimationEffect, ns: GamePlay.BattleSystem.ActionEffects, asm: Assembly-CSharp}
       data:
         isActive: 1
         effectId: 1
         effectInterval:
           start: 0
-          end: 131
+          end: 32
           excludeStart: 0
           excludeEnd: 1
         endPolicy: 0
-        sampleOffset: 0
+        sampleOffset: 45
         blendIn: 0.15
         blendOut: 0.15
-        clip: {fileID: 7400000, guid: 10ce07bc8523edb48864fcae26912b92, type: 2}
+        clip: {fileID: 7400000, guid: 423ad247604328443a534b05b85ecad1, type: 2}
         enableRootMotion: 1
-        motionData: {fileID: 11400000, guid: 124fec768f3c82d438bde0af567ed0cd, type: 2}
+        motionData: {fileID: 11400000, guid: 7c95c8e4850c7964f87819d6962cc18d, type: 2}
         ignoreY: 1
         collisionPolicy: 0

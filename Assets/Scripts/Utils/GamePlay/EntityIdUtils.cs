@@ -3,7 +3,7 @@
 namespace GamePlay.BattleSystem
 {
     /// <summary>
-    /// 实体资源 ID 与独立的全局动作 ID
+    /// 实体资源 ID 与实体独立的动作 ID
     /// </summary>
     public static class EntityIdUtils
     {
@@ -35,7 +35,7 @@ namespace GamePlay.BattleSystem
         public static int GetIndex(ushort resourceId) => resourceId % INDEX_BASE;
 
         /// <summary>
-        /// 检查全局动作 ID 是否在有效范围内
+        /// 检查动作 ID 是否在有效范围内
         /// </summary>
         public static bool IsValidActionId(uint id) => id >= MIN_ACTION_ID && id <= MAX_ACTION_ID;
     }

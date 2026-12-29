@@ -10,35 +10,35 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76ba7eede66fa4b40959bb3b115e0137, type: 3}
-  m_Name: Evade
+  m_Name: DashAttackEndMiss
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.ActionConfig
-  actionId: 1022
-  actionName: Evade
-  durationTicks: 88
+  actionId: 1010
+  actionName: DashAttackEndMiss
+  durationTicks: 328
   controlPolicy: 0
   interruptRules: []
   effects:
-  - rid: 969288072462598238
+  - rid: 969288198692536416
   castConditions: []
   references:
     version: 2
     RefIds:
-    - rid: 969288072462598238
+    - rid: 969288198692536416
       type: {class: AnimationEffect, ns: GamePlay.BattleSystem.ActionEffects, asm: Assembly-CSharp}
       data:
         isActive: 1
         effectId: 1
         effectInterval:
           start: 0
-          end: 88
+          end: 328
           excludeStart: 0
           excludeEnd: 1
         endPolicy: 0
-        sampleOffset: 0
+        sampleOffset: 95
         blendIn: 0.15
         blendOut: 0.15
-        clip: {fileID: 7400000, guid: cf26bcd8c2f18594abe7a167e1910788, type: 2}
+        clip: {fileID: 7400000, guid: 65d8c7cb755240549be2768cb83f2903, type: 2}
         enableRootMotion: 1
-        motionData: {fileID: 11400000, guid: 9531b0ac49032d5468380dddd90dfbc3, type: 2}
+        motionData: {fileID: 11400000, guid: 07fff7d7d71e2fe44a05dc6f8b2efc87, type: 2}
         ignoreY: 1
         collisionPolicy: 0
