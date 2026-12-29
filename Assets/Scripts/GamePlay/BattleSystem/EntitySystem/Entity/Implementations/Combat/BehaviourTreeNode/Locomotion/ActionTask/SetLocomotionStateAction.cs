@@ -1,5 +1,4 @@
-using Opsive.BehaviorDesigner.Runtime.Tasks;
-using UnityEngine;
+using BehaviorDesigner.Runtime.Tasks;
 
 namespace GamePlay.BattleSystem.BehaviourTreeNode
 {

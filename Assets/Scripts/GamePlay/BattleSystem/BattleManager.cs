@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using BehaviorDesigner.Runtime;
 using Framework;
 using GamePlay.DataProxy;
 using GamePlay.Room;
@@ -33,6 +34,11 @@ namespace GamePlay.BattleSystem
 
         public void InitBattle()
         {
+            // 初始化行为树系统
+            if (BehaviorManager.instance == null)
+                Behavior.CreateBehaviorManager();
+            BehaviorManager.instance.UpdateInterval = UpdateIntervalType.Manual;
+            
             InitSimulationKernel();
             InitWorldMap();
             InitEntitySystem();

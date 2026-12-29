@@ -1,4 +1,4 @@
-using Opsive.BehaviorDesigner.Runtime;
+using BehaviorDesigner.Runtime;
 using Utils;
 
 namespace GamePlay.BattleSystem
@@ -18,13 +18,14 @@ namespace GamePlay.BattleSystem
         private void InitBehaviourTree()
         {
             _behaviorTree = Character.GetOrAddComponent<BehaviorTree>();
+            _behaviorTree.StartWhenEnabled = false;
         }
 
         public void StartBehaviourTree()
         {
             if (_started || !Context.Alive) return;
-            
-            _behaviorTree.StartBehavior();
+
+            _behaviorTree.EnableBehavior();
             _started = true;
         }
 
@@ -34,15 +35,15 @@ namespace GamePlay.BattleSystem
             
             Character.StopMove();
             
-            _behaviorTree.StopBehavior();
+            _behaviorTree.DisableBehavior();
             _started = false;
         }
 
-        private void ResolveBehaviourTree(float deltaTime)
+        private void ResolveBehaviourTree()
         {
-            if(!_started || !_behaviorTree.IsActive()) return;
-            
-            _behaviorTree.Tick();
+            if (!_started || !BehaviorManager.instance.IsBehaviorEnabled(_behaviorTree)) return;
+
+            BehaviorManager.instance.Tick(_behaviorTree);
         }
 
         #endregion
@@ -72,7 +73,7 @@ namespace GamePlay.BattleSystem
         {
             if (!IsEnabled) return;
             
-            ResolveBehaviourTree(deltaTime);
+            ResolveBehaviourTree();
         }
 
         protected override void OnEnabledChanged(bool isEnabled)

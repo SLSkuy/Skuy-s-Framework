@@ -1,5 +1,7 @@
-using Opsive.BehaviorDesigner.Runtime.Tasks;
+using BehaviorDesigner.Runtime.Tasks;
 using UnityEngine;
+using Tooltip = BehaviorDesigner.Runtime.Tasks.TooltipAttribute;
+
 
 namespace GamePlay.BattleSystem.BehaviourTreeNode
 {

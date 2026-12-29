@@ -19,6 +19,10 @@ Before finishing, review the diff against the original path. For each new helper
 
 **Keep changes clean, simple and focused.** Make the smallest complete change that satisfies the task. Reuse existing code where it fits, and avoid unnecessary helpers, unrelated refactors, and formatting churn.
 
+## Type References
+
+Import namespaces with `using` directives and refer to types by their simple names in code. For example, add `using System.Collections.Generic;` and write `List<int>`. When type names collide, declare a `using` alias and use it in code.
+
 ## Entity Module Layout
 
 Under `Assets/Scripts/GamePlay/BattleSystem/EntitySystem/Entity/`, place new modules and derived implementations in `Modules/<Module>/` by default. Keep base classes, interfaces, player and enemy modules, configs, helpers, states and state machines there. Keep behaviour graph nodes in `Modules/Combat/Behaviour/Node/`.
@@ -34,7 +38,7 @@ Reserve `Implementations/` for these four categories only. Paths below are relat
 
 - Use `GamePlay.BattleSystem.Abilities` for skill effects, executors, cast conditions and their interpreters. Use `GamePlay.BattleSystem.GraphTransitions` for behaviour graph transition conditions and their interpreters. Reserve `BehaviourGraph` and `BehaviourGraphTransition` for the existing classes.
 - Shorten only concrete skill effect and executor names to `<Name>Effect` and `<Name>Executor`, for example `AnimationEffect : SkillEffect` and `AnimationExecutor : BaseSkillEffectExecutor`. Keep `SkillEffect`, `BaseSkillEffectExecutor` and `ISkillEffectExecutor` unchanged. Retain `SkillEffect` in related names such as `SkillEffectEndPolicy`, `SkillEffectEvent`, `SkillEffectEventType`, `SkillEffectTimelineClip` and `SkillEffectTimelineTrack`.
-- In both namespaces, derive concrete `<Name>Condition` classes from the local `ConditionBase`. Name concrete interpreters `<Name>Interpreter`. Use `ICastInterpreter` for ability casts and `ITransitionInterpreter` for graph transitions. Both namespaces can define `StateCondition`. Use qualified names or aliases when a file needs both types.
+- In both namespaces, derive concrete `<Name>Condition` classes from the local `ConditionBase`. Name concrete interpreters `<Name>Interpreter`. Use `ICastInterpreter` for ability casts and `ITransitionInterpreter` for graph transitions. Both namespaces can define `StateCondition`. Use a `using` alias to distinguish them when a file needs both types.
 
 ## Skill Tick Intervals
 

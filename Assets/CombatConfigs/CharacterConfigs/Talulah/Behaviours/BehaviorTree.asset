@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b23f08d2ae4cba14087c1ed36193d82b, type: 3}
+  m_Name: BehaviorTree
+  m_EditorClassIdentifier: Assembly-CSharp::BehaviorDesigner.Runtime.ExternalBehaviorTree
+  mBehaviorSource:
+    behaviorName: BehaviorTree
+    behaviorDescription: 
+    mTaskData:
+      types: []
+      parentIndex: 
+      startIndex: 
+      variableStartIndex: 
+      JSONSerialization: '{"EntryTask":{"Type":"BehaviorDesigner.Runtime.Tasks.EntryTask","NodeData":{"Offset":"(990,0)"},"ID":0,"Name":"Entry","Instant":true},"RootTask":{"Type":"BehaviorDesigner.Runtime.Tasks.Repeater","NodeData":{"Offset":"(0,120)"},"ID":1,"Name":"","Instant":true,"SharedIntcount":{"Type":"BehaviorDesigner.Runtime.SharedInt","Name":null,"Int32mValue":0},"SharedBoolrepeatForever":{"Type":"BehaviorDesigner.Runtime.SharedBool","Name":null,"BooleanmValue":true},"SharedBoolendOnFailure":{"Type":"BehaviorDesigner.Runtime.SharedBool","Name":null,"BooleanmValue":false},"Children":[{"Type":"BehaviorDesigner.Runtime.Tasks.Sequence","NodeData":{"Offset":"(0,120)"},"ID":2,"Name":"","Instant":true,"AbortTypeabortType":"None","Children":[{"Type":"BehaviorDesigner.Runtime.Tasks.Selector","NodeData":{"Offset":"(-880,120)"},"ID":3,"Name":"","Instant":true,"AbortTypeabortType":"None","Children":[{"Type":"GamePlay.BattleSystem.BehaviourTreeNode.IsTargetInTrackingRangeCondition","NodeData":{"Offset":"(-110,120)"},"ID":4,"Name":"","Instant":true},{"Type":"GamePlay.BattleSystem.BehaviourTreeNode.SearchAndLockTargetAction","NodeData":{"Offset":"(110,120)"},"ID":5,"Name":"","Instant":true}]},{"Type":"BehaviorDesigner.Runtime.Tasks.Sequence","NodeData":{"Offset":"(220,120)"},"ID":6,"Name":"","Instant":true,"AbortTypeabortType":"Self","Children":[{"Type":"GamePlay.BattleSystem.BehaviourTreeNode.IsTargetInTrackingRangeCondition","NodeData":{"Offset":"(-770,120)"},"ID":7,"Name":"","Instant":true},{"Type":"BehaviorDesigner.Runtime.Tasks.Selector","NodeData":{"Offset":"(-330,120)"},"ID":8,"Name":"","Instant":true,"AbortTypeabortType":"None","Children":[{"Type":"BehaviorDesigner.Runtime.Tasks.Sequence","NodeData":{"Offset":"(-110,120)"},"ID":9,"Name":"","Instant":true,"AbortTypeabortType":"None","Children":[{"Type":"GamePlay.BattleSystem.BehaviourTreeNode.IsTargetBeyondWalkRangeCondition","NodeData":{"Offset":"(-110,120)"},"ID":10,"Name":"","Instant":true},{"Type":"GamePlay.BattleSystem.BehaviourTreeNode.SetLocomotionStateAction","NodeData":{"Offset":"(110,120)"},"ID":11,"Name":"","Instant":true,"LocomotionStatestate":"RUN"}]},{"Type":"GamePlay.BattleSystem.BehaviourTreeNode.SetLocomotionStateAction","NodeData":{"Offset":"(220,120)"},"ID":12,"Name":"","Instant":true,"LocomotionStatestate":"WALK"}]},{"Type":"GamePlay.BattleSystem.BehaviourTreeNode.FaceTargetAction","NodeData":{"Offset":"(110,120)"},"ID":13,"Name":"","Instant":true,"SinglefacingTolerance":5},{"Type":"GamePlay.BattleSystem.BehaviourTreeNode.MoveToTargetAction","NodeData":{"Offset":"(330,120)"},"ID":14,"Name":"","Instant":true,"SinglestoppingDistance":1.5},{"Type":"GamePlay.BattleSystem.BehaviourTreeNode.FaceTargetAction","NodeData":{"Offset":"(550,120)"},"ID":15,"Name":"","Instant":true,"SinglefacingTolerance":5},{"Type":"GamePlay.BattleSystem.BehaviourTreeNode.CastActionAndWaitAction","NodeData":{"Offset":"(770,120)"},"ID":16,"Name":"","Instant":true,"UInt32actionId":1023,"ActionTypeactionType":"Skill"}]}]}]}}'
+      fieldSerializationData:
+        typeName: []
+        fieldNameHash: 
+        startIndex: 
+        dataPosition: 
+        unityObjects: []
+        byteData: 
+        byteDataArray: 
+      Version: 1.7.15

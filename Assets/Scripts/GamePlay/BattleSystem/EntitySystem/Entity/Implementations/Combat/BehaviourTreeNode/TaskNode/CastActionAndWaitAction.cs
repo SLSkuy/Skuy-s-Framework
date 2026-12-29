@@ -1,5 +1,4 @@
-﻿using Opsive.BehaviorDesigner.Runtime.Tasks;
-using UnityEngine;
+﻿using BehaviorDesigner.Runtime.Tasks;
 
 namespace GamePlay.BattleSystem.BehaviourTreeNode
 {
@@ -18,12 +17,14 @@ namespace GamePlay.BattleSystem.BehaviourTreeNode
         public override void Init()
         {
             _actionModule = Character.Get<ActionModule>();
-            _actionModule.ActionStarted += OnActionStarted;
-            _actionModule.ActionEnded += OnActionEnded;
         }
 
         public override void OnStart()
         {
+            _executionId = 0;
+            _actionModule.ActionStarted += OnActionStarted;
+            _actionModule.ActionEnded += OnActionEnded;
+
             ActionRequest request = new(actionId, actionType);
             if (!_actionModule.TryCastAction(request).IsSuccess)
             {
@@ -34,6 +35,12 @@ namespace GamePlay.BattleSystem.BehaviourTreeNode
         public override TaskStatus OnUpdate()
         {
             return _status;
+        }
+
+        public override void OnEnd()
+        {
+            _actionModule.ActionStarted -= OnActionStarted;
+            _actionModule.ActionEnded -= OnActionEnded;
         }
 
         private void OnActionStarted(ActionContext context)

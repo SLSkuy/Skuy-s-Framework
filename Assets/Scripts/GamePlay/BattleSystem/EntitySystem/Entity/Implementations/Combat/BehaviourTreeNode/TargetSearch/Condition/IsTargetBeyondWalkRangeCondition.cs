@@ -1,4 +1,4 @@
-using Opsive.BehaviorDesigner.Runtime.Tasks;
+using BehaviorDesigner.Runtime.Tasks;
 
 namespace GamePlay.BattleSystem.BehaviourTreeNode
 {

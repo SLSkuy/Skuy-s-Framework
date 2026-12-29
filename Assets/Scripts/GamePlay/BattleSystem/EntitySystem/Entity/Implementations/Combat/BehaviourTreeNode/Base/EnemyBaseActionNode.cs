@@ -1,12 +1,11 @@
-﻿using Opsive.BehaviorDesigner.Runtime.Tasks;
-using Opsive.BehaviorDesigner.Runtime.Tasks.Actions;
+﻿using BehaviorDesigner.Runtime.Tasks;
 
 namespace GamePlay.BattleSystem.BehaviourTreeNode
 {
     /// <summary>
     /// 敌人实体行为树基础任务节点
     /// </summary>
-    public abstract class EnemyBaseActionNode : ActionNode
+    public abstract class EnemyBaseActionNode : Action
     {
         #region 属性
         /// <summary>行为树对应实体</summary>

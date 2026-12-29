@@ -255,10 +255,7 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 9040293573033397627, guid: 440ad11cc46de41499855a1aced4fd7e, type: 3}
       insertIndex: -1
-      addedObject: {fileID: -1727067889575128320}
-    - targetCorrespondingSourceObject: {fileID: 9040293573033397627, guid: 440ad11cc46de41499855a1aced4fd7e, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: -8640349184400699575}
+      addedObject: {fileID: 2502546450520244035}
   m_SourcePrefab: {fileID: 100100000, guid: 440ad11cc46de41499855a1aced4fd7e, type: 3}
 --- !u!4 &1204024107591359207 stripped
 Transform:
@@ -275,7 +272,7 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 9040293573033397627, guid: 440ad11cc46de41499855a1aced4fd7e, type: 3}
   m_PrefabInstance: {fileID: 4934009601926519717}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &-1727067889575128320
+--- !u!114 &2502546450520244035
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -284,58 +281,34 @@ MonoBehaviour:
   m_GameObject: {fileID: 4110815092886820574}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0cdaa3305fa954c45a80c9662aa6f425, type: 3}
+  m_Script: {fileID: 11500000, guid: 8d7b55c7ecdb49a4a89fa5e6f9022861, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Opsive.BehaviorDesigner.Runtime.Wrappers::Opsive.BehaviorDesigner.Runtime.Wrappers.BehaviorTree
-  m_GraphName: Behavior Tree
-  m_Index: 0
-  m_Data:
-    m_TaskData: []
-    m_EventTaskData: []
-    m_SharedVariableData: []
-    m_DisabledEventNodesData: []
-    m_DisabledLogicNodesData: []
-    m_UniqueID: -1409004396
-    m_LogicNodePropertiesData: []
-    m_EventNodePropertiesData: []
-    m_GroupPropertiesData: []
-    m_SharedVariableGroupsData: []
-  m_AuthoringLayer: {fileID: -8640349184400699575}
-  m_StartWhenEnabled: 0
-  m_PauseWhenDisabled: 0
-  m_UpdateMode: 1
-  m_EvaluationType: 0
-  m_MaxEvaluationCount: 1
-  m_Subtree: {fileID: 11400000, guid: 018987c48e4d79b4f90ba52f17918635, type: 2}
---- !u!114 &-8640349184400699575
-MonoBehaviour:
-  m_ObjectHideFlags: 2
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4110815092886820574}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c08814195b584721947ac0899da41712, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Opsive.BehaviorDesigner.Runtime.Wrappers::Opsive.BehaviorDesigner.Runtime.Wrappers.BehaviorTreeAuthoringLayer
-  m_Owner: {fileID: -1727067889575128320}
-  m_ParentLayer: {fileID: 0}
-  m_LayerID:
-    m_Low: 4643152107909794947
-    m_High: 12700711667562210950
-  m_SchemaVersion: 1
-  m_Overrides: []
-  m_SourceFingerprint: 0
-  m_EffectiveFingerprint: 13811516746872355843
-  m_Data:
-    m_TaskData: []
-    m_EventTaskData: []
-    m_SharedVariableData: []
-    m_DisabledEventNodesData: []
-    m_DisabledLogicNodesData: []
-    m_UniqueID: 386698176
-    m_LogicNodePropertiesData: []
-    m_EventNodePropertiesData: []
-    m_GroupPropertiesData: []
-    m_SharedVariableGroupsData: []
+  m_EditorClassIdentifier: Assembly-CSharp::BehaviorDesigner.Runtime.BehaviorTree
+  startWhenEnabled: 0
+  asynchronousLoad: 0
+  pauseWhenDisabled: 0
+  restartWhenComplete: 0
+  logTaskChanges: 0
+  group: 0
+  resetValuesOnRestart: 0
+  externalBehavior: {fileID: 11400000, guid: a21441792373fa5469c39d50d8522729, type: 2}
+  mBehaviorSource:
+    behaviorName: Behavior
+    behaviorDescription: 
+    mTaskData:
+      types: []
+      parentIndex: 
+      startIndex: 
+      variableStartIndex: 
+      JSONSerialization: 
+      fieldSerializationData:
+        typeName: []
+        fieldNameHash: 
+        startIndex: 
+        dataPosition: 
+        unityObjects: []
+        byteData: 
+        byteDataArray: 
+      Version: 
+  gizmoViewMode: 0
+  showBehaviorDesignerGizmo: 1
