@@ -19,10 +19,15 @@
         /// 技能中断
         /// </summary>
         Interrupted,
+
+        /// <summary>
+        /// 技能树执行失败
+        /// </summary>
+        Failed,
     }
     
     /// <summary>
-    /// 技能结束结果，记录本次执行编号和结束原因
+    /// 技能结束结果，记录技能 ID 和结束原因
     /// </summary>
     public struct SkillEndResult
     {

@@ -128,7 +128,7 @@ namespace GamePlay.BattleSystem
         /// 打断当前主动行为
         /// </summary>
         /// <param name="reason">打断原因</param>
-        public void Interrupt(ActionInterruptReason reason)
+        public void Interrupt(ActionInterruptReason reason = ActionInterruptReason.None)
         {
             if (!IsRunning) return;
             

@@ -1,10 +1,14 @@
-﻿using GamePlay.BattleSystem.Skills;
+﻿using System;
+using BehaviorDesigner.Runtime;
+using GamePlay.BattleSystem.Skills;
+using UnityEngine;
 
 namespace GamePlay.BattleSystem
 {
     /// <summary>
     /// 通用技能配置
     /// </summary>
+    [Serializable]
     public class SkillConfig
     {
         /// <summary>技能ID</summary>
@@ -17,6 +21,9 @@ namespace GamePlay.BattleSystem
         public float cooldown;
         
         /// <summary>当前技能释放条件</summary>
-        public ConditionBase[] conditions;
+        [SerializeReference] public ConditionBase[] conditions = Array.Empty<ConditionBase>();
+
+        /// <summary>释放该技能时加载的行为树资源</summary>
+        public ExternalBehavior behaviorTree;
     }
 }

@@ -35,8 +35,7 @@ namespace GamePlay.BattleSystem
         public void InitBattle()
         {
             // 初始化行为树系统
-            if (BehaviorManager.instance == null)
-                Behavior.CreateBehaviorManager();
+            if (BehaviorManager.instance == null) Behavior.CreateBehaviorManager();
             BehaviorManager.instance.UpdateInterval = UpdateIntervalType.Manual;
             
             InitSimulationKernel();

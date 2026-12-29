@@ -1,5 +1,4 @@
 using BehaviorDesigner.Runtime;
-using Utils;
 
 namespace GamePlay.BattleSystem
 {
@@ -17,7 +16,7 @@ namespace GamePlay.BattleSystem
 
         private void InitBehaviourTree()
         {
-            _behaviorTree = Character.GetOrAddComponent<BehaviorTree>();
+            _behaviorTree = Character.MainBehaviorTree;
             _behaviorTree.StartWhenEnabled = false;
         }
 

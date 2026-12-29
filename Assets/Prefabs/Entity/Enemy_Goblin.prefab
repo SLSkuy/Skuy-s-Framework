@@ -147,6 +147,7 @@ GameObject:
   - component: {fileID: 9189720457831569209}
   - component: {fileID: 6019194987925613399}
   - component: {fileID: 1474382453369174993}
+  - component: {fileID: 203231234182386128}
   m_Layer: 0
   m_Name: Enemy_Goblin
   m_TagString: Untagged
@@ -231,6 +232,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.EnemyCharacter
   config: {fileID: 11400000, guid: 344f4d085ac0d1b4dbcc5d4a3d9db090, type: 2}
+  mainBehaviorTree: {fileID: 1474382453369174993}
+  skillBehaviorTree: {fileID: 203231234182386128}
 --- !u!114 &6019194987925613399
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -265,16 +268,16 @@ MonoBehaviour:
   logTaskChanges: 0
   group: 0
   resetValuesOnRestart: 0
-  externalBehavior: {fileID: 11400000, guid: a1b04af35e5be4540846beb65f2dfa91, type: 2}
+  externalBehavior: {fileID: 11400000, guid: 414ea97f5b7942e4684f17329ef037a9, type: 2}
   mBehaviorSource:
-    behaviorName: Behavior
+    behaviorName: Goblin Main
     behaviorDescription: 
     mTaskData:
       types: []
       parentIndex: 
       startIndex: 
       variableStartIndex: 
-      JSONSerialization: '{"Variables":[{"Type":"BehaviorDesigner.Runtime.SharedBool","Name":"DashTargetReady","IsShared":true,"BooleanmValue":false}]}'
+      JSONSerialization: 
       fieldSerializationData:
         typeName: []
         fieldNameHash: 
@@ -285,6 +288,46 @@ MonoBehaviour:
         byteDataArray: 
       Version: 1.7.15
   gizmoViewMode: 2
+  showBehaviorDesignerGizmo: 1
+--- !u!114 &203231234182386128
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2547078062513330004}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d7b55c7ecdb49a4a89fa5e6f9022861, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BehaviorDesigner.Runtime.BehaviorTree
+  startWhenEnabled: 0
+  asynchronousLoad: 0
+  pauseWhenDisabled: 0
+  restartWhenComplete: 0
+  logTaskChanges: 0
+  group: 1
+  resetValuesOnRestart: 0
+  externalBehavior: {fileID: 0}
+  mBehaviorSource:
+    behaviorName: Goblin Skill
+    behaviorDescription: 
+    mTaskData:
+      types: []
+      parentIndex: 
+      startIndex: 
+      variableStartIndex: 
+      JSONSerialization: 
+      fieldSerializationData:
+        typeName: []
+        fieldNameHash: 
+        startIndex: 
+        dataPosition: 
+        unityObjects: []
+        byteData: 
+        byteDataArray: 
+      Version: 
+  gizmoViewMode: 0
   showBehaviorDesignerGizmo: 1
 --- !u!1 &3808286581449851674
 GameObject:

@@ -1,3 +1,4 @@
+using BehaviorDesigner.Runtime;
 using UnityEngine;
 using Utils;
 
@@ -8,6 +9,9 @@ namespace GamePlay.BattleSystem
     /// </summary>
     public class EnemyCharacter : EntityCharacter<EnemySnapshot>
     {
+        [SerializeField] private BehaviorTree mainBehaviorTree;
+        [SerializeField] private BehaviorTree skillBehaviorTree;
+
         // ========== 敌人能力组件 ==========
         private EnemyAttackModule _attack;
         private EnemyLockModule _lock;
@@ -16,6 +20,11 @@ namespace GamePlay.BattleSystem
         #region 属性
         private new EnemyContext Context => (EnemyContext)base.Context;
         private EnemyEntityConfig Config => (EnemyEntityConfig)config;
+        
+        /// <summary>实体主行为树</summary>
+        internal BehaviorTree MainBehaviorTree => mainBehaviorTree;
+        /// <summary>技能流程行为树</summary>
+        internal BehaviorTree SkillBehaviorTree => skillBehaviorTree;
         #endregion
 
         #region 行为树接口
@@ -205,6 +214,7 @@ namespace GamePlay.BattleSystem
             Context.CurrentTick = tick;
             
             _attack.Tick(deltaTime);
+            _skill.Tick(deltaTime);
             _action.Tick(deltaTime);
             _stateMachine.Tick(deltaTime);
             

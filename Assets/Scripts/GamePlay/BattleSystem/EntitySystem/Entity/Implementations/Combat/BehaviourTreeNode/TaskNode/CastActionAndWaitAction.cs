@@ -53,7 +53,7 @@ namespace GamePlay.BattleSystem.BehaviourTreeNode
         private void OnActionEnded(ActionEndResult result)
         {
             if (result.ExecutionId != _executionId) return;
-            _status = TaskStatus.Success;
+            _status = TaskStatus.Success;   // 结束仍然返回Success，以便执行后续行为，整体中断由SkillModule管理
         }
     }
 }
