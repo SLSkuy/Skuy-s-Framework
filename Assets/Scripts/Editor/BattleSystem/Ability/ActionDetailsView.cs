@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using GamePlay.BattleSystem;
@@ -14,7 +14,7 @@ namespace Editor
     /// <summary>
     /// 动作资产 Inspector 和时间轴共用的属性面板，始终只绑定当前选中的一项
     /// </summary>
-    internal sealed class SkillDetailsView : VisualElement
+    internal sealed class ActionDetailsView : VisualElement
     {
         private enum Page { Overview, Conditions, Effects, Interrupts }
 
@@ -74,12 +74,12 @@ namespace Editor
             _ => nameof(ActionConfig.interruptRules)
         });
 
-        private SkillEffectTimelineClip SelectedClip => _page switch
+        private ActionEffectTimelineClip SelectedClip => _page switch
         {
-            Page.Effects when Entry != null => new SkillEffectTimelineClip(Index),
+            Page.Effects when Entry != null => new ActionEffectTimelineClip(Index),
             Page.Interrupts when Entry is ActionInterruptRule rule && rule.intervals.Length > 0 =>
-                new SkillEffectTimelineClip(-1, Index, _interval),
-            _ => new SkillEffectTimelineClip(-1)
+                new ActionEffectTimelineClip(-1, Index, _interval),
+            _ => new ActionEffectTimelineClip(-1)
         };
         #endregion
 
@@ -88,11 +88,11 @@ namespace Editor
         public event Action Changed;
         #endregion
 
-        public SkillDetailsView()
+        public ActionDetailsView()
         {
-            AddToClassList("skill-details");
+            AddToClassList("action-details");
             styleSheets.Add(AssetDatabase.LoadAssetAtPath<StyleSheet>(
-                "Assets/Scripts/Editor/BattleSystem/Ability/SkillDetails.uss"));
+                "Assets/Scripts/Editor/BattleSystem/Ability/ActionDetails.uss"));
 
             VisualElement heading = Block(this, "sd-heading");
             _title.AddToClassList("sd-title");
@@ -250,7 +250,7 @@ namespace Editor
             Refresh(true);
 
             if (!notify) return;
-            SkillEffectTimelineClip selected = SelectedClip;
+            ActionEffectTimelineClip selected = SelectedClip;
             ClipSelected?.Invoke(selected.EffectIndex, selected.RuleIndex, selected.IntervalIndex);
         }
 
@@ -338,7 +338,7 @@ namespace Editor
             if (_page == Page.Effects)
             {
                 ActionEffect effect = _action.effects[i];
-                title = SkillClipUtils.EffectName(effect?.GetType());
+                title = ActionClipUtils.EffectName(effect?.GetType());
                 detail = "";
                 keywords = "";
                 if (effect != null)
@@ -346,8 +346,8 @@ namespace Editor
                     title = $"#{effect.effectId}   {title}";
                     if (!effect.isActive) title += " · 停用";
                     detail = effect.IsInstant ? $"{effect.effectInterval.Start} T" : $"{effect.effectInterval.Start} – {effect.effectInterval.End}";
-                    keywords = $"{effect.GetType().Name}   {SkillClipUtils.Describe(effect)}";
-                    color = SkillClipUtils.ColorFor(effect.GetType());
+                    keywords = $"{effect.GetType().Name}   {ActionClipUtils.Describe(effect)}";
+                    color = ActionClipUtils.ColorFor(effect.GetType());
                 }
             }
             else if (_page == Page.Conditions)
@@ -376,7 +376,7 @@ namespace Editor
             {
                 foreach (ActionInterruptReason reason in Enum.GetValues(typeof(ActionInterruptReason)))
                     menu.AddItem(new GUIContent(reason.ToString()), false,
-                        () => SelectAdded(SkillClipUtils.AddRule(_action, reason, Tick, Trim)));
+                        () => SelectAdded(ActionClipUtils.AddRule(_action, reason, Tick, Trim)));
             }
             else
             {
@@ -386,8 +386,8 @@ namespace Editor
                     !t.ContainsGenericParameters && t.IsSerializable && t.GetConstructor(Type.EmptyTypes) != null).OrderBy(t => t.FullName))
                 {
                     if (effect)
-                        menu.AddItem(new GUIContent(SkillClipUtils.EffectName(type)), false,
-                            () => SelectAdded(SkillClipUtils.AddEffect(_action, type, Tick, Trim)));
+                        menu.AddItem(new GUIContent(ActionClipUtils.EffectName(type)), false,
+                            () => SelectAdded(ActionClipUtils.AddEffect(_action, type, Tick, Trim)));
                     else
                         menu.AddItem(new GUIContent(ConditionName(type)), false, () => AddCondition(type));
                 }
@@ -395,7 +395,7 @@ namespace Editor
             menu.DropDown(_add.worldBound);
         }
 
-        private void SelectAdded(SkillEffectTimelineClip clip)
+        private void SelectAdded(ActionEffectTimelineClip clip)
         {
             if (!clip.IsValid(_action)) return;
             _search.SetValueWithoutNotify("");
@@ -440,10 +440,10 @@ namespace Editor
 
         private void RemoveEntry()
         {
-            SkillEffectTimelineClip clip = SelectedClip;
+            ActionEffectTimelineClip clip = SelectedClip;
             _form.Unbind();
             if (clip.IsValid(_action))
-                SkillClipUtils.Delete(_action, clip);
+                ActionClipUtils.Delete(_action, clip);
             else
             {
                 _data.Update();
@@ -480,7 +480,7 @@ namespace Editor
                 string value = evt.newValue.Trim();
                 if (value != entry.actionName)
                 {
-                    string error = SkillAssetUtils.RenameEntry(entry, value);
+                    string error = ActionAssetUtils.RenameEntry(entry, value);
                     if (!string.IsNullOrEmpty(error)) EditorUtility.DisplayDialog("修改动作失败", error, "确定");
                 }
                 name.SetValueWithoutNotify(entry.actionName);
@@ -511,7 +511,7 @@ namespace Editor
                     IEnumerable<string> names = page switch
                     {
                         Page.Conditions => _action.castConditions.Select(c => ConditionName(c?.GetType())),
-                        Page.Effects => _action.effects.Select(e => SkillClipUtils.EffectName(e?.GetType())),
+                        Page.Effects => _action.effects.Select(e => ActionClipUtils.EffectName(e?.GetType())),
                         _ => _action.interruptRules.Select(r => r.reason.ToString())
                     };
                     value.text = value.tooltip = string.Join(" · ", names.Distinct().DefaultIfEmpty("未配置"));
@@ -539,14 +539,14 @@ namespace Editor
             VisualElement controls = Block(_form, "sd-controls");
             Label name = Text(controls, Entry switch
             {
-                ActionEffect effect => SkillClipUtils.EffectName(effect.GetType()),
+                ActionEffect effect => ActionClipUtils.EffectName(effect.GetType()),
                 ConditionBase condition => ConditionName(condition.GetType()),
                 ActionInterruptRule => "中断规则",
                 _ => "引用缺失"
             }, "sd-grow");
             name.AddToClassList("sd-subheading");
             if (Entry is ActionEffect selected)
-                _refreshFields += () => name.text = $"#{selected.effectId}   {SkillClipUtils.EffectName(selected.GetType())}";
+                _refreshFields += () => name.text = $"#{selected.effectId}   {ActionClipUtils.EffectName(selected.GetType())}";
             Button delete = new(RemoveEntry)
             {
                 text = Entry is ActionInterruptRule rule && rule.intervals.Length > 1 ? "删除区间" : "删除"
@@ -587,12 +587,12 @@ namespace Editor
                 picker.RegisterValueChangedCallback(_ => ShowPage(Page.Interrupts, Index, picker.index, true));
                 DrawTime(section, false);
             }
-            row.Add(new Button(() => SelectAdded(SkillClipUtils.AddInterval(_action, Index, Tick, Trim))) { text = "+ 区间" });
+            row.Add(new Button(() => SelectAdded(ActionClipUtils.AddInterval(_action, Index, Tick, Trim))) { text = "+ 区间" });
         }
 
         private void DrawTime(VisualElement section, bool instant)
         {
-            SkillEffectTimelineClip clip = SelectedClip;
+            ActionEffectTimelineClip clip = SelectedClip;
             VisualElement row = Block(section, "sd-time");
             LongField start = new(instant ? "触发" : "起点") { isDelayed = true };
             LongField end = new("终点") { isDelayed = true };
@@ -618,7 +618,7 @@ namespace Editor
                 if (start.value >= 0 && stop > start.value && stop <= _action.durationTicks)
                 {
                     issue.style.display = DisplayStyle.None;
-                    SkillClipUtils.SetRange(_action, clip, start.value, stop, Trim, false);
+                    ActionClipUtils.SetRange(_action, clip, start.value, stop, Trim, false);
                     Changed?.Invoke();
                 }
                 else
@@ -797,7 +797,7 @@ namespace Editor
             {
                 _data.Update();
                 field.objectReferenceValue = evt.newValue;
-                SkillAssetUtils.ApplyEffectProperties(_data);
+                ActionAssetUtils.ApplyEffectProperties(_data);
                 picker.SetValueWithoutNotify(read());
             });
             parent.Add(picker);

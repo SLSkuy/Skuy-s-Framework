@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using GamePlay.BattleSystem;
@@ -12,7 +12,7 @@ namespace Editor
     /// <summary>
     /// 技能片段的显示和编辑，合轨只影响视图，执行顺序始终由配置数组决定
     /// </summary>
-    internal static class SkillClipUtils
+    internal static class ActionClipUtils
     {
         public static string EffectName(Type type)
         {
@@ -53,7 +53,7 @@ namespace Editor
             return new Color32(181, 193, 216, 255);
         }
 
-        public static SkillEffectTimelineClip AddEffect(ActionConfig action, Type type, long tick, bool trim)
+        public static ActionEffectTimelineClip AddEffect(ActionConfig action, Type type, long tick, bool trim)
         {
             ActionEffect effect = (ActionEffect)Activator.CreateInstance(type);
             effect.isActive = true;
@@ -77,18 +77,18 @@ namespace Editor
             return Insert(action, effect, default, -1, tick, end, trim, "添加效果");
         }
 
-        public static SkillEffectTimelineClip AddRule(ActionConfig action, ActionInterruptReason reason, long tick, bool trim)
+        public static ActionEffectTimelineClip AddRule(ActionConfig action, ActionInterruptReason reason, long tick, bool trim)
         {
             return Insert(action, null, reason, -1, tick, action.durationTicks, trim, "添加中断窗口");
         }
 
-        public static SkillEffectTimelineClip AddInterval(ActionConfig action, int ruleIndex, long tick, bool trim)
+        public static ActionEffectTimelineClip AddInterval(ActionConfig action, int ruleIndex, long tick, bool trim)
         {
             return Insert(action, null, action.interruptRules[ruleIndex].reason, ruleIndex,
                 tick, action.durationTicks, trim, "添加中断区间");
         }
 
-        public static SkillEffectTimelineClip Duplicate(ActionConfig action, SkillEffectTimelineClip clip, long tick, bool trim)
+        public static ActionEffectTimelineClip Duplicate(ActionConfig action, ActionEffectTimelineClip clip, long tick, bool trim)
         {
             long length = clip.End(action) - clip.Start(action);
             ActionEffect copy = clip.IsEffect ? Clone(action.effects[clip.EffectIndex]) : null;
@@ -96,7 +96,7 @@ namespace Editor
             return Insert(action, copy, reason, clip.RuleIndex, tick, tick + length, trim, "复制片段");
         }
 
-        public static SkillEffectTimelineClip Split(ActionConfig action, SkillEffectTimelineClip clip, long tick)
+        public static ActionEffectTimelineClip Split(ActionConfig action, ActionEffectTimelineClip clip, long tick)
         {
             long start = clip.Start(action);
             long end = clip.End(action);
@@ -106,13 +106,13 @@ namespace Editor
             ActionEffect copy = clip.IsEffect ? Clone(action.effects[clip.EffectIndex]) : null;
             Undo.RegisterCompleteObjectUndo(action, "分割片段");
             WriteRange(action, clip, start, tick, 0);
-            SkillEffectTimelineClip right = Append(action, copy, clip.RuleIndex);
+            ActionEffectTimelineClip right = Append(action, copy, clip.RuleIndex);
             WriteRange(action, right, tick, end, tick - start);
             EditorUtility.SetDirty(action);
             return right;
         }
 
-        public static void Delete(ActionConfig action, SkillEffectTimelineClip clip)
+        public static void Delete(ActionConfig action, ActionEffectTimelineClip clip)
         {
             Undo.RegisterCompleteObjectUndo(action, "删除片段");
             if (clip.IsEffect)
@@ -131,7 +131,7 @@ namespace Editor
         /// <summary>
         /// 移动时保留采样起点，左裁时同步改变动画和根运动的采样偏移
         /// </summary>
-        public static void SetRange(ActionConfig action, SkillEffectTimelineClip clip, long start, long end, bool trim, bool move)
+        public static void SetRange(ActionConfig action, ActionEffectTimelineClip clip, long start, long end, bool trim, bool move)
         {
             long sampleStart = move ? start : clip.Start(action);
             if (!TryFit(action, clip, ref start, ref end, trim))
@@ -149,7 +149,7 @@ namespace Editor
         /// <summary>
         /// 预览目标区间，仅裁切正在编辑的片段，保留轨道上其他片段的原始数据
         /// </summary>
-        public static bool TryFit(ActionConfig action, SkillEffectTimelineClip clip, ref long start, ref long end, bool trim)
+        public static bool TryFit(ActionConfig action, ActionEffectTimelineClip clip, ref long start, ref long end, bool trim)
         {
             ActionEffect effect = clip.IsEffect ? action.effects[clip.EffectIndex] : null;
             ActionInterruptReason reason = clip.IsEffect ? default : action.interruptRules[clip.RuleIndex].reason;
@@ -157,7 +157,7 @@ namespace Editor
         }
 
         private static bool TryFit(ActionConfig action, ActionEffect effect, ActionInterruptReason reason,
-            ref long start, ref long end, bool trim, SkillEffectTimelineClip? source = null)
+            ref long start, ref long end, bool trim, ActionEffectTimelineClip? source = null)
         {
             if (effect?.IsInstant == true) end = start + 1;
             start = Math.Max(0, start);
@@ -170,7 +170,7 @@ namespace Editor
             long cursor = start;
             long fitStart = 0;
             long fitEnd = 0;
-            foreach (SkillEffectTimelineClip other in TrackClips(action, effect?.GetType(), reason).OrderBy(c => c.Start(action)))
+            foreach (ActionEffectTimelineClip other in TrackClips(action, effect?.GetType(), reason).OrderBy(c => c.Start(action)))
             {
                 if (other == source) continue;
                 long left = other.Start(action);
@@ -199,12 +199,12 @@ namespace Editor
             return true;
         }
 
-        private static IEnumerable<SkillEffectTimelineClip> TrackClips(ActionConfig action, Type type, ActionInterruptReason reason)
+        private static IEnumerable<ActionEffectTimelineClip> TrackClips(ActionConfig action, Type type, ActionInterruptReason reason)
         {
             if (type != null)
             {
                 for (int i = 0; i < action.effects.Length; i++)
-                    if (action.effects[i]?.GetType() == type) yield return new SkillEffectTimelineClip(i);
+                    if (action.effects[i]?.GetType() == type) yield return new ActionEffectTimelineClip(i);
                 yield break;
             }
 
@@ -213,11 +213,11 @@ namespace Editor
                 ActionInterruptRule rule = action.interruptRules[i];
                 if (rule.reason != reason) continue;
                 for (int j = 0; j < rule.intervals.Length; j++)
-                    yield return new SkillEffectTimelineClip(-1, i, j);
+                    yield return new ActionEffectTimelineClip(-1, i, j);
             }
         }
 
-        private static SkillEffectTimelineClip Insert(ActionConfig action, ActionEffect effect, ActionInterruptReason reason,
+        private static ActionEffectTimelineClip Insert(ActionConfig action, ActionEffect effect, ActionInterruptReason reason,
             int ruleIndex, long start, long end, bool trim, string undoName)
         {
             long originalStart = start;
@@ -229,19 +229,19 @@ namespace Editor
                 ruleIndex = action.interruptRules.Length;
                 ArrayUtility.Add(ref action.interruptRules, new ActionInterruptRule { reason = reason });
             }
-            SkillEffectTimelineClip clip = Append(action, effect, ruleIndex);
+            ActionEffectTimelineClip clip = Append(action, effect, ruleIndex);
             WriteRange(action, clip, start, end, start - originalStart);
             EditorUtility.SetDirty(action);
             return clip;
         }
 
-        private static SkillEffectTimelineClip Append(ActionConfig action, ActionEffect effect, int ruleIndex)
+        private static ActionEffectTimelineClip Append(ActionConfig action, ActionEffect effect, int ruleIndex)
         {
             if (effect == null)
             {
                 ActionInterruptRule rule = action.interruptRules[ruleIndex];
                 ArrayUtility.Add(ref rule.intervals, default);
-                return new SkillEffectTimelineClip(-1, ruleIndex, rule.intervals.Length - 1);
+                return new ActionEffectTimelineClip(-1, ruleIndex, rule.intervals.Length - 1);
             }
 
             // 烘焙窗口和资源本地化按效果 ID 定位动画，复制和分割均需分配新 ID。
@@ -250,10 +250,10 @@ namespace Editor
             while (id == 0 || ids.Contains(id)) id++;
             effect.effectId = id;
             ArrayUtility.Add(ref action.effects, effect);
-            return new SkillEffectTimelineClip(action.effects.Length - 1);
+            return new ActionEffectTimelineClip(action.effects.Length - 1);
         }
 
-        private static void WriteRange(ActionConfig action, SkillEffectTimelineClip clip, long start, long end, long sampleDelta)
+        private static void WriteRange(ActionConfig action, ActionEffectTimelineClip clip, long start, long end, long sampleDelta)
         {
             IntervalUInt interval = new((uint)start, (uint)end);
             interval.SetBounds(true, false);
@@ -273,15 +273,15 @@ namespace Editor
             return (ActionEffect)JsonUtility.FromJson(JsonUtility.ToJson(effect), effect.GetType());
         }
 
-        private static SkillEffectTimelineClip NotifyNoSpace(ActionConfig action)
+        private static ActionEffectTimelineClip NotifyNoSpace(ActionConfig action)
         {
             return Notify(action.durationTicks == 0 ? "请先设置动作时长" : "目标区间无可用 Tick，请移动到空白处或允许重叠");
         }
 
-        private static SkillEffectTimelineClip Notify(string message)
+        private static ActionEffectTimelineClip Notify(string message)
         {
             EditorWindow.focusedWindow?.ShowNotification(new GUIContent(message));
-            return new SkillEffectTimelineClip(-1);
+            return new ActionEffectTimelineClip(-1);
         }
     }
 }

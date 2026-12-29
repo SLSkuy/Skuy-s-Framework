@@ -13,10 +13,10 @@ namespace Editor
     /// <summary>
     /// 动作编辑器的配置列表，动作表 Inspector 仅提供只读预览
     /// </summary>
-    internal sealed class SkillLibraryView : VisualElement
+    internal sealed class ActionLibraryView : VisualElement
     {
         private const int ROW_HEIGHT = 44;
-        private const string STYLE_PATH = "Assets/Scripts/Editor/BattleSystem/Ability/SkillLibrary.uss";
+        private const string STYLE_PATH = "Assets/Scripts/Editor/BattleSystem/Ability/ActionLibrary.uss";
 
         private readonly List<(ActionConfig config, int index)> _rows = new();
         private readonly ToolbarSearchField _search = new() { value = string.Empty, placeholderText = "搜索名称、ID 或效果" };
@@ -36,10 +36,10 @@ namespace Editor
         public event Action<ActionConfig> Selected;
         #endregion
 
-        public SkillLibraryView(bool readOnly = false)
+        public ActionLibraryView(bool readOnly = false)
         {
             _readOnly = readOnly;
-            AddToClassList("skill-library");
+            AddToClassList("action-library");
             EnableInClassList("library-inspector", readOnly);
             styleSheets.Add(AssetDatabase.LoadAssetAtPath<StyleSheet>(STYLE_PATH));
             _list = new ListView(_rows, ROW_HEIGHT, MakeRow, BindRow)
@@ -158,7 +158,7 @@ namespace Editor
                 return true;
             foreach (ActionEffect effect in entry.effects)
             {
-                if (SkillClipUtils.EffectName(effect?.GetType()).IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
+                if (ActionClipUtils.EffectName(effect?.GetType()).IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
                     return true;
                 if (effect is AnimationEffect animation && animation.clip &&
                     animation.clip.name.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
@@ -232,7 +232,7 @@ namespace Editor
                 return;
             }
             ActionConfig[] order = _rows.Select(row => row.config).ToArray();
-            string error = SkillAssetUtils.ApplyOrder(_table, order);
+            string error = ActionAssetUtils.ApplyOrder(_table, order);
             if (error != null) EditorUtility.DisplayDialog("动作排序失败", error, "确定");
             schedule.Execute(() => RefreshRows(false));
         }
@@ -254,7 +254,7 @@ namespace Editor
 
         private void CreateEntry()
         {
-            string error = SkillAssetUtils.CreateAction(_table, _name.value, (uint)_tickRate, out ActionConfig config);
+            string error = ActionAssetUtils.CreateAction(_table, _name.value, (uint)_tickRate, out ActionConfig config);
             if (error != null)
             {
                 EditorUtility.DisplayDialog("新建动作失败", error, "确定");
@@ -278,11 +278,11 @@ namespace Editor
             if (config)
             {
                 string message = $"将动作「{config.actionName}」的整个目录移到回收站，包括配置、动画和位移资源。\n" +
-                    $"{SkillAssetUtils.GetFolder(config)}\n" +
+                    $"{ActionAssetUtils.GetFolder(config)}\n" +
                     "引用该动作的连招节点和相关连线也会删除。\n" +
                     "将清空对该动作的引用，重排后续动作的 ID 和目录并同步引用。此操作无法通过 Unity 撤销。";
                 if (!EditorUtility.DisplayDialog("删除动作", message, "删除", "取消")) return;
-                string error = SkillAssetUtils.DeleteEntry(_table, config);
+                string error = ActionAssetUtils.DeleteEntry(_table, config);
                 if (!string.IsNullOrEmpty(error))
                 {
                     EditorUtility.DisplayDialog("删除动作失败", error, "确定");

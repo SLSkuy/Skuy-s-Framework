@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using GamePlay.BattleSystem;
 
 namespace Editor
@@ -6,7 +6,7 @@ namespace Editor
     /// <summary>
     /// 编辑器中的片段地址，指向一个效果或一条中断规则中的一个区间
     /// </summary>
-    internal readonly struct SkillEffectTimelineClip : IEquatable<SkillEffectTimelineClip>
+    internal readonly struct ActionEffectTimelineClip : IEquatable<ActionEffectTimelineClip>
     {
         #region 属性
         public int EffectIndex { get; }
@@ -15,7 +15,7 @@ namespace Editor
         public bool IsEffect => EffectIndex >= 0;
         #endregion
 
-        public SkillEffectTimelineClip(int effectIndex, int ruleIndex = -1, int intervalIndex = -1)
+        public ActionEffectTimelineClip(int effectIndex, int ruleIndex = -1, int intervalIndex = -1)
         {
             EffectIndex = effectIndex;
             RuleIndex = ruleIndex;
@@ -41,12 +41,12 @@ namespace Editor
             return action.effects[EffectIndex].effectInterval.End;
         }
 
-        public bool Equals(SkillEffectTimelineClip other) => EffectIndex == other.EffectIndex &&
+        public bool Equals(ActionEffectTimelineClip other) => EffectIndex == other.EffectIndex &&
             RuleIndex == other.RuleIndex && IntervalIndex == other.IntervalIndex;
 
-        public override bool Equals(object obj) => obj is SkillEffectTimelineClip other && Equals(other);
+        public override bool Equals(object obj) => obj is ActionEffectTimelineClip other && Equals(other);
         public override int GetHashCode() => HashCode.Combine(EffectIndex, RuleIndex, IntervalIndex);
-        public static bool operator ==(SkillEffectTimelineClip left, SkillEffectTimelineClip right) => left.Equals(right);
-        public static bool operator !=(SkillEffectTimelineClip left, SkillEffectTimelineClip right) => !left.Equals(right);
+        public static bool operator ==(ActionEffectTimelineClip left, ActionEffectTimelineClip right) => left.Equals(right);
+        public static bool operator !=(ActionEffectTimelineClip left, ActionEffectTimelineClip right) => !left.Equals(right);
     }
 }

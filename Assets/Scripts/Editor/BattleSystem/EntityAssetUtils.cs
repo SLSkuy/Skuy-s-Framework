@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -106,14 +106,14 @@ namespace Editor
             ActionTable actionTable = entry.config.actionTable;
             if (!actionTable || !AssetDatabase.GetAssetPath(actionTable).StartsWith(folder + "/", StringComparison.Ordinal))
                 throw new InvalidOperationException("实体动作表缺失或位于其他目录，请先检查配置。");
-            HashSet<ActionConfig> ownedActions = SkillAssetUtils.LoadOwnedActions(entry.id).ToHashSet();
+            HashSet<ActionConfig> ownedActions = ActionAssetUtils.LoadOwnedActions(entry.id).ToHashSet();
             if (!ownedActions.SetEquals(actionTable.actions) || ownedActions.Count != actionTable.actions.Length)
                 throw new InvalidOperationException("动作表与该实体 ID 下的动作资源不一致，请检查是否有遗漏、重复或跨实体引用。");
             foreach (ActionConfig action in actionTable.actions)
             {
-                string error = SkillAssetUtils.ValidateEntryFolder(action);
+                string error = ActionAssetUtils.ValidateEntryFolder(action);
                 if (error != null) throw new InvalidOperationException(error);
-                paths.Add(SkillAssetUtils.GetFolder(action));
+                paths.Add(ActionAssetUtils.GetFolder(action));
             }
 
             // 已登记的实体以外也可能有动作表、场景或其他配置引用这些资源。

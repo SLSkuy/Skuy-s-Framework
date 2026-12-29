@@ -58,12 +58,4 @@ MonoBehaviour:
     stepSpeed: 10
     walkRange: 5
     loseTargetRange: 25
-  skills:
-  - skillId: 1018
-    skillName: DashAttack
-    cooldown: 0
-    conditions: []
-    behaviorTree: {fileID: 11400000, guid: a1b04af35e5be4540846beb65f2dfa91, type: 2}
-  references:
-    version: 2
-    RefIds: []
+  skillTable: {fileID: 11400000, guid: 15b6e48d8abe801428bbe04a5f54c2e3, type: 2}

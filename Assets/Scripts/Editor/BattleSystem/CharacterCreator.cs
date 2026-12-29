@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using GamePlay.BattleSystem;
@@ -83,7 +83,7 @@ namespace Editor
             string error = Validate();
             if (error != null) throw new InvalidOperationException(error);
             ushort id = ResourceId.Value;
-            if (_entities.entityResConfigs.Any(entry => entry.id == id) || SkillAssetUtils.LoadOwnedActions(id).Any())
+            if (_entities.entityResConfigs.Any(entry => entry.id == id) || ActionAssetUtils.LoadOwnedActions(id).Any())
                 throw new InvalidOperationException($"资源 ID {id} 已被占用，请检查实体表和动作资源。");
 
             Scene scene = EditorSceneManager.NewPreviewScene();
@@ -124,7 +124,7 @@ namespace Editor
                 ActionTable table = ScriptableObject.CreateInstance<ActionTable>();
                 EntityConfig config = Object.Instantiate(Config);
                 config.actionTable = table;
-                AssetDatabase.CreateAsset(table, $"{prefix}SkillTable.asset");
+                AssetDatabase.CreateAsset(table, $"{prefix}ActionTable.asset");
                 if (config is PlayerEntityConfig player)
                 {
                     ComboConfig combo = ScriptableObject.CreateInstance<ComboConfig>();
@@ -132,8 +132,14 @@ namespace Editor
                     AssetDatabase.CreateAsset(combo, $"{prefix}BehaviourConfig.asset");
                     player.comboConfig = combo;
                 }
-                else
+                else if (config is EnemyEntityConfig enemy)
                 {
+                    SkillTable skillTable = enemy.skillTable
+                        ? Object.Instantiate(enemy.skillTable)
+                        : ScriptableObject.CreateInstance<SkillTable>();
+                    AssetDatabase.CreateAsset(skillTable, $"{prefix}SkillTable.asset");
+                    enemy.skillTable = skillTable;
+
                     string controllerPath = $"{prefix}.controller";
                     if (!AssetDatabase.CopyAsset(ENTITY_CONTROLLER, controllerPath))
                         throw new IOException($"无法复制动画控制器到 {controllerPath}");

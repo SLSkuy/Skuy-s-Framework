@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Framework;
@@ -212,7 +212,7 @@ namespace Editor
                 .Where(skill => skill.actionName.IndexOf(_search, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
             if (visible.Count == 0) return;
 
-            UnityEditorInternal.ReorderableList list = SkillAssetUtils.CreateSkillList(visible, false);
+            UnityEditorInternal.ReorderableList list = ActionAssetUtils.CreateActionList(visible, false);
             list.onMouseUpCallback = selected =>
             {
                 if (selected.index < 0 || Event.current.button != 0) return;
@@ -264,13 +264,13 @@ namespace Editor
                 if (guid != null) config = AssetDatabase.LoadAssetAtPath<ComboConfig>(AssetDatabase.GUIDToAssetPath(guid));
             }
             Undo.undoRedoPerformed += OnUndoRedo;
-            SkillAssetUtils.SkillsChanged += CreateGUI;
+            ActionAssetUtils.ActionsChanged += CreateGUI;
         }
 
         private void OnDisable()
         {
             Undo.undoRedoPerformed -= OnUndoRedo;
-            SkillAssetUtils.SkillsChanged -= CreateGUI;
+            ActionAssetUtils.ActionsChanged -= CreateGUI;
             _transitionPreview?.Dispose();
             _transitionPreview = null;
         }

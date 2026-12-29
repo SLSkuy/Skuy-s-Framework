@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using GamePlay.BattleSystem;
@@ -12,7 +12,7 @@ namespace Editor
     /// <summary>
     /// 同类片段共用一个轨道，按起点排列显示层，不改变配置中的执行顺序
     /// </summary>
-    internal sealed class SkillEffectTimelineTrack : VisualElement
+    internal sealed class ActionEffectTimelineTrack : VisualElement
     {
         private const int LINE_HEIGHT = 34;
         private sealed class Item
@@ -23,7 +23,7 @@ namespace Editor
             public long nextStart = long.MaxValue;
         }
 
-        private readonly Dictionary<SkillEffectTimelineClip, Item> _items = new();
+        private readonly Dictionary<ActionEffectTimelineClip, Item> _items = new();
         private readonly ActionConfig _action;
 
         #region 属性
@@ -32,15 +32,15 @@ namespace Editor
         public int LaneCount { get; }
         #endregion
 
-        public SkillEffectTimelineTrack(ActionConfig action, IEnumerable<SkillEffectTimelineClip> clips,
-            Action<SkillEffectTimelineTrack> add)
+        public ActionEffectTimelineTrack(ActionConfig action, IEnumerable<ActionEffectTimelineClip> clips,
+            Action<ActionEffectTimelineTrack> add)
         {
             _action = action;
-            SkillEffectTimelineClip first = clips.First();
+            ActionEffectTimelineClip first = clips.First();
             if (first.IsEffect) EffectType = action.effects[first.EffectIndex].GetType();
             else Reason = action.interruptRules[first.RuleIndex].reason;
-            Color color = SkillClipUtils.ColorFor(EffectType);
-            string title = EffectType != null ? SkillClipUtils.EffectName(EffectType) : $"中断 · {Reason}";
+            Color color = ActionClipUtils.ColorFor(EffectType);
+            string title = EffectType != null ? ActionClipUtils.EffectName(EffectType) : $"中断 · {Reason}";
             AddToClassList("se-track");
             VisualElement header = new VisualElement();
             header.AddToClassList("se-track-header");
@@ -55,7 +55,7 @@ namespace Editor
 
             List<long> ends = new();
             List<Item> previous = new();
-            foreach (SkillEffectTimelineClip clip in clips.OrderBy(item => item.Start(action)))
+            foreach (ActionEffectTimelineClip clip in clips.OrderBy(item => item.Start(action)))
             {
                 long start = clip.Start(action);
                 long end = clip.End(action);
@@ -74,7 +74,7 @@ namespace Editor
 
                 ActionEffect effect = clip.IsEffect ? action.effects[clip.EffectIndex] : null;
                 string id = effect != null ? $"#{effect.effectId}" : $"#{clip.RuleIndex + 1}.{clip.IntervalIndex + 1}";
-                string summary = effect != null ? SkillClipUtils.Describe(effect) : Reason.ToString();
+                string summary = effect != null ? ActionClipUtils.Describe(effect) : Reason.ToString();
                 string timing = effect?.IsInstant == true ? $"瞬时  {start}" : $"{start} – {end}  ·  {end - start} T";
                 bool invalid = start >= end || end > action.durationTicks;
                 bool disabled = effect is { isActive: false };
@@ -114,7 +114,7 @@ namespace Editor
 
         public void PositionClips(float scale, float offset)
         {
-            foreach (KeyValuePair<SkillEffectTimelineClip, Item> pair in _items)
+            foreach (KeyValuePair<ActionEffectTimelineClip, Item> pair in _items)
             {
                 Item item = pair.Value;
                 long start = pair.Key.Start(_action);
@@ -137,10 +137,10 @@ namespace Editor
             label.style.width = Mathf.Max(10, (end - start) * scale - 1);
         }
 
-        public void Highlight(SkillEffectTimelineClip? selected)
+        public void Highlight(ActionEffectTimelineClip? selected)
         {
             bool active = false;
-            foreach (KeyValuePair<SkillEffectTimelineClip, Item> item in _items)
+            foreach (KeyValuePair<ActionEffectTimelineClip, Item> item in _items)
             {
                 bool match = selected.HasValue && item.Key.Equals(selected.Value);
                 item.Value.bar.EnableInClassList("se-clip-selected", match);
@@ -151,14 +151,14 @@ namespace Editor
             EnableInClassList("se-track-selected", active);
         }
 
-        public Label FindClip(SkillEffectTimelineClip clip)
+        public Label FindClip(ActionEffectTimelineClip clip)
         {
             return _items.GetValueOrDefault(clip)?.bar;
         }
 
-        public IEnumerable<long> Boundaries(SkillEffectTimelineClip? except)
+        public IEnumerable<long> Boundaries(ActionEffectTimelineClip? except)
         {
-            foreach (SkillEffectTimelineClip clip in _items.Keys)
+            foreach (ActionEffectTimelineClip clip in _items.Keys)
             {
                 if (except.HasValue && clip.Equals(except.Value)) continue;
                 yield return clip.Start(_action);

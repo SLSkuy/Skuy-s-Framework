@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using Framework;
 using GamePlay.BattleSystem;
@@ -345,7 +345,7 @@ namespace Editor
             using (new EditorGUI.DisabledScope(!config || !config.actionTable))
             {
                 if (GUI.Button(new Rect(footer.x, footer.y, half, footer.height), "编辑技能"))
-                    SkillEditorWindow.Open(config.actionTable);
+                    ActionEditorWindow.Open(config.actionTable);
             }
 
             PlayerEntityConfig player = config as PlayerEntityConfig;

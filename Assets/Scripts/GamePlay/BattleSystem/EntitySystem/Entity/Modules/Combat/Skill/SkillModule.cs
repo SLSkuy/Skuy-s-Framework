@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using BehaviorDesigner.Runtime;
 using BehaviorDesigner.Runtime.Tasks;
@@ -158,7 +158,10 @@ namespace GamePlay.BattleSystem
         /// </summary>
         private void RegisterSkills()
         {
-            foreach (SkillConfig skill in ((EnemyEntityConfig)Config).skills)
+            SkillTable table = ((EnemyEntityConfig)Config).skillTable;
+            if (!table) return;
+
+            foreach (SkillConfig skill in table.skills)
             {
                 if (!skill.behaviorTree) throw new InvalidOperationException($"技能 {skill.skillId} 缺少行为树资源");
                 _skillTable.Add(skill.skillId, new SkillInstance(skill));

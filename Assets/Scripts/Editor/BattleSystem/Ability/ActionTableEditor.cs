@@ -1,4 +1,4 @@
-﻿using GamePlay.BattleSystem;
+using GamePlay.BattleSystem;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
@@ -10,12 +10,12 @@ namespace Editor
     /// 只读预览动作表绑定的模型和动作
     /// </summary>
     [CustomEditor(typeof(ActionTable))]
-    public sealed class SkillTableEditor : UnityEditor.Editor
+    public sealed class ActionTableEditor : UnityEditor.Editor
     {
         public override VisualElement CreateInspectorGUI()
         {
             ActionTable table = (ActionTable)target;
-            SkillLibraryView library = new(readOnly: true);
+            ActionLibraryView library = new(readOnly: true);
             ObjectField preview = new("预览模型")
             {
                 objectType = typeof(GameObject),

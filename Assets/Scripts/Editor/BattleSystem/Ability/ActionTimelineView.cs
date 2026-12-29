@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using GamePlay.BattleSystem;
@@ -12,7 +12,7 @@ namespace Editor
     /// <summary>
     /// 管理时间轴选择、片段剪辑和预览播放控制
     /// </summary>
-    internal sealed class SkillTimelineView : VisualElement
+    internal sealed class ActionTimelineView : VisualElement
     {
         private enum DragMode { None, Scrub, Pan, Move, Left, Right }
 
@@ -20,16 +20,16 @@ namespace Editor
         private readonly VisualElement _tools = new();
         private readonly VisualElement _surface = new();
         private readonly ScrollView _tracks = new(ScrollViewMode.Vertical);
-        private readonly List<SkillEffectTimelineTrack> _rows = new();
+        private readonly List<ActionEffectTimelineTrack> _rows = new();
         private readonly LongField _tickField = new() { isDelayed = true, name = "tick" };
         private readonly Label _length = new();
-        private readonly SkillTimelineRuler _ruler;
+        private readonly ActionTimelineRuler _ruler;
         private readonly Button _play;
         private readonly Button _snap;
         private readonly Button _trim;
         private readonly Button _split;
         private ActionConfig _action;
-        private SkillEffectTimelineClip? _selected;
+        private ActionEffectTimelineClip? _selected;
         private Label _dragLabel;
         private DragMode _drag;
         private long[] _edges;
@@ -56,12 +56,12 @@ namespace Editor
         public event Action<bool> LoopChanged;
         public event Action<bool> TrimChanged;
         public event Action<int> RateChanged;
-        public event Action<SkillEffectTimelineClip?> ClipSelected;
+        public event Action<ActionEffectTimelineClip?> ClipSelected;
         public event Action Edited;
         public event Action<string> StatusChanged;
         #endregion
 
-        public SkillTimelineView(int rate, bool loop, bool trim)
+        public ActionTimelineView(int rate, bool loop, bool trim)
         {
             _effectTypes = TypeCache.GetTypesDerivedFrom<ActionEffect>()
                 .Where(type => !type.IsAbstract && !type.ContainsGenericParameters && type.IsSerializable &&
@@ -133,14 +133,14 @@ namespace Editor
             _tracks.AddToClassList("se-rows");
             _tracks.verticalScrollerVisibility = ScrollerVisibility.AlwaysVisible;
             _surface.Add(_tracks);
-            _ruler = new SkillTimelineRuler(_surface);
+            _ruler = new ActionTimelineRuler(_surface);
             header.Add(_ruler);
             zoom.RegisterValueChangedCallback(evt => Zoom(Mathf.Pow(_ruler.MaxZoom, evt.newValue) / _ruler.ZoomFactor));
             _ruler.ViewChanged += () =>
             {
                 zoom.SetEnabled(_ruler.MaxZoom > 1);
                 zoom.SetValueWithoutNotify(_ruler.MaxZoom > 1 ? Mathf.Log(_ruler.ZoomFactor, _ruler.MaxZoom) : 0);
-                foreach (SkillEffectTimelineTrack row in _rows) row.PositionClips(_ruler.Scale, _ruler.Offset);
+                foreach (ActionEffectTimelineTrack row in _rows) row.PositionClips(_ruler.Scale, _ruler.Offset);
             };
             _surface.RegisterCallback<PointerDownEvent>(OnPointerDown);
             _surface.RegisterCallback<PointerMoveEvent>(OnPointerMove);
@@ -171,16 +171,16 @@ namespace Editor
                 return;
             }
 
-            IEnumerable<SkillEffectTimelineClip> effects = Enumerable.Range(0, action.effects.Length)
-                .Where(i => action.effects[i] != null).Select(i => new SkillEffectTimelineClip(i));
-            foreach (IGrouping<Type, SkillEffectTimelineClip> group in effects.GroupBy(c => action.effects[c.EffectIndex].GetType()))
-                _rows.Add(new SkillEffectTimelineTrack(action, group, AddToTrack));
-            IEnumerable<SkillEffectTimelineClip> windows = action.interruptRules.SelectMany((rule, i) =>
-                Enumerable.Range(0, rule.intervals.Length).Select(j => new SkillEffectTimelineClip(-1, i, j)));
-            foreach (IGrouping<ActionInterruptReason, SkillEffectTimelineClip> group in windows.GroupBy(c => action.interruptRules[c.RuleIndex].reason))
-                _rows.Add(new SkillEffectTimelineTrack(action, group, AddToTrack));
+            IEnumerable<ActionEffectTimelineClip> effects = Enumerable.Range(0, action.effects.Length)
+                .Where(i => action.effects[i] != null).Select(i => new ActionEffectTimelineClip(i));
+            foreach (IGrouping<Type, ActionEffectTimelineClip> group in effects.GroupBy(c => action.effects[c.EffectIndex].GetType()))
+                _rows.Add(new ActionEffectTimelineTrack(action, group, AddToTrack));
+            IEnumerable<ActionEffectTimelineClip> windows = action.interruptRules.SelectMany((rule, i) =>
+                Enumerable.Range(0, rule.intervals.Length).Select(j => new ActionEffectTimelineClip(-1, i, j)));
+            foreach (IGrouping<ActionInterruptReason, ActionEffectTimelineClip> group in windows.GroupBy(c => action.interruptRules[c.RuleIndex].reason))
+                _rows.Add(new ActionEffectTimelineTrack(action, group, AddToTrack));
 
-            foreach (SkillEffectTimelineTrack row in _rows) _tracks.Add(row);
+            foreach (ActionEffectTimelineTrack row in _rows) _tracks.Add(row);
             if (_rows.Count == 0)
             {
                 Label empty = new("右键点击时间轴，在指定位置添加效果或中断窗口");
@@ -207,12 +207,12 @@ namespace Editor
             _split.SetEnabled(Editable && _selected is { } clip && _tick > clip.Start(_action) && _tick < clip.End(_action));
         }
 
-        public void Select(SkillEffectTimelineClip? clip, bool reveal)
+        public void Select(ActionEffectTimelineClip? clip, bool reveal)
         {
             _selected = clip.HasValue && clip.Value.IsValid(_action) ? clip : null;
             SelectedEffectId = _selected is { IsEffect: true } effect
                 ? _action.effects[effect.EffectIndex].effectId : null;
-            foreach (SkillEffectTimelineTrack row in _rows) row.Highlight(_selected);
+            foreach (ActionEffectTimelineTrack row in _rows) row.Highlight(_selected);
             _split.SetEnabled(Editable && _selected is { } cut && _tick > cut.Start(_action) && _tick < cut.End(_action));
             if (_selected is { } active)
             {
@@ -227,7 +227,7 @@ namespace Editor
                         if (item.panel != null) _tracks.ScrollTo(item);
                     });
                 }
-                string label = active.IsEffect ? SkillClipUtils.Describe(_action.effects[active.EffectIndex])
+                string label = active.IsEffect ? ActionClipUtils.Describe(_action.effects[active.EffectIndex])
                     : $"中断 · {_action.interruptRules[active.RuleIndex].reason}";
                 StatusChanged?.Invoke($"{label}     [{start}, {end})     {end - start} Tick");
             }
@@ -337,22 +337,22 @@ namespace Editor
             _ruler.Reveal(tick);
         }
 
-        private IEnumerable<long> Boundaries(SkillEffectTimelineClip? except = null)
+        private IEnumerable<long> Boundaries(ActionEffectTimelineClip? except = null)
         {
             yield return 0;
             yield return _action.durationTicks;
-            foreach (SkillEffectTimelineTrack row in _rows)
+            foreach (ActionEffectTimelineTrack row in _rows)
                 foreach (long tick in row.Boundaries(except))
                     yield return tick;
         }
 
-        private void Choose(SkillEffectTimelineClip? clip)
+        private void Choose(ActionEffectTimelineClip? clip)
         {
             Select(clip, false);
             ClipSelected?.Invoke(_selected);
         }
 
-        private void Changed(SkillEffectTimelineClip? clip)
+        private void Changed(ActionEffectTimelineClip? clip)
         {
             if (clip.HasValue && !clip.Value.IsValid(_action)) return;
             BindAction(_action, false);
@@ -362,30 +362,30 @@ namespace Editor
             Focus();
         }
 
-        private void AddToTrack(SkillEffectTimelineTrack row)
+        private void AddToTrack(ActionEffectTimelineTrack row)
         {
             if (!Editable) return;
-            Changed(row.EffectType != null ? SkillClipUtils.AddEffect(_action, row.EffectType, _tick, _trimming)
-                : SkillClipUtils.AddRule(_action, row.Reason, _tick, _trimming));
+            Changed(row.EffectType != null ? ActionClipUtils.AddEffect(_action, row.EffectType, _tick, _trimming)
+                : ActionClipUtils.AddRule(_action, row.Reason, _tick, _trimming));
         }
 
-        private void Split() => Changed(SkillClipUtils.Split(_action, _selected.Value, _tick));
+        private void Split() => Changed(ActionClipUtils.Split(_action, _selected.Value, _tick));
 
-        private void Duplicate() => Changed(SkillClipUtils.Duplicate(_action, _selected.Value, _tick, _trimming));
+        private void Duplicate() => Changed(ActionClipUtils.Duplicate(_action, _selected.Value, _tick, _trimming));
 
         private void Delete()
         {
-            SkillClipUtils.Delete(_action, _selected.Value);
+            ActionClipUtils.Delete(_action, _selected.Value);
             Changed(null);
         }
 
-        private void Commit(SkillEffectTimelineClip clip, long start, long end, bool move)
+        private void Commit(ActionEffectTimelineClip clip, long start, long end, bool move)
         {
-            SkillClipUtils.SetRange(_action, clip, start, end, _trimming, move);
+            ActionClipUtils.SetRange(_action, clip, start, end, _trimming, move);
             Changed(clip);
         }
 
-        private void ShowMenu(long tick, SkillEffectTimelineClip? clip)
+        private void ShowMenu(long tick, ActionEffectTimelineClip? clip)
         {
             GenericMenu menu = new();
             if (clip.HasValue)
@@ -409,11 +409,11 @@ namespace Editor
                 menu.AddSeparator("");
             }
             foreach (Type type in _effectTypes)
-                menu.AddItem(new GUIContent($"添加效果/{SkillClipUtils.EffectName(type)}"), false,
-                    () => Changed(SkillClipUtils.AddEffect(_action, type, tick, _trimming)));
+                menu.AddItem(new GUIContent($"添加效果/{ActionClipUtils.EffectName(type)}"), false,
+                    () => Changed(ActionClipUtils.AddEffect(_action, type, tick, _trimming)));
             foreach (ActionInterruptReason reason in Enum.GetValues(typeof(ActionInterruptReason)))
                 menu.AddItem(new GUIContent($"中断窗口/{reason}"), false,
-                    () => Changed(SkillClipUtils.AddRule(_action, reason, tick, _trimming)));
+                    () => Changed(ActionClipUtils.AddRule(_action, reason, tick, _trimming)));
             menu.ShowAsContext();
         }
 
@@ -433,7 +433,7 @@ namespace Editor
             if (!_action || _drag != DragMode.None || evt.position.x < _ruler.worldBound.x ||
                 evt.position.x > _ruler.worldBound.xMax) return;
             VisualElement target = (VisualElement)evt.target;
-            SkillEffectTimelineClip? clip = target.userData as SkillEffectTimelineClip?;
+            ActionEffectTimelineClip? clip = target.userData as ActionEffectTimelineClip?;
             float x = evt.position.x - _ruler.worldBound.x;
             Focus();
             if (evt.button == 1)
@@ -468,7 +468,7 @@ namespace Editor
 
         private DragMode HitMode(VisualElement target, float x)
         {
-            SkillEffectTimelineClip clip = (SkillEffectTimelineClip)target.userData;
+            ActionEffectTimelineClip clip = (ActionEffectTimelineClip)target.userData;
             if (clip.IsEffect && _action.effects[clip.EffectIndex].IsInstant) return DragMode.Move;
             Rect rect = target.worldBound;
             float grip = Mathf.Min(7, rect.width * .25f);
@@ -482,7 +482,7 @@ namespace Editor
             float x = evt.position.x;
             if (_drag == DragMode.None)
             {
-                if (evt.target is Label { userData: SkillEffectTimelineClip } label)
+                if (evt.target is Label { userData: ActionEffectTimelineClip } label)
                 {
                     bool edge = HitMode(label, x) != DragMode.Move;
                     label.EnableInClassList("se-resize", edge);
@@ -506,7 +506,7 @@ namespace Editor
             if (!_moved && Mathf.Abs(x - _startX) < 2f) return;
             _moved = true;
             _surface.AddToClassList("se-dragging");
-            SkillEffectTimelineClip clip = _selected.Value;
+            ActionEffectTimelineClip clip = _selected.Value;
             _start = clip.Start(_action);
             _end = clip.End(_action);
             long length = _end - _start;
@@ -522,9 +522,9 @@ namespace Editor
             long? guide = _snapping && !evt.altKey ? Snap() : null;
             long start = _start;
             long end = _end;
-            _allowDrop = SkillClipUtils.TryFit(_action, clip, ref start, ref end, _trimming);
+            _allowDrop = ActionClipUtils.TryFit(_action, clip, ref start, ref end, _trimming);
             _ruler.Guide(_allowDrop ? guide : null);
-            SkillEffectTimelineTrack.PositionClip(_dragLabel, start, end, _ruler.Scale, _ruler.Offset);
+            ActionEffectTimelineTrack.PositionClip(_dragLabel, start, end, _ruler.Scale, _ruler.Offset);
             _dragLabel.EnableInClassList("se-rejected", !_allowDrop);
             string trim = start != _start || end != _end ? "自动修剪   " : string.Empty;
             _dragLabel.text = _allowDrop ? $"[{start}, {end})" : "无空位";

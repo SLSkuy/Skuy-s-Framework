@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -10,26 +10,26 @@ using UnityEngine;
 
 namespace Editor
 {
-    internal static class SkillAssetUtils
+    internal static class ActionAssetUtils
     {
         private const string COMBAT_CONFIG_ROOT = "Assets/CombatConfigs";
         private const string ABILITY_CONFIG_FOLDER = "AbilityConfigs";
         private const string ROOT = COMBAT_CONFIG_ROOT + "/" + ABILITY_CONFIG_FOLDER;
 
-        public static event Action SkillsChanged;
+        public static event Action ActionsChanged;
 
-        public static UnityEditorInternal.ReorderableList CreateSkillList<T>(List<T> skills, bool draggable) where T : ActionConfig
+        public static UnityEditorInternal.ReorderableList CreateActionList<T>(List<T> actions, bool draggable) where T : ActionConfig
         {
-            return new UnityEditorInternal.ReorderableList(skills, typeof(T), draggable, false, false, false)
+            return new UnityEditorInternal.ReorderableList(actions, typeof(T), draggable, false, false, false)
             {
                 headerHeight = 0,
                 footerHeight = 0,
                 elementHeight = EditorGUIUtility.singleLineHeight + 4,
                 drawElementCallback = (rect, index, active, focused) =>
                 {
-                    T skill = skills[index];
-                    EditorGUI.LabelField(rect, skill ? skill.actionName : "缺少配置");
-                    if (index < skills.Count - 1 && Event.current.type == EventType.Repaint)
+                    T action = actions[index];
+                    EditorGUI.LabelField(rect, action ? action.actionName : "缺少配置");
+                    if (index < actions.Count - 1 && Event.current.type == EventType.Repaint)
                     {
                         Color divider = EditorGUIUtility.isProSkin ? new Color(1f, 1f, 1f, .14f) : new Color(0f, 0f, 0f, .18f);
                         EditorGUI.DrawRect(new Rect(rect.x, rect.yMax - 1f, rect.width, 1f), divider);
@@ -88,7 +88,7 @@ namespace Editor
             EditorUtility.SetDirty(table);
             AssetDatabase.SaveAssetIfDirty(table);
             config = created;
-            SkillsChanged?.Invoke();
+            ActionsChanged?.Invoke();
             return null;
         }
 
@@ -188,7 +188,7 @@ namespace Editor
                 SaveChange(entry);
             }
 
-            SkillsChanged?.Invoke();
+            ActionsChanged?.Invoke();
             return null;
         }
 
@@ -252,9 +252,9 @@ namespace Editor
             }
         }
 
-        public static string GetFolder(ActionConfig skill)
+        public static string GetFolder(ActionConfig action)
         {
-            string path = AssetDatabase.GetAssetPath(skill);
+            string path = AssetDatabase.GetAssetPath(action);
             return path.Substring(0, path.LastIndexOf('/'));
         }
 
@@ -299,7 +299,7 @@ namespace Editor
             entry.actionName = name;
             EditorUtility.SetDirty(entry);
             AssetDatabase.SaveAssetIfDirty(entry);
-            SkillsChanged?.Invoke();
+            ActionsChanged?.Invoke();
             return null;
         }
 
@@ -307,7 +307,7 @@ namespace Editor
         {
             if (!serialized.hasModifiedProperties) return false;
 
-            if (serialized.targetObject is not ActionConfig skill) return serialized.ApplyModifiedProperties();
+            if (serialized.targetObject is not ActionConfig action) return serialized.ApplyModifiedProperties();
             var oldClips = new HashSet<AnimationClip>();
             var oldMotionData = new HashSet<BakedAnimMotionData>();
             SerializedProperty effects = serialized.FindProperty(nameof(ActionConfig.effects));
@@ -317,12 +317,12 @@ namespace Editor
                 if (effect.managedReferenceValue is not AnimationEffect) continue;
 
                 uint id = effect.FindPropertyRelative(nameof(ActionEffect.effectId)).uintValue;
-                AnimationEffect previous = skill.effects.OfType<AnimationEffect>()
+                AnimationEffect previous = action.effects.OfType<AnimationEffect>()
                     .FirstOrDefault(animation => animation.effectId == id);
                 SerializedProperty clipField = effect.FindPropertyRelative(nameof(AnimationEffect.clip));
                 SerializedProperty motionField = effect.FindPropertyRelative(nameof(AnimationEffect.motionData));
                 var sourceClip = (AnimationClip)clipField.objectReferenceValue;
-                var localClip = (AnimationClip)LocalizeAsset(sourceClip, skill);
+                var localClip = (AnimationClip)LocalizeAsset(sourceClip, action);
                 if (sourceClip && !localClip)
                 {
                     clipField.objectReferenceValue = previous?.clip;
@@ -343,28 +343,28 @@ namespace Editor
                         continue;
                     }
                 }
-                motionField.objectReferenceValue = LocalizeAsset(data, skill);
+                motionField.objectReferenceValue = LocalizeAsset(data, action);
             }
 
             if (!serialized.ApplyModifiedProperties()) return false;
             if (oldClips.Count == 0 && oldMotionData.Count == 0) return true;
 
-            AssetDatabase.SaveAssetIfDirty(skill);
+            AssetDatabase.SaveAssetIfDirty(action);
             // 烘焙数据可以引用旧动画，先回收已失去引用的烘焙数据。
             bool movedAsset = false;
             foreach (BakedAnimMotionData data in oldMotionData)
-                movedAsset |= MoveUnusedLocalAssetToTrash(skill, data);
+                movedAsset |= MoveUnusedLocalAssetToTrash(action, data);
             foreach (AnimationClip clip in oldClips)
-                movedAsset |= MoveUnusedLocalAssetToTrash(skill, clip);
-            if (movedAsset) Undo.ClearUndo(skill);
+                movedAsset |= MoveUnusedLocalAssetToTrash(action, clip);
+            if (movedAsset) Undo.ClearUndo(action);
             return true;
         }
 
-        private static bool MoveUnusedLocalAssetToTrash(ActionConfig skill, UnityEngine.Object asset)
+        private static bool MoveUnusedLocalAssetToTrash(ActionConfig action, UnityEngine.Object asset)
         {
             string path = AssetDatabase.GetAssetPath(asset);
             if (!AssetDatabase.IsMainAsset(asset) ||
-                !string.Equals(Path.GetDirectoryName(path)?.Replace('\\', '/'), GetFolder(skill), StringComparison.Ordinal))
+                !string.Equals(Path.GetDirectoryName(path)?.Replace('\\', '/'), GetFolder(action), StringComparison.Ordinal))
                 return false;
 
             foreach (string other in AssetDatabase.GetAllAssetPaths())
@@ -376,14 +376,14 @@ namespace Editor
             }
 
             if (AssetDatabase.MoveAssetToTrash(path)) return true;
-            Debug.LogWarning($"无法将旧动作资源移到回收站：{path}", skill);
+            Debug.LogWarning($"无法将旧动作资源移到回收站：{path}", action);
             return false;
         }
 
-        public static UnityEngine.Object LocalizeAsset(UnityEngine.Object asset, ActionConfig skill)
+        public static UnityEngine.Object LocalizeAsset(UnityEngine.Object asset, ActionConfig action)
         {
             if (!asset) return null;
-            string folder = GetFolder(skill);
+            string folder = GetFolder(action);
             string path = AssetDatabase.GetAssetPath(asset);
             if (path.StartsWith(folder + "/", StringComparison.Ordinal)) return asset;
 

@@ -1,4 +1,4 @@
-.skill-details {
+.action-details {
     background-color: var(--unity-colors-window-background);
     color: var(--unity-colors-default-text);
     font-size: 12px;
@@ -7,26 +7,26 @@
     min-height: 0;
 }
 
-.skill-details .sd-heading,
-.skill-details .sd-tabs,
-.skill-details .sd-filter,
-.skill-details .sd-controls,
-.skill-details .sd-time,
-.skill-details .sd-row,
-.skill-details .sd-link {
+.action-details .sd-heading,
+.action-details .sd-tabs,
+.action-details .sd-filter,
+.action-details .sd-controls,
+.action-details .sd-time,
+.action-details .sd-row,
+.action-details .sd-link {
     flex-direction: row;
     align-items: center;
 }
 
-.skill-details .sd-heading {
+.action-details .sd-heading {
     flex-shrink: 0;
     height: 42px;
     background-color: var(--unity-colors-inspector_titlebar-background);
     padding: 0 12px;
 }
 
-.skill-details .sd-title,
-.skill-details .sd-grow {
+.action-details .sd-title,
+.action-details .sd-grow {
     flex-grow: 1;
     min-width: 0;
     overflow: hidden;
@@ -36,32 +36,32 @@
     margin: 0 6px 0 0;
 }
 
-.skill-details .sd-title {
+.action-details .sd-title {
     -unity-font-style: bold;
     font-size: 14px;
 }
 
-.skill-details .sd-muted,
-.skill-details .sd-hint {
+.action-details .sd-muted,
+.action-details .sd-hint {
     color: var(--unity-colors-label-text);
     flex-shrink: 0;
     margin: 0;
 }
 
-.skill-details .sd-hint {
+.action-details .sd-hint {
     white-space: normal;
     margin: 8px 2px;
 }
 
-.skill-details .sd-tabs {
+.action-details .sd-tabs {
     height: 34px;
     flex-shrink: 0;
     background-color: var(--unity-colors-window-secondary-background);
 }
 
-.skill-details .sd-tabs > Button,
-.skill-details .sd-row,
-.skill-details .sd-link {
+.action-details .sd-tabs > Button,
+.action-details .sd-row,
+.action-details .sd-link {
     background-color: transparent;
     color: var(--unity-colors-label-text);
     margin: 0;
@@ -69,7 +69,7 @@
     border-radius: 0;
 }
 
-.skill-details .sd-tabs > Button {
+.action-details .sd-tabs > Button {
     height: 34px;
     flex-basis: 0;
     flex-grow: 1;
@@ -77,56 +77,56 @@
     border-bottom-color: transparent;
 }
 
-.skill-details .sd-tabs > Button:hover,
-.skill-details .sd-row:hover,
-.skill-details .sd-link:hover {
+.action-details .sd-tabs > Button:hover,
+.action-details .sd-row:hover,
+.action-details .sd-link:hover {
     background-color: var(--unity-colors-inspector_titlebar-background-hover);
     color: var(--unity-colors-default-text);
 }
 
-.skill-details .sd-tabs > Button.sd-active {
+.action-details .sd-tabs > Button.sd-active {
     background-color: var(--unity-colors-window-background);
     border-bottom-color: var(--unity-colors-input_field-border-focus);
     color: var(--unity-colors-default-text);
     -unity-font-style: bold;
 }
 
-.skill-details .sd-browser {
+.action-details .sd-browser {
     background-color: var(--unity-colors-window-secondary-background);
     padding: 6px 10px 8px;
     flex-shrink: 0;
 }
 
-.skill-details .sd-filter {
+.action-details .sd-filter {
     min-height: 30px;
     margin-bottom: 4px;
 }
 
-.skill-details .sd-filter > ToolbarSearchField {
+.action-details .sd-filter > ToolbarSearchField {
     width: auto;
     min-width: 0;
     flex-grow: 1;
     margin: 0 6px 0 0;
 }
 
-.skill-details .sd-rows {
+.action-details .sd-rows {
     flex-grow: 0;
     min-height: 0;
 }
 
-.skill-details .sd-policy {
+.action-details .sd-policy {
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
 }
 
-.skill-details .sd-policy > Toggle {
+.action-details .sd-policy > Toggle {
     margin: 0 10px 3px 0;
     color: var(--unity-colors-default-text);
 }
 
-.skill-details .sd-row,
-.skill-details .sd-link {
+.action-details .sd-row,
+.action-details .sd-link {
     height: 28px;
     flex-shrink: 0;
     padding: 0 8px;
@@ -137,45 +137,45 @@
     margin-top: 1px;
 }
 
-.skill-details .sd-row {
+.action-details .sd-row {
     border-width: 1px 1px 1px 3px;
     border-color: var(--unity-colors-default-border);
     background-color: var(--unity-colors-inspector_titlebar-background);
 }
 
-.skill-details .sd-row.sd-active {
+.action-details .sd-row.sd-active {
     background-color: var(--unity-colors-highlight-background);
     border-left-color: var(--unity-colors-input_field-border-focus);
     color: var(--unity-colors-highlight-text-inactive);
 }
 
-.skill-details .sd-row.sd-active .sd-muted {
+.action-details .sd-row.sd-active .sd-muted {
     color: var(--unity-colors-highlight-text-inactive);
 }
 
-.skill-details .sd-link {
+.action-details .sd-link {
     padding-left: 0;
     margin: 0;
     color: var(--unity-colors-label-text);
 }
 
-.skill-details .sd-link-name {
+.action-details .sd-link-name {
     color: var(--unity-colors-default-text);
     min-width: 46px;
 }
 
-.skill-details .sd-body {
+.action-details .sd-body {
     flex-basis: 0;
     flex-grow: 1;
     min-height: 0;
     padding: 0 8px 12px;
 }
 
-.skill-details.sd-inspector .sd-body {
+.action-details.sd-inspector .sd-body {
     flex-basis: auto;
 }
 
-.skill-details .sd-section {
+.action-details .sd-section {
     border-width: 1px;
     border-color: var(--unity-colors-default-border);
     border-radius: 3px;
@@ -184,62 +184,62 @@
     margin-top: 10px;
 }
 
-.skill-details .sd-subheading {
+.action-details .sd-subheading {
     color: var(--unity-colors-default-text);
     -unity-font-style: bold;
     font-size: 13px;
 }
 
-.skill-details .sd-section > .sd-subheading {
+.action-details .sd-section > .sd-subheading {
     margin: 0 0 6px 2px;
 }
 
-.skill-details .sd-controls {
+.action-details .sd-controls {
     margin-top: 10px;
 }
 
-.skill-details .sd-section .unity-property-field > .unity-base-field,
-.skill-details .sd-section > .unity-base-field,
-.skill-details .sd-section .unity-object-field {
+.action-details .sd-section .unity-property-field > .unity-base-field,
+.action-details .sd-section > .unity-base-field,
+.action-details .sd-section .unity-object-field {
     margin: 3px 2px;
     min-height: 21px;
 }
 
-.skill-details .sd-section .unity-property-field > .unity-base-field > .unity-base-field__label,
-.skill-details .sd-section > .unity-base-field > .unity-base-field__label,
-.skill-details .sd-section .unity-object-field > .unity-base-field__label {
+.action-details .sd-section .unity-property-field > .unity-base-field > .unity-base-field__label,
+.action-details .sd-section > .unity-base-field > .unity-base-field__label,
+.action-details .sd-section .unity-object-field > .unity-base-field__label {
     min-width: 76px;
     width: 32%;
     color: var(--unity-colors-default-text);
 }
 
-.skill-details .sd-time {
+.action-details .sd-time {
     background-color: var(--unity-colors-window-secondary-background);
     padding: 6px;
     border-radius: 3px;
     margin: 6px 0;
 }
 
-.skill-details .sd-time > .unity-base-field {
+.action-details .sd-time > .unity-base-field {
     flex-grow: 1;
     flex-basis: 0;
     min-width: 0;
     margin-right: 8px;
 }
 
-.skill-details .sd-time .unity-base-field__label {
+.action-details .sd-time .unity-base-field__label {
     min-width: 28px;
     width: 28px;
     color: var(--unity-colors-label-text);
 }
 
-.skill-details .sd-time .sd-muted {
+.action-details .sd-time .sd-muted {
     color: var(--unity-colors-default-text);
 }
 
-.skill-details .sd-filter > Button,
-.skill-details .sd-controls > Button,
-.skill-details .sd-open {
+.action-details .sd-filter > Button,
+.action-details .sd-controls > Button,
+.action-details .sd-open {
     background-color: var(--unity-colors-button-background);
     color: var(--unity-colors-default-text);
     border-width: 0;
@@ -250,33 +250,33 @@
     padding: 0 7px;
 }
 
-.skill-details .sd-open,
-.skill-details .sd-filter > Button {
+.action-details .sd-open,
+.action-details .sd-filter > Button {
     color: var(--unity-colors-highlight-text-inactive);
     background-color: var(--unity-colors-highlight-background);
 }
 
-.skill-details .sd-open {
+.action-details .sd-open {
     margin: 6px 10px;
     height: 27px;
 }
 
-.skill-details .sd-filter > Button:hover,
-.skill-details .sd-controls > Button:hover,
-.skill-details .sd-open:hover {
+.action-details .sd-filter > Button:hover,
+.action-details .sd-controls > Button:hover,
+.action-details .sd-open:hover {
     background-color: var(--unity-colors-button-background-hover);
     color: var(--unity-colors-button-text);
 }
 
-.skill-details .sd-controls > .sd-delete {
+.action-details .sd-controls > .sd-delete {
     color: var(--unity-colors-button-text);
 }
 
-.skill-details .sd-controls > .sd-delete:hover {
+.action-details .sd-controls > .sd-delete:hover {
     background-color: var(--unity-colors-button-background-pressed);
 }
 
-.skill-details .sd-warning {
+.action-details .sd-warning {
     background-color: var(--unity-colors-box-background);
     color: var(--unity-colors-default-text);
     margin: 6px 0 0;

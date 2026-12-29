@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -8,7 +8,7 @@ namespace Editor
     /// <summary>
     /// 标尺和轨道共享同一套 Tick 到像素的转换，缩放时固定鼠标指向的时间
     /// </summary>
-    internal sealed class SkillTimelineRuler : VisualElement
+    internal sealed class ActionTimelineRuler : VisualElement
     {
         private const float PADDING = 14;
         private const float RULER_HEIGHT = 30;
@@ -32,7 +32,7 @@ namespace Editor
         public event Action ViewChanged;
         #endregion
 
-        public SkillTimelineRuler(VisualElement surface)
+        public ActionTimelineRuler(VisualElement surface)
         {
             AddToClassList("se-ruler");
             _grid = new VisualElement { pickingMode = PickingMode.Ignore };

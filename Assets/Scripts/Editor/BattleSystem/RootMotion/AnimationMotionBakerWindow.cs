@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -455,7 +455,7 @@ namespace Editor
             BakedAnimMotionData asset = effect?.motionData;
             if (!asset && !skill) asset = sourceData;
 
-            string folder = skill ? SkillAssetUtils.GetFolder(skill) : null;
+            string folder = skill ? ActionAssetUtils.GetFolder(skill) : null;
             if (asset && skill && !AssetDatabase.GetAssetPath(asset).StartsWith(folder + "/", StringComparison.Ordinal))
                 asset = null;
 
@@ -474,7 +474,7 @@ namespace Editor
             AnimationClip localClip = skill ? effect?.clip : clip;
             if (addEffect)
             {
-                localClip = (AnimationClip)SkillAssetUtils.LocalizeAsset(clip, skill);
+                localClip = (AnimationClip)ActionAssetUtils.LocalizeAsset(clip, skill);
                 if (!localClip) return;
                 uint maxId = skill.effects.Where(item => item != null).Select(item => item.effectId).DefaultIfEmpty().Max();
                 effect = new AnimationEffect

@@ -1,4 +1,4 @@
-﻿<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
     <ui:VisualElement class="se-workspace">
         <ui:VisualElement class="se-bar se-top">
             <ui:VisualElement class="se-brand" />
@@ -12,9 +12,9 @@
             <ui:Button name="help" text="快捷键" class="se-button" />
             <ui:Button name="save" text="保存" class="se-button se-primary" />
         </ui:VisualElement>
-        <ui:TwoPaneSplitView fixed-pane-index="1" fixed-pane-initial-dimension="350" orientation="Horizontal" class="se-grow" view-data-key="skill-properties">
-            <ui:TwoPaneSplitView fixed-pane-index="1" fixed-pane-initial-dimension="340" orientation="Vertical" view-data-key="skill-timeline" name="main">
-                <ui:TwoPaneSplitView fixed-pane-index="0" fixed-pane-initial-dimension="232" orientation="Horizontal" view-data-key="skill-library" name="upper">
+        <ui:TwoPaneSplitView fixed-pane-index="1" fixed-pane-initial-dimension="350" orientation="Horizontal" class="se-grow" view-data-key="action-properties">
+            <ui:TwoPaneSplitView fixed-pane-index="1" fixed-pane-initial-dimension="340" orientation="Vertical" view-data-key="action-timeline" name="main">
+                <ui:TwoPaneSplitView fixed-pane-index="0" fixed-pane-initial-dimension="232" orientation="Horizontal" view-data-key="action-library" name="upper">
                     <ui:VisualElement name="library" />
                     <ui:VisualElement name="monitor">
                         <ui:VisualElement class="se-bar se-monitor-bar">

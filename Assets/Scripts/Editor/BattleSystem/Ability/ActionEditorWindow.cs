@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using GamePlay;
@@ -17,7 +17,7 @@ namespace Editor
     /// <summary>
     /// 编辑动作，在独立场景中预览动画、位移和伤害范围
     /// </summary>
-    public class SkillEditorWindow : EditorWindow
+    public class ActionEditorWindow : EditorWindow
     {
         [SerializeField] private ActionTable table;
         [SerializeField] private ActionConfig selectedAction;
@@ -25,7 +25,7 @@ namespace Editor
         [SerializeField] private bool loopPreview;
         [SerializeField] private bool trim;
 
-        private const string LAYOUT_PATH = "Assets/Scripts/Editor/BattleSystem/Ability/SkillEditor.uxml";
+        private const string LAYOUT_PATH = "Assets/Scripts/Editor/BattleSystem/Ability/ActionEditor.uxml";
 
         private static readonly int[] HitBoxEdges =
         {
@@ -34,9 +34,9 @@ namespace Editor
             0, 4, 1, 5, 2, 6, 3, 7
         };
 
-        private SkillLibraryView _library;
-        private SkillTimelineView _timeline;
-        private SkillDetailsView _details;
+        private ActionLibraryView _library;
+        private ActionTimelineView _timeline;
+        private ActionDetailsView _details;
         private ObjectField _tableField;
         private SerializedObject _tableData;
         private ObjectField _prefabField;
@@ -74,19 +74,19 @@ namespace Editor
         [MenuItem("Tools/BattleSystem/动作编辑器 " + EditorShortcuts.ACTION_EDITOR)]
         public static void Open()
         {
-            GetWindow<SkillEditorWindow>("动作编辑器").Focus();
+            GetWindow<ActionEditorWindow>("动作编辑器").Focus();
         }
 
         public static void Open(ActionTable target)
         {
-            SkillEditorWindow window = GetWindow<SkillEditorWindow>("动作编辑器");
+            ActionEditorWindow window = GetWindow<ActionEditorWindow>("动作编辑器");
             window.BindTable(target, window.table == target ? window.selectedAction : null);
             window.Show();
         }
 
         public static void Open(ActionConfig action)
         {
-            SkillEditorWindow window = GetWindow<SkillEditorWindow>("动作编辑器");
+            ActionEditorWindow window = GetWindow<ActionEditorWindow>("动作编辑器");
             ActionTable target = window.table;
             if (!Contains(target, action))
             {
@@ -148,7 +148,7 @@ namespace Editor
             VisualElement root = rootVisualElement;
             root.Clear();
             root.styleSheets.Add(AssetDatabase.LoadAssetAtPath<StyleSheet>(
-                "Assets/Scripts/Editor/BattleSystem/Ability/SkillEditor.uss"));
+                "Assets/Scripts/Editor/BattleSystem/Ability/ActionEditor.uss"));
             AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(LAYOUT_PATH).CloneTree(root);
             _tableField = root.Q<ObjectField>("table");
             _prefabField = root.Q<ObjectField>("model");
@@ -173,7 +173,7 @@ namespace Editor
             root.Q<Button>("frame").clicked += FrameModel;
             root.Q<Button>("help").clicked += ShowShortcuts;
 
-            _library = new SkillLibraryView();
+            _library = new ActionLibraryView();
             _library.Selected += SelectAction;
             root.Q("library").Add(_library);
             _monitor = new IMGUIContainer(() => DrawPreview(selectedAction)) { focusable = true };
@@ -194,15 +194,15 @@ namespace Editor
                 });
             }
 
-            _details = new SkillDetailsView { Trim = trim };
+            _details = new ActionDetailsView { Trim = trim };
             _details.Changed += OnDetailsChanged;
             _details.ClipSelected += (effect, rule, interval) =>
             {
-                SkillEffectTimelineClip clip = new(effect, rule, interval);
+                ActionEffectTimelineClip clip = new(effect, rule, interval);
                 _timeline.Select(clip.IsValid(selectedAction) ? clip : null, true);
             };
             root.Q("details").Add(_details);
-            _timeline = new SkillTimelineView(tickRate, loopPreview, trim);
+            _timeline = new ActionTimelineView(tickRate, loopPreview, trim);
             _timeline.Scrubbed += tick => SetPlayback(tick, false);
             _timeline.PlayRequested += TogglePlayback;
             _timeline.LoopChanged += loop => loopPreview = loop;
@@ -275,7 +275,7 @@ namespace Editor
             _dirty.text = dirty ? "未保存" : string.Empty;
         }
 
-        private void OnClipSelected(SkillEffectTimelineClip? clip)
+        private void OnClipSelected(ActionEffectTimelineClip? clip)
         {
             _details.SelectClip(clip?.EffectIndex ?? -1, clip?.RuleIndex ?? -1, clip?.IntervalIndex ?? -1);
         }
@@ -328,7 +328,7 @@ namespace Editor
             _details.BindAction(selectedAction, _modelPrefab);
             OnDetailsChanged();
             int index = id.HasValue ? Array.FindIndex(selectedAction.effects, effect => effect?.effectId == id) : -1;
-            _timeline.Select(index < 0 ? null : new SkillEffectTimelineClip(index), false);
+            _timeline.Select(index < 0 ? null : new ActionEffectTimelineClip(index), false);
             _details.SelectClip(index, -1, -1);
         }
 
@@ -412,7 +412,7 @@ namespace Editor
             _previewWeaponAnchor = null;
             _weaponWarning = null;
             if (!_modelPrefab) return;
-            GameObject holder = new GameObject("Skill Preview");
+            GameObject holder = new GameObject("Action Preview");
             holder.SetActive(false);
             _preview.AddSingleGO(holder);
             _model = holder;
@@ -446,9 +446,9 @@ namespace Editor
             FrameModel();
         }
 
-        private void DrawPreview(ActionConfig skill)
+        private void DrawPreview(ActionConfig action)
         {
-            IEnumerable<ActionEffect> activeEffects = (skill?.effects ?? Array.Empty<ActionEffect>())
+            IEnumerable<ActionEffect> activeEffects = (action?.effects ?? Array.Empty<ActionEffect>())
                 .Where(effect => effect != null && effect.isActive);
             if (_weaponWarning != null) EditorGUILayout.HelpBox(_weaponWarning, MessageType.Warning);
             else if (!_previewWeaponAnchor && activeEffects.Any(effect => effect is WeaponCapsuleEffect or WeaponAnchorSweepEffect))
@@ -662,7 +662,7 @@ namespace Editor
             if (_previewClip != clip)
             {
                 ClearAnimation();
-                _graph = PlayableGraph.Create("Skill Pose Preview");
+                _graph = PlayableGraph.Create("Action Pose Preview");
                 _graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
                 _clipPlayable = AnimationClipPlayable.Create(_graph, clip);
                 _clipPlayable.SetApplyFootIK(false);

@@ -1,4 +1,4 @@
-.skill-library {
+.action-library {
     background-color: var(--unity-colors-window-background);
     color: var(--unity-colors-default-text);
     font-size: 12px;
@@ -7,13 +7,13 @@
     overflow: hidden;
 }
 
-.skill-library .library-controls {
+.action-library .library-controls {
     flex-direction: row;
     align-items: center;
     flex-shrink: 0;
 }
 
-.skill-library #library-search {
+.action-library #library-search {
     align-self: stretch;
     width: auto;
     min-width: 0;
@@ -23,7 +23,7 @@
     flex-shrink: 0;
 }
 
-.skill-library .library-controls > Button {
+.action-library .library-controls > Button {
     margin: 0 2px;
     padding: 0 6px;
     height: 24px;
@@ -34,48 +34,48 @@
     border-radius: 3px;
 }
 
-.skill-library .library-controls > Button:hover,
-.skill-library .library-controls > Button:focus {
+.action-library .library-controls > Button:hover,
+.action-library .library-controls > Button:focus {
     border-color: var(--unity-colors-input_field-border-focus);
 }
 
-.skill-library .library-controls > Button:active {
+.action-library .library-controls > Button:active {
     background-color: var(--unity-colors-highlight-background);
 }
 
-.skill-library .library-controls > Button:disabled {
+.action-library .library-controls > Button:disabled {
     opacity: 0.42;
 }
 
-.skill-library #library-create {
+.action-library #library-create {
     padding: 6px 8px 0;
 }
 
-.skill-library #library-name {
+.action-library #library-name {
     flex-grow: 1;
     flex-basis: 0;
     min-width: 0;
 }
 
-.skill-library #library-confirm {
+.action-library #library-confirm {
     color: var(--unity-colors-highlight-text-inactive);
     background-color: var(--unity-colors-highlight-background);
 }
 
-.skill-library #library-removal Button,
-.skill-library #library-buttons Button {
+.action-library #library-removal Button,
+.action-library #library-buttons Button {
     flex-grow: 1;
     flex-basis: 0;
     padding: 0;
 }
 
-.skill-library #library-list {
+.action-library #library-list {
     flex-grow: 1;
     min-height: 0;
     background-color: var(--unity-colors-window-background);
 }
 
-.skill-library .library-row {
+.action-library .library-row {
     flex-grow: 1;
     border-left-width: 3px;
     border-left-color: transparent;
@@ -85,25 +85,25 @@
     background-color: var(--unity-colors-window-background);
 }
 
-.skill-library .library-row:hover {
+.action-library .library-row:hover {
     background-color: var(--unity-colors-inspector_titlebar-background-hover);
 }
 
-.skill-library .library-row.unity-collection-view__item--selected,
-.skill-library .unity-collection-view__item--selected .library-row {
+.action-library .library-row.unity-collection-view__item--selected,
+.action-library .unity-collection-view__item--selected .library-row {
     border-left-color: var(--unity-colors-input_field-border-focus);
     background-color: var(--unity-colors-highlight-background);
 }
 
-.skill-library .library-row #info {
+.action-library .library-row #info {
     min-width: 0;
     flex-grow: 1;
     flex-basis: 0;
     justify-content: center;
 }
 
-.skill-library .library-row #entry-title,
-.skill-library .library-row #meta {
+.action-library .library-row #entry-title,
+.action-library .library-row #meta {
     margin: 0;
     padding: 0;
     text-overflow: ellipsis;
@@ -112,46 +112,46 @@
     color: var(--unity-colors-default-text);
 }
 
-.skill-library .library-row #entry-title {
+.action-library .library-row #entry-title {
     font-size: 13px;
     height: 19px;
     -unity-text-align: middle-left;
 }
 
-.skill-library .library-row #meta {
+.action-library .library-row #meta {
     color: var(--unity-colors-label-text);
     height: 16px;
 }
 
-.skill-library .unity-collection-view__item--selected #entry-title,
-.skill-library .unity-collection-view__item--selected #meta {
+.action-library .unity-collection-view__item--selected #entry-title,
+.action-library .unity-collection-view__item--selected #meta {
     color: var(--unity-colors-highlight-text-inactive);
 }
 
-.skill-library #library-empty {
+.action-library #library-empty {
     flex-grow: 1;
     min-height: 42px;
     -unity-text-align: middle-center;
     color: var(--unity-colors-label-text);
 }
 
-.skill-library #library-buttons {
+.action-library #library-buttons {
     padding: 8px 6px 4px;
     border-top-width: 1px;
     border-top-color: var(--unity-colors-default-border);
 }
 
-.skill-library #library-removal {
+.action-library #library-removal {
     padding: 0 6px 8px;
 }
 
-.skill-library .library-missing #meta,
-.skill-library #library-delete:hover {
+.action-library .library-missing #meta,
+.action-library #library-delete:hover {
     color: var(--unity-colors-error-text);
     border-color: var(--unity-colors-error-text);
 }
 
-.skill-library.library-inspector {
+.action-library.library-inspector {
     margin: 4px 0;
     border-radius: 3px;
     flex-grow: 0;
