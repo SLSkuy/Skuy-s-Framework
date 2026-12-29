@@ -15,9 +15,7 @@ namespace Editor
 {
     internal static class ActionAssetUtils
     {
-        private const string COMBAT_CONFIG_ROOT = "Assets/CombatConfigs";
-        private const string ABILITY_CONFIG_FOLDER = "AbilityConfigs";
-        private const string ROOT = COMBAT_CONFIG_ROOT + "/" + ABILITY_CONFIG_FOLDER;
+        private const string ACTION_CONFIG_FOLDER = "ActionConfigs";
 
         private static readonly Regex ActionIdPattern = new("\"UInt32actionId\":(\\d+)", RegexOptions.Compiled);
 
@@ -45,8 +43,11 @@ namespace Editor
 
         public static IEnumerable<ActionConfig> LoadOwnedActions(ushort resourceId)
         {
-            string prefix = $"{ROOT}/{resourceId}_";
-            return LoadAssets<ActionConfig>(ROOT).Where(action => GetFolder(action).StartsWith(prefix, StringComparison.Ordinal));
+            EntityTable entities = AssetDatabase.LoadAssetAtPath<EntityTable>(EntityTable.ASSET_PATH);
+            EntityResConfig owner = entities ? entities.entityResConfigs.FirstOrDefault(entry => entry.id == resourceId) : null;
+            if (owner?.config == null) return Enumerable.Empty<ActionConfig>();
+            string root = GetActionRoot(owner);
+            return AssetDatabase.IsValidFolder(root) ? LoadAssets<ActionConfig>(root) : Enumerable.Empty<ActionConfig>();
         }
 
         /// <summary>
@@ -60,24 +61,28 @@ namespace Editor
             string error = ValidateOwner(table, out EntityResConfig owner);
             if (error != null) return error;
 
+            string root = GetActionRoot(owner);
+            if (!AssetDatabase.IsValidFolder(root))
+            {
+                string characterFolder = GetCharacterFolder(owner);
+                if (!AssetDatabase.IsValidFolder(characterFolder) ||
+                    string.IsNullOrEmpty(AssetDatabase.CreateFolder(characterFolder, ACTION_CONFIG_FOLDER)))
+                    return $"无法在 {characterFolder} 下创建 {ACTION_CONFIG_FOLDER} 目录。";
+            }
+
             // 每个实体独立编号；从表中移除引用后，独立配置仍然占用该实体的原编号。
-            string entityPrefix = $"{ROOT}/{owner.id}_";
-            uint lastId = LoadAssets<ActionConfig>()
-                .Where(action => GetFolder(action).StartsWith(entityPrefix, StringComparison.Ordinal))
+            uint lastId = LoadAssets<ActionConfig>(root)
                 .Select(action => action.actionId)
                 .DefaultIfEmpty(EntityIdUtils.MIN_ACTION_ID - 1).Max();
             if (lastId >= EntityIdUtils.MAX_ACTION_ID) return $"实体 {owner.resName} 的动作 ID 已用尽。";
 
             uint id = lastId + 1;
-            string folderName = GetFolderName(owner.id, id, name);
-            if (AssetDatabase.IsValidFolder($"{ROOT}/{folderName}"))
+            string folderName = GetFolderName(id, name);
+            if (AssetDatabase.IsValidFolder($"{root}/{folderName}"))
                 return $"配置目录 {folderName} 已存在，请先检查该目录。";
 
-            if (!AssetDatabase.IsValidFolder(ROOT))
-                AssetDatabase.CreateFolder(COMBAT_CONFIG_ROOT, ABILITY_CONFIG_FOLDER);
-
-            string folder = AssetDatabase.GUIDToAssetPath(AssetDatabase.CreateFolder(ROOT, folderName));
-            if (string.IsNullOrEmpty(folder)) return $"无法在 {ROOT} 下创建配置目录。";
+            string folder = AssetDatabase.GUIDToAssetPath(AssetDatabase.CreateFolder(root, folderName));
+            if (string.IsNullOrEmpty(folder)) return $"无法在 {root} 下创建配置目录。";
 
             ActionConfig created = ScriptableObject.CreateInstance<ActionConfig>();
             created.actionId = id;
@@ -100,12 +105,13 @@ namespace Editor
             return null;
         }
 
-        public static string ValidateEntryFolder(ActionConfig entry)
+        public static string ValidateEntryFolder(ActionConfig entry, EntityResConfig owner)
         {
             string folder = GetFolder(entry);
+            string root = GetActionRoot(owner);
             if (!AssetDatabase.IsMainAsset(entry) ||
-                !string.Equals(Path.GetDirectoryName(folder)?.Replace('\\', '/'), ROOT, StringComparison.Ordinal))
-                return $"配置必须位于 {ROOT} 下的独立目录。";
+                !string.Equals(Path.GetDirectoryName(folder)?.Replace('\\', '/'), root, StringComparison.Ordinal))
+                return $"配置必须位于 {root} 下的独立目录。";
             if (AssetDatabase.FindAssets("t:ActionConfig", new[] { folder }).Length != 1)
                 return "动作配置必须独占一个资源目录。";
             return null;
@@ -113,7 +119,9 @@ namespace Editor
 
         public static string DeleteEntry(ActionTable table, ActionConfig entry)
         {
-            string error = ValidateEntryFolder(entry);
+            string validation = ValidateOwner(table, out EntityResConfig owner);
+            if (validation != null) return validation;
+            string error = ValidateEntryFolder(entry, owner);
             if (error != null) return error;
 
             ActionConfig[] source = table.actions;
@@ -138,10 +146,8 @@ namespace Editor
             // 每个实体独立编号：按表内顺序从 1000 连续递增，其他实体及表外动作保持不变。
             uint[] ids = Enumerable.Range((int)EntityIdUtils.MIN_ACTION_ID, remaining.Length)
                 .Select(index => (uint)index).ToArray();
-            string entityPrefix = $"{ROOT}/{owner.id}_";
-            if (LoadAssets<ActionConfig>().Any(entry => !entries.Contains(entry) &&
-                    GetFolder(entry).StartsWith(entityPrefix, StringComparison.Ordinal) &&
-                    ids.Contains(entry.actionId)))
+            string root = GetActionRoot(owner);
+            if (LoadAssets<ActionConfig>(root).Any(entry => !entries.Contains(entry) && ids.Contains(entry.actionId)))
                 return "当前实体存在未加入动作表的配置，占用了本次重排的 ID，请先处理表外配置。";
 
             string deletedFolder = deletedEntry ? GetFolder(deletedEntry) : null;
@@ -157,13 +163,13 @@ namespace Editor
 
                 if (oldId != newId) changedIds.Add(oldId, newId);
                 string source = GetFolder(entry);
-                string destination = $"{ROOT}/{GetFolderName(owner.id, newId, entry.actionName)}";
+                string destination = $"{root}/{GetFolderName(newId, entry.actionName)}";
                 if (source == destination) continue;
-                string error = ValidateEntryFolder(entry);
+                string error = ValidateEntryFolder(entry, owner);
                 if (error != null) return error;
                 if (string.Equals(destination, deletedFolder, StringComparison.OrdinalIgnoreCase))
                 {
-                    trashFolder = AssetDatabase.GenerateUniqueAssetPath($"{ROOT}/待删除配置");
+                    trashFolder = AssetDatabase.GenerateUniqueAssetPath($"{root}/待删除配置");
                     moves.Insert(0, (deletedFolder, trashFolder));
                 }
                 moves.Add((source, destination));
@@ -176,7 +182,7 @@ namespace Editor
             {
                 var (source, destination) = moves[i];
                 if (!destinations.Contains(source) || source == deletedFolder) continue;
-                string temp = AssetDatabase.GenerateUniqueAssetPath($"{ROOT}/行为重排_{i}");
+                string temp = AssetDatabase.GenerateUniqueAssetPath($"{root}/行为重排_{i}");
                 staging.Add((source, temp));
                 moves[i] = (temp, destination);
             }
@@ -299,16 +305,32 @@ namespace Editor
             return path.Substring(0, path.LastIndexOf('/'));
         }
 
+        private static string GetCharacterFolder(EntityResConfig owner)
+        {
+            string path = AssetDatabase.GetAssetPath(owner.config);
+            return Path.GetDirectoryName(path)?.Replace('\\', '/');
+        }
+
+        private static string GetActionRoot(EntityResConfig owner)
+        {
+            return $"{GetCharacterFolder(owner)}/{ACTION_CONFIG_FOLDER}";
+        }
+
         public static string RenameEntry(ActionConfig entry, string name)
         {
             if (!IsValidName(name)) return "请使用有效的配置名称。";
 
+            EntityTable entities = AssetDatabase.LoadAssetAtPath<EntityTable>(EntityTable.ASSET_PATH);
+            if (!entities) return $"找不到实体表 {EntityTable.ASSET_PATH}。";
             string current = GetFolder(entry);
+            string currentRoot = Path.GetDirectoryName(current)?.Replace('\\', '/');
+            EntityResConfig owner = entities.entityResConfigs.FirstOrDefault(item =>
+                item.config && string.Equals(GetActionRoot(item), currentRoot, StringComparison.Ordinal));
+            if (owner == null) return "动作目录不属于任何已登记的角色。";
+            string root = GetActionRoot(owner);
             if (!AssetDatabase.IsMainAsset(entry) || AssetDatabase.FindAssets("t:ActionConfig", new[] { current }).Length != 1)
                 return "动作配置必须独占一个资源目录。";
-            if (!ushort.TryParse(Path.GetFileName(current).Split('_')[0], out ushort entityId))
-                return "动作目录缺少实体 ID。";
-            string destination = $"{ROOT}/{GetFolderName(entityId, entry.actionId, name)}";
+            string destination = $"{root}/{GetFolderName(entry.actionId, name)}";
             string fileName = Path.GetFileName(AssetDatabase.GetAssetPath(entry));
             string newFileName = $"{name}.asset";
             if (!string.Equals(fileName, newFileName, StringComparison.OrdinalIgnoreCase))
@@ -320,8 +342,8 @@ namespace Editor
             bool moveFolder = !string.Equals(current, destination, StringComparison.Ordinal);
             if (moveFolder)
             {
-                if (!string.Equals(Path.GetDirectoryName(current)?.Replace('\\', '/'), ROOT, StringComparison.Ordinal))
-                    return $"配置必须位于 {ROOT} 下的独立目录。";
+                if (!string.Equals(currentRoot, root, StringComparison.Ordinal))
+                    return $"配置必须位于 {root} 下的独立目录。";
 
                 string error = MoveAsset(current, destination);
                 if (!string.IsNullOrEmpty(error)) return error;
@@ -456,8 +478,8 @@ namespace Editor
                 if (!action) continue;
                 if (!EntityIdUtils.IsValidActionId(action.actionId))
                     return $"动作 {action.actionName} 的 ID 应在 1000–9999 范围内。";
-                if (!GetFolder(action).StartsWith($"{ROOT}/{owner.id}_", StringComparison.Ordinal))
-                    return $"动作 {action.actionName} 的目录与实体 {owner.resName} 不匹配。";
+                string folderError = ValidateEntryFolder(action, owner);
+                if (folderError != null) return $"动作 {action.actionName}：{folderError}";
                 if (!ids.Add(action.actionId)) return $"动作 ID {action.actionId} 重复，请先检查动作表。";
             }
             return null;
@@ -469,9 +491,9 @@ namespace Editor
                 name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
         }
 
-        private static string GetFolderName(ushort entityId, uint id, string name)
+        private static string GetFolderName(uint id, string name)
         {
-            return $"{entityId}_{id}_{name}";
+            return $"{id}_{name}";
         }
 
         private static IEnumerable<T> LoadAssets<T>(string root = "Assets") where T : UnityEngine.Object

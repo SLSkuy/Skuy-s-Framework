@@ -12,7 +12,7 @@ Goblin 使用 `SearchAndFaceTarget` 索敌和追击，按主树的距离分支�
 
 - [Goblin 双树与 DashAttack](../../Design/goblin-dash-attack.md)、[当前决策 ADR-0002](../../Decisions/ADR-0002-skill-interruption-ownership.md)、[历史决策 ADR-0001](../../Decisions/ADR-0001-enemy-dual-behavior-trees.md)。
 - [Unity 行为树方案评估](chatgpt-conversation://6b3250f9-65dc-83ea-be90-5d937b0f2ee9)，以用户最新指定的 Goblin 单技能范围为准。
-- [Enemy_Goblin](../../../Assets/Prefabs/Entity/Enemy_Goblin.prefab)、[SearchAndFaceTarget](../../../Assets/CombatConfigs/CharacterConfigs/Goblin/Behaviours/SearchAndFaceTarget.asset)、[DashAttack](../../../Assets/CombatConfigs/CharacterConfigs/Goblin/Behaviours/DashAttack.asset)。
+- [Enemy_Goblin](../../../Assets/Prefabs/Entity/Enemy_Goblin.prefab)、[SearchAndFaceTarget](../../../Assets/CombatConfigs/CharacterConfigs/Goblin/SkillBehaviours/SearchAndFaceTarget.asset)、[DashAttack](../../../Assets/CombatConfigs/CharacterConfigs/Goblin/SkillBehaviours/DashAttack.asset)。
 - [EnemyCharacter](../../../Assets/Scripts/GamePlay/BattleSystem/EntitySystem/Character/Enemy/EnemyCharacter.cs)、[EnemyAttackModule](../../../Assets/Scripts/GamePlay/BattleSystem/EntitySystem/Entity/Modules/Combat/Attack/EnemyAttackModule.cs)。
 - [SkillModule](../../../Assets/Scripts/GamePlay/BattleSystem/EntitySystem/Entity/Modules/Combat/Skill/SkillModule.cs)、[ActionModule](../../../Assets/Scripts/GamePlay/BattleSystem/EntitySystem/Entity/Modules/Combat/Action/ActionModule.cs)、[CastActionAndWaitAction](../../../Assets/Scripts/GamePlay/BattleSystem/EntitySystem/Entity/Implementations/Combat/BehaviourTreeNode/TaskNode/CastActionAndWaitAction.cs)。
 - [Opsive 手动 Tick](https://opsive.com/support/documentation/behavior-designer/behavior-manager/)、[Opsive 外部行为树](https://opsive.com/support/documentation/behavior-designer/external-behavior-trees/)。
@@ -108,4 +108,3 @@ Talulah、其他技能、多目标落雷、选技节点、玩家技能、插件�
 ## 文档影响
 
 设计与 ADR-0002 已同步验收口径。任务迁入 Completed，旧运行记录注明适用版本。
-

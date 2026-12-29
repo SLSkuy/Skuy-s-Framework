@@ -83,8 +83,8 @@ namespace Editor
             string error = Validate();
             if (error != null) throw new InvalidOperationException(error);
             ushort id = ResourceId.Value;
-            if (_entities.entityResConfigs.Any(entry => entry.id == id) || ActionAssetUtils.LoadOwnedActions(id).Any())
-                throw new InvalidOperationException($"资源 ID {id} 已被占用，请检查实体表和动作资源。");
+            if (_entities.entityResConfigs.Any(entry => entry.id == id))
+                throw new InvalidOperationException($"资源 ID {id} 已被占用，请检查实体表。");
 
             Scene scene = EditorSceneManager.NewPreviewScene();
             string folderGuid = null;
@@ -114,7 +114,7 @@ namespace Editor
                 if (string.IsNullOrEmpty(folderGuid) || AssetDatabase.GUIDToAssetPath(folderGuid) != _folder)
                     throw new IOException($"无法创建目录 {_folder}");
 
-                foreach (string folder in new[] { "Behaviours", "LocomotionClips" })
+                foreach (string folder in new[] { "ActionConfigs", "LocomotionClips", "SkillBehaviours" })
                 {
                     if (string.IsNullOrEmpty(AssetDatabase.CreateFolder(_folder, folder)))
                         throw new IOException($"无法创建目录 {_folder}/{folder}");
