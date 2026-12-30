@@ -53,6 +53,7 @@ namespace Editor
         private string _previewIssue;
         private bool _pending;
         private bool _opening;
+        [NonSerialized] private EnemyEntityConfig _jumpTarget;
 
         #region 属性
         private SkillConfig Current => draft && selected >= 0 && selected < draft.skills.Length ? draft.skills[selected] : null;
@@ -60,10 +61,33 @@ namespace Editor
         private bool Casting => Running && _preview.Enemy.Get<SkillModule>().IsCasting;
         #endregion
 
-        [MenuItem("Tools/BattleSystem/技能编辑器")]
+        [MenuItem("Tools/BattleSystem/技能编辑器 " + EditorShortcuts.SKILL_EDITOR)]
         public static void Open()
         {
             GetWindow<SkillEditorWindow>("技能编辑器").Show();
+        }
+
+        public static void Open(EnemyEntityConfig target)
+        {
+            SkillEditorWindow window = GetWindow<SkillEditorWindow>("技能编辑器");
+            if (window._enemies != null)
+            {
+                window.Show();
+                window.Focus();
+                if (target) window.JumpTo(target);
+                return;
+            }
+            window._jumpTarget = target;
+            window.Show();
+            window.Focus();
+        }
+
+        private void JumpTo(EnemyEntityConfig target)
+        {
+            int index = Array.FindIndex(_enemies, entry => entry.config == target);
+            if (index < 0) return;
+            if (index != enemyIndex || source != target.skillTable) SelectEnemy(index);
+            _enemy.SetValueWithoutNotify(_enemy.choices[enemyIndex]);
         }
 
         public override void SaveChanges()
@@ -472,6 +496,12 @@ namespace Editor
             root.Add(_status);
             Rebuild();
             DrawHistory();
+            if (_jumpTarget)
+            {
+                EnemyEntityConfig target = _jumpTarget;
+                _jumpTarget = null;
+                JumpTo(target);
+            }
         }
 
         private void Update()

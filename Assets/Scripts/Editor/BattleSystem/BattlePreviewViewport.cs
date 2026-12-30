@@ -31,7 +31,7 @@ namespace Editor
         public BattlePreviewViewport(bool showAxes = true, bool studio = false, int gridExtent = 10)
         {
             _gridExtent = gridExtent;
-            _initialAngles = studio ? new Vector2(13, 146) : new Vector2(15, -34);
+            _initialAngles = studio ? new Vector2(13, 146) : new Vector2(15, 146);
             _viewAngles = _initialAngles;
             _preview.camera.fieldOfView = 35;
             _preview.camera.nearClipPlane = 0.01f;

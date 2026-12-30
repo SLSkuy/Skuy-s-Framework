@@ -344,14 +344,25 @@ namespace Editor
             float half = Mathf.Floor((footer.width - 4) / 2);
             using (new EditorGUI.DisabledScope(!config || !config.actionTable))
             {
-                if (GUI.Button(new Rect(footer.x, footer.y, half, footer.height), "编辑技能"))
+                if (GUI.Button(new Rect(footer.x, footer.y, half, footer.height), "编辑动作"))
                     ActionEditorWindow.Open(config.actionTable);
+            }
+
+            Rect right = new Rect(footer.x + half + 4, footer.y, footer.width - half - 4, footer.height);
+            if (config is EnemyEntityConfig enemy)
+            {
+                using (new EditorGUI.DisabledScope(!enemy.skillTable))
+                {
+                    if (GUI.Button(right, "技能编辑器"))
+                        SkillEditorWindow.Open(enemy);
+                }
+                return;
             }
 
             PlayerEntityConfig player = config as PlayerEntityConfig;
             using (new EditorGUI.DisabledScope(!player || !player.comboConfig))
             {
-                if (GUI.Button(new Rect(footer.x + half + 4, footer.y, footer.width - half - 4, footer.height), "行为图"))
+                if (GUI.Button(right, "行为图"))
                     BehaviourGraphEditorWindow.Open(player.comboConfig);
             }
         }

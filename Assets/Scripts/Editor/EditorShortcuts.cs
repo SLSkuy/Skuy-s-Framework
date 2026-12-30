@@ -14,10 +14,13 @@
         /// <summary>动作编辑器</summary>
         public const string ACTION_EDITOR = "%F2";
         
+        /// <summary>技能编辑调试器</summary>
+        public const string SKILL_EDITOR = "%F3";
+        
         /// <summary>Handler代码生成器</summary>
-        public const string HANDLER_GENERATOR = "%F3";
+        public const string HANDLER_GENERATOR = "%F6";
         
         /// <summary>网络消息调试器</summary>
-        public const string NETWORK_DEBUGGER = "%F4";
+        public const string NETWORK_DEBUGGER = "%F7";
     }
 }
