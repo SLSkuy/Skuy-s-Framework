@@ -5,18 +5,29 @@ namespace GamePlay.BattleSystem
     /// </summary>
     public class EnemyLockModule : SearchTargetModule, IEnemyModule
     {
+        private bool _isFocus;
+
         #region 属性
         public new EnemyCharacter Character => (EnemyCharacter)base.Character;
         public new EnemyContext Context => (EnemyContext)base.Context;
         public new EnemyEntityConfig Config => (EnemyEntityConfig)base.Config;
 
-        /// <summary>锁定目标有效时启用聚焦移动</summary>
-        public override bool IsFocus => LockTarget;
+        /// <summary>是否启用聚焦移动</summary>
+        public override bool IsFocus => _isFocus;
         #endregion
 
         public override void ClearTarget()
         {
+            SetFocus(false);
             SetLockTarget(null);
+        }
+
+        /// <summary>
+        /// 设置聚焦移动模式
+        /// </summary>
+        public void SetFocus(bool focus)
+        {
+            _isFocus = focus;
         }
 
         /// <summary>

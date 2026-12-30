@@ -42,6 +42,14 @@ namespace GamePlay.BattleSystem
         }
 
         /// <summary>
+        /// 是否处于聚焦移动模式
+        /// </summary>
+        public bool IsFocus()
+        {
+            return Context.IsFocus;
+        }
+
+        /// <summary>
         /// 判断当前锁定目标是否仍在追踪范围内
         /// </summary>
         public bool IsTargetInTrackingRange()
@@ -118,6 +126,14 @@ namespace GamePlay.BattleSystem
             if (direction.sqrMagnitude <= Mathf.Epsilon) return;
 
             _motion.SubmitRotate(new RotateMotionRequest(direction.ToYaw()), MotionPriority.Locomotion);
+        }
+
+        /// <summary>
+        /// 设置聚焦移动模式
+        /// </summary>
+        public void SetFocus(bool focus)
+        {
+            _lock.SetFocus(focus);
         }
 
         /// <summary>

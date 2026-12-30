@@ -10,14 +10,15 @@
 
 ## 模块边界
 
-- SearchTargetModule 提供只读 `IsFocus` 查询，默认关闭；EnemyLockModule 按是否持有 LockTarget 覆盖；EntityContext 暴露该查询。
+- SearchTargetModule 提供只读 `IsFocus` 查询，默认关闭；EnemyLockModule 持有 Focus 开关并提供 `SetFocus(bool)`；EntityContext 暴露该查询。
+- EnemyCharacter 汇总行为树接口：`SetFocus(bool)` 设置开关，`IsFocus()` 查询状态；`SetFocusAction` 与 `IsFocusCondition` 分别对应行为树动作和条件节点。
 - EntityBaseState 负责按 Focus 提交不同形式的水平移动请求。
 - EntityCharacter.TickMovement 负责在 Focus 时关闭输入引起的被动转身，其余转向与吸附流程不变。
 - 不负责锁定切换、自动面向目标、玩家硬锁定逻辑、行为树编排、动画和绕敌策略。
 
 ## 核心设计
 
-- Focus 与待机、走、跑并存。敌人持有锁定目标时自动触发，清空或目标死亡后回退；玩家模块不覆盖，软锁定不触发。
+- Focus 与待机、走、跑并存。Focus 初始关闭，由行为树通过 `SetFocusAction` 显式设置 true/false（例如靠近玩家后进入徘徊移动）；清空目标、目标死亡或重置时自动关闭。行为树可用 `IsFocusCondition` 判断当前状态。玩家模块不提供开关，保持关闭。
 - Focus 提交 `DesiredSpeed * deltaTime * MoveInput` 的二维水平请求（幅度默认 1），x 为模型右侧、y 为模型前方，输入幅度即速度比例。
 - MovementModule.Move 按当前模型局部轴解释水平位移：右向和前方取模型水平朝向，竖直位移照常结算。
 - Focus 关闭输入引起的被动转身；吸附朝向与显式转向（FaceTarget）保持原优先级。
@@ -25,7 +26,7 @@
 
 ## 数据流
 
-AI 将目标方向按 `-Yaw` 转为 MoveInput → EntityBaseState 按 Focus 提交二维水平请求 → MotionModule 裁定优先级（技能、受击、强制位移仍可覆盖基础移动）→ TickMovement 处理吸附、视角和转向（Focus 跳过输入被动转身）→ MovementModule.Move 按模型局部轴应用位移。
+行为树通过 `SetFocusAction` 调用 `EnemyCharacter.SetFocus` 设置开关 → EntityBaseState 读取 `Context.IsFocus` 按 Focus 提交二维水平请求 → MotionModule 裁定优先级（技能、受击、强制位移仍可覆盖基础移动）→ TickMovement 处理吸附、视角和转向（Focus 跳过输入被动转身）→ MovementModule.Move 按模型局部轴应用位移。
 
 ## 设计约束
 
@@ -41,6 +42,6 @@ AI 将目标方向按 `-Yaw` 转为 MoveInput → EntityBaseState 按 Focus 提�
 ## 已知限制
 
 - 位移按模型局部轴解释。AI 生成输入时使用的 `-Yaw` 与模型偏航一致时沿原世界方向移动；FaceTarget 单独转动模型后，位移轴随模型旋转，输入按模型朝向理解。
-- `IsFocus` 直接判断 LockTarget 是否为空，不额外检查目标有效性；目标死亡、清空和重置会由现有事件清掉 LockTarget。
+- Focus 初始关闭，行为树未调用 `SetFocus(true)` 时敌人保持原有的向前移动逻辑。
 - 锁定后的追击不再自动转身，需要朝向前 AI 必须调用 FaceTarget，否则可能侧身追击。
 - 玩家 Focus 尚未开放，未来可由硬锁定模块提供 Focus 与旋转请求。
