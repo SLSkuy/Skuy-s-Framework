@@ -40,10 +40,10 @@ MonoBehaviour:
   reactionConfig:
     born: 1000
     death: 1001
-    hurtFront: 1005
-    hurtBack: 1006
-    hurtLeft: 1004
-    hurtRight: 1004
+    hurtFront: 1007
+    hurtBack: 1008
+    hurtLeft: 1006
+    hurtRight: 1006
     launchFront: 0
     launchBack: 0
     launchLeft: 0

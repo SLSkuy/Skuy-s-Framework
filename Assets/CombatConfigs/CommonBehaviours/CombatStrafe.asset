@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b23f08d2ae4cba14087c1ed36193d82b, type: 3}
+  m_Name: CombatStrafe
+  m_EditorClassIdentifier: Assembly-CSharp::BehaviorDesigner.Runtime.ExternalBehaviorTree
+  mBehaviorSource:
+    behaviorName: CombatStrafe
+    behaviorDescription: "\u901A\u7528\u8FD1\u8DDD\u79BB\u5F98\u5F8A\u903B\u8F91"
+    mTaskData:
+      types: []
+      parentIndex: 
+      startIndex: 
+      variableStartIndex: 
+      JSONSerialization: '{"EntryTask":{"Type":"BehaviorDesigner.Runtime.Tasks.EntryTask","NodeData":{"Offset":"(450,0)"},"ID":0,"Name":"Entry","Instant":true},"RootTask":{"Type":"BehaviorDesigner.Runtime.Tasks.Sequence","NodeData":{"Offset":"(0,120)"},"ID":1,"Name":"","Instant":true,"AbortTypeabortType":"None","Children":[{"Type":"GamePlay.BattleSystem.BehaviourTreeNode.IsTargetValidCondition","NodeData":{"Offset":"(-135,120)"},"ID":2,"Name":"","Instant":true},{"Type":"BehaviorDesigner.Runtime.Tasks.ParallelComplete","NodeData":{"Offset":"(135,120)"},"ID":3,"Name":"","Instant":true,"AbortTypeabortType":"None","Children":[{"Type":"GamePlay.BattleSystem.BehaviourTreeNode.CombatStrafeAction","NodeData":{"Offset":"(-145,120)"},"ID":4,"Name":"","Instant":true,"SharedFloatexitDelay":{"Type":"BehaviorDesigner.Runtime.SharedFloat","Name":"StrafeExitDelay","IsShared":true,"SinglemValue":3},"SharedFloatcloseDistance":{"Type":"BehaviorDesigner.Runtime.SharedFloat","Name":"StrafeCloseDistance","IsShared":true,"SinglemValue":1.5},"SharedFloatretreatEndDistance":{"Type":"BehaviorDesigner.Runtime.SharedFloat","Name":"StrafeRetreatEndDistance","IsShared":true,"SinglemValue":2.5},"SharedFloatapproachDistance":{"Type":"BehaviorDesigner.Runtime.SharedFloat","Name":"StrafeApproachDistance","IsShared":true,"SinglemValue":4},"SharedFloatexitDistance":{"Type":"BehaviorDesigner.Runtime.SharedFloat","Name":"StrafeExitDistance","IsShared":true,"SinglemValue":8},"SharedVector2moveDuration":{"Type":"BehaviorDesigner.Runtime.SharedVector2","Name":"StrafeMoveDuration","IsShared":true,"Vector2mValue":"(1.5,2)"},"SharedVector2pauseDuration":{"Type":"BehaviorDesigner.Runtime.SharedVector2","Name":"StrafePauseDuration","IsShared":true,"Vector2mValue":"(3,5)"},"SharedFloatpauseChance":{"Type":"BehaviorDesigner.Runtime.SharedFloat","Name":"StrafePauseChance","IsShared":true,"SinglemValue":0.5},"SharedFloatreverseChance":{"Type":"BehaviorDesigner.Runtime.SharedFloat","Name":"StrafeReverseChance","IsShared":true,"SinglemValue":0.5},"SharedFloatforwardChance":{"Type":"BehaviorDesigner.Runtime.SharedFloat","Name":"StrafeForwardChance","IsShared":true,"SinglemValue":0.15},"SharedFloatbackwardChance":{"Type":"BehaviorDesigner.Runtime.SharedFloat","Name":"StrafeBackwardChance","IsShared":true,"SinglemValue":0.25}},{"Type":"BehaviorDesigner.Runtime.Tasks.UntilFailure","NodeData":{"Offset":"(145,120)"},"ID":5,"Name":"","Instant":true,"Children":[{"Type":"GamePlay.BattleSystem.BehaviourTreeNode.FaceTargetAction","NodeData":{"Offset":"(0,120)"},"ID":6,"Name":"","Instant":false,"SinglefacingTolerance":0}]}]}]},"Variables":[{"Type":"BehaviorDesigner.Runtime.SharedFloat","Name":"StrafeExitDistance","IsShared":true,"SinglemValue":8},{"Type":"BehaviorDesigner.Runtime.SharedFloat","Name":"StrafeCloseDistance","IsShared":true,"SinglemValue":1.5},{"Type":"BehaviorDesigner.Runtime.SharedFloat","Name":"StrafeApproachDistance","IsShared":true,"SinglemValue":4},{"Type":"BehaviorDesigner.Runtime.SharedVector2","Name":"StrafeMoveDuration","IsShared":true,"Vector2mValue":"(1.5,2)"},{"Type":"BehaviorDesigner.Runtime.SharedVector2","Name":"StrafePauseDuration","IsShared":true,"Vector2mValue":"(3,5)"},{"Type":"BehaviorDesigner.Runtime.SharedFloat","Name":"StrafePauseChance","IsShared":true,"SinglemValue":0.5},{"Type":"BehaviorDesigner.Runtime.SharedFloat","Name":"StrafeReverseChance","IsShared":true,"SinglemValue":0.5},{"Type":"BehaviorDesigner.Runtime.SharedFloat","Name":"StrafeForwardChance","IsShared":true,"SinglemValue":0.15},{"Type":"BehaviorDesigner.Runtime.SharedFloat","Name":"StrafeBackwardChance","IsShared":true,"SinglemValue":0.25},{"Type":"BehaviorDesigner.Runtime.SharedFloat","Name":"StrafeRetreatEndDistance","IsShared":true,"SinglemValue":2.5},{"Type":"BehaviorDesigner.Runtime.SharedFloat","Name":"StrafeExitDelay","IsShared":true,"SinglemValue":3}]}'
+      fieldSerializationData:
+        typeName: []
+        fieldNameHash: 
+        startIndex: 
+        dataPosition: 
+        unityObjects: []
+        byteData: 
+        byteDataArray: 
+      Version: 1.7.15

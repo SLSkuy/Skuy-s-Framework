@@ -1,4 +1,4 @@
-using BehaviorDesigner.Runtime;
+﻿using BehaviorDesigner.Runtime;
 using UnityEngine;
 using Utils;
 
@@ -202,6 +202,15 @@ namespace GamePlay.BattleSystem
                 _stateMachine.ChangeState(locomotionState);
 
             return true;
+        }
+
+        /// <summary>
+        /// 按模型局部方向行走，停顿回到待机后重新恢复步行。
+        /// </summary>
+        public void MoveInFocus(Vector2 direction)
+        {
+            SetLocomotionState(LocomotionState.WALK);
+            Context.MoveInput = direction;
         }
 
         /// <summary>

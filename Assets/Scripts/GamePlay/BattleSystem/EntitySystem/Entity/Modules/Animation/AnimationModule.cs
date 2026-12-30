@@ -43,10 +43,20 @@ namespace GamePlay.BattleSystem
         private float _curSpeed;
         /// <summary> 角色转向动画参数 </summary>
         private float _curTurn;
-
+        
+        private Vector2 _focusInput;
+        
+        // Animator参数控制
         private int _movementModeHash;
         private int _speedHash;
         private int _turnHash;
+        private int _moveXHash;
+        private int _moveYHash;
+        
+        // Animator层级控制
+        private int _focusLayer = -1;
+        private float _focusWeight;
+        
         #endregion
         
         #region 动画播放管理
@@ -222,6 +232,52 @@ namespace GamePlay.BattleSystem
 
         #region 动画参数管理
 
+        private void UpdateFocusAnimation(float deltaTime)
+        {
+            if (_focusLayer < 0) return;
+
+            bool active = Context.IsFocus && Context.LocomotionState != LocomotionState.RUN;
+            Vector2 target = active ? Context.MoveInput : Vector2.zero;
+            float smoothTime = _config.animSpeedSmoothTime;
+            float blend = smoothTime > 0f ? 1f - Mathf.Exp(-deltaTime / smoothTime) : 1f;
+            _focusInput = Vector2.Lerp(_focusInput, target, blend);
+            if ((_focusInput - target).sqrMagnitude < 0.000001f) _focusInput = target;
+
+            float weight = active ? 1f : 0f;
+            _focusWeight = Mathf.Lerp(_focusWeight, weight, blend);
+            if (Mathf.Abs(_focusWeight - weight) < 0.001f) _focusWeight = weight;
+            ApplyFocusAnimation();
+        }
+
+        private void ApplyFocusAnimation()
+        {
+            _locomotion.SetFloat(_moveXHash, _focusInput.x);
+            _locomotion.SetFloat(_moveYHash, _focusInput.y);
+            _locomotion.SetLayerWeight(_focusLayer, _focusWeight);
+        }
+
+        private void BindFocusLayer()
+        {
+            _focusLayer = -1;
+            for (int i = 1; i < _locomotion.GetLayerCount(); i++)
+            {
+                if (_locomotion.GetLayerName(i) != "Focus") continue;
+
+                bool hasX = false;
+                bool hasY = false;
+                for (int j = 0; j < _locomotion.GetParameterCount(); j++)
+                {
+                    AnimatorControllerParameter parameter = _locomotion.GetParameter(j);
+                    if (parameter.type != AnimatorControllerParameterType.Float) continue;
+                    hasX |= parameter.nameHash == _moveXHash;
+                    hasY |= parameter.nameHash == _moveYHash;
+                }
+
+                if (hasX && hasY) _focusLayer = i;
+                break;
+            }
+        }
+
         private void UpdateSpeedParam()
         {
             // 动画速度只在表现层平滑，不参与移动模拟或快照恢复
@@ -275,6 +331,9 @@ namespace GamePlay.BattleSystem
 
             _curSpeed = 0f;
             _curTurn = 0f;
+            _focusInput = Vector2.zero;
+            _focusWeight = 0f;
+            if (_focusLayer >= 0 && _locomotion.IsValid()) ApplyFocusAnimation();
         }
 
         #endregion
@@ -292,6 +351,8 @@ namespace GamePlay.BattleSystem
             _movementModeHash = Animator.StringToHash("Mode");
             _speedHash = Animator.StringToHash("Speed");
             _turnHash = Animator.StringToHash("Turn");
+            _moveXHash = Animator.StringToHash("MoveX");
+            _moveYHash = Animator.StringToHash("MoveY");
 
             Context.Events.MovementModeChanged += OnMovementModeChanged;
 
@@ -300,6 +361,7 @@ namespace GamePlay.BattleSystem
             _graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);    // 自定义时间驱动
 
             _locomotion = AnimatorControllerPlayable.Create(_graph, _config.animatorController);
+            BindFocusLayer();
             _actionMixer = AnimationMixerPlayable.Create(_graph, 2);
             _topMixer = AnimationMixerPlayable.Create(_graph, 2);   // 两个输入通道（基础移动/战斗动画）
 
@@ -345,6 +407,7 @@ namespace GamePlay.BattleSystem
         /// </summary>
         public override void Tick(float deltaTime)
         {
+            UpdateFocusAnimation(deltaTime);
             UpdateActionAnimation(deltaTime);
             _graph.Evaluate(deltaTime);
         }

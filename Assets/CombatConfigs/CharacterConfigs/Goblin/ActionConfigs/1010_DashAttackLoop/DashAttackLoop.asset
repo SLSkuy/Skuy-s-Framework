@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76ba7eede66fa4b40959bb3b115e0137, type: 3}
   m_Name: DashAttackLoop
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.ActionConfig
-  actionId: 1008
+  actionId: 1010
   actionName: DashAttackLoop
   durationTicks: 32
   controlPolicy: 0

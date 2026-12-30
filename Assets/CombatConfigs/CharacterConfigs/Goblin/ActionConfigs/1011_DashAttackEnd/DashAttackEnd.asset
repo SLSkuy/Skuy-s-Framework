@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76ba7eede66fa4b40959bb3b115e0137, type: 3}
   m_Name: DashAttackEnd
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.ActionConfig
-  actionId: 1009
+  actionId: 1011
   actionName: DashAttackEnd
   durationTicks: 233
   controlPolicy: 0
@@ -55,6 +55,8 @@ MonoBehaviour:
           excludeStart: 0
           excludeEnd: 1
         endPolicy: 0
+        data:
+          rate: 0
         radius: 2.2
         angle: 360
         height: 2
