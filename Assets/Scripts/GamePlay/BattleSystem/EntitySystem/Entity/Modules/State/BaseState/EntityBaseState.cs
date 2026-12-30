@@ -30,7 +30,10 @@ namespace GamePlay.BattleSystem
         protected override void Tick(float deltaTime)
         {
             // 提交移动请求
-            Motion.SubmitHorizontal(new HorizontalMotionRequest(DesiredSpeed, deltaTime, LastMoveInput.magnitude), MotionPriority.Locomotion);
+            if (Context.IsFocus)
+                Motion.SubmitHorizontal(new HorizontalMotionRequest(DesiredSpeed * deltaTime * LastMoveInput), MotionPriority.Locomotion);
+            else
+                Motion.SubmitHorizontal(new HorizontalMotionRequest(DesiredSpeed, deltaTime, LastMoveInput.magnitude), MotionPriority.Locomotion);
             Motion.SubmitControlPolicy(new ControlPolicyRequest(ControlPolicy.None), MotionPriority.Locomotion);
         }
     }

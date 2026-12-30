@@ -158,7 +158,7 @@ namespace GamePlay.BattleSystem
                 _movement.RotateTo(targetYaw);
             else if (motion.RotateToMoveInput)
                 _movement.RotateTo(motion.Yaw);
-            else if ((motion.Policy & ControlPolicy.LockMeshRotate) == ControlPolicy.None)
+            else if ((motion.Policy & ControlPolicy.LockMeshRotate) == ControlPolicy.None && !Context.IsFocus)
                 _movement.Rotate(Context.MoveInput, Yaw, deltaTime);
 
             if (adsorptionMotion.HasDistanceOverride)

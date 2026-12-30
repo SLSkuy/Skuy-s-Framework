@@ -48,6 +48,8 @@ namespace GamePlay.BattleSystem
         #region 目标锁定
         /// <summary>当前锁定目标</summary>
         public EntityCharacter LockTarget => Get<SearchTargetModule>().LockTarget;
+        /// <summary>是否处于锁定聚焦移动模式</summary>
+        public bool IsFocus => Get<SearchTargetModule>().IsFocus;
         #endregion
         
         #region 事件

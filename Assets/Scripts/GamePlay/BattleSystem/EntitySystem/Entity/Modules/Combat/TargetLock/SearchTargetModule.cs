@@ -25,6 +25,9 @@ namespace GamePlay.BattleSystem
         /// <summary>当前锁定的目标</summary>
         public virtual EntityCharacter LockTarget { get; protected set; }
 
+        /// <summary>是否处于锁定聚焦移动模式</summary>
+        public virtual bool IsFocus => false;
+
         protected EntityCharacter AdsorptionTarget { get; private set; }
 
         public bool HasLockTarget => LockTarget;

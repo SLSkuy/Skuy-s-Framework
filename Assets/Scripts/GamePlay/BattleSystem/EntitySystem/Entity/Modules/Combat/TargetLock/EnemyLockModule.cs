@@ -9,6 +9,9 @@ namespace GamePlay.BattleSystem
         public new EnemyCharacter Character => (EnemyCharacter)base.Character;
         public new EnemyContext Context => (EnemyContext)base.Context;
         public new EnemyEntityConfig Config => (EnemyEntityConfig)base.Config;
+
+        /// <summary>锁定目标有效时启用聚焦移动</summary>
+        public override bool IsFocus => LockTarget;
         #endregion
 
         public override void ClearTarget()
