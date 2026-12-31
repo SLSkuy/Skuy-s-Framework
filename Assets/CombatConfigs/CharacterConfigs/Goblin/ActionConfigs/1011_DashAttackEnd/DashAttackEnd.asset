@@ -20,6 +20,7 @@ MonoBehaviour:
   effects:
   - rid: 969288198692536413
   - rid: 969288288421281885
+  - rid: 969288376745721857
   - rid: 969288274398675054
   castConditions: []
   references:
@@ -48,7 +49,7 @@ MonoBehaviour:
       type: {class: SectorAttackEffect, ns: GamePlay.BattleSystem.ActionEffects, asm: Assembly-CSharp}
       data:
         isActive: 1
-        effectId: 3
+        effectId: 4
         effectInterval:
           start: 37
           end: 41
@@ -76,3 +77,21 @@ MonoBehaviour:
         enableDistance: 1
         enableRotation: 1
         rotateOnlyOnStart: 1
+    - rid: 969288376745721857
+      type: {class: CircleWarningEffect, ns: GamePlay.BattleSystem.ActionEffects, asm: Assembly-CSharp}
+      data:
+        isActive: 1
+        effectId: 3
+        effectInterval:
+          start: 0
+          end: 37
+          excludeStart: 0
+          excludeEnd: 1
+        endPolicy: 0
+        atTarget: 1
+        localOffset: {x: 0, y: 0, z: 0}
+        yawOffset: 0
+        tracking: 2
+        lockTick: 20
+        faceTarget: 0
+        radius: 2.2

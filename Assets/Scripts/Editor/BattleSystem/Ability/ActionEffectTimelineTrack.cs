@@ -37,7 +37,7 @@ namespace Editor
         {
             _action = action;
             ActionEffectTimelineClip first = clips.First();
-            if (first.IsEffect) EffectType = action.effects[first.EffectIndex].GetType();
+            if (first.IsEffect) EffectType = ActionClipUtils.TrackType(action.effects[first.EffectIndex]);
             else Reason = action.interruptRules[first.RuleIndex].reason;
             Color color = ActionClipUtils.ColorFor(EffectType);
             string title = EffectType != null ? ActionClipUtils.EffectName(EffectType) : $"中断 · {Reason}";

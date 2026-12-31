@@ -25,6 +25,7 @@ MonoBehaviour:
     reason: 7
   effects:
   - rid: 969288198692536414
+  - rid: 969288376745721859
   castConditions: []
   references:
     version: 2
@@ -48,3 +49,22 @@ MonoBehaviour:
         motionData: {fileID: 11400000, guid: f460d26ab478dbd44b0457422c7a8e91, type: 2}
         ignoreY: 1
         collisionPolicy: 0
+    - rid: 969288376745721859
+      type: {class: RectangleWarningEffect, ns: GamePlay.BattleSystem.ActionEffects, asm: Assembly-CSharp}
+      data:
+        isActive: 1
+        effectId: 2
+        effectInterval:
+          start: 0
+          end: 28
+          excludeStart: 0
+          excludeEnd: 1
+        endPolicy: 0
+        atTarget: 0
+        localOffset: {x: 0, y: 0, z: 0}
+        yawOffset: 0
+        tracking: 0
+        lockTick: 12
+        faceTarget: 1
+        width: 1.2
+        length: 5

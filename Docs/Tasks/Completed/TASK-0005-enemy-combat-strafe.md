@@ -1,4 +1,4 @@
-﻿# TASK-0005 敌人近身徘徊
+# TASK-0005 敌人近身徘徊
 
 ## 状态
 
@@ -85,7 +85,7 @@ T1～T3 和后续调整已完成，用户已确认验收。
 
 ## 实际变更
 
-- [CombatStrafe 子树](../../../Assets/CombatConfigs/CommonBehaviours/CombatStrafe.asset) 先检查目标，再运行 [CombatStrafeAction](../../../Assets/Scripts/GamePlay/BattleSystem/EntitySystem/Entity/Implementations/Combat/BehaviourTreeNode/TaskNode/CombatStrafeAction.cs)。当前节点从 Global.Get<BattleManager>().TickDeltaTime 获取模拟步长，EnemyCharacter 提供局部步行输入。每次停顿后重新设置 WALK，避免待机状态下无法起步。
+- [CombatStrafe 子树](../../../Assets/CombatConfigs/@CommonBehaviours/CombatStrafe.asset) 先检查目标，再运行 [CombatStrafeAction](../../../Assets/Scripts/GamePlay/BattleSystem/EntitySystem/Entity/Implementations/Combat/BehaviourTreeNode/TaskNode/CombatStrafeAction.cs)。当前节点从 Global.Get<BattleManager>().TickDeltaTime 获取模拟步长，EnemyCharacter 提供局部步行输入。每次停顿后重新设置 WALK，避免待机状态下无法起步。
 - 主树 MoveToTargetAction 的 stoppingDistance 统一作为进入距离，Goblin 设为 2 米。抵达后接 Behavior Tree Reference。子树最终暴露 11 个 Strafe 前缀共享变量，其他主树可覆盖距离、移动和暂停时长、暂停及转向概率、前后倾向。
 - [Goblin.controller](../../../Assets/CombatConfigs/CharacterConfigs/Goblin/Goblin.controller) 新增 Focus 层和 MoveX、MoveY。左、右、后移使用从 FBX 提取的独立循环片段。[AnimationModule](../../../Assets/Scripts/GamePlay/BattleSystem/EntitySystem/Entity/Modules/Animation/AnimationModule.cs) 在模拟评估前更新参数和权重。
 

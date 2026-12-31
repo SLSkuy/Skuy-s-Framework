@@ -173,7 +173,7 @@ namespace Editor
 
             IEnumerable<ActionEffectTimelineClip> effects = Enumerable.Range(0, action.effects.Length)
                 .Where(i => action.effects[i] != null).Select(i => new ActionEffectTimelineClip(i));
-            foreach (IGrouping<Type, ActionEffectTimelineClip> group in effects.GroupBy(c => action.effects[c.EffectIndex].GetType()))
+            foreach (IGrouping<Type, ActionEffectTimelineClip> group in effects.GroupBy(c => ActionClipUtils.TrackType(action.effects[c.EffectIndex])))
                 _rows.Add(new ActionEffectTimelineTrack(action, group, AddToTrack));
             IEnumerable<ActionEffectTimelineClip> windows = action.interruptRules.SelectMany((rule, i) =>
                 Enumerable.Range(0, rule.intervals.Length).Select(j => new ActionEffectTimelineClip(-1, i, j)));
@@ -365,6 +365,15 @@ namespace Editor
         private void AddToTrack(ActionEffectTimelineTrack row)
         {
             if (!Editable) return;
+            if (row.EffectType == typeof(AttackWarningEffect))
+            {
+                GenericMenu menu = new();
+                foreach (Type type in _effectTypes.Where(t => typeof(AttackWarningEffect).IsAssignableFrom(t)))
+                    menu.AddItem(new GUIContent(ActionClipUtils.EffectName(type)), false,
+                        () => Changed(ActionClipUtils.AddEffect(_action, type, _tick, _trimming)));
+                menu.ShowAsContext();
+                return;
+            }
             Changed(row.EffectType != null ? ActionClipUtils.AddEffect(_action, row.EffectType, _tick, _trimming)
                 : ActionClipUtils.AddRule(_action, row.Reason, _tick, _trimming));
         }
@@ -409,7 +418,7 @@ namespace Editor
                 menu.AddSeparator("");
             }
             foreach (Type type in _effectTypes)
-                menu.AddItem(new GUIContent($"添加效果/{ActionClipUtils.EffectName(type)}"), false,
+                menu.AddItem(new GUIContent($"添加效果/{ActionClipUtils.MenuName(type)}"), false,
                     () => Changed(ActionClipUtils.AddEffect(_action, type, tick, _trimming)));
             foreach (ActionInterruptReason reason in Enum.GetValues(typeof(ActionInterruptReason)))
                 menu.AddItem(new GUIContent($"中断窗口/{reason}"), false,

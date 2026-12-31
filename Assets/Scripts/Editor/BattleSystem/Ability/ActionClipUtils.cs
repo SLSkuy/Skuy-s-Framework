@@ -14,8 +14,18 @@ namespace Editor
     /// </summary>
     internal static class ActionClipUtils
     {
+        public static Type TrackType(ActionEffect effect) =>
+            effect is AttackWarningEffect ? typeof(AttackWarningEffect) : effect?.GetType();
+
+        public static string MenuName(Type type) => typeof(AttackWarningEffect).IsAssignableFrom(type)
+            ? "技能预警/" + (type == typeof(CircleWarningEffect) ? "圆形" : "矩形")
+            : EffectName(type);
+
         public static string EffectName(Type type)
         {
+            if (type == typeof(AttackWarningEffect)) return "技能预警";
+            if (type == typeof(CircleWarningEffect)) return "技能预警 · 圆形";
+            if (type == typeof(RectangleWarningEffect)) return "技能预警 · 矩形";
             if (type == typeof(AnimationEffect)) return "动画";
             if (type == typeof(MoveEffect)) return "移动";
             if (type == typeof(VerticalVelocityEffect)) return "垂直瞬时速度";
@@ -36,6 +46,8 @@ namespace Editor
             SectorAttackEffect sector => $"{sector.angle:0.#}° · 半径 {sector.radius:0.##} m",
             WeaponCapsuleEffect capsule => $"半径 {capsule.weaponRadius:0.##} m · {capsule.hitRate} 次",
             WeaponAnchorSweepEffect sweep => $"{sweep.samplePoints.Length} 个采样点",
+            CircleWarningEffect circle => $"圆形预警 · 半径 {circle.radius:0.##} m",
+            RectangleWarningEffect rectangle => $"矩形预警 · {rectangle.width:0.##} × {rectangle.length:0.##} m",
             _ => EffectName(effect?.GetType())
         };
 
@@ -170,7 +182,7 @@ namespace Editor
             long cursor = start;
             long fitStart = 0;
             long fitEnd = 0;
-            foreach (ActionEffectTimelineClip other in TrackClips(action, effect?.GetType(), reason).OrderBy(c => c.Start(action)))
+            foreach (ActionEffectTimelineClip other in TrackClips(action, TrackType(effect), reason).OrderBy(c => c.Start(action)))
             {
                 if (other == source) continue;
                 long left = other.Start(action);
@@ -204,7 +216,7 @@ namespace Editor
             if (type != null)
             {
                 for (int i = 0; i < action.effects.Length; i++)
-                    if (action.effects[i]?.GetType() == type) yield return new ActionEffectTimelineClip(i);
+                    if (TrackType(action.effects[i]) == type) yield return new ActionEffectTimelineClip(i);
                 yield break;
             }
 

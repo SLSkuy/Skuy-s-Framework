@@ -198,6 +198,8 @@ namespace GamePlay.BattleSystem
                 { typeof(AnimationEffect), () => new AnimationExecutor(Character, Global.Get<BattleManager>().TickRate) },
                 { typeof(MoveEffect), () => new MoveExecutor(Character) },
                 { typeof(VerticalVelocityEffect), () => new VerticalVelocityExecutor(Character) },
+                { typeof(CircleWarningEffect), () => new CircleWarningExecutor(Character) },
+                { typeof(RectangleWarningEffect), () => new RectangleWarningExecutor(Character) },
                 { typeof(AttackAdsorptionEffect), () => new AttackAdsorptionExecutor(Character) },
                 { typeof(HitBoxEffect), () => new HitBoxExecutor(Character) },
                 { typeof(SectorAttackEffect), () => new SectorAttackExecutor(Character) },

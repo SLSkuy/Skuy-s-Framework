@@ -47,6 +47,8 @@ namespace Editor
         private IMGUIContainer _monitor;
         private GameObject _modelPrefab;
         private BattlePreviewViewport _preview;
+        private readonly Dictionary<AttackWarningEffect, AttackWarningVFX> _warningViews = new();
+        private Vector3 _warningTarget = new(0f, 0f, 3f);
         private GameObject _model;
         private Transform _previewActor;
         private Transform _previewFacing;
@@ -136,6 +138,7 @@ namespace Editor
             _tableData?.Dispose();
             _tableData = null;
             ClearAnimation();
+            ClearWarningViews();
             _preview?.Dispose();
             if (_hitRangeMesh) DestroyImmediate(_hitRangeMesh);
             foreach (Material material in _previewMaterials) DestroyImmediate(material);
@@ -251,6 +254,7 @@ namespace Editor
 
         private void SelectAction(ActionConfig action)
         {
+            ClearWarningViews();
             selectedAction = action;
             _details.BindAction(action, _modelPrefab);
             _details.SelectClip(-1, -1, -1);
@@ -446,10 +450,53 @@ namespace Editor
             FrameModel();
         }
 
+        private void ClearWarningViews()
+        {
+            foreach (AttackWarningVFX view in _warningViews.Values)
+                if (view) DestroyImmediate(view.gameObject);
+            _warningViews.Clear();
+        }
+
+        private void PreviewWarnings(IEnumerable<ActionEffect> effects)
+        {
+            foreach (AttackWarningEffect warning in _warningViews.Keys.Where(w => !effects.Contains(w)).ToArray())
+            {
+                DestroyImmediate(_warningViews[warning].gameObject);
+                _warningViews.Remove(warning);
+            }
+
+            foreach (AttackWarningEffect warning in effects.OfType<AttackWarningEffect>())
+            {
+                bool visible = warning.effectInterval.Contains((uint)_tick) && warning.Size.x > 0 && warning.Size.y > 0;
+                if (!_warningViews.TryGetValue(warning, out AttackWarningVFX view))
+                {
+                    if (!visible) continue;
+                    GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                        $"Assets/Prefabs/VFX/{warning.VFXResLocation}.prefab");
+                    if (!prefab) continue;
+                    GameObject instance = Instantiate(prefab);
+                    _preview.AddSingleGO(instance);
+                    view = instance.GetComponent<AttackWarningVFX>();
+                    _warningViews.Add(warning, view);
+                }
+
+                view.gameObject.SetActive(visible);
+                if (!visible) continue;
+                float elapsed = _tick - warning.effectInterval.Start;
+                float sample = warning.effectInterval.Start + Mathf.Min(elapsed, warning.FollowTick);
+                SamplePreviewPose(effects, sample, out Vector3 position, out Quaternion facing);
+                view.SetPose(warning.GetPose(position, facing, _warningTarget));
+                view.SetSize(warning.Size);
+                view.SetProgress(elapsed / warning.effectInterval.Length);
+            }
+        }
+
         private void DrawPreview(ActionConfig action)
         {
             IEnumerable<ActionEffect> activeEffects = (action?.effects ?? Array.Empty<ActionEffect>())
                 .Where(effect => effect != null && effect.isActive);
+            if (activeEffects.OfType<AttackWarningEffect>().Any(w => w.NeedsTarget))
+                _warningTarget = EditorGUILayout.Vector3Field("预警模拟目标（米）", _warningTarget);
             if (_weaponWarning != null) EditorGUILayout.HelpBox(_weaponWarning, MessageType.Warning);
             else if (!_previewWeaponAnchor && activeEffects.Any(effect => effect is WeaponCapsuleEffect or WeaponAnchorSweepEffect))
                 EditorGUILayout.HelpBox("当前动作需要武器判定锚点，请检查预览实体的默认武器、挂载点及武器上的 WeaponAnchor。", MessageType.Info);
@@ -459,6 +506,8 @@ namespace Editor
                 _preview.Draw(rect, this);
                 return;
             }
+            // 锁定位置可能来自更早的姿势，最后恢复播放头处的角色姿势。
+            PreviewWarnings(activeEffects);
             SamplePreviewPose(activeEffects, _tick, out Vector3 position, out Quaternion facing);
             UpdateHitRangePreview(activeEffects, position, facing);
             _preview.Draw(rect, this, _sweepPreviewPoints);

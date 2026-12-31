@@ -47,8 +47,10 @@ namespace GamePlay.BattleSystem
         public EntityContext Context { get; private set; }
         public bool IsInitialized => _isInitialized;
         
+        /// <summary>角色模型在世界空间中的旋转</summary>
+        public Quaternion MeshRotation => _movement.Rotation;
         /// <summary>角色模型在世界空间中的前方向量</summary>
-        public Vector3 MeshForward => _movement.Rotation * Vector3.forward;
+        public Vector3 MeshForward => MeshRotation * Vector3.forward;
         /// <summary>视角偏转角</summary>
         public float Yaw => _view.Yaw;
         /// <summary>视角朝向</summary>

@@ -386,7 +386,7 @@ namespace Editor
                     !t.ContainsGenericParameters && t.IsSerializable && t.GetConstructor(Type.EmptyTypes) != null).OrderBy(t => t.FullName))
                 {
                     if (effect)
-                        menu.AddItem(new GUIContent(ActionClipUtils.EffectName(type)), false,
+                        menu.AddItem(new GUIContent(ActionClipUtils.MenuName(type)), false,
                             () => SelectAdded(ActionClipUtils.AddEffect(_action, type, Tick, Trim)));
                     else
                         menu.AddItem(new GUIContent(ConditionName(type)), false, () => AddCondition(type));
@@ -695,6 +695,54 @@ namespace Editor
             }
         }
 
+        private void DrawWarning(SerializedProperty entry, AttackWarningEffect warning)
+        {
+            VisualElement section = Section("技能预警");
+            bool circle = warning is CircleWarningEffect;
+            DropdownField shape = new("形状", new List<string> { "圆形", "矩形" }, circle ? 0 : 1);
+            section.Add(shape);
+            shape.RegisterValueChangedCallback(evt =>
+            {
+                int index = Index;
+                AttackWarningEffect next = evt.newValue == "圆形"
+                    ? new CircleWarningEffect { radius = warning.Size.x * 0.5f }
+                    : new RectangleWarningEffect { width = warning.Size.x, length = warning.Size.y };
+                next.isActive = warning.isActive;
+                next.effectId = warning.effectId;
+                next.effectInterval = warning.effectInterval;
+                next.endPolicy = warning.endPolicy;
+                next.atTarget = warning.atTarget;
+                next.localOffset = warning.localOffset;
+                next.yawOffset = warning.yawOffset;
+                next.tracking = warning.tracking;
+                next.lockTick = warning.lockTick;
+                Undo.RegisterCompleteObjectUndo(_action, "切换预警形状");
+                _action.effects[index] = next;
+                EditorUtility.SetDirty(_action);
+                _data.Update();
+                Changed?.Invoke();
+                ShowPage(Page.Effects, index, 0, true);
+            });
+
+            if (circle)
+                Field(section, entry.FindPropertyRelative(nameof(CircleWarningEffect.radius)), "半径（米）");
+            else
+            {
+                Field(section, entry.FindPropertyRelative(nameof(RectangleWarningEffect.width)), "宽度（米）");
+                Field(section, entry.FindPropertyRelative(nameof(RectangleWarningEffect.length)), "长度（米）");
+            }
+
+            Foldout placement = new() { text = "定位设置", value = false };
+            section.Add(placement);
+            Field(placement, entry.FindPropertyRelative(nameof(warning.atTarget)), "以目标为中心");
+            Field(placement, entry.FindPropertyRelative(nameof(warning.localOffset)), "局部偏移（米）");
+            Field(placement, entry.FindPropertyRelative(nameof(warning.yawOffset)), "水平偏转（度）");
+            Field(placement, entry.FindPropertyRelative(nameof(warning.tracking)), "位置更新");
+            PropertyField lockField = Field(placement, entry.FindPropertyRelative(nameof(warning.lockTick)), "锁定时刻（相对 Tick）");
+            _refreshFields += () => lockField.style.display =
+                warning.tracking == AttackWarningEffect.Tracking.FollowThenLock ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
         private void DrawEffect(SerializedProperty entry, ActionEffect effect)
         {
             VisualElement timing = Section("片段");
@@ -702,6 +750,12 @@ namespace Editor
             Field(timing, entry.FindPropertyRelative(nameof(ActionEffect.effectId)), "效果 ID");
             DrawTime(timing, effect.IsInstant);
             Field(timing, entry.FindPropertyRelative(nameof(ActionEffect.endPolicy)), "结束策略");
+
+            if (effect is AttackWarningEffect warning)
+            {
+                DrawWarning(entry, warning);
+                return;
+            }
 
             VisualElement parameters = null;
             foreach (SerializedProperty child in Children(entry))

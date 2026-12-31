@@ -34,6 +34,7 @@ MonoBehaviour:
   - rid: 969287925739290791
   - rid: 969287925739290792
   - rid: 969288062021664986
+  - rid: 969288376745721973
   castConditions: []
   references:
     version: 2
@@ -68,6 +69,8 @@ MonoBehaviour:
           excludeStart: 0
           excludeEnd: 1
         endPolicy: 0
+        data:
+          rate: 0
         radius: 2
         angle: 360
         height: 1.5
@@ -84,6 +87,8 @@ MonoBehaviour:
           excludeStart: 0
           excludeEnd: 1
         endPolicy: 0
+        data:
+          rate: 0
         radius: 2.5
         angle: 210
         height: 1.5
@@ -100,8 +105,27 @@ MonoBehaviour:
           excludeStart: 0
           excludeEnd: 1
         endPolicy: 0
+        data:
+          rate: 0
         radius: 2
         angle: 120
         height: 2
         originOffset: {x: 0, y: 0, z: 0}
         rotationOffset: {x: 0, y: 60, z: 0}
+    - rid: 969288376745721973
+      type: {class: CircleWarningEffect, ns: GamePlay.BattleSystem.ActionEffects, asm: Assembly-CSharp}
+      data:
+        isActive: 1
+        effectId: 6
+        effectInterval:
+          start: 0
+          end: 60
+          excludeStart: 0
+          excludeEnd: 1
+        endPolicy: 0
+        atTarget: 0
+        localOffset: {x: 0, y: 0, z: 0}
+        yawOffset: 0
+        tracking: 1
+        lockTick: 12
+        radius: 2
