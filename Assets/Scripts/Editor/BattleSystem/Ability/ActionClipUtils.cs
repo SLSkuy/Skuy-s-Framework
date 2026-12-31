@@ -14,6 +14,8 @@ namespace Editor
     /// </summary>
     internal static class ActionClipUtils
     {
+        public static string VfxPath(string name) => $"Assets/Prefabs/VFX/{name}.prefab";
+
         public static Type TrackType(ActionEffect effect) =>
             effect is AttackWarningEffect ? typeof(AttackWarningEffect) : effect?.GetType();
 
@@ -23,6 +25,7 @@ namespace Editor
 
         public static string EffectName(Type type)
         {
+            if (type == typeof(PlayVfxEffect)) return "播放特效";
             if (type == typeof(AttackWarningEffect)) return "技能预警";
             if (type == typeof(CircleWarningEffect)) return "技能预警 · 圆形";
             if (type == typeof(RectangleWarningEffect)) return "技能预警 · 矩形";
@@ -39,6 +42,7 @@ namespace Editor
 
         public static string Describe(ActionEffect effect) => effect switch
         {
+            PlayVfxEffect vfx => string.IsNullOrEmpty(vfx.VFXResLocation) ? "未指定特效" : vfx.VFXResLocation,
             AnimationEffect animation => animation.clip ? animation.clip.name : "未指定动画",
             MoveEffect move => $"移动 {move.speed:0.##} m/s",
             VerticalVelocityEffect velocity => $"垂直 {velocity.Speed:0.##} m/s",

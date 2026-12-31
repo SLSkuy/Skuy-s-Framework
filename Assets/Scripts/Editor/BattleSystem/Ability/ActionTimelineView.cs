@@ -47,6 +47,8 @@ namespace Editor
         #region 属性
         public float Speed { get; private set; } = 1;
         public uint? SelectedEffectId { get; private set; }
+        public ActionEffect SelectedEffect => _action && _selected is { IsEffect: true } clip && clip.IsValid(_action)
+            ? _action.effects[clip.EffectIndex] : null;
         private bool Editable => _action && !EditorApplication.isPlayingOrWillChangePlaymode;
         #endregion
 

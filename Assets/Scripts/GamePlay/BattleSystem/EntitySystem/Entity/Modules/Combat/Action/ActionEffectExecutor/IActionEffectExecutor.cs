@@ -13,9 +13,14 @@
         void StartEffect(ActionEffect effect, in ActionContext context);
         
         /// <summary>
-        /// 结束技能效果
+        /// 效果片段正常结束
         /// </summary>
         void StopEffect();
+
+        /// <summary>
+        /// 动作被打断时中断仍在执行的效果
+        /// </summary>
+        void InterruptEffect();
         
         /// <summary>
         /// Tick驱动技能效果

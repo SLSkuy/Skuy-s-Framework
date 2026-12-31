@@ -14,9 +14,14 @@
         public abstract void StartEffect(ActionEffect effect, in ActionContext context);
 
         /// <summary>
-        /// 结束/中断技能效果的执行
+        /// 效果片段正常结束
         /// </summary>
         public abstract void StopEffect();
+
+        /// <summary>
+        /// 默认沿用正常结束的清理逻辑
+        /// </summary>
+        public virtual void InterruptEffect() => StopEffect();
         
         /// <summary>
         /// 能力Tick逻辑

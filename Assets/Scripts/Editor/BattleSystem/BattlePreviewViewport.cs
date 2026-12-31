@@ -25,6 +25,7 @@ namespace Editor
         private int _viewButton;
 
         #region 属性
+        public Camera Camera => _preview.camera;
         public float ViewHeight => 2 * _viewDistance * Mathf.Tan(_preview.camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
         #endregion
 

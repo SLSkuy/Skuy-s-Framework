@@ -53,9 +53,12 @@ namespace GamePlay.BattleSystem
             DispatchEffects();
         }
 
-        public void Stop()
+        public void Stop(ActionEndCode code)
         {
-            Reset();
+            for (int i = 0; i < _activeEffects.Length; i++)
+                if (_activeEffects[i]) StopEffect(i, code);
+            _track.Reset();
+            Context = default;
         }
         
         #region 技能效果处理
@@ -71,10 +74,13 @@ namespace GamePlay.BattleSystem
             executor.StartEffect(effect, Context);
         }
 
-        private void StopEffect(int index)
+        private void StopEffect(int index, ActionEndCode code)
         {
             _activeEffects[index] = false;
-            _executors[index].StopEffect();
+            if (code == ActionEndCode.Interrupted)
+                _executors[index].InterruptEffect();
+            else
+                _executors[index].StopEffect();
         }
         
         private void DispatchEffects()
@@ -83,7 +89,7 @@ namespace GamePlay.BattleSystem
             {
                 int index = evt.EffectIndex;
                 if (evt.Type != ActionEffectEventType.Stop) StartEffect(index);
-                else if (_activeEffects[index]) StopEffect(index);
+                else if (_activeEffects[index]) StopEffect(index, ActionEndCode.Completed);
             }
         }
 
@@ -107,13 +113,6 @@ namespace GamePlay.BattleSystem
 
             // 末帧边界事件派发完毕后，再由行为模块结算并重置执行状态
             if (_track.State == ActionTrackState.Complete) Completed?.Invoke();
-        }
-
-        private void Reset()
-        {
-            for (int i = 0; i < _activeEffects.Length; i++) if (_activeEffects[i]) StopEffect(i);
-            _track.Reset();
-            Context = default;
         }
 
         #endregion

@@ -17,7 +17,7 @@ namespace Editor
     /// <summary>
     /// 编辑动作，在独立场景中预览动画、位移和伤害范围
     /// </summary>
-    public class ActionEditorWindow : EditorWindow
+    public partial class ActionEditorWindow : EditorWindow
     {
         [SerializeField] private ActionTable table;
         [SerializeField] private ActionConfig selectedAction;
@@ -181,7 +181,11 @@ namespace Editor
             root.Q("library").Add(_library);
             _monitor = new IMGUIContainer(() => DrawPreview(selectedAction)) { focusable = true };
             _monitor.AddToClassList("se-grow");
-            root.Q("viewport").Add(_monitor);
+            VisualElement viewport = root.Q("viewport");
+            viewport.Add(_monitor);
+            viewport.focusable = true;
+            viewport.RegisterCallback<PointerDownEvent>(_ => viewport.Focus(), TrickleDown.TrickleDown);
+            BindVfxTools(root);
             BindAxis("axis-x", 0);
             BindAxis("axis-y", 1);
             BindAxis("axis-z", 2);
@@ -286,6 +290,8 @@ namespace Editor
 
         private void OnDetailsChanged()
         {
+            if (_vfxUndoGroup >= 0) return;
+            ClearVfxViews();
             _timeline.BindAction(selectedAction, false);
             UpdateHeader();
             SetPlayback(_tick, false);
@@ -293,6 +299,7 @@ namespace Editor
 
         private void OnTimelineEdited()
         {
+            ClearVfxViews();
             _details.BindAction(selectedAction, _modelPrefab);
             UpdateDirty();
             SetPlayback(_tick, false);
@@ -300,6 +307,7 @@ namespace Editor
 
         private void OnProjectChange()
         {
+            ClearVfxViews();
             if (_timeline != null) RefreshTable();
         }
 
@@ -320,6 +328,7 @@ namespace Editor
 
         private void OnUndo()
         {
+            ClearVfxViews();
             if (_timeline == null) return;
             if (!Contains(table, selectedAction))
             {
@@ -365,6 +374,7 @@ namespace Editor
 
         private void OnUpdate()
         {
+            RefreshVfxTools();
             double now = EditorApplication.timeSinceStartup;
             if (_playing && selectedAction && _timeline != null)
             {
@@ -388,7 +398,10 @@ namespace Editor
                     _library.Contains(target) || _details.Contains(target) ||
                     target.GetFirstAncestorOfType<IntegerField>() != null ||
                     target.GetFirstAncestorOfType<LongField>() != null) return;
-                if (!selectedAction || !_timeline.HandleKey(evt)) return;
+                if (target == _monitor.parent && evt.modifiers == EventModifiers.None &&
+                    evt.keyCode is KeyCode.W or KeyCode.E && _timeline.SelectedEffect is PlayVfxEffect)
+                    SetVfxTool(evt.keyCode == KeyCode.W ? Tool.Move : Tool.Rotate);
+                else if (!selectedAction || !_timeline.HandleKey(evt)) return;
             }
             evt.StopImmediatePropagation();
         }
@@ -404,11 +417,13 @@ namespace Editor
                 "编辑     Ctrl + K 分割     Ctrl + D 复制到播放头     Delete 删除\n" +
                 "微调     Alt + ← → 移动片段     Esc 取消拖动 / 取消选择\n" +
                 "资源     Ctrl + F 搜索     Ctrl + S 保存     Ctrl + Z 撤销\n\n" +
+                "特效     预览聚焦时 W 移动 / E 旋转     左键拖动手柄\n" +
                 "预览     Alt + 左键 环绕     中键 平移     滚轮 缩放", "关闭");
         }
 
         private void RebuildModel()
         {
+            ClearVfxViews();
             ClearAnimation();
             if (_model) DestroyImmediate(_model);
             _previewActor = null;
@@ -452,6 +467,7 @@ namespace Editor
 
         private void ClearWarningViews()
         {
+            ClearVfxViews();
             foreach (AttackWarningVFX view in _warningViews.Values)
                 if (view) DestroyImmediate(view.gameObject);
             _warningViews.Clear();
@@ -504,13 +520,16 @@ namespace Editor
             if (Event.current.type != EventType.Repaint || rect.width <= 0 || rect.height <= 0)
             {
                 _preview.Draw(rect, this);
+                DrawVfxHandle(rect);
                 return;
             }
             // 锁定位置可能来自更早的姿势，最后恢复播放头处的角色姿势。
             PreviewWarnings(activeEffects);
+            PreviewVfx(activeEffects);
             SamplePreviewPose(activeEffects, _tick, out Vector3 position, out Quaternion facing);
             UpdateHitRangePreview(activeEffects, position, facing);
             _preview.Draw(rect, this, _sweepPreviewPoints);
+            DrawVfxHandle(rect);
         }
 
         private void SamplePreviewPose(IEnumerable<ActionEffect> activeEffects, float tick,

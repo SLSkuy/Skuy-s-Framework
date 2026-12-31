@@ -21,6 +21,8 @@
                             <ui:Label text="预览" class="se-sub" />
                             <ui:Label name="title" class="se-ellipsis" />
                             <ui:Label name="time" class="se-clock" />
+                            <ui:Button name="vfx-move" text="移动" tooltip="移动选中特效 (W)" class="se-button" />
+                            <ui:Button name="vfx-rotate" text="旋转" tooltip="旋转选中特效 (E)" class="se-button" />
                             <ui:Toggle name="axis-x" text="X" value="true" tooltip="显示 X 轴和刻度" />
                             <ui:Toggle name="axis-y" text="Y" value="true" tooltip="显示 Y 轴和刻度" />
                             <ui:Toggle name="axis-z" text="Z" value="true" tooltip="显示 Z 轴和刻度" />

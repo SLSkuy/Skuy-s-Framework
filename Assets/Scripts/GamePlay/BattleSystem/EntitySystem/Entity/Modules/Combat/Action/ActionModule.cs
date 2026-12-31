@@ -148,7 +148,7 @@ namespace GamePlay.BattleSystem
         private void EndAction(ActionEndCode code, ActionInterruptReason reason)
         {
             ActionEndResult result = new(_current.Context, code, reason);
-            _current.Stop();
+            _current.Stop(code);
             _current = null;
             ActionEnded?.Invoke(result);
         }
@@ -198,6 +198,7 @@ namespace GamePlay.BattleSystem
                 { typeof(AnimationEffect), () => new AnimationExecutor(Character, Global.Get<BattleManager>().TickRate) },
                 { typeof(MoveEffect), () => new MoveExecutor(Character) },
                 { typeof(VerticalVelocityEffect), () => new VerticalVelocityExecutor(Character) },
+                { typeof(PlayVfxEffect), () => new PlayVfxExecutor(Character) },
                 { typeof(CircleWarningEffect), () => new CircleWarningExecutor(Character) },
                 { typeof(RectangleWarningEffect), () => new RectangleWarningExecutor(Character) },
                 { typeof(AttackAdsorptionEffect), () => new AttackAdsorptionExecutor(Character) },
@@ -233,7 +234,7 @@ namespace GamePlay.BattleSystem
         
         protected override void OnUnbound(EntityCharacter oldTarget)
         {
-            _current?.Stop();
+            _current?.Stop(ActionEndCode.Interrupted);
             _current = null;
             
             _executions.Clear();

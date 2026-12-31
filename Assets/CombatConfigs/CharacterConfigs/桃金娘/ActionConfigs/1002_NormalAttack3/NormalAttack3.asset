@@ -33,6 +33,7 @@ MonoBehaviour:
   - rid: 4293589194821861485
   - rid: 969287835320057981
   - rid: 969287767928864897
+  - rid: 969288376745722010
   castConditions: []
   references:
     version: 2
@@ -48,6 +49,8 @@ MonoBehaviour:
           excludeStart: 0
           excludeEnd: 1
         endPolicy: 0
+        data:
+          rate: 0
         samplePoints:
         - {x: 0, y: 0, z: 0}
         - {x: 0, y: 0, z: 1}
@@ -62,6 +65,24 @@ MonoBehaviour:
           excludeStart: 0
           excludeEnd: 1
         endPolicy: 0
+        enableDistance: 1
+        enableRotation: 1
+        rotateOnlyOnStart: 0
+    - rid: 969288376745722010
+      type: {class: PlayVfxEffect, ns: GamePlay.BattleSystem.ActionEffects, asm: Assembly-CSharp}
+      data:
+        isActive: 1
+        effectId: 4
+        effectInterval:
+          start: 14
+          end: 27
+          excludeStart: 0
+          excludeEnd: 1
+        endPolicy: 0
+        VFXResLocation: CrescentSlash
+        localOffset: {x: 0.11410755, y: 0.813436, z: 0.88499415}
+        localEuler: {x: 31.172731, y: 34.09434, z: 142.59543}
+        scale: 0.5
     - rid: 4293589194821861485
       type: {class: AnimationEffect, ns: GamePlay.BattleSystem.ActionEffects, asm: Assembly-CSharp}
       data:

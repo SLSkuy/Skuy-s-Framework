@@ -749,6 +749,11 @@ namespace Editor
             Field(timing, entry.FindPropertyRelative(nameof(ActionEffect.isActive)), "启用");
             Field(timing, entry.FindPropertyRelative(nameof(ActionEffect.effectId)), "效果 ID");
             DrawTime(timing, effect.IsInstant);
+            if (effect is PlayVfxEffect vfx)
+            {
+                DrawVfx(entry, vfx);
+                return;
+            }
             Field(timing, entry.FindPropertyRelative(nameof(ActionEffect.endPolicy)), "结束策略");
 
             if (effect is AttackWarningEffect warning)
@@ -855,6 +860,32 @@ namespace Editor
                 picker.SetValueWithoutNotify(read());
             });
             parent.Add(picker);
+        }
+
+        private void DrawVfx(SerializedProperty entry, PlayVfxEffect effect)
+        {
+            VisualElement section = Section("刀光");
+            ObjectField picker = new("特效预制体") { objectType = typeof(GameObject), allowSceneObjects = false };
+            picker.RegisterValueChangedCallback(evt =>
+            {
+                GameObject prefab = (GameObject)evt.newValue;
+                if (prefab && (AssetDatabase.GetAssetPath(prefab) != ActionClipUtils.VfxPath(prefab.name) ||
+                    !prefab.TryGetComponent(out ActionVfx view) || !view.clip))
+                {
+                    picker.SetValueWithoutNotify(evt.previousValue);
+                    EditorUtility.DisplayDialog("特效配置", "请选择 Assets/Prefabs/VFX 下配置有效的 ActionVfx 预制体", "确定");
+                    return;
+                }
+                _data.Update();
+                entry.FindPropertyRelative(nameof(effect.VFXResLocation)).stringValue = prefab ? prefab.name : "";
+                _data.ApplyModifiedProperties();
+            });
+            section.Add(picker);
+            _refreshFields += () => picker.SetValueWithoutNotify(
+                AssetDatabase.LoadAssetAtPath<GameObject>(ActionClipUtils.VfxPath(effect.VFXResLocation)));
+            Field(section, entry.FindPropertyRelative(nameof(effect.localOffset)), "局部位置（米）");
+            Field(section, entry.FindPropertyRelative(nameof(effect.localEuler)), "局部旋转（度）");
+            Field(section, entry.FindPropertyRelative(nameof(effect.scale)), "等比缩放");
         }
 
         private void DrawWarnings()
