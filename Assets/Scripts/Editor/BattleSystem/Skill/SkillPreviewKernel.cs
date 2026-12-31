@@ -47,11 +47,19 @@ namespace Editor
         internal static string CheckPrefab(GameObject actor)
         {
             if (!actor.TryGetComponent(out EnemyCharacter enemy) || !actor.TryGetComponent<EntityIdentity>(out _))
-                return "无法试放，预制体缺少敌人角色或身份组件。";
+                return $"无法试放：预制体 {actor.name} 缺少 EnemyCharacter 或 EntityIdentity 组件。";
             using SerializedObject data = new(enemy);
             Object main = data.FindProperty("mainBehaviorTree").objectReferenceValue;
             Object skill = data.FindProperty("skillBehaviorTree").objectReferenceValue;
-            return !main || !skill || main == skill ? "试放前请先给敌人绑定独立的主树与技能树组件。" : null;
+            if (!main && !skill)
+                return $"无法试放：预制体 {actor.name} 的 EnemyCharacter 尚未绑定主行为树和技能行为树。请在预制体上为 EnemyCharacter 绑定两个独立的 BehaviorTree 组件。";
+            if (!main)
+                return $"无法试放：预制体 {actor.name} 的 EnemyCharacter 尚未绑定主行为树（mainBehaviorTree）。请在预制体上为其绑定 BehaviorTree 组件。";
+            if (!skill)
+                return $"无法试放：预制体 {actor.name} 的 EnemyCharacter 尚未绑定技能行为树（skillBehaviorTree）。请在预制体上为其绑定独立的 BehaviorTree 组件。";
+            if (main == skill)
+                return $"无法试放：预制体 {actor.name} 的主行为树和技能行为树指向同一组件。请为 EnemyCharacter 分别绑定两个独立的 BehaviorTree 组件。";
+            return null;
         }
 
         /// <summary>

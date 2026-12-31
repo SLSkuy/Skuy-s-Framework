@@ -37,6 +37,7 @@ namespace Editor
         private Label _state;
         private Label _status;
         private Label _live;
+        private HelpBox _previewHint;
         private Button _start;
         private Button _stop;
         private Button _save;
@@ -145,12 +146,19 @@ namespace Editor
             if (draft) DestroyImmediate(draft);
             EnemyEntityConfig config = (EnemyEntityConfig)_enemies[enemyIndex].config;
             source = config.skillTable;
-            _previewIssue = config.previewPrefab ? SkillPreviewKernel.CheckPrefab(config.previewPrefab) : null;
             draft = source ? Instantiate(source) : null;
             if (draft) draft.hideFlags = HideFlags.HideAndDontSave;
             dirty = false;
             _error = null;
             _pending = Running;
+            RefreshPreviewIssue();
+        }
+
+        private void RefreshPreviewIssue()
+        {
+            if (_enemies == null || enemyIndex < 0 || enemyIndex >= _enemies.Length) return;
+            GameObject prefab = _enemies[enemyIndex].config.previewPrefab;
+            _previewIssue = prefab ? SkillPreviewKernel.CheckPrefab(prefab) : null;
         }
 
         private void AddSkill()
@@ -215,6 +223,9 @@ namespace Editor
             bool casting = Casting;
             bool running = Running;
             _enemy.SetEnabled(idle);
+            _previewHint.text = _previewIssue ?? string.Empty;
+            _previewHint.style.display = _previewIssue == null ? DisplayStyle.None : DisplayStyle.Flex;
+            _start.tooltip = _previewIssue ?? string.Empty;
             _start.SetEnabled(idle && valid && _previewIssue == null && !EditorApplication.isCompiling);
             _stop.SetEnabled(SkillPreviewScene.OwnsPlayMode);
             _reload.SetEnabled(_preview != null && valid && !casting);
@@ -439,8 +450,7 @@ namespace Editor
             {
                 int index = Array.FindIndex(_enemies, entry => ((EnemyEntityConfig)entry.config).skillTable == source);
                 if (index >= 0) enemyIndex = index;
-                GameObject prefab = _enemies[enemyIndex].config.previewPrefab;
-                _previewIssue = prefab ? SkillPreviewKernel.CheckPrefab(prefab) : null;
+                RefreshPreviewIssue();
             }
             else LoadDraft();
 
@@ -455,6 +465,14 @@ namespace Editor
             _save = Control(bar, "保存到技能表", () => ConfirmSave());
             _start = Control(bar, "启动测试", SkillPreviewScene.Start);
             _stop = Control(bar, "停止测试", SkillPreviewScene.Stop);
+
+            _previewHint = new HelpBox(string.Empty, HelpBoxMessageType.Warning);
+            _previewHint.style.marginLeft = 6;
+            _previewHint.style.marginRight = 6;
+            _previewHint.style.marginTop = 6;
+            _previewHint.style.marginBottom = 0;
+            _previewHint.style.flexShrink = 0;
+            root.Add(_previewHint);
 
             VisualElement body = Group(root, "body");
             VisualElement library = Group(body, "library");
@@ -508,6 +526,13 @@ namespace Editor
         {
             if (_status == null) return;
             if (!_opening && SkillPreviewScene.IsReady) Execute(BeginPreview);
+            UpdateControls();
+        }
+
+        private void OnFocus()
+        {
+            if (_status == null) return;
+            RefreshPreviewIssue();
             UpdateControls();
         }
 

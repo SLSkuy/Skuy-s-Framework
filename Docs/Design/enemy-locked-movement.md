@@ -12,7 +12,7 @@
 
 - SearchTargetModule 提供只读 `IsFocus` 查询，默认关闭；EnemyLockModule 持有 Focus 开关并提供 `SetFocus(bool)`；EntityContext 暴露该查询。
 - EnemyCharacter 汇总行为树接口：`SetFocus(bool)` 设置开关，`IsFocus()` 查询状态；`SetFocusAction` 与 `IsFocusCondition` 分别对应行为树动作和条件节点。
-- EntityBaseState 负责按 Focus 提交不同形式的水平移动请求。
+- EntityBaseState 负责按 Focus 提交不同形式的水平移动请求。根节点只移动，模型旋转由 MovementModule 提供，节点分工见 [实体角色](entity-character.md)。
 - EntityCharacter.TickMovement 负责在 Focus 时关闭输入引起的被动转身，其余转向与吸附流程不变。
 - 不负责锁定切换、自动面向目标、玩家硬锁定逻辑、行为树编排、动画和绕敌策略。
 
@@ -45,6 +45,7 @@ Goblin 使用基础层 Speed 和全身覆盖层 Focus。AnimationModule 在控�
 ## 关联决策
 
 - [TASK-0004](../Tasks/Completed/TASK-0004-enemy-locked-movement.md)
+- [实体角色](entity-character.md)：根节点位置、模型旋转与视角的分工。
 - 技能生命周期仍按 [ADR-0002](../Decisions/ADR-0002-skill-interruption-ownership.md) 执行。
 
 ## 已知限制

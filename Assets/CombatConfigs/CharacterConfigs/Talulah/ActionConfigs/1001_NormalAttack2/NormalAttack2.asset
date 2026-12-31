@@ -26,6 +26,7 @@ MonoBehaviour:
   effects:
   - rid: 969288338253283456
   - rid: 969288338253283466
+  - rid: 969288376745722016
   castConditions: []
   references:
     version: 2
@@ -60,6 +61,22 @@ MonoBehaviour:
           excludeStart: 0
           excludeEnd: 1
         endPolicy: 0
+        data:
+          rate: 0
         samplePoints:
         - {x: 0, y: 0, z: 0}
         - {x: 0, y: 0, z: 1}
+    - rid: 969288376745722016
+      type: {class: AttackAdsorptionEffect, ns: GamePlay.BattleSystem.ActionEffects, asm: Assembly-CSharp}
+      data:
+        isActive: 1
+        effectId: 3
+        effectInterval:
+          start: 0
+          end: 8
+          excludeStart: 0
+          excludeEnd: 1
+        endPolicy: 0
+        enableDistance: 0
+        enableRotation: 1
+        rotateOnlyOnStart: 1

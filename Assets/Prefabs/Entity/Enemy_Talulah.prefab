@@ -252,10 +252,7 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6110419445955363138, guid: 440ad11cc46de41499855a1aced4fd7e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1192463390865403678}
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 9040293573033397627, guid: 440ad11cc46de41499855a1aced4fd7e, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 2502546450520244035}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 440ad11cc46de41499855a1aced4fd7e, type: 3}
 --- !u!4 &1204024107591359207 stripped
 Transform:
@@ -267,48 +264,3 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8212818522960009886, guid: 440ad11cc46de41499855a1aced4fd7e, type: 3}
   m_PrefabInstance: {fileID: 4934009601926519717}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &4110815092886820574 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 9040293573033397627, guid: 440ad11cc46de41499855a1aced4fd7e, type: 3}
-  m_PrefabInstance: {fileID: 4934009601926519717}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &2502546450520244035
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4110815092886820574}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8d7b55c7ecdb49a4a89fa5e6f9022861, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BehaviorDesigner.Runtime.BehaviorTree
-  startWhenEnabled: 0
-  asynchronousLoad: 0
-  pauseWhenDisabled: 0
-  restartWhenComplete: 0
-  logTaskChanges: 0
-  group: 0
-  resetValuesOnRestart: 0
-  externalBehavior: {fileID: 11400000, guid: a21441792373fa5469c39d50d8522729, type: 2}
-  mBehaviorSource:
-    behaviorName: Behavior
-    behaviorDescription: 
-    mTaskData:
-      types: []
-      parentIndex: 
-      startIndex: 
-      variableStartIndex: 
-      JSONSerialization: 
-      fieldSerializationData:
-        typeName: []
-        fieldNameHash: 
-        startIndex: 
-        dataPosition: 
-        unityObjects: []
-        byteData: 
-        byteDataArray: 
-      Version: 
-  gizmoViewMode: 0
-  showBehaviorDesignerGizmo: 1

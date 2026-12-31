@@ -12,7 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b3819cb382b800945add458c0a74fcd7, type: 3}
   m_Name: TalulahSkillTable
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.SkillTable
-  skills: []
+  skills:
+  - skillId: 1000
+    skillName: "\u666E\u901A\u4E09\u8FDE"
+    cooldown: 0
+    conditions: []
+    behaviorTree: {fileID: 11400000, guid: a21441792373fa5469c39d50d8522729, type: 2}
   references:
     version: 2
     RefIds: []

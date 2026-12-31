@@ -34,4 +34,4 @@
 
 ## 已知限制
 
-主场景根节点是开发场景中的副本，保留 AppCore、GameCore，移除了监听 F5 的 DebugCore。主场景根组件变更时需同步检查副本。反射依赖 BattleManager 的 _simulator 和 _entityManager 字段，签名变化时工具会提示。外部树只保存引用，节点改动由 Behavior Designer 独立管理。修改技能 ID 不迁移树节点引用。缺失必要组件或使用未支持的启用条件时阻止试放。
+主场景根节点是开发场景中的副本，保留 AppCore、GameCore，移除了监听 F5 的 DebugCore。主场景根组件变更时需同步检查副本。反射依赖 BattleManager 的 _simulator 和 _entityManager 字段，签名变化时工具会提示。外部树只保存引用，节点改动由 Behavior Designer 独立管理。修改技能 ID 不迁移树节点引用。缺失必要组件或使用未支持的启用条件时阻止试放；敌人在预制体上缺少主行为树、技能行为树或两者指向同一组件时，窗口在主区域显示对应原因的 HelpBox，并把原因写入“启动测试”按钮的悬停提示。敌人模板 `@Enemy_Template.prefab` 默认提供两个独立的空 `BehaviorTree` 组件并绑定到 `EnemyCharacter`，其变体自动继承。

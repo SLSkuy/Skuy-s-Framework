@@ -25,7 +25,7 @@ Import namespaces with `using` directives and refer to types by their simple nam
 
 ## Entity Module Layout
 
-Under `Assets/Scripts/GamePlay/BattleSystem/EntitySystem/Entity/`, place new modules and derived implementations in `Modules/<Module>/` by default. Keep base classes, interfaces, player and enemy modules, configs, helpers, states and state machines there. Keep behaviour graph nodes in `Modules/Combat/Behaviour/Node/`.
+Under `Assets/Scripts/GamePlay/BattleSystem/EntitySystem/Entity/`, place new modules and derived implementations in `Modules/<Module>/` by default. Keep base classes, interfaces, player and enemy modules, configs, helpers, states and state machines there. Keep behaviour graph nodes in `Modules/Combat/Behaviour/Node/`. The root, mesh and view split of EntityCharacter is described in [实体角色设计](../../Docs/Design/entity-character.md).
 
 Reserve `Implementations/` for these four categories only. Paths below are relative to that folder.
 

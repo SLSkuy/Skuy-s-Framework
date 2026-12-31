@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b23f08d2ae4cba14087c1ed36193d82b, type: 3}
+  m_Name: NormalCombo
+  m_EditorClassIdentifier: Assembly-CSharp::BehaviorDesigner.Runtime.ExternalBehaviorTree
+  mBehaviorSource:
+    behaviorName: NormalCombo
+    behaviorDescription: 
+    mTaskData:
+      types: []
+      parentIndex: 
+      startIndex: 
+      variableStartIndex: 
+      JSONSerialization: '{"EntryTask":{"Type":"BehaviorDesigner.Runtime.Tasks.EntryTask","NodeData":{"Offset":"(990,83.33331)"},"ID":0,"Name":"Entry","Instant":true},"RootTask":{"Type":"BehaviorDesigner.Runtime.Tasks.Sequence","NodeData":{"Offset":"(0,150)"},"ID":1,"Name":"","Instant":true,"AbortTypeabortType":"None","Children":[{"Type":"GamePlay.BattleSystem.BehaviourTreeNode.CastAction","NodeData":{"Offset":"(-463.208649,156.123932)"},"ID":2,"Name":"Cast Action","Instant":true,"UInt32actionId":1000,"ActionTypeactionType":"Attack","BooleanwaitEnd":false},{"Type":"GamePlay.BattleSystem.BehaviourTreeNode.WaitTickAction","NodeData":{"Offset":"(-308.181671,160)"},"ID":3,"Name":"Wait Tick Action","Instant":true,"UInt32waitTicks":35},{"Type":"GamePlay.BattleSystem.BehaviourTreeNode.CastAction","NodeData":{"Offset":"(-68.1816254,160)"},"ID":4,"Name":"Cast Action","Instant":true,"UInt32actionId":1001,"ActionTypeactionType":"Attack","BooleanwaitEnd":false},{"Type":"GamePlay.BattleSystem.BehaviourTreeNode.WaitTickAction","NodeData":{"Offset":"(81.8183,160)"},"ID":5,"Name":"Wait Tick Action","Instant":true,"UInt32waitTicks":20},{"Type":"GamePlay.BattleSystem.BehaviourTreeNode.CastAction","NodeData":{"Offset":"(311.818268,160)"},"ID":6,"Name":"Cast Action","Instant":true,"UInt32actionId":1002,"ActionTypeactionType":"Attack","BooleanwaitEnd":false},{"Type":"GamePlay.BattleSystem.BehaviourTreeNode.WaitTickAction","NodeData":{"Offset":"(461.818481,160)"},"ID":7,"Name":"Wait Tick Action","Instant":true,"UInt32waitTicks":35}]}}'
+      fieldSerializationData:
+        typeName: []
+        fieldNameHash: 
+        startIndex: 
+        dataPosition: 
+        unityObjects: []
+        byteData: 
+        byteDataArray: 
+      Version: 1.7.15
