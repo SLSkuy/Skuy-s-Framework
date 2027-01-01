@@ -54,8 +54,8 @@ MonoBehaviour:
       m_Bits: 128
     searchRange: 25
     searchHalfAngle: 360
-    desiredDistance: 0.8
-    stepSpeed: 10
+    desiredDistance: 1.2
+    stepSpeed: 5
     walkRange: 4
-    loseTargetRange: 12
+    loseTargetRange: 100
   skillTable: {fileID: 11400000, guid: 9cf2c41f5a931c24c810f490991779dc, type: 2}

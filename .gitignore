@@ -120,3 +120,6 @@ tools
 # 资源打包
 Bundles/
 StreamingAssets/
+
+# 美术资源（临时禁用，防止频繁切换导致.git膨胀）
+Assets/Art

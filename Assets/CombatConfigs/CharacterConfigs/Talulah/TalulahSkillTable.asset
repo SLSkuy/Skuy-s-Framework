@@ -14,10 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GamePlay.BattleSystem.SkillTable
   skills:
   - skillId: 1000
-    skillName: "\u666E\u901A\u4E09\u8FDE"
+    skillName: "\u4E09\u8FDE\u6BB5"
     cooldown: 0
     conditions: []
     behaviorTree: {fileID: 11400000, guid: a21441792373fa5469c39d50d8522729, type: 2}
+  - skillId: 1001
+    skillName: "\u4E94\u8FDE\u6BB5"
+    cooldown: 0
+    conditions: []
+    behaviorTree: {fileID: 11400000, guid: ad9246a5b05d3b44e898bffe8b0de44e, type: 2}
   references:
     version: 2
     RefIds: []
