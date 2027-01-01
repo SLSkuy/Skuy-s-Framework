@@ -19,9 +19,7 @@ namespace GamePlay.BattleSystem.BehaviourTreeNode
 
         public override TaskStatus OnUpdate()
         {
-            return Context.CurrentTick - _startTick >= waitTicks
-                ? TaskStatus.Success
-                : TaskStatus.Running;
+            return Context.CurrentTick - _startTick >= waitTicks ? TaskStatus.Success : TaskStatus.Running;
         }
 
         public override void OnPause(bool paused)

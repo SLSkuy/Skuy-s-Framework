@@ -46,6 +46,24 @@ private int _clientId;
 * **Event callbacks:** `On` prefix (`OnSessionEnded`, `OnPlayerInputTick`). Subscribe with `eventName += OnXxx`.
 * **Async:** `Async` suffix (`LoadResourceAsync`).
 * **Parameter wrap:** wrap at line width, several parameters per line, continuation indent 4 spaces. Do not put one parameter per line.
+* **Ternary expressions:** put short expressions on one line. When the line width requires wrapping, `?` and `:` may share a continuation line or sit on separate lines, whichever reads better for the branch lengths.
+
+```csharp
+// ❌ BAD
+
+return Context.CurrentTick - _startTick >= waitTicks
+    ? TaskStatus.Success
+    : TaskStatus.Running;
+
+// ✅ GOOD
+
+return Context.CurrentTick - _startTick >= waitTicks ? TaskStatus.Success : TaskStatus.Running;
+
+// ✅ GOOD — condition is long, so wrap and keep `?` and `:` together
+
+return _exitElapsed >= exitDelay.Value || Mathf.Approximately(_exitElapsed, exitDelay.Value)
+    ? TaskStatus.Success : TaskStatus.Running;
+```
 
 ```csharp
 // ❌ BAD

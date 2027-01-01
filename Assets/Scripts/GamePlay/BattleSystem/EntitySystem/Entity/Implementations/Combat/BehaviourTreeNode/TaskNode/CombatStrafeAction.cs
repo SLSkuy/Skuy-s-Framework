@@ -99,9 +99,7 @@ namespace GamePlay.BattleSystem.BehaviourTreeNode
             }
 
             _exitElapsed += deltaTime;
-            return _exitElapsed >= exitDelay.Value || Mathf.Approximately(_exitElapsed, exitDelay.Value)
-                ? TaskStatus.Success
-                : TaskStatus.Running;
+            return _exitElapsed >= exitDelay.Value || Mathf.Approximately(_exitElapsed, exitDelay.Value) ? TaskStatus.Success : TaskStatus.Running;
         }
 
         private bool ShouldRetreat(float distance)
