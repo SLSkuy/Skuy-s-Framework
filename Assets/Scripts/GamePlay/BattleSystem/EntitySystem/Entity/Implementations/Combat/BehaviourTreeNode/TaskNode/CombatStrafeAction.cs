@@ -7,7 +7,7 @@ using Tooltip = BehaviorDesigner.Runtime.Tasks.TooltipAttribute;
 namespace GamePlay.BattleSystem.BehaviourTreeNode
 {
     /// <summary>
-    /// 分段静止观察或四向移动，直到目标离开徘徊范围或主树中断。
+    /// 分段静止观察或八向移动，直到目标离开徘徊范围或主树中断
     /// </summary>
     public class CombatStrafeAction : EnemyBaseActionNode
     {
@@ -204,7 +204,15 @@ namespace GamePlay.BattleSystem.BehaviourTreeNode
             }
 
             _sameSideCount++;
-            BeginMove(Vector2.right * _side);
+            // 左右沿用反向概率，纵向在距离允许时可选前斜或后斜。
+            int forward = Random.Range(-1, 2);
+            if ((forward > 0 && distance <= closeDistance.Value + step) ||
+                (forward < 0 && distance >= approachDistance.Value - step))
+            {
+                forward = 0;
+            }
+
+            BeginMove(new Vector2(_side, forward).normalized);
         }
 
         private void BeginMove(Vector2 direction)

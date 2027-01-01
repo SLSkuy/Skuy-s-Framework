@@ -36,11 +36,11 @@
 
 ## 近身徘徊与动画
 
-[TASK-0005 v6](../Tasks/Completed/TASK-0005-enemy-combat-strafe.md) 已验收归档。徘徊策略由外部行为树 CombatStrafe 持有。主树在追击节点抵达后引用子树，进入距离由追击节点配置，退出距离及分段节奏通过子树共享变量配置。退出时停止移动，目标有效时恢复进入前的 Focus 状态。徘徊节点每段先选择是否静止，再按移动条件概率选择纯前、后、左、右方向。ParallelComplete 并行运行徘徊和转向，UntilFailure 循环调用非即时的 FaceTargetAction。转向不暂停移动计时，静止仍面向目标。方向限制仅适用于徘徊节点。
+[TASK-0005 v6](../Tasks/Completed/TASK-0005-enemy-combat-strafe.md) 已验收归档。[TASK-0008](../Tasks/Completed/TASK-0008-enemy-eight-way-locomotion.md) 将普通徘徊扩展到八向。徘徊策略由外部行为树 CombatStrafe 持有。主树在追击节点抵达后引用子树，进入距离由追击节点配置，退出距离及分段节奏通过子树共享变量配置。退出时停止移动，目标有效时恢复进入前的 Focus 状态。徘徊节点每段先选择是否静止，再按原有概率选择直进、直退或侧移。侧移沿用左右反向机制，并等概率尝试纯侧移、前斜或后斜。选择斜向时沿用原有距离限制，抽到受限方向则改为纯侧移。方向向量归一化，使各方向的步行速度一致。ParallelComplete 并行运行徘徊和转向，UntilFailure 循环调用非即时的 FaceTargetAction。转向不暂停移动计时，静止仍面向目标。方向限制仅适用于徘徊节点。
 
 Goblin 主树将步态选择和追击放在 Pursuit 顺序节点，避免越过 5 米时中断徘徊。追到 2 米后进入子树。距离不超过 1.5 米立即后退，退至 2.5 米恢复普通决策，后方受阻则停步后重试。超过 4 米主动靠近，超过 8 米停步并按模拟时间计时，连续超距 3 秒返回成功。该时长取自通用子树的 StrafeExitDelay，Goblin 未单独覆盖。回到 8 米内立即取消并清零，目标失效直接失败。更高优先级技能和跟踪条件仍可中断子树。
 
-Goblin 使用基础层 Speed 和全身覆盖层 Focus。AnimationModule 在控制器具备该层和 MoveX、MoveY 两个浮点参数时，根据 Context 的 Focus 和步态平滑调整覆盖权重。局部输入驱动二维混合树，左右对应 X，前后对应 Y。普通奔跑和上层技能动画沿用原流程。
+实体动画控制器模板提供基础层 Speed、全身覆盖层 Focus 和 MoveX、MoveY 两个浮点参数，预留待机和八个方向的片段槽位。AnimationModule 根据 Context 的 Focus 和步态平滑调整覆盖权重。局部输入驱动二维混合树，左右对应 X，前后对应 Y。Goblin 用四个方向的片段混合斜向，Talulah 为八个方向各绑定独立的循环片段。普通奔跑和上层技能动画沿用原流程。
 
 ## 关联决策
 
